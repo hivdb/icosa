@@ -4,31 +4,13 @@ import FileInput from 'icosa/components/file-input';
 import Button from 'icosa/components/button';
 
 import readFile from 'icosa/utils/read-file';
-import {csvStringify, csvParse} from 'icosa/utils/csv';
 import {makeDownload} from 'icosa/utils/download';
 import useMounted from 'icosa/utils/use-mounted';
 
+import {commentsToCSV, csvToComments} from './comments-csv';
 import style from './style.module.scss';
 
-
-function commentsToCSV(comments) {
-  const header = [
-    'id',
-    'gene',
-    'drugClass',
-    'text',
-    'sortTag',
-    'conditionType',
-    'condition',
-    'date'
-  ];
-  return [
-    csvStringify(header),
-    ...comments.map(
-      comment => csvStringify(comment, {header})
-    )
-  ].join('\n');
-}
+export {commentsToCSV, csvToComments};
 
 
 function normDate(date) {
@@ -103,9 +85,6 @@ function validateComments(comments) {
 }
 
 
-export function csvToComments(csvComments) {
-  return csvParse(csvComments);
-}
 
 
 CommentsEditor.propTypes = {

@@ -4,29 +4,14 @@ import FileInput from 'icosa/components/file-input';
 import Button from 'icosa/components/button';
 
 import readFile from 'icosa/utils/read-file';
-import {csvStringify, csvParse} from 'icosa/utils/csv';
 import {makeDownload} from 'icosa/utils/download';
 import useMounted from 'icosa/utils/use-mounted';
 
 import {parseRule} from './asi-parser';
+import {rulesToCSV, csvToRules} from './rules-csv';
 import style from './style.module.scss';
 
-
-function rulesToCSV(rules) {
-  const headerMap = {'rule': true};
-  for (const rule of rules) {
-    for (const col of Object.keys(rule)) {
-      headerMap[col] = true;
-    }
-  }
-  const header = Object.keys(headerMap);
-  return [
-    csvStringify(header),
-    ...rules.map(
-      rule => csvStringify(rule, {header})
-    )
-  ].join('\n');
-}
+export {rulesToCSV, csvToRules};
 
 
 function validateRules(rules) {
@@ -40,11 +25,6 @@ function validateRules(rules) {
     }
   }
   return [rules, allErrors];
-}
-
-
-export function csvToRules(csvRules) {
-  return csvParse(csvRules);
 }
 
 
