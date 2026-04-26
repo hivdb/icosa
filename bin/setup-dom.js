@@ -4,7 +4,21 @@ const {JSDOM} = require('jsdom');
 
 const dom = new JSDOM('');
 global.DOMParser = dom.window.DOMParser;
-global.XMLSerializer = dom.window.XMLSerializer;
+// jsdom's XMLSerializer drops the XML declaration (<?xml ...?>), but
+// the browser's does too — the difference is that xml-formatter
+// re-emits it when present in the input string. Wrap serializeToString
+// to prepend the declaration so the output matches the browser path.
+const JSDOMXMLSerializer = dom.window.XMLSerializer;
+global.XMLSerializer = function() {
+  this._impl = new JSDOMXMLSerializer();
+};
+global.XMLSerializer.prototype.serializeToString = function(doc) {
+  const body = this._impl.serializeToString(doc);
+  if (doc.nodeType === 9 /* DOCUMENT_NODE */) {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="no"?>' + body;
+  }
+  return body;
+};
 global.Node = dom.window.Node;
 
 // jsdom's XPathEvaluator.evaluate() requires an explicit type parameter,
