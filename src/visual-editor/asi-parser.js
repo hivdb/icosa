@@ -24,6 +24,26 @@ function serializeXML(doc) {
 }
 
 
+/**
+ * Create an XML comment holding a single metadata element, such as
+ * `<!--<DATE>2022-01-31</DATE>-->`.
+ *
+ * Neither createComment() nor XMLSerializer escapes the comment data, so the
+ * value must be escaped here. Otherwise a value containing the comment
+ * terminator could add arbitrary markup to the saved XML. Consecutive hyphens
+ * are escaped too since XML doesn't allow them inside a comment. The entities
+ * are decoded by commentsFromASI(), which parses the comment data as XML.
+ */
+function createMetadataComment(doc, tagName, value) {
+  const escaped = String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/--/g, '-&#45;');
+  return doc.createComment(`<${tagName}>${escaped}</${tagName}>`);
+}
+
+
 function queryNodes(parent, xpath) {
   const result = XPATH_EVALUATOR.evaluate(xpath, parent);
   const nodes = [];
@@ -491,12 +511,12 @@ export function updateASIComments(
     cmtDefNode.setAttribute('id', comment.id);
     if (comment.date) {
       cmtDefNode.appendChild(
-        doc.createComment(`<DATE>${comment.date}</DATE>`)
+        createMetadataComment(doc, 'DATE', comment.date)
       );
     }
     if (comment.drugClass) {
       cmtDefNode.appendChild(
-        doc.createComment(`<DRUGCLASS>${comment.drugClass}</DRUGCLASS>`)
+        createMetadataComment(doc, 'DRUGCLASS', comment.drugClass)
       );
     }
     const textNode = doc.createElement('TEXT');
