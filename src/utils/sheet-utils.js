@@ -2,12 +2,10 @@ import {
   write as xlsxWrite,
   utils as xlsxUtils
 } from 'xlsx';
-import escapeRegExp from 'lodash/escapeRegExp';
+import {csvEscape} from './csv';
 
 export function dumpCSV(rows, delimiter = ',', utf8bom = false) {
-  // TODO: use csv.js instead
   delimiter = delimiter.slice(0, 1);
-  const pattern = new RegExp(`["\r\n${escapeRegExp(delimiter)}]`);
   let prepend = '';
   if (utf8bom) {
     prepend = '\ufeff';
@@ -15,15 +13,13 @@ export function dumpCSV(rows, delimiter = ',', utf8bom = false) {
 
   return prepend + rows.map(row => (
     row.map(cell => (
-      pattern.test(cell) ?
-        `"${cell.replace('"', '""')}"` :
-        cell
+      cell === null || cell === undefined ?
+        '' : csvEscape(cell.toString(), delimiter)
     )).join(delimiter)
   )).join('\n');
 }
 
 export function dumpTSV(rows, delimiter = '\t', utf8bom = false) {
-  // TODO: use csv.js instead
   return dumpCSV(rows, delimiter, utf8bom);
 }
 
