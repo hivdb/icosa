@@ -39,7 +39,7 @@ function useTabularReports({
         ) {
           let data = payload;
           if (!data) {
-            const csvHeader = header.join(',');
+            const csvHeader = csvStringify(header);
             const csvRows = rows.map(
               row => csvStringify(row, {missing, header})
             );
