@@ -1,5 +1,5 @@
-@use "@hivdb/ui/styles" as *;
-@use "@hivdb/ui/styles/tabs" as *;
+@use "@hivdb/styles" as *;
+@use "@hivdb/styles/tabs" as *;
 
 label.input-label {
   @include inline-input-label(8rem);

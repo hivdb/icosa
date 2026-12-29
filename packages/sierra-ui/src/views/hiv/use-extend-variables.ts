@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'found';
-import BigData from '@hivdb/utils/big-data';
+import BigData from '@hivdb/hooks/big-data';
 
 const SUBMIT_STATE_ALLOWLIST = ['algorithm', 'algorithms', 'customAlgorithms'];
 

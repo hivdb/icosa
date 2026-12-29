@@ -1,12 +1,12 @@
 import React from 'react';
 import {useRouter} from 'found';
 
-import BigData from '@hivdb/utils/big-data';
+import BigData from '@hivdb/hooks/big-data';
 import ConfigContext from '../../config-context';
 
 import NGS2CodFreq from '../../ngs2codfreq';
 import Loader from '@hivdb/ui/loader';
-import {buildGeneValidator} from '@hivdb/utils/sequence-reads';
+import {buildGeneValidator} from '@hivdb/bio/sequence-reads';
 import type {NGSRunner} from '../types';
 import style from '../style.module.scss';
 

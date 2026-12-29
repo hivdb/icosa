@@ -15,7 +15,11 @@ import path from 'node:path';
 import {build} from 'rolldown';
 
 // Each package only depends on earlier ones, whose type declarations it needs
-const PACKAGES = ['utils', 'ui', 'viewers', 'sierra-ui', 'asiface'];
+const PACKAGES = [
+  'csv', 'colors', 'styles', 'hooks', 'sqlite', 'bio', 'sheet', 'files', 'ui',
+  'simple-table', 'markdown', 'genome-viewer', 'protein-viewer',
+  'mut-annot-viewer', 'sierra-ui', 'asiface'
+];
 
 const root = path.join(import.meta.dirname, '..');
 const tsc = path.join(

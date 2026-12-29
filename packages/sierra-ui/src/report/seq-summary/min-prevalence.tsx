@@ -3,7 +3,7 @@ import {useRouter} from 'found';
 import Select from '@hivdb/ui/select';
 import type {SelectOption} from '@hivdb/ui/select/types';
 import {HoverPopup} from '@hivdb/ui/popup';
-import useMessages from '@hivdb/utils/use-messages';
+import useMessages from '@hivdb/hooks/use-messages';
 
 import style from './style.module.scss';
 

@@ -1,8 +1,8 @@
 import React from 'react';
 import pluralize from 'pluralize';
 import classNames from 'classnames';
-import {useDownload} from '@hivdb/utils/download';
-import {downloadCodfreqs, saveAllFiles} from '@hivdb/utils/fastq2codfreq';
+import {useDownload} from '@hivdb/files/download';
+import {downloadCodfreqs, saveAllFiles} from './fastq2codfreq';
 import Loader from '@hivdb/ui/loader';
 // import ProgressBar from 'react-progressbar';
 

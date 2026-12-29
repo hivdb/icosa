@@ -3,7 +3,7 @@ import {render, screen} from '@testing-library/react';
 import {describe, it, expect, vi, beforeEach} from 'vitest';
 import '@testing-library/jest-dom';
 
-vi.mock('@hivdb/utils/use-messages', () => ({
+vi.mock('@hivdb/hooks/use-messages', () => ({
   default: vi.fn()
 }));
 
@@ -11,13 +11,13 @@ vi.mock('@hivdb/ui/popup', () => ({
   HoverPopup: ({children}: {children: React.ReactNode}) => <div data-testid="hover-popup">{children}</div>
 }));
 
-vi.mock('@hivdb/ui/markdown', () => ({
+vi.mock('@hivdb/markdown', () => ({
   __esModule: true,
   default: ({children}: any) => <div data-testid="markdown">{children}</div>
 }));
 
 import Mutation from '../../src/mutation';
-import useMessages from '@hivdb/utils/use-messages';
+import useMessages from '@hivdb/hooks/use-messages';
 import style from '../../src/mutation/style.module.scss';
 
 const baseConfig = {

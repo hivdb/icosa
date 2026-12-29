@@ -4,10 +4,10 @@ import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
 
 import {H3} from '@hivdb/ui/heading-tags';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
-import GenomeMap from '@hivdb/ui/genome-map';
+import GenomeMap from '@hivdb/markdown/genome-map';
 import verticalTabsStyle, {useToggleTabs} from '@hivdb/ui/vertical-tabs-style';
 import ConfigContext from '../../config-context';
-import createPersistedReducer from '@hivdb/utils/use-persisted-reducer';
+import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
 
 import ReportSection from '../report-section';
 import type {

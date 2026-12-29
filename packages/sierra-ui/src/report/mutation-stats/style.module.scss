@@ -1,6 +1,6 @@
 @use "sass:math";
 @use "../ext" as *;
-@use "@hivdb/ui/styles" as *;
+@use "@hivdb/styles" as *;
 
 .report-mutation-stats {
   @extend %report-section;

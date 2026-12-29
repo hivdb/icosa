@@ -8,19 +8,19 @@ vi.mock('found', () => ({
   useRouter: () => ({router: {push: vi.fn()}, match: {location: {query: {}}}})
 }));
 
-vi.mock('@hivdb/utils/sequence-reads', () => ({
+vi.mock('@hivdb/bio/sequence-reads', () => ({
   parseSequenceReads: vi.fn(),
   buildGeneValidator: vi.fn()
 }));
 
-vi.mock('@hivdb/utils/big-data', () => ({
+vi.mock('@hivdb/hooks/big-data', () => ({
   default: {
     clear: vi.fn().mockResolvedValue(undefined),
     save: vi.fn().mockResolvedValue('big-data-key')
   }
 }));
 
-vi.mock('@hivdb/utils/read-file', () => ({
+vi.mock('@hivdb/files/read-file', () => ({
   default: vi.fn()
 }));
 
@@ -44,8 +44,8 @@ global.fetch = vi.fn();
 global.alert = vi.fn();
 
 import SequenceReadsInputForm from '../../../src/analyze-forms/sequence-reads-input-form';
-import * as sequenceReadsUtils from '@hivdb/utils/sequence-reads';
-import * as readFileUtil from '@hivdb/utils/read-file';
+import * as sequenceReadsUtils from '@hivdb/bio/sequence-reads';
+import * as readFileUtil from '@hivdb/files/read-file';
 
 const mockGeneValidator = vi.fn((g: string, p: number) => [g, p]);
 const mockParseSequenceReads = vi.mocked(sequenceReadsUtils.parseSequenceReads);

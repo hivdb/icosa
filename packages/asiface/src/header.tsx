@@ -1,7 +1,7 @@
 import React from 'react';
 import Button from '@hivdb/ui/button';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
-import {makeDownload} from '@hivdb/utils/download';
+import {makeDownload} from '@hivdb/files/download';
 
 import ASILoader from './asi-loader';
 import Logo from './logo';

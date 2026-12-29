@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 
-import '../styles/globals.scss';
+import '@hivdb/styles/globals.scss';
 import style from './style.module.scss';
 import type {LayoutProps} from './types';
 

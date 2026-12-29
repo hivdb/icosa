@@ -22,7 +22,7 @@ import {
 } from '../format-date';
 
 import style from '../style.module.scss';
-import {ObservePayload} from '@hivdb/utils/use-scroll-observer';
+import {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 interface CoveragesInput {
   allReads: Array<{gene: string; position: number; totalReads: number}>;

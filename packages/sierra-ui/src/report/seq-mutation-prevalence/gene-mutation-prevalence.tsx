@@ -1,6 +1,6 @@
 import React from 'react';
-import SimpleTable, {ColumnDef} from '@hivdb/ui/simple-table';
-import '@hivdb/ui/styles/griddle-table.scss';
+import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
+import '@hivdb/styles/griddle-table.scss';
 
 import ReportSection from '../report-section';
 import DRCommentByTypes from '../dr-comment-by-types';

@@ -17,15 +17,15 @@ vi.mock('../../../../src/config-context', () => ({
   }
 }));
 
-vi.mock('@hivdb/utils/cms', () => ({
+vi.mock('@hivdb/hooks/cms', () => ({
   useCMS: () => ['ACGTACGTACGTACGTACGTACGT', false]
 }));
 
-vi.mock('@hivdb/utils/fasta', () => ({
+vi.mock('@hivdb/bio/fasta', () => ({
   parseFasta: (text: string) => [{sequence: text}]
 }));
 
-vi.mock('@hivdb/utils/read-file', () => ({
+vi.mock('@hivdb/files/read-file', () => ({
   __esModule: true,
   default: async (file: File) => {
     if (file.name === 'primers.bed') {
@@ -35,7 +35,7 @@ vi.mock('@hivdb/utils/read-file', () => ({
   }
 }));
 
-vi.mock('@hivdb/utils/use-mounted', () => ({
+vi.mock('@hivdb/hooks/use-mounted', () => ({
   __esModule: true,
   default: () => () => true
 }));

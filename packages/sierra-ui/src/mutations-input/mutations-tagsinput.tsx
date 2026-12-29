@@ -6,7 +6,7 @@ import {
   parseMutation,
   sanitizeMutations,
   parseAndValidateMutation
-} from '@hivdb/utils/mutation';
+} from '@hivdb/bio/mutation';
 
 import useMutationsErrors from './mutations-errors';
 import type { MutationsConfig } from './types';

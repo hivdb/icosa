@@ -2,7 +2,7 @@ import React from 'react';
 import set from 'lodash/set';
 import isEqual from 'lodash/isEqual';
 import {useState, useCallback, useMemo} from 'react';
-import createPersistedState from '@hivdb/utils/use-persisted-state';
+import createPersistedState from '@hivdb/hooks/use-persisted-state';
 
 import {
   defaultFastpConfig,

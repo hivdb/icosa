@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 
 // Markdown relies on ramda's internal paths which are not available in the
 // test environment. Stub it out so tests can focus on label rendering.
-vi.mock('@hivdb/ui/markdown', () => ({
+vi.mock('@hivdb/markdown', () => ({
   default: ({children}: any) => <>{children}</>
 }));
 

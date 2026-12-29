@@ -4,9 +4,9 @@ import classNames from 'classnames';
 import Button from '@hivdb/ui/button';
 import FileInput from '@hivdb/ui/file-input';
 import {type PrimerSeq} from '../types';
-import {parseFasta} from '@hivdb/utils/fasta';
-import readFile from '@hivdb/utils/read-file';
-import useMounted from '@hivdb/utils/use-mounted';
+import {parseFasta} from '@hivdb/bio/fasta';
+import readFile from '@hivdb/files/read-file';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 import ItemInput from './item-input';
 import useValidation from './use-validation';

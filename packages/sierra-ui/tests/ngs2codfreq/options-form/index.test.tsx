@@ -23,12 +23,12 @@ vi.mock('../../../src/config-context', () => ({
   }
 }));
 
-vi.mock('@hivdb/utils/use-messages', () => ({
+vi.mock('@hivdb/hooks/use-messages', () => ({
   __esModule: true,
   default: () => ['FASTA description', 'BED description']
 }));
 
-vi.mock('@hivdb/utils/read-file', () => ({
+vi.mock('@hivdb/files/read-file', () => ({
   __esModule: true,
   default: async () => JSON.stringify({
     fastpConfig: defaultFastpConfig,
@@ -38,11 +38,11 @@ vi.mock('@hivdb/utils/read-file', () => ({
   })
 }));
 
-vi.mock('@hivdb/utils/download', () => ({
+vi.mock('@hivdb/files/download', () => ({
   makeDownload: vi.fn()
 }));
 
-vi.mock('@hivdb/utils/use-mounted', () => ({
+vi.mock('@hivdb/hooks/use-mounted', () => ({
   __esModule: true,
   default: () => () => true
 }));
@@ -114,7 +114,7 @@ describe('NGSOptionsForm', () => {
 
   describe('Settings Management', () => {
     it('calls makeDownload when Save settings is clicked', async () => {
-      const {makeDownload} = await import('@hivdb/utils/download');
+      const {makeDownload} = await import('@hivdb/files/download');
       render(<NGSOptionsForm {...defaultProps} />);
 
       const saveButton = screen.getByText('Save settings');
@@ -128,7 +128,7 @@ describe('NGSOptionsForm', () => {
     });
 
     it('downloads correct JSON payload', async () => {
-      const {makeDownload} = await import('@hivdb/utils/download');
+      const {makeDownload} = await import('@hivdb/files/download');
       render(<NGSOptionsForm {...defaultProps} />);
 
       const saveButton = screen.getByText('Save settings');

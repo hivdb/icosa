@@ -2,7 +2,7 @@ import {render} from '@testing-library/react';
 import {describe, it, beforeEach, expect, vi} from 'vitest';
 import type React from 'react';
 
-vi.mock('@hivdb/ui/tabular-report/reports', () => ({
+vi.mock('@hivdb/sierra-ui/tabular-report/reports', () => ({
   default: vi.fn(() => null)
 }));
 
@@ -24,7 +24,7 @@ import EbvSeq from '../../src/views/ebv/tabular-report-by-sequences/reports';
 import EbvReads from '../../src/views/ebv/tabular-report-by-reads/reports';
 import HivSeq from '../../src/views/hiv/tabular-report-by-sequences/reports';
 import HivReads from '../../src/views/hiv/tabular-report-by-reads/reports';
-import useTabularReports from '@hivdb/ui/tabular-report/reports';
+import useTabularReports from '@hivdb/sierra-ui/tabular-report/reports';
 
 const baseProps = {loaded: false, allGenes: [], onFinish: () => {}, subOptionProcessors: []};
 

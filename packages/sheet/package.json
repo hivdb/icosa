@@ -1,0 +1,33 @@
+{
+  "name": "@hivdb/sheet",
+  "version": "0.5.0",
+  "description": "Writes tables as Excel, CSV or TSV files",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/sheet"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/sheet#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/csv": "workspace:^",
+    "xlsx": "^0.18.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

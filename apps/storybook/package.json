@@ -9,9 +9,12 @@
   },
   "dependencies": {
     "@hivdb/asiface": "workspace:^",
+    "@hivdb/markdown": "workspace:^",
+    "@hivdb/protein-viewer": "workspace:^",
     "@hivdb/sierra-ui": "workspace:^",
+    "@hivdb/simple-table": "workspace:^",
+    "@hivdb/styles": "workspace:^",
     "@hivdb/ui": "workspace:^",
-    "@hivdb/viewers": "workspace:^",
     "@storybook/addon-docs": "^11.1.2",
     "@storybook/react-vite": "^11.1.2",
     "farce": "^0.4.5",

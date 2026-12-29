@@ -1,9 +1,9 @@
 import seqSummary from '../tabular-report/hiv-seq-summary';
 import resistanceSummary from '../tabular-report/hiv-resistance-summary';
-import mutationList from '@hivdb/ui/tabular-report/mutation-list';
-import unseqRegions from '@hivdb/ui/tabular-report/unseq-regions';
-import prettyAlignments from '@hivdb/ui/tabular-report/pretty-alignments';
-import rawJSON from '@hivdb/ui/tabular-report/raw-json';
+import mutationList from '../../../tabular-report/mutation-list';
+import unseqRegions from '../../../tabular-report/unseq-regions';
+import prettyAlignments from '../../../tabular-report/pretty-alignments';
+import rawJSON from '../../../tabular-report/raw-json';
 import xmlResistance from './hiv-xml-resistance';
 import algComparison from '../tabular-report/hiv-alg-comparison';
 

@@ -40,7 +40,7 @@ import SeqSummaryWrapper, {SeqSummary} from '../../../src/report/seq-summary';
 import ConfigContext from '../../../src/config-context';
 
 // Mock makeDownload
-vi.mock('@hivdb/utils/download', () => ({makeDownload: vi.fn()}));
+vi.mock('@hivdb/files/download', () => ({makeDownload: vi.fn()}));
 
 // Mock Nomogram component used in ThresholdNomogram to avoid heavy rendering
 vi.mock('../../../src/seqreads-threshold-nomogram', () => ({

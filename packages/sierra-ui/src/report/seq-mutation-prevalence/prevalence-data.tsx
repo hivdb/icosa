@@ -1,7 +1,7 @@
 import React from 'react';
-import '@hivdb/ui/styles/griddle-table.scss';
+import '@hivdb/styles/griddle-table.scss';
 
-import {parseMutation} from '@hivdb/utils/mutation';
+import {parseMutation} from '@hivdb/bio/mutation';
 import Link from '@hivdb/ui/link';
 
 import {geneToDrugClass} from './common';

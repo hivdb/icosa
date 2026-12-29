@@ -1,5 +1,5 @@
-@use "@hivdb/ui/styles/colors" as *;
-@use "@hivdb/ui/styles/tabs" as *;
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/tabs" as *;
 
 .asi-comparison {
   @extend %react-tabs-container;

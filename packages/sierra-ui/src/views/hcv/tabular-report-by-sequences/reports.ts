@@ -1,4 +1,4 @@
-import useTabularReports from '@hivdb/ui/tabular-report/reports';
+import useTabularReports from '../../../tabular-report/reports';
 import {subOptionProcessors} from './sub-options';
 
 function HCVTabularReports(props: any) {

@@ -1,6 +1,6 @@
 import React from 'react';
 import pluralize from 'pluralize';
-import shortenMutationList from '@hivdb/utils/shorten-mutation-list';
+import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 
 import style from './style.module.scss';
 import type {SuscSummary, Mutation, Variant} from './types';

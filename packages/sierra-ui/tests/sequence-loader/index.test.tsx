@@ -15,7 +15,7 @@ vi.mock('found', () => ({
 }));
 
 // Mock big-data utility
-vi.mock('@hivdb/utils/big-data', () => ({
+vi.mock('@hivdb/hooks/big-data', () => ({
   default: {
     use: (key: string) => [[{header: 'seq1', seq: 'AAA', size: 10}], false]
   },

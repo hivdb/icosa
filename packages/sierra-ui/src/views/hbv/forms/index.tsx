@@ -1,12 +1,12 @@
 import React, {ReactElement} from 'react';
-import {getFullLink} from '@hivdb/utils/cms';
-import setTitle from '@hivdb/utils/set-title';
+import {getFullLink} from '@hivdb/hooks/cms';
+import setTitle from '@hivdb/hooks/set-title';
 import ConfigContext from '../../../config-context';
 
 import AnalyzeForms from '../../../analyze-forms';
 import useBasePath from '../../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 
 import SeqTabularReports, {subOptions as seqSubOptions} from '../tabular-report-by-sequences';
 import ReadsTabularReports, {subOptions as readsSubOptions} from '../tabular-report-by-reads';

@@ -1,0 +1,41 @@
+{
+  "name": "@hivdb/genome-viewer",
+  "version": "0.5.0",
+  "description": "Routes of a genome viewer with presets, with footnotes and coverage",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/genome-viewer"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/genome-viewer#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.module.scss": "./dist/style.module.scss",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/markdown": "workspace:^",
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "classnames": "2.5.1"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

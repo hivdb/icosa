@@ -2,7 +2,7 @@ import React from 'react';
 import {render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-vi.mock('@hivdb/ui/markdown', () => ({default: ({children}: any) => <>{children}</>}));
+vi.mock('@hivdb/markdown', () => ({default: ({children}: any) => <>{children}</>}));
 vi.mock('../../src/config-context', () => ({default: {use: () => [null]}}));
 
 import DRCommentByTypes from '../../src/report/dr-comment-by-types';

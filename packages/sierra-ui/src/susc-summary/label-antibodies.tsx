@@ -5,7 +5,7 @@ import {ConfigContext} from '../report';
 // Lazily load Markdown to avoid pulling heavy dependencies when the
 // description message is absent. This also simplifies testing as the
 // Markdown component relies on additional third-party packages.
-const Markdown = React.lazy(() => import('@hivdb/ui/markdown'));
+const Markdown = React.lazy(() => import('@hivdb/markdown'));
 
 import type {Antibody} from './types';
 

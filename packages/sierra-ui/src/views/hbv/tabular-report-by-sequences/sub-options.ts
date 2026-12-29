@@ -1,9 +1,9 @@
 import seqSummary from './hbv-sequence-summary';
-import unseqRegions from '@hivdb/ui/tabular-report/unseq-regions';
-import mutationList from '@hivdb/ui/tabular-report/mutation-list';
-import prettyAlignments from '@hivdb/ui/tabular-report/pretty-alignments';
-import rawJSON from '@hivdb/ui/tabular-report/raw-json';
-import {TabularReportProcessor} from '@hivdb/ui/tabular-report/reports';
+import unseqRegions from '../../../tabular-report/unseq-regions';
+import mutationList from '../../../tabular-report/mutation-list';
+import prettyAlignments from '../../../tabular-report/pretty-alignments';
+import rawJSON from '../../../tabular-report/raw-json';
+import {TabularReportProcessor} from '../../../tabular-report/reports';
 
 /**
  * Human readable names for available tabular report options.

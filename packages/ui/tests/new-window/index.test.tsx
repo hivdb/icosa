@@ -6,7 +6,7 @@ import '@testing-library/jest-dom/vitest';
 import {Route, makeRouteConfig} from 'found';
 import {NewWindowRoute, useNewWindow} from '../../src/new-window';
 
-vi.mock('@hivdb/utils/use-mounted', () => ({
+vi.mock('@hivdb/hooks/use-mounted', () => ({
   useMountedCallback: (fn: any) => fn
 }));
 

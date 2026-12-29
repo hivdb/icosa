@@ -38,7 +38,7 @@ vi.mock('../../src/mutations-input/mutation-suggest-options', () => ({
 type MutationError = {text: string; errors: string[]};
 const mockSanitizeMutations = vi.fn((muts: string[], config?: any): [string[], MutationError[]] => [muts, []]);
 
-vi.mock('@hivdb/utils/mutation', () => ({
+vi.mock('@hivdb/bio/mutation', () => ({
   sanitizeMutations: (muts: string[], config?: any) => mockSanitizeMutations(muts, config)
 }));
 

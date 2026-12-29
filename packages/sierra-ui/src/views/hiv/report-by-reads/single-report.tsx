@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ObservePayload } from '@hivdb/utils/use-scroll-observer';
+import type { ObservePayload } from '@hivdb/hooks/use-scroll-observer';
 
 import {
   SeqSummary,

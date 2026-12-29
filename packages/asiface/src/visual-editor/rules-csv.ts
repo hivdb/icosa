@@ -1,5 +1,5 @@
 import type {AlgorithmRule} from './types';
-import {csvStringify, csvParse} from '@hivdb/utils/csv';
+import {csvStringify, csvParse} from '@hivdb/csv';
 
 
 export function rulesToCSV(rules: AlgorithmRule[]) {

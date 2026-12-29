@@ -9,11 +9,11 @@ vi.mock('svg-crowbar/dist/esm/inputProcessor', () => ({
   __esModule: true
 }));
 
-vi.mock('@hivdb/utils/download', () => ({
+vi.mock('@hivdb/files/download', () => ({
   makeDownload: vi.fn()
 }));
 
-import {makeDownload} from '@hivdb/utils/download';
+import {makeDownload} from '@hivdb/files/download';
 
 describe('DownloadSVG', () => {
   it('downloads svg when clicked', async () => {

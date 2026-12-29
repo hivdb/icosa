@@ -1,8 +1,8 @@
 import sequenceSummary from './sequence-summary';
 import mutationList from './mutation-list';
-import unseqRegions from '@hivdb/ui/tabular-report/unseq-regions';
+import unseqRegions from '../../../tabular-report/unseq-regions';
 import prettyAlignments
-  from '@hivdb/ui/tabular-report/pretty-alignments';
+  from '../../../tabular-report/pretty-alignments';
 import jsonReport from './json-report';
 
 const subOptions = [

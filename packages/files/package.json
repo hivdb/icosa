@@ -1,0 +1,33 @@
+{
+  "name": "@hivdb/files",
+  "version": "0.5.0",
+  "description": "Reads files that a user selected, offers files for download and makes zip archives",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/files"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/files#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/hooks": "workspace:^",
+    "jszip": "^3.10.2",
+    "pako": "^3.0.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

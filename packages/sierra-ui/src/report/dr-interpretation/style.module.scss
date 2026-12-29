@@ -1,7 +1,7 @@
 @use "../ext" as *;
-@use "@hivdb/ui/styles/tabs" as *;
-@use "@hivdb/ui/styles/colors" as *;
-@use "@hivdb/ui/styles/mixins" as *;
+@use "@hivdb/styles/tabs" as *;
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/mixins" as *;
 
 
 .dr-report-mutation-by-types {

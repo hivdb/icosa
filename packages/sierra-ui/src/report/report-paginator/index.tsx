@@ -2,7 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import Select, {SelectOption} from '@hivdb/ui/select';
 
-import useScrollObserver from '@hivdb/utils/use-scroll-observer';
+import useScrollObserver from '@hivdb/hooks/use-scroll-observer';
 
 import Button from './button';
 import style from './style.module.scss';

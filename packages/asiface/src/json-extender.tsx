@@ -1,10 +1,10 @@
 import React from 'react';
 import maxBy from 'lodash/maxBy';
-import readFile from '@hivdb/utils/read-file';
+import readFile from '@hivdb/files/read-file';
 import FileInput from '@hivdb/ui/file-input';
 import Button from '@hivdb/ui/button';
-import {makeDownload} from '@hivdb/utils/download';
-import useMounted from '@hivdb/utils/use-mounted';
+import {makeDownload} from '@hivdb/files/download';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 import Header from './header';
 import type {AlgorithmChange, ASIFaceConfig} from './types';

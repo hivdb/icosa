@@ -1,6 +1,6 @@
 import {describe, it, expect, vi} from 'vitest';
-vi.mock('@hivdb/ui/markdown', () => ({default: () => null}));
-vi.mock('@hivdb/ui/simple-table', () => ({default: () => null, ColumnDef: class {constructor(public opts:any) {}}}));
+vi.mock('@hivdb/markdown', () => ({default: () => null}));
+vi.mock('@hivdb/simple-table', () => ({default: () => null, ColumnDef: class {constructor(public opts:any) {}}}));
 vi.mock('../../src/susc-summary/cell-mutations', () => ({}));
 vi.mock('../../src/susc-summary/cell-references', () => ({default: () => null, LabelReferences: () => null}));
 vi.mock('../../src/susc-summary/label-antibodies', () => ({default: () => null}));

@@ -1,7 +1,7 @@
 import {render} from '@testing-library/react';
 import {describe, it, expect, vi} from 'vitest';
 import '@testing-library/jest-dom';
-vi.mock('@hivdb/ui/markdown', () => ({default: ({children}: any) => <div>{children}</div>}));
+vi.mock('@hivdb/markdown', () => ({default: ({children}: any) => <div>{children}</div>}));
 vi.mock('@hivdb/ui/checkbox-input', () => ({default: ({children}: any) => <div>{children}</div>}));
 vi.mock('../../src/config-context', () => ({default: {use: () => [{geneDisplay: {}}, false]}}));
 

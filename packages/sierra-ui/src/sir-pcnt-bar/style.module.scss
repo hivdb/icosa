@@ -1,6 +1,6 @@
-@use "@hivdb/ui/styles/colors" as *;
-@use "@hivdb/ui/styles/functions" as *;
-@use "@hivdb/ui/styles/extension" as *;
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/functions" as *;
+@use "@hivdb/styles/extension" as *;
 
 ul.sir-pcnt-bar {
   --bar-width: 30rem;

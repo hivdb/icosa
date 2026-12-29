@@ -5,7 +5,7 @@ import ConfigContext from '../config-context';
 
 import {
   sanitizeMutations
-} from '@hivdb/utils/mutation';
+} from '@hivdb/bio/mutation';
 import {v5 as uuidv5} from 'uuid';
 
 import type {

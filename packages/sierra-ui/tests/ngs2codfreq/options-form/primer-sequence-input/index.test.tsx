@@ -7,7 +7,7 @@ import PrimerSequenceInput from '../../../../src/ngs2codfreq/options-form/primer
 import type {PrimerSeq} from '../../../../src/ngs2codfreq/options-form/types';
 
 // Mock dependencies
-vi.mock('@hivdb/utils/fasta', () => ({
+vi.mock('@hivdb/bio/fasta', () => ({
   parseFasta: (text: string) => {
     if (text.includes('>Forward')) {
       return [{header: 'Forward_Primer', sequence: 'ACGTACGT'}];
@@ -19,7 +19,7 @@ vi.mock('@hivdb/utils/fasta', () => ({
   }
 }));
 
-vi.mock('@hivdb/utils/read-file', () => ({
+vi.mock('@hivdb/files/read-file', () => ({
   __esModule: true,
   default: async (file: File) => {
     if (file.name === 'primers.fasta') {
@@ -29,7 +29,7 @@ vi.mock('@hivdb/utils/read-file', () => ({
   }
 }));
 
-vi.mock('@hivdb/utils/use-mounted', () => ({
+vi.mock('@hivdb/hooks/use-mounted', () => ({
   __esModule: true,
   default: () => () => true
 }));

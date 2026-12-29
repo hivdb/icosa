@@ -1,7 +1,7 @@
 import React from 'react';
-import useMounted from '@hivdb/utils/use-mounted';
-import createLocationState from '@hivdb/utils/use-location-state';
-import createPersistedState from '@hivdb/utils/use-persisted-state';
+import useMounted from '@hivdb/hooks/use-mounted';
+import createLocationState from '@hivdb/hooks/use-location-state';
+import createPersistedState from '@hivdb/hooks/use-persisted-state';
 
 import Header from './header';
 import XMLEditor from './xml-editor';

@@ -6,7 +6,7 @@ import SeqLoader, {useWhenNoSequence} from '../../sequence-loader';
 import SequenceAnalysisLayout from '../../sequence-analysis-layout';
 import {useReportPaginator} from '../../report';
 import PageBreak from '@hivdb/ui/page-break';
-import setTitle from '@hivdb/utils/set-title';
+import setTitle from '@hivdb/hooks/set-title';
 import useApolloClient from '../../use-apollo-client';
 import useExtendVariables from './use-extend-variables';
 import PrintHeader from './print-header';

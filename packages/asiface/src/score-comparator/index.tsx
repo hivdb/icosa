@@ -1,6 +1,6 @@
 import React from 'react';
 import Button from '@hivdb/ui/button';
-import useMounted from '@hivdb/utils/use-mounted';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 import ASIJs, {type AlgorithmInfo as Info} from '../vendor/asi-interpreter';
 import type {AlgorithmChange, Pattern, Preload} from '../types';

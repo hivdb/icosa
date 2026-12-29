@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 
-import { sanitizeMutations } from '@hivdb/utils/mutation';
+import { sanitizeMutations } from '@hivdb/bio/mutation';
 
 import type { MutationError } from './types';
 import style from './style.module.scss';

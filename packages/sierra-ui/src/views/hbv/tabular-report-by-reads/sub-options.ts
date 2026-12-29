@@ -1,10 +1,10 @@
 import seqReadsSummary from './hbv-seqreads-summary';
-import unseqRegions from '@hivdb/ui/tabular-report/unseq-regions';
-import mutationList from '@hivdb/ui/tabular-report/mutation-list';
-import assembledConsensus from '@hivdb/ui/tabular-report/assembled-consensus';
-import prettyAlignments from '@hivdb/ui/tabular-report/pretty-alignments';
-import rawJSON from '@hivdb/ui/tabular-report/raw-json';
-import {TabularReportProcessor} from '@hivdb/ui/tabular-report/reports';
+import unseqRegions from '../../../tabular-report/unseq-regions';
+import mutationList from '../../../tabular-report/mutation-list';
+import assembledConsensus from '../../../tabular-report/assembled-consensus';
+import prettyAlignments from '../../../tabular-report/pretty-alignments';
+import rawJSON from '../../../tabular-report/raw-json';
+import {TabularReportProcessor} from '../../../tabular-report/reports';
 
 /**
  * Tabular report sub-options presented to the user in order.

@@ -1,8 +1,8 @@
 @use "./ext" as *;
-@use "@hivdb/ui/styles/tabs" as *;
-@use "@hivdb/ui/styles/colors" as *;
-@use "@hivdb/ui/styles/dropdown" as *;
-@use "@hivdb/ui/styles/mixins" as *;
+@use "@hivdb/styles/tabs" as *;
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/dropdown" as *;
+@use "@hivdb/styles/mixins" as *;
 
 .link-style {
   color: color(link-text);

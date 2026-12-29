@@ -1,10 +1,10 @@
 import React from 'react';
 import FileInput from '@hivdb/ui/file-input';
 import Button from '@hivdb/ui/button';
-import readFile from '@hivdb/utils/read-file';
-import useMounted from '@hivdb/utils/use-mounted';
-import {csvParse, csvStringify} from '@hivdb/utils/csv';
-import {makeDownload} from '@hivdb/utils/download';
+import readFile from '@hivdb/files/read-file';
+import useMounted from '@hivdb/hooks/use-mounted';
+import {csvParse, csvStringify} from '@hivdb/csv';
+import {makeDownload} from '@hivdb/files/download';
 
 import type {Pattern} from './types';
 import style from './style.module.scss';

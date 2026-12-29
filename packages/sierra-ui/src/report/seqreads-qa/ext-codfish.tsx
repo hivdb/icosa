@@ -4,8 +4,8 @@ import {FaEye} from '@react-icons/all-files/fa/FaEye';
 import {FaEyeSlash} from '@react-icons/all-files/fa/FaEyeSlash';
 
 import Button from '@hivdb/ui/button';
-import {dumpCSV} from '@hivdb/utils/sheet-utils';
-import {makeDownload} from '@hivdb/utils/download';
+import {dumpCSV} from '@hivdb/sheet';
+import {makeDownload} from '@hivdb/files/download';
 import config from '../../config';
 
 import CodfishGraph from './codfish-graph';

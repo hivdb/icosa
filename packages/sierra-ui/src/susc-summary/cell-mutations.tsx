@@ -1,5 +1,5 @@
 import React from 'react';
-import shortenMutationList from '@hivdb/utils/shorten-mutation-list';
+import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 
 import {getRowKey} from './funcs';
 import type {Mutation, Variant} from './types';

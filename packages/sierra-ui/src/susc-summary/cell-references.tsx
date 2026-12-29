@@ -1,5 +1,5 @@
 import React from 'react';
-import createGlobalState from '@hivdb/utils/create-global-state';
+import createGlobalState from '@hivdb/hooks/create-global-state';
 import {FaEllipsisH} from '@react-icons/all-files/fa/FaEllipsisH';
 import Link from '@hivdb/ui/link';
 import ExtLink from '@hivdb/ui/link/external';

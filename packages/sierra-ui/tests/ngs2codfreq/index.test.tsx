@@ -7,7 +7,7 @@ import NGS2CodFreq from '../../src/ngs2codfreq/index';
 import type {FastqPair} from '../../src/ngs2codfreq/types';
 
 // Mock dependencies
-vi.mock('@hivdb/utils/fastq2codfreq', () => ({
+vi.mock('@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq', () => ({
   default: vi.fn(),
   restoreTask: vi.fn()
 }));
@@ -28,7 +28,7 @@ vi.mock('../../src/ngs2codfreq/use-options', () => ({
   default: vi.fn()
 }));
 
-import fastq2codfreq, {restoreTask} from '@hivdb/utils/fastq2codfreq';
+import fastq2codfreq, {restoreTask} from '@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq';
 import UploadForm from '../../src/ngs2codfreq/upload-form';
 import OptionsForm from '../../src/ngs2codfreq/options-form';
 import NGSResults from '../../src/ngs2codfreq/results';

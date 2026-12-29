@@ -1,7 +1,7 @@
 import React from 'react';
 import {FaDownload} from '@react-icons/all-files/fa/FaDownload';
 
-import {makeDownload} from '@hivdb/utils/download';
+import {makeDownload} from '@hivdb/files/download';
 import Button from '@hivdb/ui/button';
 import parentStyle from '../style.module.scss';
 

@@ -2,7 +2,7 @@ import React from 'react';
 
 import Mutation from '../../mutation';
 import style from './style.module.scss';
-import shortenMutationList from '@hivdb/utils/shorten-mutation-list';
+import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 import type {GeneMutationListProps} from './types';
 
 /**

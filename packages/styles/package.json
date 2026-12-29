@@ -1,0 +1,64 @@
+{
+  "name": "@hivdb/styles",
+  "version": "0.5.0",
+  "description": "Sass variables, mixins and global styles of the HIVDB websites",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/styles"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/styles#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./dist/index.scss",
+    "./_colors.scss": "./dist/_colors.scss",
+    "./_constants.scss": "./dist/_constants.scss",
+    "./_default-colors.scss": "./dist/_default-colors.scss",
+    "./_dropdown.scss": "./dist/_dropdown.scss",
+    "./_extension.scss": "./dist/_extension.scss",
+    "./_functions.scss": "./dist/_functions.scss",
+    "./_mixins.scss": "./dist/_mixins.scss",
+    "./_placeholder.scss": "./dist/_placeholder.scss",
+    "./_popup.scss": "./dist/_popup.scss",
+    "./_react-dropdown.scss": "./dist/_react-dropdown.scss",
+    "./_react-tabs.scss": "./dist/_react-tabs.scss",
+    "./_select.scss": "./dist/_select.scss",
+    "./_table.scss": "./dist/_table.scss",
+    "./_tabs.scss": "./dist/_tabs.scss",
+    "./colors": "./dist/_colors.scss",
+    "./constants": "./dist/_constants.scss",
+    "./content": "./dist/content.scss",
+    "./content.scss": "./dist/content.scss",
+    "./default-colors": "./dist/_default-colors.scss",
+    "./dropdown": "./dist/_dropdown.scss",
+    "./extension": "./dist/_extension.scss",
+    "./functions": "./dist/_functions.scss",
+    "./globals": "./dist/globals.scss",
+    "./globals.scss": "./dist/globals.scss",
+    "./griddle-table": "./dist/griddle-table.scss",
+    "./griddle-table.scss": "./dist/griddle-table.scss",
+    "./index.scss": "./dist/index.scss",
+    "./mixins": "./dist/_mixins.scss",
+    "./placeholder": "./dist/_placeholder.scss",
+    "./popup": "./dist/_popup.scss",
+    "./react-dropdown": "./dist/_react-dropdown.scss",
+    "./react-tabs": "./dist/_react-tabs.scss",
+    "./select": "./dist/_select.scss",
+    "./table": "./dist/_table.scss",
+    "./tabs": "./dist/_tabs.scss",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "normalize-scss": "^8.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

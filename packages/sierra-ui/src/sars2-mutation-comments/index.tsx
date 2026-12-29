@@ -1,7 +1,7 @@
 import React from 'react';
-import Markdown from '@hivdb/ui/markdown';
-import shortenMutList from '@hivdb/utils/shorten-mutation-list';
-import createPersistedReducer from '@hivdb/utils/use-persisted-reducer';
+import Markdown from '@hivdb/markdown';
+import shortenMutList from '@hivdb/bio/shorten-mutation-list';
+import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
 import ConfigContext from '../config-context';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 

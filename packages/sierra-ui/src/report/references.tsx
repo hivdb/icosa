@@ -2,7 +2,7 @@ import React from 'react';
 import Loader from '@hivdb/ui/loader';
 
 import ConfigContext from '../config-context';
-import createPersistedReducer from '@hivdb/utils/use-persisted-reducer';
+import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
 
 import ReportSection from './report-section';
 

@@ -1,8 +1,8 @@
 import React from 'react';
 
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 import SIRPcntBar from '../sir-pcnt-bar';
-import SimpleTable, {ColumnDef} from '@hivdb/ui/simple-table';
+import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
 
 import ConfigContext from '../config-context';
 

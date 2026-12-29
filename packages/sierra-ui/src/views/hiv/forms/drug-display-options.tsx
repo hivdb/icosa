@@ -5,7 +5,7 @@ import {
   useState
 } from 'react';
 
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 import Link from '@hivdb/ui/link';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 

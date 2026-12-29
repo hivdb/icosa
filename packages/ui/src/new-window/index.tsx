@@ -1,6 +1,6 @@
 import React from 'react';
 import {Route} from 'found';
-import {useMountedCallback} from '@hivdb/utils/use-mounted';
+import {useMountedCallback} from '@hivdb/hooks/use-mounted';
 import type {
   NewWindowPropsProviderProps,
   NewWindowRouteProps,

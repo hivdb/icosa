@@ -6,7 +6,7 @@ import {MutationViewer} from '../../../src/report/mutation-viewer/index';
 import type {MutationViewerProps} from '../../../src/report/mutation-viewer/types';
 
 // Mock dependencies
-vi.mock('@hivdb/ui/genome-map', () => ({
+vi.mock('@hivdb/markdown/genome-map', () => ({
   __esModule: true,
   default: ({preset, className}: {preset: any; className?: string}) => (
     <div data-testid="genome-map" className={className} data-preset-name={preset.name}>

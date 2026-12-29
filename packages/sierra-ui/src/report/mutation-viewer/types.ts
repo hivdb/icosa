@@ -2,7 +2,7 @@
  * Type definitions for mutation viewer components.
  */
 
-import type {Preset} from '@hivdb/ui/genome-map/types';
+import type {Preset} from '@hivdb/markdown/genome-map/types';
 
 /**
  * Represents an unsequenced region in a gene sequence.

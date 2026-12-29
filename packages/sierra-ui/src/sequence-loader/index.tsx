@@ -2,7 +2,7 @@ import React from 'react';
 import {useRouter} from 'found';
 
 import Loader from '@hivdb/ui/loader';
-import BigData, {isBigData} from '@hivdb/utils/big-data';
+import BigData, {isBigData} from '@hivdb/hooks/big-data';
 
 interface Sequence {
   header: string;

@@ -12,11 +12,11 @@ vi.mock('found', () => ({
   useRouter: () => mockRouterState
 }));
 
-vi.mock('@hivdb/utils/sequence-reads', () => ({
+vi.mock('@hivdb/bio/sequence-reads', () => ({
   buildGeneValidator: vi.fn()
 }));
 
-vi.mock('@hivdb/utils/big-data', () => ({
+vi.mock('@hivdb/hooks/big-data', () => ({
   default: {
     clear: vi.fn().mockResolvedValue(undefined),
     save: vi.fn().mockResolvedValue('big-data-key')
@@ -40,7 +40,7 @@ vi.mock('../../../src/config-context', () => ({
 
 import {reformCodFreqs} from '../../../src/analyze-forms/ngs2codfreq-form';
 import NGS2CodFreqForm from '../../../src/analyze-forms/ngs2codfreq-form';
-import * as sequenceReadsUtils from '@hivdb/utils/sequence-reads';
+import * as sequenceReadsUtils from '@hivdb/bio/sequence-reads';
 
 const mockGeneValidator = vi.fn((g: string, p: number) => [g, p]);
 const mockBuildGeneValidator = vi.mocked(sequenceReadsUtils.buildGeneValidator);

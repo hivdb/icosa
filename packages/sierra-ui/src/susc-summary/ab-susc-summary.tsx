@@ -4,8 +4,8 @@ import sortBy from 'lodash/sortBy';
 import isEqual from 'lodash/isEqual';
 import uniqWith from 'lodash/uniqWith';
 
-import Markdown from '@hivdb/ui/markdown';
-import SimpleTable, {ColumnDef} from '@hivdb/ui/simple-table';
+import Markdown from '@hivdb/markdown';
+import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
 
 import ConfigContext from '../config-context';
 

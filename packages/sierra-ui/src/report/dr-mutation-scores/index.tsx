@@ -1,8 +1,8 @@
 import React from 'react';
 
 import {H3} from '@hivdb/ui/heading-tags';
-import {parseMutation} from '@hivdb/utils/mutation';
-import SimpleTable, {ColumnDef} from '@hivdb/ui/simple-table';
+import {parseMutation} from '@hivdb/bio/mutation';
+import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
 
 import ReportSection from '../report-section';
 import parentStyle from '../style.module.scss';

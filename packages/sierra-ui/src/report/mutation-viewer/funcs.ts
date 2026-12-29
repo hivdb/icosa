@@ -1,5 +1,5 @@
-import GMRegion from '@hivdb/ui/genome-map/region';
-import shortenMutationList from '@hivdb/utils/shorten-mutation-list';
+import GMRegion from '@hivdb/markdown/genome-map/region';
+import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 
 export type ReadingFrame = Array<[number, number]>;
 

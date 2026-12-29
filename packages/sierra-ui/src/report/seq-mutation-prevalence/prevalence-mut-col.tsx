@@ -1,9 +1,9 @@
 import React from 'react';
 import type {ReactNode} from 'react';
-import '@hivdb/ui/styles/griddle-table.scss';
+import '@hivdb/styles/griddle-table.scss';
 import {FaRegPlusSquare} from '@react-icons/all-files/fa/FaRegPlusSquare';
 import {FaRegMinusSquare} from '@react-icons/all-files/fa/FaRegMinusSquare';
-import {parseMutation} from '@hivdb/utils/mutation';
+import {parseMutation} from '@hivdb/bio/mutation';
 import style from '../style.module.scss';
 
 import type {PrevalenceRow} from './types';

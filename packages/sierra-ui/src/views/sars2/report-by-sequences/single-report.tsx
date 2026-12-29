@@ -9,7 +9,7 @@ import {
   RefsSection,
   RefContextWrapper
 } from '../../../report';
-import {ObservePayload} from '@hivdb/utils/use-scroll-observer';
+import {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 import SARS2MutComments from '../../../sars2-mutation-comments';
 import {

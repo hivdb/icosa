@@ -1,7 +1,7 @@
 import React from 'react';
 import reEscape from 'escape-string-regexp';
 
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 import ConfigContext from '../config-context';
 
 import style from './style.module.scss';

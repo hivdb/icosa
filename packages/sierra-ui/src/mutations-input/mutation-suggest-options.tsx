@@ -1,7 +1,7 @@
 import React from 'react';
 
 import Select, { SelectOption } from '@hivdb/ui/select';
-import { expandIndel } from '@hivdb/utils/mutation';
+import { expandIndel } from '@hivdb/bio/mutation';
 import type { MutationOptionTuple, MutationsConfig } from './types';
 
 import style from './style.module.scss';

@@ -1,7 +1,7 @@
 import React from 'react';
 import {FaAngleDoubleRight} from '@react-icons/all-files/fa/FaAngleDoubleRight';
 
-import nl2br from '@hivdb/utils/nl2br';
+import nl2br from '@hivdb/ui/nl2br';
 import type {AlgDrugClassComparisonProps, Drug, DrugScore} from './types';
 
 import style from '../style.module.scss';

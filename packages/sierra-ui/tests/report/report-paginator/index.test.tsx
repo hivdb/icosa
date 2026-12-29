@@ -2,9 +2,9 @@ import {renderHook, act} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import useReportPaginator from '../../../src/report/report-paginator';
-import useScrollObserver from '@hivdb/utils/use-scroll-observer';
+import useScrollObserver from '@hivdb/hooks/use-scroll-observer';
 
-vi.mock('@hivdb/utils/use-scroll-observer', () => ({
+vi.mock('@hivdb/hooks/use-scroll-observer', () => ({
   __esModule: true,
   default: vi.fn(() => ({
     onObserve: vi.fn(),

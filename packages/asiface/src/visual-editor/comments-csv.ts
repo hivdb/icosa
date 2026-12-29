@@ -1,5 +1,5 @@
 import type {AlgorithmComment} from './types';
-import {csvStringify, csvParse} from '@hivdb/utils/csv';
+import {csvStringify, csvParse} from '@hivdb/csv';
 
 
 export function commentsToCSV(comments: AlgorithmComment[]) {

@@ -1,6 +1,6 @@
 @use "@hivdb/ui/link/extension" as *;
 @use "flexbox-grid-mixins/dart-sass/flexbox-grid-mixins" as *;
-@use "@hivdb/ui/styles" as *;
+@use "@hivdb/styles" as *;
 
 .analyze-form-desc a {
   @extend %link;

@@ -2,7 +2,7 @@ import {renderHook, act} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import useDownloadCodFreqs from '../../src/report/download-codfreqs';
-import * as download from '@hivdb/utils/download';
+import * as download from '@hivdb/files/download';
 
 describe('useDownloadCodFreqs', () => {
   it('downloads single file', async () => {

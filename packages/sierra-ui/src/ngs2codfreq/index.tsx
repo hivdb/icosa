@@ -1,6 +1,6 @@
 import React from 'react';
 
-import fastq2codfreq, {restoreTask} from '@hivdb/utils/fastq2codfreq';
+import fastq2codfreq, {restoreTask} from './fastq2codfreq';
 
 import UploadForm from './upload-form';
 import OptionsForm from './options-form';

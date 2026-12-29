@@ -6,9 +6,9 @@ import {
   useRef,
   useState
 } from 'react';
-import readFile from '@hivdb/utils/read-file';
-import BigData from '@hivdb/utils/big-data';
-import useMounted from '@hivdb/utils/use-mounted';
+import readFile from '@hivdb/files/read-file';
+import BigData from '@hivdb/hooks/big-data';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 import FileInput from '@hivdb/ui/file-input';
 import AlgVerSelect, {

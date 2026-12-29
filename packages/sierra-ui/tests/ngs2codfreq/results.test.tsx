@@ -13,11 +13,11 @@ const mockUseDownload = vi.fn(() => ({
   isDownloading: false
 }));
 
-vi.mock('@hivdb/utils/download', () => ({
+vi.mock('@hivdb/files/download', () => ({
   useDownload: () => mockUseDownload()
 }));
 
-vi.mock('@hivdb/utils/fastq2codfreq', () => ({
+vi.mock('@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq', () => ({
   downloadCodfreqs: vi.fn(),
   saveAllFiles: vi.fn()
 }));
@@ -116,7 +116,7 @@ describe('NGSResults component', () => {
   });
 
   test('calls downloadCodfreqs when download button is clicked', async () => {
-    const {downloadCodfreqs} = await import('@hivdb/utils/fastq2codfreq');
+    const {downloadCodfreqs} = await import('@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq');
     const progressLookup: Record<string, ProgressPayload> = {
       'finish-task': {step: 'finish-task', description: 'Complete', count: 1, total: 1, codfreqs: [{}]}
     };
@@ -140,7 +140,7 @@ describe('NGSResults component', () => {
 
   describe('Download All Files', () => {
     test('calls saveAllFiles when download all button is clicked with showDirectoryPicker support', async () => {
-      const {saveAllFiles} = await import('@hivdb/utils/fastq2codfreq');
+      const {saveAllFiles} = await import('@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq');
       const progressLookup: Record<string, ProgressPayload> = {
         'finish-task': {step: 'finish-task', description: 'Complete', count: 1, total: 1, codfreqs: [{}]}
       };
@@ -167,7 +167,7 @@ describe('NGSResults component', () => {
 
     test('shows confirmation dialog when showDirectoryPicker is not supported', async () => {
       const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
-      const {saveAllFiles} = await import('@hivdb/utils/fastq2codfreq');
+      const {saveAllFiles} = await import('@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq');
       const progressLookup: Record<string, ProgressPayload> = {
         'finish-task': {step: 'finish-task', description: 'Complete', count: 1, total: 1, codfreqs: [{}]}
       };
@@ -190,7 +190,7 @@ describe('NGSResults component', () => {
 
     test('cancels download when user declines confirmation', async () => {
       const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
-      const {saveAllFiles} = await import('@hivdb/utils/fastq2codfreq');
+      const {saveAllFiles} = await import('@hivdb/sierra-ui/ngs2codfreq/fastq2codfreq');
       const progressLookup: Record<string, ProgressPayload> = {
         'finish-task': {step: 'finish-task', description: 'Complete', count: 1, total: 1, codfreqs: [{}]}
       };

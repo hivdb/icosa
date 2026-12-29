@@ -5,14 +5,28 @@ The common library used by the websites ([hivdb.stanford.edu](https://hivdb.stan
 
 | Package | Content |
 | --- | --- |
-| [`@hivdb/utils`](packages/utils) | Hooks and helpers without a user interface |
-| [`@hivdb/ui`](packages/ui) | Shared components and Sass styles |
-| [`@hivdb/viewers`](packages/viewers) | Protein structure, mutation annotation and genome viewers |
+| [`@hivdb/csv`](packages/csv) | Read and write CSV and TSV |
+| [`@hivdb/sheet`](packages/sheet) | Write Excel files |
+| [`@hivdb/colors`](packages/colors) | Color palettes |
+| [`@hivdb/styles`](packages/styles) | Sass variables, mixins and global styles |
+| [`@hivdb/hooks`](packages/hooks) | React hooks for saved settings, large data and CMS content |
+| [`@hivdb/sqlite`](packages/sqlite) | React hook that queries an SQLite database |
+| [`@hivdb/bio`](packages/bio) | FASTA, sequence reads, codons and mutations |
+| [`@hivdb/files`](packages/files) | Read selected files, offer downloads |
+| [`@hivdb/ui`](packages/ui) | Shared components |
+| [`@hivdb/simple-table`](packages/simple-table) | Sortable table with copy and download |
+| [`@hivdb/markdown`](packages/markdown) | Markdown with macros, and the genome map |
+| [`@hivdb/genome-viewer`](packages/genome-viewer) | Genome viewer |
+| [`@hivdb/protein-viewer`](packages/protein-viewer) | Protein structure viewer |
+| [`@hivdb/mut-annot-viewer`](packages/mut-annot-viewer) | Mutation annotation viewer |
 | [`@hivdb/sierra-ui`](packages/sierra-ui) | Input forms and reports of the sequence analysis programs |
 | [`@hivdb/asiface`](packages/asiface) | Editor of drug resistance algorithms in the ASI XML format, with command line tools |
 
 Each package only imports from those above it. The path of a file in `src` is
 its import path: `packages/ui/src/button/index.tsx` is `@hivdb/ui/button`.
+
+A new package also has to be listed in `scripts/build-packages.mjs` and in the
+`paths` of `tsconfig.json`.
 
 [`apps/demo`](apps/demo) shows all of them for development.
 
@@ -40,15 +54,15 @@ Like HIV Analysis Program, this YAML file also need to be built into JSON format
 
 ### Markdown renderer
 
-The [`packages/ui/src/markdown`](https://github.com/hivdb/icosa/tree/main/packages/ui/src/markdown) component wraps and extends [`react-markdown`](https://github.com/remarkjs/react-markdown) for rendering Markdowns from cms.hivdb.org. It is the core component of the `/page/` prefixed pages on hivdb and covdb websites.
+The [`packages/markdown/src`](https://github.com/hivdb/icosa/tree/main/packages/markdown/src) component wraps and extends [`react-markdown`](https://github.com/remarkjs/react-markdown) for rendering Markdowns from cms.hivdb.org. It is the core component of the `/page/` prefixed pages on hivdb and covdb websites.
 
 ### Genome map
 
-The [`packages/ui/src/genome-map`](https://github.com/hivdb/icosa/tree/main/packages/ui/src/genome-map) component plots a genome map and mutations according to input definitions. It is the core component of [the SARS-CoV-2 variants](https://covdb.stanford.edu/variants/) page.
+The [`packages/markdown/src/genome-map`](https://github.com/hivdb/icosa/tree/main/packages/markdown/src/genome-map) component plots a genome map and mutations according to input definitions. It is the core component of [the SARS-CoV-2 variants](https://covdb.stanford.edu/variants/) page.
 
 ### Simple table
 
-The [`packages/ui/src/simple-table`](https://github.com/hivdb/icosa/tree/main/packages/ui/src/simple-table) component renders a sortable table using input column definitions and table data. Many tables hosted on hivdb and covdb websites depends on this component.
+The [`packages/simple-table/src`](https://github.com/hivdb/icosa/tree/main/packages/simple-table/src) component renders a sortable table using input column definitions and table data. Many tables hosted on hivdb and covdb websites depends on this component.
 
 ## Development
 
@@ -99,7 +113,7 @@ yarn install && yarn build
 yarn npm login --publish
 yarn workspaces foreach -A --no-private --topological-dev npm publish --access public --tolerate-republish
 npx npm@12 login
-for name in utils ui viewers sierra-ui asiface; do
+for name in $(ls packages); do
   npx npm@12 trust github "@hivdb/$name" --file publish.yml --repo hivdb/icosa --env npm --allow-publish --yes
 done
 ```

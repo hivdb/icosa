@@ -1,7 +1,7 @@
 import React from 'react';
 import getSource from 'svg-crowbar/dist/esm/inputProcessor';
 import Button from '../button';
-import {makeDownload} from '@hivdb/utils/download';
+import {makeDownload} from '@hivdb/files/download';
 import style from './style.module.scss';
 
 export interface DownloadSVGProps {

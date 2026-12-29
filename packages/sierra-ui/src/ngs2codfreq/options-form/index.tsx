@@ -3,9 +3,9 @@ import classNames from 'classnames';
 import pluralize from 'pluralize';
 
 import ConfigContext from '../../config-context';
-import useMessages from '@hivdb/utils/use-messages';
+import useMessages from '@hivdb/hooks/use-messages';
 import ExtLink from '@hivdb/ui/link/external';
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 import {
   defaultFastpConfig,
   defaultCutadaptConfig,
@@ -25,9 +25,9 @@ import PrimerLocationInput from './primer-location-input';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 import Button from '@hivdb/ui/button';
 import FileInput from '@hivdb/ui/file-input';
-import readFile from '@hivdb/utils/read-file';
-import {makeDownload} from '@hivdb/utils/download';
-import useMounted from '@hivdb/utils/use-mounted';
+import readFile from '@hivdb/files/read-file';
+import {makeDownload} from '@hivdb/files/download';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 const ADAPTER_TRIMMING_VALUES = [false, true];
 const ADAPTER_TRIMMING_TEXTS = ['Yes', 'No'];

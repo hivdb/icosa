@@ -12,7 +12,7 @@ vi.mock('../../../src/mutation', () => ({
   )
 }));
 
-vi.mock('@hivdb/utils/shorten-mutation-list', () => ({
+vi.mock('@hivdb/bio/shorten-mutation-list', () => ({
   default: (mutations: Mutation[]) => mutations
 }));
 

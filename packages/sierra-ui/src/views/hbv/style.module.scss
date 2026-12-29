@@ -1,5 +1,5 @@
-@use '@hivdb/ui/styles/colors' as *;
-@use '@hivdb/ui/styles/placeholder' as *;
+@use '@hivdb/styles/colors' as *;
+@use '@hivdb/styles/placeholder' as *;
 
 html[data-no-smooth-scroll] {
   scroll-behavior: initial !important;

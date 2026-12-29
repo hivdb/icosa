@@ -1,9 +1,9 @@
 import React from 'react';
 import classNames from 'classnames';
 
-import {parseFasta} from '@hivdb/utils/fasta';
-import BigData from '@hivdb/utils/big-data';
-import readFile from '@hivdb/utils/read-file';
+import {parseFasta} from '@hivdb/bio/fasta';
+import BigData from '@hivdb/hooks/big-data';
+import readFile from '@hivdb/files/read-file';
 import BaseForm from './base';
 import FileInput from '@hivdb/ui/file-input';
 import RadioInput from '@hivdb/ui/radio-input';

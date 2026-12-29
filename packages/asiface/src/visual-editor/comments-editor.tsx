@@ -2,9 +2,9 @@ import React from 'react';
 import FileInput from '@hivdb/ui/file-input';
 import Button from '@hivdb/ui/button';
 
-import readFile from '@hivdb/utils/read-file';
-import {makeDownload} from '@hivdb/utils/download';
-import useMounted from '@hivdb/utils/use-mounted';
+import readFile from '@hivdb/files/read-file';
+import {makeDownload} from '@hivdb/files/download';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 import {commentsToCSV, csvToComments} from './comments-csv';
 import type {AlgorithmComment} from './types';

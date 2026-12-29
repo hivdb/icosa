@@ -8,9 +8,9 @@ import {FaTimesCircle} from '@react-icons/all-files/fa/FaTimesCircle';
 import {
   parseSequenceReads,
   buildGeneValidator
-} from '@hivdb/utils/sequence-reads';
-import BigData from '@hivdb/utils/big-data';
-import readFile from '@hivdb/utils/read-file';
+} from '@hivdb/bio/sequence-reads';
+import BigData from '@hivdb/hooks/big-data';
+import readFile from '@hivdb/files/read-file';
 import ConfigContext from '../../config-context';
 
 import BaseForm from '../base';

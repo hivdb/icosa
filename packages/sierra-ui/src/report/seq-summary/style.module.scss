@@ -1,9 +1,9 @@
 @use "../ext" as *;
-@use "@hivdb/ui/styles/tabs" as *;
-@use "@hivdb/ui/styles/mixins" as *;
-@use "@hivdb/ui/styles/colors" as *;
-@use "@hivdb/ui/styles/select" as *;
-@use "@hivdb/ui/styles/functions" as *;
+@use "@hivdb/styles/tabs" as *;
+@use "@hivdb/styles/mixins" as *;
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/select" as *;
+@use "@hivdb/styles/functions" as *;
 
 .seq-summary {
   @extend %report-section;

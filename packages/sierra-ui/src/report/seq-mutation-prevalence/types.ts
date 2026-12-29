@@ -1,4 +1,4 @@
-import type {RowRecord} from '@hivdb/ui/simple-table/types';
+import type {RowRecord} from '@hivdb/simple-table/types';
 
 export interface SubtypeStat {
   name: string;

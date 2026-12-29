@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 import genomeMaps from './genome-maps.json';
 import tableData from './table-data.json';
 

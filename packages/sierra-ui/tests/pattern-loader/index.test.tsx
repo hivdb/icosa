@@ -19,7 +19,7 @@ vi.mock('../../src/config-context', () => ({
   }
 }));
 
-vi.mock('@hivdb/utils/mutation', () => ({
+vi.mock('@hivdb/bio/mutation', () => ({
   sanitizeMutations: (muts: string[], opts: any) => [muts, []]
 }));
 

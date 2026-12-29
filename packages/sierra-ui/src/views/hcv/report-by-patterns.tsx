@@ -14,7 +14,7 @@ import {
 } from
   '../../report';
 import PageBreak from '@hivdb/ui/page-break';
-import setTitle from '@hivdb/utils/set-title';
+import setTitle from '@hivdb/hooks/set-title';
 import useApolloClient from '../../use-apollo-client';
 import PrintHeader from './print-header';
 import query from './pattern-query.graphql';

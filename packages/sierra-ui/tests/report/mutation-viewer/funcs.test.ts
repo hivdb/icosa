@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { getCoverages, getUnsequencedRegions, getGenomeMapPositions } from '../../../src/report/mutation-viewer/funcs';
 
-vi.mock('@hivdb/ui/genome-map/region', () => ({ default: { defaultProps: { offsetY: 0 } } }));
-vi.mock('@hivdb/utils/shorten-mutation-list', () => ({
+vi.mock('@hivdb/markdown/genome-map/region', () => ({ default: { defaultProps: { offsetY: 0 } } }));
+vi.mock('@hivdb/bio/shorten-mutation-list', () => ({
   __esModule: true,
   default: (mutations: any[]) => mutations
 }));

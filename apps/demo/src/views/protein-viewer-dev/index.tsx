@@ -1,6 +1,6 @@
 import React from 'react';
-import ProteinViewer from '@hivdb/viewers/protein-viewer';
-import type {PositionAnnot, View} from '@hivdb/viewers/protein-viewer/types';
+import ProteinViewer from '@hivdb/protein-viewer';
+import type {PositionAnnot, View} from '@hivdb/protein-viewer/types';
 
 const POSITION_ANNOTS: PositionAnnot[] = [
   {position: 346, label: 'R346', bgColor: 0xff0000, color: 'white'},

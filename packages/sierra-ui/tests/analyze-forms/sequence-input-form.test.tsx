@@ -10,11 +10,11 @@ vi.mock('found', () => ({
   useRouter: () => ({router: {push: mockPush, replace: vi.fn()}, match: {location: {}}})
 }));
 
-vi.mock('@hivdb/utils/read-file', () => ({
+vi.mock('@hivdb/files/read-file', () => ({
   default: vi.fn().mockResolvedValue('>seq1\nATGC')
 }));
 
-vi.mock('@hivdb/utils/big-data', () => ({
+vi.mock('@hivdb/hooks/big-data', () => ({
   default: {
     clear: vi.fn().mockResolvedValue(undefined),
     save: vi.fn().mockResolvedValue('big-data-key')
@@ -22,7 +22,7 @@ vi.mock('@hivdb/utils/big-data', () => ({
 }));
 
 import SequenceInputForm from '../../src/analyze-forms/sequence-input-form';
-import readFile from '@hivdb/utils/read-file';
+import readFile from '@hivdb/files/read-file';
 
 describe('SequenceInputForm', () => {
   beforeEach(() => {

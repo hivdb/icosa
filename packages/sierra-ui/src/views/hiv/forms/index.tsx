@@ -1,14 +1,14 @@
 import { useCallback, useMemo } from 'react';
 import type {Match, Router} from 'found';
 
-import {getFullLink} from '@hivdb/utils/cms';
-import setTitle from '@hivdb/utils/set-title';
+import {getFullLink} from '@hivdb/hooks/cms';
+import setTitle from '@hivdb/hooks/set-title';
 import AnalyzeForms from '../../../analyze-forms';
 import type {FormSubmitState} from '../../../analyze-forms/types';
 import useBasePath from '../../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
 import {ConfigContext} from '../../../report';
-import Markdown from '@hivdb/ui/markdown';
+import Markdown from '@hivdb/markdown';
 /* import AlgVerSelect, {
   getLatestVersion
 } from '../../../algver-select'; */

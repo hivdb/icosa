@@ -3,8 +3,8 @@ import memoize from 'lodash/memoize';
 import sleep from 'sleep-promise';
 
 import Loader from '@hivdb/ui/loader';
-import useSmartAsync from '@hivdb/utils/use-smart-async';
-import type {PromiseFn} from '@hivdb/utils/use-smart-async';
+import useSmartAsync from '@hivdb/hooks/use-smart-async';
+import type {PromiseFn} from '@hivdb/hooks/use-smart-async';
 
 
 /**

@@ -1,8 +1,8 @@
 import React from 'react';
 // import config from '../config';
-import {tsvStringify} from '@hivdb/utils/csv';
-import {translateCodon} from '@hivdb/utils/codonutils';
-import {makeZip, makeDownload} from '@hivdb/utils/download';
+import {tsvStringify} from '@hivdb/csv';
+import {translateCodon} from '@hivdb/bio/codonutils';
+import {makeZip, makeDownload} from '@hivdb/files/download';
 
 interface CodonRead {
   codon: string;

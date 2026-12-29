@@ -1,8 +1,8 @@
 import React from 'react';
 import Select, {type SelectOption} from '@hivdb/ui/select';
-import readFile from '@hivdb/utils/read-file';
+import readFile from '@hivdb/files/read-file';
 import FileInput from '@hivdb/ui/file-input';
-import useMounted from '@hivdb/utils/use-mounted';
+import useMounted from '@hivdb/hooks/use-mounted';
 
 import type {AlgorithmChange, Preload} from './types';
 import style from './style.module.scss';

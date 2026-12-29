@@ -3,8 +3,8 @@ import round from 'lodash/round';
 import orderBy from 'lodash/orderBy';
 
 import {HoverPopup} from '@hivdb/ui/popup';
-import Markdown from '@hivdb/ui/markdown';
-import useMessages from '@hivdb/utils/use-messages';
+import Markdown from '@hivdb/markdown';
+import useMessages from '@hivdb/hooks/use-messages';
 
 import style from './style.module.scss';
 import type {MutationProps, AARead} from './types';

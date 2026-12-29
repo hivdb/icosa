@@ -2,7 +2,7 @@ import React from 'react';
 
 import useTabularReports, {
   UseTabularReportsProps
-} from '@hivdb/ui/tabular-report/reports';
+} from '../../../tabular-report/reports';
 import useProcessors from '../tabular-report/use-processors';
 import {subOptions, subOptionProcessors} from './sub-options';
 

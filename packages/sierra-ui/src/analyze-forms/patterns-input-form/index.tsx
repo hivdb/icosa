@@ -2,8 +2,8 @@ import React from 'react';
 import {v4 as uuidv4} from 'uuid';
 
 import CheckboxInput from '@hivdb/ui/checkbox-input';
-import createLocationState from '@hivdb/utils/use-location-state';
-import createPersistedReducer from '@hivdb/utils/use-persisted-reducer';
+import createLocationState from '@hivdb/hooks/use-location-state';
+import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
 import ConfigContext from '../../config-context';
 import MutationsInput, {MutationsConfig} from '../../mutations-input';
 import Loader from '@hivdb/ui/loader';

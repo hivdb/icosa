@@ -1,7 +1,7 @@
-import rawJSON from '@hivdb/ui/tabular-report/raw-json';
+import rawJSON from '../../../tabular-report/raw-json';
 import type {
   RawJSONParams
-} from '@hivdb/ui/tabular-report/raw-json';
+} from '../../../tabular-report/raw-json';
 import {isMajorMutation} from '../drm';
 import type {HCVGeneMutations} from '../types';
 

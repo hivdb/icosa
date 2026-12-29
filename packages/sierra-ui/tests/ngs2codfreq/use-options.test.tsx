@@ -9,7 +9,7 @@ import {
   defaultIvarConfig
 } from '../../src/ngs2codfreq/options-form/types';
 
-vi.mock('@hivdb/utils/use-persisted-state', () => ({
+vi.mock('@hivdb/hooks/use-persisted-state', () => ({
   default: () => {
     return () => {
       const [state, setState] = React.useState({});

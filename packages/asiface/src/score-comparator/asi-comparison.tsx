@@ -3,7 +3,7 @@ import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
 
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 import RadioInput from '@hivdb/ui/radio-input';
-import SimpleTable, {ColumnDef} from '@hivdb/ui/simple-table';
+import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
 
 import type {DrugComparison, PatternComparison} from './compare-asis';
 import style from './style.module.scss';

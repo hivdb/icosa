@@ -26,7 +26,7 @@ vi.mock('@hivdb/ui/select', () => ({
 
 const mockExpandIndel = vi.fn((aa: string) => aa);
 
-vi.mock('@hivdb/utils/mutation', () => ({
+vi.mock('@hivdb/bio/mutation', () => ({
   expandIndel: (aa: string) => mockExpandIndel(aa)
 }));
 

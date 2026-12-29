@@ -31,7 +31,7 @@ vi.mock('../../src/mutations-input/tags-input', () => ({
   )
 }));
 
-vi.mock('@hivdb/utils/mutation', () => ({
+vi.mock('@hivdb/bio/mutation', () => ({
   parseMutation: (m: string) => mockParseMutation(m),
   sanitizeMutations: (muts: string[], config?: any) => mockSanitizeMutations(muts, config),
   parseAndValidateMutation: (tag: string) => mockParseAndValidateMutation(tag)

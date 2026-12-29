@@ -6,7 +6,7 @@ import {
 } from '../../../report';
 import PageBreak from '@hivdb/ui/page-break';
 
-import setTitle from '@hivdb/utils/set-title';
+import setTitle from '@hivdb/hooks/set-title';
 
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';

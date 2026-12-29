@@ -2,7 +2,7 @@ import React from 'react';
 import isEqual from 'lodash/isEqual';
 import classNames from 'classnames';
 
-import { sanitizeMutations } from '@hivdb/utils/mutation';
+import { sanitizeMutations } from '@hivdb/bio/mutation';
 
 import MutationsTagsInput from './mutations-tagsinput';
 import useMutationPrefills from './mutation-prefills';
