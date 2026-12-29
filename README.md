@@ -106,8 +106,9 @@ published as `next` in place of `latest`.
 The workflow has no npm token, npm trusts it instead
 ([documentation](https://docs.npmjs.com/trusted-publishers)). npm only lets you
 set this up for a package that exists, so the first version of a new package is
-published by hand, from the npm account `hivdb`, which owns the scope `@hivdb`.
-The account must have two-factor authentication. The npm website asks for it
+published by hand, from an npm account that may publish to the scope `@hivdb`: the
+user `hivdb`, or a member once `hivdb` is an organization. The account must have
+two-factor authentication. The npm website asks for it
 once, and offers to skip it for the next 5 minutes:
 
 ```bash
