@@ -137,11 +137,18 @@ export default function useMutationErrors({
     ]
   );
 
-  React.useEffect(() => {
-    if (allErrors.length > 0) {
-      onPreventSubmit();
-    }
-  }, [allErrors, onPreventSubmit]);
+  // Only for the mutations that the component starts with: later changes go
+  // through `onChange`, which already tells whether there are errors. Calling
+  // `onPreventSubmit` for these too would report every change twice, and pages
+  // that keep the mutations in the URL would add an extra history entry.
+  React.useEffect(
+    () => {
+      if (allErrors.length > 0) {
+        onPreventSubmit();
+      }
+    },
+    []
+  );
 
   const handleRemoveAllErrors = React.useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {

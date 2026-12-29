@@ -155,6 +155,21 @@ describe('useMutationErrors hook', () => {
     expect(onPreventSubmit).toHaveBeenCalled();
   });
 
+  it('reports only the errors that it starts with', () => {
+    const onPreventSubmit = vi.fn();
+    const Wrapper = ({mutations}: {mutations: string[]}) =>
+      useMutationErrors({
+        mutations,
+        onChange: vi.fn(),
+        // a new function on every render, as in the pages
+        onPreventSubmit: () => onPreventSubmit(mutations),
+        messages: {}
+      });
+    const {rerender} = render(<Wrapper mutations={['mut1']} />);
+    rerender(<Wrapper mutations={['mut1', 'mut2']} />);
+    expect(onPreventSubmit).toHaveBeenCalledExactlyOnceWith(['mut1']);
+  });
+
   it('does not invoke onPreventSubmit when no errors', () => {
     mockSanitizeMutations.mockReturnValue([['mut1'], []]);
     const onPreventSubmit = vi.fn();

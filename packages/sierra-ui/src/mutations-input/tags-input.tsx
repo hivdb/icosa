@@ -50,11 +50,13 @@ export default function TagsInput({
   const [text, setText] = React.useState('');
   const [isFocused, setIsFocused] = React.useState(false);
 
-  const addTags = (tags: string[]) => {
+  const addTags = (newTags: string[]) => {
+    const tags = newTags.filter(tag => tag.trim() !== '');
     if (tags.length > 0) {
       onChange([...value, ...tags]);
     }
     setText('');
+    return tags.length > 0;
   };
 
   const removeTag = (index: number) => {
@@ -68,12 +70,8 @@ export default function TagsInput({
     // Enter and space keys do not add tags.
     const {keyCode} = event;
     if (addKeys.includes(keyCode)) {
-      if (text !== '') {
-        addTags([text]);
-        event.preventDefault();
-      }
-      else if (keyCode === ENTER) {
-        // do not submit the form
+      // Enter never submits the form
+      if (addTags([text]) || keyCode === ENTER) {
         event.preventDefault();
       }
     }
@@ -96,9 +94,7 @@ export default function TagsInput({
   };
 
   const handleClick = (event: React.MouseEvent) => {
-    const target = event.target as Element;
-    const container = containerRef.current;
-    if (target === container || target.parentElement === container) {
+    if (event.target === containerRef.current) {
       inputRef.current?.focus();
     }
   };

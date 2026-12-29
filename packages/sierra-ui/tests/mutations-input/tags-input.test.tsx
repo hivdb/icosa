@@ -81,6 +81,18 @@ describe('TagsInput', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(['A', 'B', 'C', 'D']);
   });
 
+  it('ignores blank tags', () => {
+    const {input, onChange} = setup(['A']);
+    fireEvent(input, createEvent.paste(input, {
+      clipboardData: {getData: () => ' B, '}
+    }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['A', 'B']);
+    fireEvent.change(input, {target: {value: ' '}});
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(input).toHaveValue('');
+  });
+
   it('adds the typed text when the input loses focus', () => {
     const {input, root, onChange} = setup();
     fireEvent.focus(input);
