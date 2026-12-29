@@ -8,6 +8,8 @@ interface CommonProps extends React.HTMLAttributes<HTMLImageElement> {
   style?: React.CSSProperties;
   alt?: string;
   imagePrefix?: string;
+  /** Syntax tree node passed by react-markdown */
+  node?: unknown;
 }
 
 function Youtube({src, style, alt, ...props}: CommonProps) {
@@ -31,7 +33,7 @@ function Image({src, style, alt, imagePrefix, ...props}: CommonProps) {
 }
 
 export default function ImageFactory({imagePrefix}: {imagePrefix?: string}) {
-  return function Dispatcher({src, alt, ...props}: CommonProps) {
+  return function Dispatcher({src, alt, node: _node, ...props}: CommonProps) {
     let style: React.CSSProperties | undefined;
     let source = String(src);
     const parts = source.split(/#!(?=[^#]+$)/);

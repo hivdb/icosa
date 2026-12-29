@@ -36,9 +36,10 @@ export default function buildRef({
 }: BuildRefProps): ReactNode {
   let content = children;
   if (content) {
-    if (Array.isArray(content) && content.length === 1 &&
-      (content[0] as any).type === 'p') {
-      content = (content[0] as any).props.children;
+    // A single paragraph is shown inline
+    const nodes = Array.isArray(content) ? content : [content];
+    if (nodes.length === 1 && nodes[0]?.type === 'p') {
+      content = nodes[0].props.children;
     }
   }
   else {

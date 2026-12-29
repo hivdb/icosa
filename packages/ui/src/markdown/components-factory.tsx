@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { RefLink } from '../references';
+import { RefDefinition, RefLink } from '../references';
 import Collapsable from '../collapsable';
 import MarkdownLink from './link';
 import { BadMacroNode } from './macro-plugin';
@@ -55,6 +55,7 @@ export function buildMarkdownComponents({
     'macro-toc-node': withMacroRawProps(TOCNodeWrapper({ className: tocClassName })),
     // Custom element for footnote references handled via reference context
     'ref-link': RefLink,
+    'ref-definition': RefDefinition,
     ...(noHeadingStyle
       ? {}
       : {

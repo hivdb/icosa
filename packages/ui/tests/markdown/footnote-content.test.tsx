@@ -139,4 +139,31 @@ describe('Markdown footnote content (inline and deferred)', () => {
     expect(screen.queryByText('[1]')).toBeNull();
   });
 
+
+  it('takes the text of references from definitions in the document', async () => {
+    const {container} = render(
+      <Markdown>
+        {[
+          'Alpha [^Foo2017]. Beta [^Bar2019].\n\n',
+          '[^Foo2017]: Foo A, et al. *A title*. [PLoS](https://example.org/)\n',
+          '[^Bar2019]: Bar B, et al. Another title.\n'
+        ]}
+      </Markdown>
+    );
+    const heading = await screen.findByRole('heading', {name: 'References'});
+    const list = within(heading.closest('section') ?? heading.parentElement!)
+      .getByRole('list');
+    await waitFor(() => expect(
+      within(list).getAllByRole('listitem').map(li => li.textContent)
+    ).toEqual([
+      '^ Foo A, et al. A title. PLoS',
+      '^ Bar B, et al. Another title.'
+    ]));
+    expect(within(list).getByRole('link', {name: 'PLoS'})
+      .getAttribute('href')).toBe('https://example.org/');
+    // The single paragraph is shown inline
+    expect(list.querySelector('p')).toBeNull();
+    // Only the popup and the list show it, not the place of the definition
+    expect(container.querySelector('ref-definition')).toBeNull();
+  });
 });

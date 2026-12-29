@@ -13,6 +13,9 @@ type MutableParent = Parent & {type?: string; children: Node[]};
  * passes the original identifier via `hProperties.identifier`. Our `RefLink`
  * component consumes this and either renders a popup citation link or, when the
  * identifier ends with `#inline`, an inline reference expansion.
+ *
+ * Definitions (`[^Abe21]: Abe A...`) become `ref-definition` elements, which
+ * give the text of the reference to the reference list.
  */
 export default function footnoteReferencePlugin() {
   return function transformer(tree: Node) {
@@ -28,6 +31,17 @@ export default function footnoteReferencePlugin() {
         identifier: id
       };
       delete n.children;
+    });
+
+    visit(tree, 'footnoteDefinition', (node: Node) => {
+      const n = node as MutableNode;
+      // An unknown type is needed: remark-rehype ignores footnoteDefinition
+      n.type = 'refDefinitionNode';
+      n.data = {
+        ...n.data,
+        hName: 'ref-definition',
+        hProperties: {identifier: String(n.label || n.identifier || '')}
+      };
     });
 
     // Thorough inline transform: split text nodes across the entire tree
