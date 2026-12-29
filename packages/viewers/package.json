@@ -1,0 +1,102 @@
+{
+  "name": "@hivdb/viewers",
+  "version": "0.5.0",
+  "description": "Protein structure, mutation annotation and genome viewers of the HIVDB websites",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/viewers"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/viewers#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./genome-viewer": {
+      "types": "./dist/genome-viewer/index.d.ts",
+      "default": "./dist/genome-viewer/index.js"
+    },
+    "./mut-annot-viewer": {
+      "types": "./dist/mut-annot-viewer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/index.js"
+    },
+    "./mut-annot-viewer/components/canvas-sequence-viewer": {
+      "types": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/index.js"
+    },
+    "./mut-annot-viewer/components/canvas-sequence-viewer/annots-layer": {
+      "types": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/annots-layer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/annots-layer/index.js"
+    },
+    "./mut-annot-viewer/components/canvas-sequence-viewer/hover-layer": {
+      "types": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/hover-layer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/hover-layer/index.js"
+    },
+    "./mut-annot-viewer/components/canvas-sequence-viewer/positem-layer": {
+      "types": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/positem-layer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/positem-layer/index.js"
+    },
+    "./mut-annot-viewer/components/canvas-sequence-viewer/selected-layer": {
+      "types": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/selected-layer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/selected-layer/index.js"
+    },
+    "./mut-annot-viewer/components/legend-context": {
+      "types": "./dist/mut-annot-viewer/components/legend-context/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/legend-context/index.js"
+    },
+    "./mut-annot-viewer/components/viewer-controller": {
+      "types": "./dist/mut-annot-viewer/components/viewer-controller/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/viewer-controller/index.js"
+    },
+    "./mut-annot-viewer/components/viewer-footer": {
+      "types": "./dist/mut-annot-viewer/components/viewer-footer/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/viewer-footer/index.js"
+    },
+    "./mut-annot-viewer/components/viewer-legend": {
+      "types": "./dist/mut-annot-viewer/components/viewer-legend/index.d.ts",
+      "default": "./dist/mut-annot-viewer/components/viewer-legend/index.js"
+    },
+    "./mut-annot-viewer/utils": {
+      "types": "./dist/mut-annot-viewer/utils/index.d.ts",
+      "default": "./dist/mut-annot-viewer/utils/index.js"
+    },
+    "./ngl": {
+      "types": "./dist/ngl/index.d.ts",
+      "default": "./dist/ngl/index.js"
+    },
+    "./protein-viewer": {
+      "types": "./dist/protein-viewer/index.d.ts",
+      "default": "./dist/protein-viewer/index.js"
+    },
+    "./protein-viewer/residue-layer": {
+      "types": "./dist/protein-viewer/residue-layer/index.d.ts",
+      "default": "./dist/protein-viewer/residue-layer/index.js"
+    },
+    "./*.scss": "./dist/*.scss",
+    "./*.json": "./dist/*.json",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/ui": "workspace:^",
+    "@hivdb/utils": "workspace:^",
+    "@react-icons/all-files": "^4.1.0",
+    "classnames": "2.5.1",
+    "konva": "^10.14.0",
+    "lodash": "^4.18.1",
+    "ngl": "2.5.0",
+    "react-konva": "^19.3.2"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

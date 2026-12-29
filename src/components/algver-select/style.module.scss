@@ -1,8 +1,0 @@
-@use "../../styles/select" as *;
-
-.algver-select {
-  width: 15rem;
-  display: inline-block;
-  margin-right: 1rem;
-  @include select('algver-select');
-}

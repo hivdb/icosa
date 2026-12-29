@@ -28,6 +28,10 @@ E2E_SITE_DIR=/path/to/candidate-build npm run compare
 npm run report   # side by side view of every difference
 ```
 
+`yarn build:demo` in the root folder writes the current version to
+`apps/demo/dist`. With `ICOSA_USE_DIST=1`, it uses the built packages
+(`yarn build`) in place of their source, which tests what gets published.
+
 Baselines are not committed, because fonts render differently between
 machines. Run both commands on the same machine.
 

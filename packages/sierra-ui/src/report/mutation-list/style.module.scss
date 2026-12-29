@@ -1,0 +1,46 @@
+@use "@hivdb/ui/styles/colors" as *;
+
+ul.mutation-list {
+  padding-left: 1.5rem;
+  line-height: 1.8em;
+  column-gap: 3rem;
+  @media screen and (min-width: 1000px) {
+    column-count: 2;
+  }
+  > li.gene-item {
+    display: flex;
+    -webkit-column-break-inside: avoid; /* Chrome, Safari, Opera */
+    page-break-inside: avoid;           /* Firefox */
+    break-inside: avoid;                /* IE 10+ */
+    &:not(:first-of-type) {
+      margin-top: .5rem;
+    }
+    > .gene-name {
+      display: block;
+      font-weight: 600;
+      font-size: 1.1rem;
+      min-width: 4rem;
+      &::after {
+        content: ":";
+        padding-right: .2rem;
+        font-weight: normal;
+      }
+    }
+    > ul.gene-mutation-list {
+      margin-top: 0;
+      margin-bottom: 0;
+      padding-left: 0;
+      list-style-type: none;
+      display: block;
+    }
+  }
+  @media print {
+    column-count: 2;
+    > li.gene-item {
+      page-break-inside: avoid;
+      &:not(:first-of-type) {
+        margin-top: .1rem;
+      }
+    }
+  }
+}

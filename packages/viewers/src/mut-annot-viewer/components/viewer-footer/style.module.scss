@@ -1,0 +1,117 @@
+@use "sass:math";
+@use "@hivdb/ui/styles/colors" as *;
+@use "@hivdb/ui/styles/functions" as *;
+.footer-container {
+  position: sticky;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  position: fixed;
+  top: 0;
+  background-color: rgba(0, 0, 0, .3);
+  .footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+}
+
+.footer {
+  $color: color(dividing-line-light);
+  $color-hover: color(dividing-line-dark);
+  $btn-height: 3rem;
+  $max-height: calc(100vh - #{$btn-height} - 1rem);
+
+  container-type: inline-height;
+
+  border-top: 0.3rem solid $color;
+  transition: border-color 450ms ease-in-out, max-height 450ms ease-in-out;
+  background-color: white;
+  padding: 1rem 0 0;
+  min-height: 5rem;
+  .footer-container & {
+    max-height: $max-height;
+    height: max-content;
+    border-color: $color-hover;
+    > button.toggle-button {
+      color: $color-hover;
+      border-color: $color-hover;
+    }
+  }
+  > .scrollable {
+    position: relative;
+    padding: 0 1rem;
+    transition: max-height 450ms ease-in-out;
+    overflow: auto;
+    max-height: $max-height;
+    height: max-content;
+    text-align: justify;
+    > .protein-viewer {
+      float: right;
+      border: 1px solid color(dividing-line);
+      background-color: color(name-wildsand);
+      padding: 0 1rem 1rem;
+      margin: 2rem 1rem 1rem 2rem;
+    }
+    > :last-child {
+      margin-bottom: 2rem;
+    }
+
+    h2[class*="heading-tag"] {
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+    > section:first-of-type > h2[class*="heading-tag"] {
+      margin-top: 1rem;
+    }
+
+    ul > li {
+      margin-top: .5rem;
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    > section:last-child {
+      margin-bottom: 3rem;
+    }
+  }
+
+  > button.toggle-button {
+    z-index: 1;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    background-color: white;
+    position: absolute;
+    top: - math.div($btn-height, 2);
+    right: 6rem;
+    height: $btn-height;
+    font-size: 1.5rem;
+    color: $color;
+    border: 0.3rem solid $color;
+    border-radius: math.div($btn-height, 2);
+    cursor: pointer;
+    transition: color 250ms ease-in-out, border-color 250ms ease-in-out;
+    &:not(:disabled) {
+      &:hover {
+        color: $color-hover;
+        border-color: $color-hover;
+      }
+      &:focus {
+        outline: none;
+        color: $color-hover;
+      }
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+    > svg {
+      vertical-align: top;
+      padding-right: 0.25rem;
+    }
+  }
+}

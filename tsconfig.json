@@ -6,25 +6,23 @@
     "module": "ESNext",
     "skipLibCheck": true,
     "strict": true,
-    "noImplicitAny": true,
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
     "noEmit": true,
-    "allowJs": true,
     "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "types": [
-      "vitest/globals",
-      "react"
-    ]
+    "types": ["vite/client", "node", "react"],
+    "paths": {
+      "@hivdb/sierra-ui/*": ["./packages/sierra-ui/src/*"],
+      "@hivdb/ui/*": ["./packages/ui/src/*"],
+      "@hivdb/utils/*": ["./packages/utils/src/*"],
+      "@hivdb/viewers/*": ["./packages/viewers/src/*"]
+    }
   },
-  "include": ["src", "tests"],
-  "exclude": [
-    "src/views/mut-annot-viewer",
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx"
-  ],
-  "references": []
+  "include": [
+    "types",
+    "apps/*/src",
+    "packages/*/src"
+  ]
 }

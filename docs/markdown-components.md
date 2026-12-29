@@ -1,6 +1,6 @@
 # Markdown Component Usage and Extensions
 
-The `src/components/markdown` module renders Markdown content for HIVDB
+The `packages/ui/src/markdown` module renders Markdown content for HIVDB
 projects. Both `hivdb-cms` and `chiro-cms` load their page text through this
 component, so the features described here apply to Markdown in those
 repositories as well.
@@ -165,6 +165,6 @@ when porting content from other Markdown processors.
 
 ## Testing
 
-All features in `src/components/markdown` are covered by unit tests. The test
+All features in `packages/ui/src/markdown` are covered by unit tests. The test
 suite exercises macros, table of contents generation, collapsible sections and
 custom link/image wrappers to ensure reliable behaviour.

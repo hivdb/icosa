@@ -1,9 +1,0 @@
-@use "../../styles" as *;
-
-%report-section {
-  margin: 2rem 1rem;
-  position: relative;
-  > h2 {
-    @extend %title-bar;
-  }
-}

@@ -1,0 +1,14 @@
+@use "../styles" as *;
+
+.progress-bar-container {
+  &[data-loaded="true"] {
+    display: none;
+  }
+  > :global(.progressbar-container) {
+    margin-top: .5rem;
+  }
+}
+
+.progress-bar > div {
+  background-color: color(progress-bar) !important;
+}

@@ -1,6 +1,0 @@
-@use "./styles/globals" as globals;
-@use "./styles/default-colors" as default-colors;
-
-body {
-  @include default-colors.default-color;
-}

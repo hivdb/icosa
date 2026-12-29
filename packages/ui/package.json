@@ -1,0 +1,195 @@
+{
+  "name": "@hivdb/ui",
+  "version": "0.5.0",
+  "description": "React components and Sass styles shared by the HIVDB websites",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/ui#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./back-to-top": {
+      "types": "./dist/back-to-top/index.d.ts",
+      "default": "./dist/back-to-top/index.js"
+    },
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "default": "./dist/button/index.js"
+    },
+    "./checkbox-input": {
+      "types": "./dist/checkbox-input/index.d.ts",
+      "default": "./dist/checkbox-input/index.js"
+    },
+    "./collapsable": {
+      "types": "./dist/collapsable/index.d.ts",
+      "default": "./dist/collapsable/index.js"
+    },
+    "./download-svg": {
+      "types": "./dist/download-svg/index.d.ts",
+      "default": "./dist/download-svg/index.js"
+    },
+    "./dropdown": {
+      "types": "./dist/dropdown/index.d.ts",
+      "default": "./dist/dropdown/index.js"
+    },
+    "./dual-range-input": {
+      "types": "./dist/dual-range-input/index.d.ts",
+      "default": "./dist/dual-range-input/index.js"
+    },
+    "./file-input": {
+      "types": "./dist/file-input/index.d.ts",
+      "default": "./dist/file-input/index.js"
+    },
+    "./fixed-loader": {
+      "types": "./dist/fixed-loader/index.d.ts",
+      "default": "./dist/fixed-loader/index.js"
+    },
+    "./genome-map": {
+      "types": "./dist/genome-map/index.d.ts",
+      "default": "./dist/genome-map/index.js"
+    },
+    "./heading-tags": {
+      "types": "./dist/heading-tags/index.d.ts",
+      "default": "./dist/heading-tags/index.js"
+    },
+    "./inline-loader": {
+      "types": "./dist/inline-loader/index.d.ts",
+      "default": "./dist/inline-loader/index.js"
+    },
+    "./intro": {
+      "types": "./dist/intro/index.d.ts",
+      "default": "./dist/intro/index.js"
+    },
+    "./layout": {
+      "types": "./dist/layout/index.d.ts",
+      "default": "./dist/layout/index.js"
+    },
+    "./link": {
+      "types": "./dist/link/index.d.ts",
+      "default": "./dist/link/index.js"
+    },
+    "./link/extension": "./dist/link/_extension.scss",
+    "./loader": {
+      "types": "./dist/loader/index.d.ts",
+      "default": "./dist/loader/index.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "default": "./dist/markdown/index.js"
+    },
+    "./new-window": {
+      "types": "./dist/new-window/index.d.ts",
+      "default": "./dist/new-window/index.js"
+    },
+    "./page-break": {
+      "types": "./dist/page-break/index.d.ts",
+      "default": "./dist/page-break/index.js"
+    },
+    "./paginator": {
+      "types": "./dist/paginator/index.d.ts",
+      "default": "./dist/paginator/index.js"
+    },
+    "./paginator/variables": "./dist/paginator/_variables.scss",
+    "./popup": {
+      "types": "./dist/popup/index.d.ts",
+      "default": "./dist/popup/index.js"
+    },
+    "./radio-input": {
+      "types": "./dist/radio-input/index.d.ts",
+      "default": "./dist/radio-input/index.js"
+    },
+    "./references": {
+      "types": "./dist/references/index.d.ts",
+      "default": "./dist/references/index.js"
+    },
+    "./select": {
+      "types": "./dist/select/index.d.ts",
+      "default": "./dist/select/index.js"
+    },
+    "./sidebar": {
+      "types": "./dist/sidebar/index.d.ts",
+      "default": "./dist/sidebar/index.js"
+    },
+    "./simple-table": {
+      "types": "./dist/simple-table/index.d.ts",
+      "default": "./dist/simple-table/index.js"
+    },
+    "./smooth-progress-bar": {
+      "types": "./dist/smooth-progress-bar/index.d.ts",
+      "default": "./dist/smooth-progress-bar/index.js"
+    },
+    "./styles": "./dist/styles/index.scss",
+    "./styles/colors": "./dist/styles/_colors.scss",
+    "./styles/constants": "./dist/styles/_constants.scss",
+    "./styles/content": "./dist/styles/content.scss",
+    "./styles/default-colors": "./dist/styles/_default-colors.scss",
+    "./styles/dropdown": "./dist/styles/_dropdown.scss",
+    "./styles/extension": "./dist/styles/_extension.scss",
+    "./styles/functions": "./dist/styles/_functions.scss",
+    "./styles/globals": "./dist/styles/globals.scss",
+    "./styles/griddle-table": "./dist/styles/griddle-table.scss",
+    "./styles/mixins": "./dist/styles/_mixins.scss",
+    "./styles/placeholder": "./dist/styles/_placeholder.scss",
+    "./styles/popup": "./dist/styles/_popup.scss",
+    "./styles/react-dropdown": "./dist/styles/_react-dropdown.scss",
+    "./styles/react-tabs": "./dist/styles/_react-tabs.scss",
+    "./styles/select": "./dist/styles/_select.scss",
+    "./styles/table": "./dist/styles/_table.scss",
+    "./styles/tabs": "./dist/styles/_tabs.scss",
+    "./toc": {
+      "types": "./dist/toc/index.d.ts",
+      "default": "./dist/toc/index.js"
+    },
+    "./vendor/remark-macro": {
+      "types": "./dist/vendor/remark-macro/index.d.ts",
+      "default": "./dist/vendor/remark-macro/index.js"
+    },
+    "./vertical-tabs-style": {
+      "types": "./dist/vertical-tabs-style/index.d.ts",
+      "default": "./dist/vertical-tabs-style/index.js"
+    },
+    "./*.scss": "./dist/*.scss",
+    "./*.json": "./dist/*.json",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/utils": "workspace:^",
+    "@react-icons/all-files": "^4.1.0",
+    "@types/hast": "^3.0.5",
+    "@types/unist": "^3.0.3",
+    "classnames": "2.5.1",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "lodash": "^4.18.1",
+    "normalize-scss": "^8.0.0",
+    "query-string": "^9.0.0",
+    "react-children-utilities": "2.10.0",
+    "react-markdown": "^10.1.0",
+    "react-select": "5.10.2",
+    "reactjs-popup": "2.0.6",
+    "rehype-raw": "^7.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "sleep-promise": "^9.1.0",
+    "svg-crowbar": "^0.7.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,14 @@
+@use "../styles" as *;
+
+[data-reactroot] {
+  position: relative;
+  min-height: calc(100vh - 191px);
+}
+
+.layout-container {
+  @extend %full-container;
+}
+
+.layout-header {
+  height: 5vh;
+}

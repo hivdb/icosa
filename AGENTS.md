@@ -1,25 +1,8 @@
-# ICOSA Migration Agent
+# Guide for coding agents
 
-This branch (`codex/convert‐codebase‐to‐typescript‐and‐react‐19`) is the working area for migrating the codebase from CRA/React 18 to **React 19 + Vite + TypeScript**. Follow the rules below whenever you touch the repo.
-
----
-
-## Branching & PR Policy (IMPORTANT)
-
-* **All work must branch from**: `codex/convert‐codebase‐to‐typescript‐and‐react‐19`.
-* **All pull requests must target**: `codex/convert‐codebase‐to‐typescript‐and‐react‐19` (not `main`).
-* Suggested branch name format: `codex/feat/<short-desc>` or `codex/fix/<short-desc>`.
-* Quick start:
-
-  ```bash
-  git fetch origin
-  git checkout codex/convert-codebase-to-typescript-and-react-19
-  git pull --ff-only
-  git checkout -b codex/feat/<short-desc>
-  # ...commit changes...
-  git push -u origin codex/feat/<short-desc>
-  # Open PR -> base: codex/convert-codebase-to-typescript-and-react-19
-  ```
+Icosa is a monorepo of React 19 packages written in TypeScript. `README.md`
+lists the packages and the commands. Follow the rules below whenever you touch
+the repo.
 
 ---
 
@@ -29,7 +12,7 @@ This branch (`codex/convert‐codebase‐to‐typescript‐and‐react‐19`) is
 * **Package manager**: Use **Yarn 4** (Berry, node-modules linker). Ensure your local Yarn matches `packageManager` in `package.json`.
 * **Tests**: For any `js/ts/tsx` code you modify, **add/update tests** to improve or maintain coverage. **Fix** failing tests.
 * **Comments/Docstrings**: Add **verbose JSDoc/TS docstrings** for all edited functions, classes, and methods; document **args** and **returns**.
-* **3rd‑party CSS shims (tests only)**: If a dependency’s CSS breaks Vitest, **shim it only for tests** (don’t remove it from runtime). There are existing SCSS shims under `src/shims/`—add more if needed.
+* **3rd‑party CSS shims (tests only)**: If a dependency’s CSS breaks Vitest, **shim it only for tests** (don’t remove it from runtime). Shims are in `tests/shims/`.
 * **Lint/Warnings**: Address obvious warnings where possible.
 * **OOM / heavy tests**: If a specific test exhausts memory and there’s no quick fix, **isolate and comment out that single test** (do not delete) with a `TODO` explaining the issue and a minimal repro.
 
@@ -43,16 +26,16 @@ This branch (`codex/convert‐codebase‐to‐typescript‐and‐react‐19`) is
   ```bash
   yarn test
   ```
-* JSDOM is configured; SCSS shims for problematic packages are mapped in `vite.config.ts`.
+* JSDOM is configured in `vitest.config.ts`.
 
 ### Avoiding stuck Vitest runs
 
 If a test appears to hang (for example, a `waitFor()` never resolves and leaves open timers), run with a hard timeout to avoid the runner getting stuck:
 
-- Single file (30s timeout): `timeout 30 yarn test src/path/to/test.ts[x]`
+- Single file (30s timeout): `timeout 30 yarn test packages/ui/tests/path/to/test.ts[x]`
 - Full suite (300s timeout): `timeout 300 yarn test`
 
-Note: The per-test timeout is configured in `vite.config.ts`, but that doesn’t help if the process itself won’t exit; prefer the hard timeout during debugging.
+Note: The per-test timeout is configured in `vitest.config.ts`, but that doesn’t help if the process itself won’t exit; prefer the hard timeout during debugging.
 
 ### Coverage
 
@@ -84,23 +67,9 @@ Note: The per-test timeout is configured in `vite.config.ts`, but that doesn’t
 
 ## Build
 
-* Build command:
-
-  ```bash
-  yarn build > /tmp/tsc.log 2>&1 || true
-  ```
-* Make sure the branch builds locally before opening a PR.
-
----
-
-## Project Tooling (branch-specific)
-
-* **React**: 19.x
-* **TypeScript**: 5.9+
-* **Vite**: 7.x
-* **Vitest**: 3.x (with jsdom)
-* `tsconfig.json` uses `strict: true`, `jsx: react-jsx`, `allowJs: true` for staged migration.
-* `vite.config.ts` includes **test‑only alias/shims** for CSS and ESM quirks.
+* `yarn typecheck` and `yarn build` must pass.
+* `yarn build` rewrites the `exports` in each `package.json`; commit the result.
+* A package may only import from another one through its name (`@hivdb/ui/button`), never through a relative path, and must list it in its `dependencies`.
 
 ---
 
@@ -134,12 +103,11 @@ Note: The per-test timeout is configured in `vite.config.ts`, but that doesn’t
 
 ## CSS & Assets in Tests
 
-* Do **not** remove third‑party CSS. If it breaks tests, add a **shim** under `src/shims/` and wire it via `vite.config.ts:test.alias`.
+* Do **not** remove third‑party CSS. If it breaks tests, add a **shim** under `tests/shims/` and wire it via `vitest.config.ts`.
 * Keep shims **scoped to tests** only.
 
 ## PR Checklist
 
-* [ ] Branched from `codex/convert-codebase-to-typescript-and-react-19` and PR targets the **same** branch.
 * [ ] All new/changed code has tests; CI with `yarn test` passes.
 * [ ] `yarn build` passes.
 * [ ] Added/updated docstrings (args/returns) for touched surfaces.
@@ -164,9 +132,3 @@ Note: The per-test timeout is configured in `vite.config.ts`, but that doesn’t
 
 * Use conventional‑style messages when possible (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`).
 * One logical change per commit; keep diffs reviewable.
-
----
-
-## When in Doubt
-
-Open a draft PR against `codex/convert-codebase-to-typescript-and-react-19` early to get feedback, and annotate tricky spots with inline comments.
