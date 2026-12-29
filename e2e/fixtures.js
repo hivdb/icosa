@@ -23,10 +23,14 @@ class Journal {
 }
 
 const test = base.test.extend({
-  page: async ({page}, use) => {
+  // Turn off for pages that debounce, which needs a running clock
+  frozenClock: [true, {option: true}],
+  page: async ({page, frozenClock}, use) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.clock.setFixedTime(new Date('2026-01-15T20:00:00Z'));
+    if (frozenClock) {
+      await page.clock.setFixedTime(new Date('2026-01-15T20:00:00Z'));
+    }
     // Without a file picker, files are saved the way other browsers save them
     await page.addInitScript(() => {
       delete window.showSaveFilePicker;

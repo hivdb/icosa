@@ -26,6 +26,30 @@ const CONTENT_TYPES = {
   '.woff2': 'font/woff2'
 };
 
+// Data the services do not offer to the public, by path
+const genomePresets = require('./data/genome-viewer.json');
+const FIXTURES = Object.fromEntries(
+  Object.entries(genomePresets).map(([name, preset]) => [
+    `/cms.hivdb.org/chiro-dev2/pages/mutation-viewer/${name}.json`,
+    JSON.stringify(preset)
+  ])
+);
+
+// Synthetic structures instead of the large real ones. NGL 2.0 asks for MMTF
+// files, which RCSB stopped serving in July 2024. Later versions use BinaryCIF.
+const structure = name => fs.readFileSync(
+  path.join(__dirname, 'data', 'structures', name)
+);
+for (const id of ['6M0J', '6VXX']) {
+  FIXTURES[`/v1.0/full/${id}`] = structure(`${id}.mmtf`);
+  FIXTURES[`/${id}.bcif.gz`] = structure(`${id}.bcif.gz`);
+}
+
+// The development stage of the SARS-CoV-2 CMS is not public, production is
+const liveURL = url => url.replace(
+  '/cms.hivdb.org/chiro-dev2/', '/cms.hivdb.org/chiro-prod/'
+);
+
 const contentType = name => (
   CONTENT_TYPES[path.extname(name)] || 'application/octet-stream'
 );
@@ -79,7 +103,8 @@ function recordingPath(request) {
 
 function fetchLive(request) {
   // curl honors the proxy settings of the environment
-  const args = ['-sSf', '-X', request.method(), request.url()];
+  const args = ['-sSf', '-X', request.method(), liveURL(request.url())];
+  args.push('--compressed');
   const body = request.postData();
   if (body) {
     args.push('-H', 'Content-Type: application/json', '--data-binary', '@-');
@@ -96,7 +121,7 @@ function fetchLive(request) {
  */
 async function replay(page) {
   const unrecorded = [];
-  await page.route('**/*', async route => {
+  await page.context().route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.host === SITE_HOST) {
@@ -104,6 +129,13 @@ async function replay(page) {
       return route.fulfill({
         body: fs.readFileSync(file),
         contentType: contentType(file)
+      });
+    }
+    if (FIXTURES[url.pathname]) {
+      return route.fulfill({
+        body: FIXTURES[url.pathname],
+        contentType: contentType(url.pathname),
+        headers: {'access-control-allow-origin': '*'}
       });
     }
     const file = recordingPath(request);

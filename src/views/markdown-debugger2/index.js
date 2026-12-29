@@ -3,17 +3,7 @@ import Markdown from '../../components/markdown';
 import genomeMaps from './genome-maps.json';
 import tableData from './table-data.json';
 
-const webpackMarkdownLoader = require.context(
-  '!raw-loader!./',
-  false,
-  /\.md$/
-);
-
-const markdownFiles = webpackMarkdownLoader
-  .keys()
-  .map(filename => webpackMarkdownLoader(filename));
-
-const testMd = markdownFiles[0].default;
+const mdURL = new URL('./test.md', import.meta.url);
 
 
 function RefDataLoader({onLoad, setReference, references}) {
@@ -31,20 +21,25 @@ function RefDataLoader({onLoad, setReference, references}) {
 }
 
 
-export default class MarkdownDebugger extends React.Component {
+export default function MarkdownDebugger() {
+  const [testMd, setTestMd] = React.useState();
+  React.useEffect(
+    () => {
+      fetch(mdURL).then(resp => resp.text()).then(setTestMd);
+    },
+    []
+  );
 
-  render() {
-    return <>
-      <a href="#wtf">wtf</a>
-      <Markdown
-       toc
-       key={2}
-       escapeHtml={false}
-       tables={tableData}
-       refDataLoader={RefDataLoader}
-       genomeMaps={genomeMaps}>
-        {testMd}
-      </Markdown>
-    </>;
-  }
+  return testMd ? <>
+    <a href="#wtf">wtf</a>
+    <Markdown
+     toc
+     key={2}
+     escapeHtml={false}
+     tables={tableData}
+     refDataLoader={RefDataLoader}
+     genomeMaps={genomeMaps}>
+      {testMd}
+    </Markdown>
+  </> : null;
 }

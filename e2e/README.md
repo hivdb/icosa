@@ -42,6 +42,10 @@ requests go to the address in the page's configuration
 (`http://localhost:8111/sierra` for HIV), so a local Sierra must be running.
 Delete a recording to refresh it.
 
+The configuration of the genome viewer and the protein structures are not
+recorded. `data/` has made-up ones; `data/make-structures.py` wrote the
+structures.
+
 ## Intended changes
 
 The TypeScript / React 19 upgrade changes these on purpose. The tests ignore

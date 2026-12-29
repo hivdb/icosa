@@ -8,11 +8,15 @@ async function logReport(page, journal) {
   await expect(page).toHaveURL(/\/report\//);
   await expect(page.locator('article[data-loaded=true]').first())
     .toBeVisible({timeout: 30000});
+  await logPage(page, journal, page.locator('main'));
+  journal.add('page title', await page.title());
+}
+
+/** Records the address, text and links of a page. */
+async function logPage(page, journal, main) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   journal.add('url', new URL(page.url()).search);
-  journal.add('title', await page.title());
-  const main = page.locator('main');
   journal.add('text', (await main.innerText())
     .split('\n').map(singleLine).filter(line => line));
   journal.add('links', await main.locator('a[href]').evaluateAll(
@@ -51,4 +55,4 @@ const tableText = table => table.locator('tr').evaluateAll(
   ))
 );
 
-module.exports = {logReport, download, tableText};
+module.exports = {logPage, logReport, download, tableText};
