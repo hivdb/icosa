@@ -3,7 +3,6 @@ import set from 'lodash/set';
 import isEqual from 'lodash/isEqual';
 import {useState, useCallback, useMemo} from 'react';
 import createPersistedState from '../../utils/use-persisted-state';
-import localStorage from '@plq/use-persisted-state/lib/storages/local-storage';
 
 import {
   defaultFastpConfig,
@@ -19,6 +18,10 @@ const PERSISTED_OPTIONS_KEY = (
     .replaceAll('/', '-')
 );
 
+const usePersistedOptions = createPersistedState<NGSOptions>(
+  PERSISTED_OPTIONS_KEY
+);
+
 
 /**
  * React hook that manages options for the NGS to CodFreq workflow.
@@ -30,7 +33,6 @@ const PERSISTED_OPTIONS_KEY = (
  * boolean indicating whether the options are still at their default values.
  */
 export default function useOptions(): [NGSOptions, (key: string, value: any) => void, boolean] {
-  const usePersistedOptions = createPersistedState<NGSOptions>(PERSISTED_OPTIONS_KEY);
   const [persistedOptions, setPersistedOptions] = usePersistedOptions({});
   const [options, setOptions] = useState<NGSOptions>({
     fastpConfig: {...defaultFastpConfig},

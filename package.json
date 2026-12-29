@@ -7,7 +7,6 @@
   },
   "dependencies": {
     "@apollo/client": "^4.3.12",
-    "@plq/use-persisted-state": "^2.0.1",
     "@react-icons/all-files": "^4.1.0",
     "@visx/axis": "^4.0.0",
     "@visx/group": "^4.0.0",

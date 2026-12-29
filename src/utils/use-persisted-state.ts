@@ -1,35 +1,91 @@
-import {useCallback} from 'react';
-import createPersistedState from '@plq/use-persisted-state';
-import {Storage} from '@plq/use-persisted-state/lib/@types/storage';
-import localStorage from '@plq/use-persisted-state/lib/storages/local-storage';
+import React from 'react';
 
-/**
- * Create a state hook whose value is persisted via `@plq/use-persisted-state`.
- *
- * This is a lightweight wrapper that fixes the storage namespace and exposes
- * a simple React state-like API. It mirrors `createPersistedReducer` but for
- * plain state instead of reducers.
- *
- * Example:
- * const useCounter = createPersistedStateHook<number>('counter');
- * const [count, setCount] = useCounter(0);
- *
- * @typeParam T - Value type to persist.
- * @param key - Storage key namespace for persistence.
- * @param provider - Optional storage provider (defaults to localStorage).
- * @returns A hook that behaves like `useState` but persists values.
- */
-export default function createPersistedStateHook<T>(
-  key: string,
-  provider: Storage = localStorage
-) {
-  const [usePersistedState] = createPersistedState(key, provider);
+/** Listeners of all hooks of this page, by storage key. */
+const listeners = new Map<string, Set<() => void>>();
 
-  return (
-    initialValue: T
-  ): [T, (value: T | ((prev: T) => T)) => void] => {
-    const [state, setPersistedState] = usePersistedState(key, initialValue);
-    return [state as T, setPersistedState as (value: T | ((prev: T) => T)) => void];
+/** Values that could not be stored, e.g. because the storage is full. */
+const unsaved = new Map<string, string>();
+
+function readItem(key: string): string | null {
+  const value = unsaved.get(key);
+  if (value !== undefined) {
+    return value;
+  }
+  try {
+    return window.localStorage.getItem(key);
+  }
+  catch {
+    return null;
   }
 }
 
+function writeItem(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+    unsaved.delete(key);
+  }
+  catch {
+    unsaved.set(key, value);
+  }
+  listeners.get(key)?.forEach(listener => listener());
+}
+
+function parseItem<T>(item: string | null, initialValue: T): T {
+  if (item === null) {
+    return initialValue;
+  }
+  try {
+    return JSON.parse(item);
+  }
+  catch {
+    return initialValue;
+  }
+}
+
+/**
+ * Create a hook like `useState` whose value is kept in the local storage of
+ * the browser, as JSON under `key`. All components and browser tabs that use
+ * the same key share the value.
+ *
+ * @example
+ * const useCounter = createPersistedState<number>('counter');
+ * const [count, setCount] = useCounter(0);
+ */
+export default function createPersistedState<T>(key: string) {
+  const subscribe = (listener: () => void) => {
+    const handleStorage = (event: StorageEvent) => {
+      // the key is null when the whole storage was cleared
+      if (event.key === key || event.key === null) {
+        listener();
+      }
+    };
+    const keyListeners = listeners.get(key) ?? new Set();
+    listeners.set(key, keyListeners.add(listener));
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      keyListeners.delete(listener);
+      window.removeEventListener('storage', handleStorage);
+    };
+  };
+
+  return function usePersistedState(
+    initialValue: T
+  ): [T, (value: T | ((prev: T) => T)) => void] {
+    const item = React.useSyncExternalStore(subscribe, () => readItem(key));
+    const initialRef = React.useRef(initialValue);
+    const state = React.useMemo(
+      () => parseItem(item, initialRef.current),
+      [item]
+    );
+
+    const setState = React.useCallback(
+      (value: T | ((prev: T) => T)) => {
+        const newValue = value instanceof Function ?
+          value(parseItem(readItem(key), initialRef.current)) : value;
+        writeItem(key, JSON.stringify(newValue));
+      },
+      []
+    );
+    return [state, setState];
+  };
+}
