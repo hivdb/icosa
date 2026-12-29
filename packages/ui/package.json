@@ -18,6 +18,11 @@
       "default": "./dist/back-to-top/index.js"
     },
     "./back-to-top/style.module.scss": "./dist/back-to-top/style.module.scss",
+    "./breadcrumb": {
+      "types": "./dist/breadcrumb/index.d.ts",
+      "default": "./dist/breadcrumb/index.js"
+    },
+    "./breadcrumb/style.module.scss": "./dist/breadcrumb/style.module.scss",
     "./button": {
       "types": "./dist/button/index.d.ts",
       "default": "./dist/button/index.js"
@@ -33,6 +38,11 @@
       "default": "./dist/collapsable/index.js"
     },
     "./collapsable/style.module.scss": "./dist/collapsable/style.module.scss",
+    "./dialog": {
+      "types": "./dist/dialog/index.d.ts",
+      "default": "./dist/dialog/index.js"
+    },
+    "./dialog/style.module.scss": "./dist/dialog/style.module.scss",
     "./download-svg": {
       "types": "./dist/download-svg/index.d.ts",
       "default": "./dist/download-svg/index.js"
@@ -62,6 +72,11 @@
       "default": "./dist/heading-tags/index.js"
     },
     "./heading-tags/style.module.scss": "./dist/heading-tags/style.module.scss",
+    "./infobox": {
+      "types": "./dist/infobox/index.d.ts",
+      "default": "./dist/infobox/index.js"
+    },
+    "./infobox/style.module.scss": "./dist/infobox/style.module.scss",
     "./inline-loader": {
       "types": "./dist/inline-loader/index.d.ts",
       "default": "./dist/inline-loader/index.js"

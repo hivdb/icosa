@@ -26,6 +26,8 @@
       "@hivdb/csv/*": ["./packages/csv/src/*"],
       "@hivdb/files": ["./packages/files/src"],
       "@hivdb/files/*": ["./packages/files/src/*"],
+      "@hivdb/forms": ["./packages/forms/src"],
+      "@hivdb/forms/*": ["./packages/forms/src/*"],
       "@hivdb/genome-viewer": ["./packages/genome-viewer/src"],
       "@hivdb/genome-viewer/*": ["./packages/genome-viewer/src/*"],
       "@hivdb/hooks": ["./packages/hooks/src"],

@@ -1,0 +1,240 @@
+@use "@hivdb/styles" as *;
+
+$label-width: 8.5rem;
+$input-width: 24rem;
+$narrow-input-width: 12rem;
+$input-padding: .4rem;
+
+.form-horizontal,
+.form-inline {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  font-weight: 200;
+  line-height: 2;
+
+  label {
+    font-weight: 400;
+  }
+
+  > label {
+    padding-right: .7rem;
+  }
+
+  input:is([type="text"], [type="email"], [type="password"], [type="number"]) {
+    box-sizing: border-box;
+    width: $narrow-input-width;
+    padding: 0 $input-padding;
+    font-size: 1rem;
+    font-weight: 200;
+    line-height: 2;
+    border: 1px solid color(dividing-line);
+
+    &::placeholder {
+      color: color(name-silver);
+    }
+
+    &:invalid {
+      border-color: color(type-error);
+    }
+  }
+}
+
+.input-wrapper {
+  display: inline-block;
+  box-sizing: border-box;
+  width: $narrow-input-width;
+  vertical-align: top;
+}
+
+.form-inline .form-group:not(:last-child) {
+  display: inline-block;
+  margin-right: 2rem;
+}
+
+.form-horizontal {
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .form-group {
+    > label {
+      display: inline-block;
+      box-sizing: border-box;
+      width: $label-width;
+    }
+
+    .form-group > label,
+    .form-group .full-width {
+      padding-left: 1.5rem;
+    }
+
+    .parts-input,
+    .input-wrapper,
+    input:is([type="text"], [type="email"], [type="password"], [type="number"]) {
+      width: $input-width;
+    }
+
+    .full-width {
+      display: block;
+      width: calc($label-width + $input-width);
+    }
+  }
+}
+
+.full-width {
+  box-sizing: border-box;
+}
+
+.form-group textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .4rem 1rem;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 200;
+  line-height: 2;
+  border: 1px solid color(dividing-line);
+  resize: vertical;
+}
+
+.form-buttons {
+  padding-top: 2rem;
+
+  > :not(:first-child) {
+    margin-left: 1rem;
+  }
+
+  .form-inline > & {
+    display: inline-block;
+    padding-top: 0;
+  }
+}
+
+.parts-input {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: $narrow-input-width;
+  padding: 0 $input-padding;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: top;
+  border: 1px solid color(dividing-line);
+  cursor: text;
+
+  &:focus-within {
+    outline: auto;
+  }
+
+  > span[contenteditable] {
+    display: inline-block;
+    line-height: 1.5;
+    white-space: pre;
+    outline: none;
+
+    &:empty::before {
+      content: attr(placeholder);
+      color: color(name-silver);
+    }
+  }
+}
+
+.value-viewer {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: $input-width;
+  min-height: 2em;
+  padding: 0 $input-padding;
+  white-space: pre-wrap;
+  vertical-align: top;
+  border-bottom: 1px solid color(dividing-line);
+
+  > a {
+    position: absolute;
+    right: $input-padding;
+    bottom: 0;
+    color: color(type-main);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .full-width & {
+    display: block;
+    width: auto;
+  }
+}
+
+.read-only,
+.trivia {
+  color: color(trivia);
+}
+
+.messages {
+  margin: 0;
+  padding: 0 1.5rem;
+}
+
+.warning {
+  color: color(warning-text);
+}
+
+.date-popper {
+  // Above the dropdowns and the floating buttons of the pages
+  z-index: 10;
+}
+
+.select {
+  :global(.select__control) {
+    min-height: calc(2rem + 2px);
+    border-color: color(dividing-line);
+    border-radius: 0;
+  }
+
+  :global(.select__value-container) {
+    padding: 0 $input-padding;
+  }
+
+  :global(.select__input-container) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :global(.select__input) {
+    font-weight: 200;
+  }
+
+  :global(.select__dropdown-indicator),
+  :global(.select__clear-indicator) {
+    padding: 0 .4rem;
+  }
+
+  :global(.select__menu) {
+    z-index: 10;
+    margin-top: 1px;
+    border-radius: 0;
+  }
+
+  :global(.select__option) {
+    padding: 4px 10px;
+  }
+
+  :global(.select__option--is-focused) {
+    background-color: color(panel-bg);
+  }
+
+  :global(.select__option--is-selected) {
+    color: inherit;
+    font-weight: 400;
+    background-color: color(name-wildsand);
+  }
+}

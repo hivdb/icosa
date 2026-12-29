@@ -1,0 +1,78 @@
+@use "@hivdb/styles" as *;
+
+.infobox {
+  position: relative;
+  overflow: hidden;
+  margin: 1rem 0;
+  padding: 1rem;
+  line-height: 1.5;
+  color: color(body-text);
+  background-color: color(name-wildsand);
+  transition: background-color .3s ease;
+
+  &:hover {
+    background-color: color(panel-bg);
+  }
+
+  &.single-click {
+    cursor: pointer;
+  }
+}
+
+.hover-tip {
+  position: absolute;
+  top: .5rem;
+  right: 1rem;
+  font-size: .8rem;
+  cursor: pointer;
+
+  a {
+    float: none;
+    color: color(type-main);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.value:not(:first-of-type) {
+  &::before {
+    content: ', ';
+  }
+
+  &.has-comma::before {
+    content: '; ';
+  }
+}
+
+.placeholder > div {
+  filter: blur(3px) brightness(5);
+}
+
+.placeholder-link {
+  position: absolute;
+  inset: 5px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: color(body-text);
+  text-decoration: none;
+  background-color: rgba(255, 255, 255, .2);
+}
+
+.placeholder-icon {
+  font-size: 2rem;
+}
+
+.placeholder-text {
+  font-size: 1.2rem;
+  color: color(type-main);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

@@ -4,10 +4,14 @@ import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 
-import type {SelectProps, SelectOption, NewOptionCreatorArgs, IsOptionUniqueArgs} from './types';
+import VirtualMenuList from './virtual-menu-list';
+import type {SelectProps, SelectOption} from './types';
 
 // Re-export types for external use
 export type {SelectOption, SelectProps} from './types';
+
+// Menus with more options only render the visible ones
+const MAX_RENDERED_OPTIONS = 100;
 
 /**
  * Creates the label for a new option in react-select v5.
@@ -24,12 +28,17 @@ function formatCreateLabel(inputValue: string, labelName?: string): string {
  * Creates the data for a new option in react-select v5.
  *
  * @param inputValue - The input string from the user
+ * @param optionLabel - What the menu shows, made by `formatCreateLabel`
  * @returns A new SelectOption object
  */
-function getNewOptionData(inputValue: string): SelectOption {
+function getNewOptionData(
+  inputValue: string, optionLabel: React.ReactNode
+): SelectOption & {__isNew__: boolean} {
   return {
-    label: inputValue,
+    label: String(optionLabel),
     value: inputValue,
+    // The default filter of react-select keeps these options
+    __isNew__: true,
     className: 'Select-create-option-placeholder'
   };
 }
@@ -40,7 +49,7 @@ function getNewOptionData(inputValue: string): SelectOption {
  * @param inputValue - The input string from the user
  * @returns true if the input is valid for creating a new option
  */
-function isValidNewOption(inputValue: string): boolean {
+function isNotBlank(inputValue: string): boolean {
   return inputValue.trim().length > 0;
 }
 
@@ -61,6 +70,8 @@ export default function Select({
   onChange,
   onCreate,
   promptTextCreator,
+  isValidNewOption = isNotBlank,
+  components,
   ...props
 }: SelectProps) {
   const handleChange = React.useCallback(
@@ -93,13 +104,25 @@ export default function Select({
     [labelName, promptTextCreator]
   );
 
+  const isLong = (
+    !!options && options.length > MAX_RENDERED_OPTIONS &&
+    options.every(option => !option.options)
+  );
+  const allComponents = React.useMemo(
+    () => (isLong ?
+      {MenuList: VirtualMenuList, ...components as object} :
+      components as object | undefined),
+    [isLong, components]
+  );
+
   // Common props for all select variants
   const commonProps = {
     ...props,
     name,
     value,
     onChange: handleChange,
-    options
+    options,
+    components: allComponents
   };
 
   // Props specific to creatable variants (react-select v5 API)

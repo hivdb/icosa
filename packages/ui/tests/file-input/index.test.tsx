@@ -45,6 +45,16 @@ describe('FileInput', () => {
     expect(textInput.value).toBe('hello.txt');
   });
 
+  it('shows the name of a file that was saved earlier', () => {
+    const {container, rerender} = render(
+      <FileInput name="file" fileName="saved.fas" onChange={vi.fn()} />
+    );
+    const textInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+    expect(textInput.value).toBe('saved.fas');
+    rerender(<FileInput name="file" fileName="" onChange={vi.fn()} />);
+    expect(textInput.value).toBe('');
+  });
+
   it('shows ellipsis for multiple files', () => {
     const handleChange = vi.fn();
     const {container} = render(<FileInput name="file" multiple onChange={handleChange} />);

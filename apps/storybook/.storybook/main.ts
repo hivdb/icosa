@@ -12,6 +12,7 @@ const config: StorybookConfig = {
     order: [
       'Packages',
       'ui',
+      'forms',
       'simple-table',
       'markdown',
       'genome-viewer',

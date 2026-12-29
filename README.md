@@ -15,6 +15,7 @@ The common library used by the websites ([hivdb.stanford.edu](https://hivdb.stan
 | [`@hivdb/bio`](packages/bio) | FASTA, sequence reads, codons and mutations |
 | [`@hivdb/files`](packages/files) | Read selected files, offer downloads |
 | [`@hivdb/ui`](packages/ui) | Shared components |
+| [`@hivdb/forms`](packages/forms) | Form fields with labels and messages |
 | [`@hivdb/simple-table`](packages/simple-table) | Sortable table with copy and download |
 | [`@hivdb/markdown`](packages/markdown) | Markdown with macros, and the genome map |
 | [`@hivdb/genome-viewer`](packages/genome-viewer) | Genome viewer |

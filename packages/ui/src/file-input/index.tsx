@@ -25,11 +25,13 @@ export default function FileInput({
   multiple,
   children,
   hideSelected,
+  fileName,
   btnSize,
   onChange,
   btnStyle = 'info'
 }: FileInputProps) {
-  const [value, setValue] = React.useState('');
+  const [selected, setSelected] = React.useState('');
+  const value = fileName ?? selected;
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const processFiles = React.useCallback(
@@ -43,7 +45,7 @@ export default function FileInput({
         if (files.length > 1) {
           fname += ' ...';
         }
-        setValue(fname);
+        setSelected(fname);
         if (onChange) onChange(processedFiles);
       }
     },

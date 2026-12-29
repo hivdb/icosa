@@ -19,6 +19,10 @@ export const Primary: Story = {args: {btnStyle: 'primary'}};
 
 export const Info: Story = {args: {btnStyle: 'info'}};
 
+export const Info2: Story = {args: {btnStyle: 'info2'}};
+
+export const Warning: Story = {args: {btnStyle: 'warning'}};
+
 export const Light: Story = {args: {btnStyle: 'light'}};
 
 export const AsLink: Story = {

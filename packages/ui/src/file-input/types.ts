@@ -38,6 +38,11 @@ export interface FileInputProps {
    */
   hideSelected?: boolean;
   /**
+   * Name of the file to show, such as one that was saved earlier. Without it,
+   * the component shows the file that was selected last.
+   */
+  fileName?: string;
+  /**
    * Size variant for the button.
    */
   btnSize?: ButtonSize;

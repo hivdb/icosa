@@ -3,7 +3,8 @@ import type React from 'react';
 /**
  * Available button style variants.
  */
-export type ButtonStyle = 'default' | 'info' | 'primary' | 'light' | 'link';
+export type ButtonStyle =
+  'default' | 'info' | 'info2' | 'warning' | 'primary' | 'light' | 'link';
 
 /**
  * Available button size variants.
@@ -46,6 +47,14 @@ export interface ButtonProps {
    * Additional CSS class names.
    */
   className?: string;
+  /**
+   * Tooltip of the button.
+   */
+  title?: string;
+  /**
+   * Where a link opens, such as "_blank".
+   */
+  target?: string;
   /**
    * Button value attribute.
    */

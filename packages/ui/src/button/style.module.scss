@@ -128,6 +128,24 @@
     }
   }
 
+  &.btn-style-info2 {
+    color: color(btn-text-on-dark-bg);
+    background-color: color(btn-info2-bg);
+    &:hover:not(:disabled) {
+      color: color(btn-text-on-dark-bg);
+      background-color: color(btn-info2-hover-bg);
+    }
+  }
+
+  &.btn-style-warning {
+    color: color(btn-text-on-light-bg);
+    background-color: color(btn-warning-bg);
+    &:hover:not(:disabled) {
+      color: color(btn-text-on-light-bg);
+      background-color: color(btn-warning-hover-bg);
+    }
+  }
+
   &.btn-style-default {
     color: color(btn-text-on-dark-bg);
     background-color: color(btn-default-bg);

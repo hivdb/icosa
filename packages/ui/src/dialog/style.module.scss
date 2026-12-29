@@ -1,0 +1,77 @@
+@use "@hivdb/styles" as *;
+
+$duration: 0.5s;
+
+@keyframes show-dialog {
+  0%, 42% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes show-modal {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes hide-dialog {
+  0% { opacity: 1; }
+  58%, 100% { opacity: 0; }
+}
+
+@keyframes hide-modal {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, .4);
+  animation: show-modal $duration ease;
+}
+
+.dialog {
+  position: relative;
+  box-sizing: content-box;
+  width: 65rem;
+  max-width: calc(100vw - 6rem);
+  max-height: 90vh;
+  padding: 2rem;
+  line-height: 1.5;
+  text-align: left;
+  border: 1px solid color(dividing-line);
+  background-color: color(modal-dialog-bg);
+  animation: show-dialog $duration ease;
+}
+
+.closing {
+  animation: hide-modal $duration ease;
+
+  .dialog {
+    animation: hide-dialog $duration ease;
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 1rem;
+  right: 2rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  font-size: 3rem;
+  line-height: 0;
+  color: color(name-dustygray);
+  border: none;
+  background-color: transparent;
+  appearance: none;
+  cursor: pointer;
+  transition: color .2s ease;
+
+  &:hover {
+    color: color(name-thunder);
+  }
+}

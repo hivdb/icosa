@@ -14,6 +14,8 @@ export interface SelectOption {
   cleanLabel?: string;
   /** CSS class name for styling */
   className?: string;
+  /** Whether the option is shown, but can't be selected */
+  isDisabled?: boolean;
   /** Nested options for grouped selects */
   options?: SelectOption[];
 }
@@ -38,6 +40,13 @@ export interface SelectProps {
   onChange: (value: SelectOption | null) => void;
   /** Callback when a new option is created */
   onCreate?: (value: {label: string}) => void;
+  /**
+   * Whether a new option may be created from the input. By default, from any
+   * input that is not blank
+   */
+  isValidNewOption?: (
+    inputValue: string, value: unknown, options: unknown
+  ) => boolean;
   /** Custom function to create prompt text for new options */
   promptTextCreator?: (label: string) => {label: string; prompt: string} | string;
   /** Additional props passed to underlying react-select */
