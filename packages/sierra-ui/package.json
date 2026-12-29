@@ -334,6 +334,7 @@
   },
   "dependencies": {
     "@hivdb/bio": "workspace:^",
+    "@hivdb/cms": "workspace:^",
     "@hivdb/csv": "workspace:^",
     "@hivdb/files": "workspace:^",
     "@hivdb/hooks": "workspace:^",

@@ -18,6 +18,8 @@
       "@hivdb/asiface/*": ["./packages/asiface/src/*"],
       "@hivdb/bio": ["./packages/bio/src"],
       "@hivdb/bio/*": ["./packages/bio/src/*"],
+      "@hivdb/cms": ["./packages/cms/src"],
+      "@hivdb/cms/*": ["./packages/cms/src/*"],
       "@hivdb/colors": ["./packages/colors/src"],
       "@hivdb/colors/*": ["./packages/colors/src/*"],
       "@hivdb/csv": ["./packages/csv/src"],

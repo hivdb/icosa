@@ -17,7 +17,7 @@ vi.mock('../../../../src/config-context', () => ({
   }
 }));
 
-vi.mock('@hivdb/hooks/cms', () => ({
+vi.mock('@hivdb/cms', () => ({
   useCMS: () => ['ACGTACGTACGTACGTACGTACGT', false]
 }));
 

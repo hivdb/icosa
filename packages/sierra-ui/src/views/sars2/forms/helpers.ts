@@ -1,7 +1,7 @@
 /**
  * Utilities for loading example input data for the SARS2 forms.
  */
-import {getFullLink} from '@hivdb/hooks/cms';
+import {getFullLink} from '@hivdb/cms';
 
 export function loadExampleCodonReads(examples: string[], config: any): string[] {
   return examples.map(url => getFullLink(url, config));

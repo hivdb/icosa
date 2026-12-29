@@ -593,6 +593,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@hivdb/cms@workspace:^, @hivdb/cms@workspace:packages/cms":
+  version: 0.0.0-use.local
+  resolution: "@hivdb/cms@workspace:packages/cms"
+  dependencies:
+    lodash: "npm:^4.18.1"
+  peerDependencies:
+    react: ^19.0.0
+  languageName: unknown
+  linkType: soft
+
 "@hivdb/colors@workspace:^, @hivdb/colors@workspace:packages/colors":
   version: 0.0.0-use.local
   resolution: "@hivdb/colors@workspace:packages/colors"
@@ -747,6 +757,7 @@ __metadata:
   resolution: "@hivdb/sierra-ui@workspace:packages/sierra-ui"
   dependencies:
     "@hivdb/bio": "workspace:^"
+    "@hivdb/cms": "workspace:^"
     "@hivdb/csv": "workspace:^"
     "@hivdb/files": "workspace:^"
     "@hivdb/hooks": "workspace:^"

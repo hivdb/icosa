@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import type {Match, Router} from 'found';
 
-import {getFullLink} from '@hivdb/hooks/cms';
+import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import AnalyzeForms from '../../../analyze-forms';
 import type {FormSubmitState} from '../../../analyze-forms/types';

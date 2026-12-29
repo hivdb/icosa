@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import ConfigContext from '../../../config-context';
-import {useCMS, type CMSConfig} from '@hivdb/hooks/cms';
+import {useCMS, type CMSConfig} from '@hivdb/cms';
 
 import Button from '@hivdb/ui/button';
 import FileInput from '@hivdb/ui/file-input';

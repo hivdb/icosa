@@ -1,5 +1,5 @@
 import React from 'react';
-import {getFullLink} from '@hivdb/hooks/cms';
+import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import ConfigContext from '../../../config-context';
 

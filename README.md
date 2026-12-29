@@ -9,7 +9,8 @@ The common library used by the websites ([hivdb.stanford.edu](https://hivdb.stan
 | [`@hivdb/sheet`](packages/sheet) | Write Excel files |
 | [`@hivdb/colors`](packages/colors) | Color palettes |
 | [`@hivdb/styles`](packages/styles) | Sass variables, mixins and global styles |
-| [`@hivdb/hooks`](packages/hooks) | React hooks for saved settings, large data and CMS content |
+| [`@hivdb/cms`](packages/cms) | Load pages and files from the CMS of the websites |
+| [`@hivdb/hooks`](packages/hooks) | React hooks for saved settings and large data |
 | [`@hivdb/sqlite`](packages/sqlite) | React hook that queries an SQLite database |
 | [`@hivdb/bio`](packages/bio) | FASTA, sequence reads, codons and mutations |
 | [`@hivdb/files`](packages/files) | Read selected files, offer downloads |

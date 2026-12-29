@@ -2,7 +2,7 @@ import React from 'react';
 import type {Match, Router} from 'found';
 
 import ConfigContext from '../../config-context';
-import {getFullLink} from '@hivdb/hooks/cms';
+import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import AnalyzeForms from '../../analyze-forms';
 import useBasePath from '../../analyze-forms/use-base-path';

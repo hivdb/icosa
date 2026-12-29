@@ -16,8 +16,8 @@ import {build} from 'rolldown';
 
 // Each package only depends on earlier ones, whose type declarations it needs
 const PACKAGES = [
-  'csv', 'colors', 'styles', 'hooks', 'sqlite', 'bio', 'sheet', 'files', 'ui',
-  'simple-table', 'markdown', 'genome-viewer', 'protein-viewer',
+  'csv', 'colors', 'styles', 'cms', 'hooks', 'sqlite', 'bio', 'sheet', 'files',
+  'ui', 'simple-table', 'markdown', 'genome-viewer', 'protein-viewer',
   'mut-annot-viewer', 'sierra-ui', 'asiface'
 ];
 
