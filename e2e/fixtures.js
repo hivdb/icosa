@@ -1,0 +1,40 @@
+const base = require('playwright/test');
+const {replay} = require('./replay');
+
+/**
+ * Collects what a user can observe after each step. The log of the baseline
+ * build is the expectation for the other build, so no expected value has to
+ * be written by hand.
+ */
+class Journal {
+  constructor() {
+    this.entries = [];
+  }
+
+  add(step, observed) {
+    this.entries.push({step, observed});
+  }
+
+  expect(name) {
+    base.expect.soft(
+      `${JSON.stringify(this.entries, null, 2)}\n`
+    ).toMatchSnapshot(`${name}.json`);
+  }
+}
+
+const test = base.test.extend({
+  page: async ({page}, use) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.clock.setFixedTime(new Date('2026-01-15T20:00:00Z'));
+    const unrecorded = await replay(page);
+    await use(page);
+    base.expect.soft(unrecorded, 'requests without a recording').toEqual([]);
+    base.expect.soft(errors, 'uncaught page errors').toEqual([]);
+  },
+  journal: async ({}, use) => { // eslint-disable-line no-empty-pattern
+    await use(new Journal());
+  }
+});
+
+module.exports = {test, expect: base.expect};
