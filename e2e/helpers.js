@@ -12,10 +12,22 @@ async function logReport(page, journal) {
   journal.add('page title', await page.title());
 }
 
+/** Parts of a page, such as genome maps, are drawn after the data arrived. */
+async function waitForSameText(main) {
+  let before;
+  await expect.poll(async () => {
+    const text = await main.innerText();
+    const same = text === before;
+    before = text;
+    return same;
+  }, {intervals: [500], timeout: 15000}).toBe(true);
+}
+
 /** Records the address, text and links of a page. */
 async function logPage(page, journal, main) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
+  await waitForSameText(main);
   journal.add('url', new URL(page.url()).search);
   journal.add('text', (await main.innerText())
     .split('\n').map(singleLine).filter(line => line));
