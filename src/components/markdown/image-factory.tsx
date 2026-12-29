@@ -1,5 +1,5 @@
 import React from 'react';
-import * as queryString from 'query-string';
+import queryString from 'query-string';
 
 import {getYoutubeId} from '../../utils/youtube-url';
 

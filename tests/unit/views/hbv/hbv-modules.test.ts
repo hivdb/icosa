@@ -2,7 +2,7 @@ import hbvRoutes from '../../../../src/views/hbv';
 import PrintHeader from '../../../../src/views/hbv/print-header';
 import useExtendVariables from '../../../../src/views/hbv/use-extend-variables';
 import hbvConfig from '../../../../src/config';
-import useApolloClient from '../../../../src/views/hbv/apollo-client';
+import useApolloClient from '../../../../src/utils/use-apollo-client';
 import {seqLevel, geneSeqLevel} from '../../../../src/views/hbv/common-query.graphql';
 
 import {describe, it, expect} from 'vitest';

@@ -7,7 +7,7 @@ import SequenceAnalysisLayout from '../../components/sequence-analysis-layout';
 import {useReportPaginator} from '../../components/report';
 import PageBreak from '../../components/page-break';
 import setTitle from '../../utils/set-title';
-import useApolloClient from './apollo-client';
+import useApolloClient from '../../utils/use-apollo-client';
 import useExtendVariables from './use-extend-variables';
 import PrintHeader from './print-header';
 import SingleSequenceReport from './report-by-sequences/single-report';

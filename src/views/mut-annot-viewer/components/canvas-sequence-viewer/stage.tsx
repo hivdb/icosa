@@ -1,4 +1,5 @@
 import React from 'react';
+import Konva from 'konva';
 import {Stage} from 'react-konva';
 import xor from 'lodash/xor';
 import range from 'lodash/range';
@@ -12,6 +13,10 @@ import AnnotsLayer from './annots-layer';
 import HoverLayer from './hover-layer';
 
 import type {Position} from '../../types';
+
+// Konva 10 places text lower by default. The sizes used by the layers were
+// chosen for the previous placement.
+Konva.legacyTextRendering = true;
 
 /**
  * Create an array of integers between `start` and `end` (inclusive).

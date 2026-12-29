@@ -1,5 +1,5 @@
 import type {ReactElement} from 'react';
-import useApolloClient from '../apollo-client';
+import useApolloClient from '../../../utils/use-apollo-client';
 import useExtendVariables from '../use-extend-variables';
 
 import ConfigContext from '../../../utils/config-context';

@@ -5,7 +5,7 @@ import {ApolloClient} from '@apollo/client';
 
 import sars2Routes from '../../../../src/views/sars2';
 import useExtendVariables from '../../../../src/views/sars2/use-extend-variables';
-import useApolloClient from '../../../../src/views/sars2/apollo-client';
+import useApolloClient from '../../../../src/utils/use-apollo-client';
 import PrintHeader from '../../../../src/views/sars2/print-header';
 import ConfigContext from '../../../../src/utils/config-context';
 import config from '../../../../src/config';

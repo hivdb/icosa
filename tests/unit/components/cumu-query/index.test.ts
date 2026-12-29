@@ -1,7 +1,7 @@
 import React from 'react';
 import {describe, test, expect, vi, beforeEach} from 'vitest';
 
-vi.mock('@apollo/client', () => ({useQuery: vi.fn()}));
+vi.mock('@apollo/client/react', () => ({useQuery: vi.fn()}));
 vi.mock('../../../../src/components/cumu-query/use-result-cache', () => ({
   default: vi.fn()
 }));
@@ -12,7 +12,7 @@ vi.mock('../../../../src/components/cumu-query/use-fetch-another', () => ({
   default: vi.fn()
 }));
 
-import {useQuery} from '@apollo/client';
+import {useQuery} from '@apollo/client/react';
 import useCumuQuery from '../../../../src/components/cumu-query';
 import useResultCache from '../../../../src/components/cumu-query/use-result-cache';
 import useCursorAndVariables from '../../../../src/components/cumu-query/use-cursor-and-variables';

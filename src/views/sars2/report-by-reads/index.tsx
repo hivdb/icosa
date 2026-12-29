@@ -1,6 +1,6 @@
 import React from 'react';
 import useExtendVariables from '../use-extend-variables';
-import useApolloClient from '../apollo-client';
+import useApolloClient from '../../../utils/use-apollo-client';
 
 import ConfigContext from '../../../utils/config-context';
 import SeqReadsLoader, {useWhenNoSeqReads} from '../../../components/seqreads-loader';

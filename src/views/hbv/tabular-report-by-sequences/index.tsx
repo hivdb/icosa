@@ -1,5 +1,5 @@
 import { ReactElement, useMemo } from 'react';
-import useApolloClient from '../apollo-client';
+import useApolloClient from '../../../utils/use-apollo-client';
 
 import ConfigContext from '../../../utils/config-context';
 import SequenceAnalysisLayout from

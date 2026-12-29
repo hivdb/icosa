@@ -15,7 +15,7 @@ import {
   '../../components/report';
 import PageBreak from '../../components/page-break';
 import setTitle from '../../utils/set-title';
-import useApolloClient from './apollo-client';
+import useApolloClient from '../../utils/use-apollo-client';
 import PrintHeader from './print-header';
 import query from './pattern-query.graphql';
 import {GeneMutations, ResistanceSummary} from './report-sections';

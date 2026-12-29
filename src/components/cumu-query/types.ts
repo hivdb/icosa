@@ -5,7 +5,7 @@
  * pagination, caching, and lazy loading support.
  */
 
-import type {ApolloClient, DocumentNode, ApolloError} from '@apollo/client';
+import type {ApolloClient, DocumentNode, ErrorLike} from '@apollo/client';
 
 /**
  * Cursor state for tracking current position in paginated data.
@@ -50,7 +50,7 @@ export interface UseCumuQueryResult<TData = any> {
   /** Whether all requested data has been loaded. */
   loaded: boolean;
   /** GraphQL error if query failed, null otherwise. */
-  error: ApolloError | null;
+  error: ErrorLike | null;
   /** Query variables excluding the main input array. */
   extVariables: Record<string, any>;
   /** Merged data from all fetched batches. */
@@ -70,7 +70,7 @@ export interface UseCumuQueryArgs {
   /** GraphQL query document. */
   query: DocumentNode;
   /** Apollo client instance. */
-  client: ApolloClient<any>;
+  client: ApolloClient;
   /** Name of the main input variable in the query. */
   mainInputName: string;
   /** Array of input objects to query. */

@@ -2,7 +2,7 @@ import React from 'react';
 import ConfigContext from '../../../utils/config-context';
 import SequenceAnalysisLayout from
   '../../../components/sequence-analysis-layout';
-import useApolloClient from '../apollo-client';
+import useApolloClient from '../../../utils/use-apollo-client';
 import useExtendVariables from '../use-extend-variables';
 import query from './query.graphql';
 import HCVTabularReports from './reports';

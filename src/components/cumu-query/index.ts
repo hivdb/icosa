@@ -1,4 +1,4 @@
-import {useQuery} from '@apollo/client';
+import {useQuery} from '@apollo/client/react';
 
 import useFetchAnother from './use-fetch-another';
 import useResultCache from './use-result-cache';
