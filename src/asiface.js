@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import useMounted from 'icosa/utils/use-mounted';
 import createLocationState from 'icosa/utils/use-location-state';
-import createPersistedState from 'use-persisted-state/src';
+import createPersistedState from 'icosa/utils/use-persisted-state';
 
 import Header from './header';
 import XMLEditor from './xml-editor';
@@ -27,14 +27,10 @@ function getFileName(url) {
 
 ASIFace.propTypes = {
   config: PropTypes.object.isRequired,
-  height: PropTypes.string.isRequired
+  height: PropTypes.string
 };
 
-ASIFace.defaultProps = {
-  height: '100vh'
-};
-
-export default function ASIFace({height, config}) {
+export default function ASIFace({height = '100vh', config}) {
   const [defaultPreload] = config.preloads;
   const [
     patterns,
