@@ -53,7 +53,9 @@ export default function useCumuQuery(props: UseCumuQueryArgs): UseCumuQueryResul
   const fulfilled = isCursorFulfilled();
   const loaded = !loading && fulfilled;
 
-  if (!loading && !fulfilled) {
+  if (!loading && !fulfilled && !error) {
+    // An error is shown to the user. Trying again here would never end, and
+    // React stops that by removing the whole page.
     // not loading and cursor not fulfilled, trigger reload
     setCursor({...cursor});
   }

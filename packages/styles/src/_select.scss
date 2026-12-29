@@ -38,6 +38,12 @@
     }
   }
 
+  // The invisible input of a select without search. Its natural height, more
+  // than the text in Firefox and Safari, would make the select higher.
+  .#{$class-name-prefix}:global(__value-container) > input {
+    height: 1px;
+  }
+
   .#{$class-name-prefix}:global(__value-container) {
     height: 100%;
     border-color: colors.color(dropdown-border);

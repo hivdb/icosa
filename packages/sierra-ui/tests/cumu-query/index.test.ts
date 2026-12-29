@@ -79,6 +79,17 @@ describe('useCumuQuery', () => {
     expect(mockCacheResults).not.toHaveBeenCalled();
   });
 
+  test('does not try again forever after an error', () => {
+    const error = new Error('GraphQL error') as any;
+    mockUseQuery.mockReturnValue({loading: false, error, data: undefined} as any);
+    mockIsCursorFulfilled.mockReturnValue(false);
+
+    const result = useCumuQuery({query: {}, client: {}, mainInputName: 'items'} as any);
+
+    expect(result.error).toBe(error);
+    expect(mockSetCursor).not.toHaveBeenCalled();
+  });
+
   test('does not cache results when error occurs', () => {
     const error = new Error('GraphQL error') as any;
     mockUseQuery.mockReturnValue({loading: false, error, data: {items: []}} as any);
