@@ -1,7 +1,8 @@
 /**
  * Input that turns typed or pasted text into tags. Ported from react-tagsinput
  * 3.20.3, which is no longer maintained. Only the features used by
- * `mutations-tagsinput` are kept, with the same behavior.
+ * `mutations-tagsinput` are kept, with the same behavior, except that
+ * the spaces around a tag are removed.
  *
  * The MIT License
  * Copyright (c) 2015 Ola Holmström
@@ -51,7 +52,9 @@ export default function TagsInput({
   const [isFocused, setIsFocused] = React.useState(false);
 
   const addTags = (newTags: string[]) => {
-    const tags = newTags.filter(tag => tag.trim() !== '');
+    // "M184V, K65R" leaves a space before the second tag. Pages that keep the
+    // tags in the URL would split it there into a blank and a gene-less one.
+    const tags = newTags.map(tag => tag.trim()).filter(tag => tag !== '');
     if (tags.length > 0) {
       onChange([...value, ...tags]);
     }

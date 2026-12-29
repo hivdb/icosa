@@ -81,6 +81,13 @@ describe('TagsInput', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(['A', 'B', 'C', 'D']);
   });
 
+  it('removes the spaces around a tag', () => {
+    const {input, onChange} = setup(['M184V']);
+    fireEvent.change(input, {target: {value: ' K65R '}});
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['M184V', 'K65R']);
+  });
+
   it('ignores blank tags', () => {
     const {input, onChange} = setup(['A']);
     fireEvent(input, createEvent.paste(input, {
