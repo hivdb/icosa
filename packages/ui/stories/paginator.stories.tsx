@@ -6,7 +6,7 @@ import Paginator from '../src/paginator';
 const NAMES = Array.from({length: 60}, (_, idx) => `Sequence ${idx + 1}`);
 
 const meta = {
-  title: 'UI/Paginator',
+  title: 'ui/Paginator',
   component: Paginator,
   args: {
     currentSelected: NAMES[0],

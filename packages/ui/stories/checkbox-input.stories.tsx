@@ -4,7 +4,7 @@ import React from 'react';
 import CheckboxInput from '../src/checkbox-input';
 
 const meta = {
-  title: 'UI/CheckboxInput',
+  title: 'ui/CheckboxInput',
   component: CheckboxInput,
   args: {
     id: 'show-all',

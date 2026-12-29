@@ -4,10 +4,23 @@ import {mergeConfig} from 'vite';
 import sourceAlias from '../../../source-alias.mjs';
 
 const config: StorybookConfig = {
-  stories: ['../../../packages/*/stories/*.stories.tsx'],
+  stories: ['../docs/*.mdx', '../../../packages/*/stories/*.stories.tsx'],
   addons: ['@storybook/addon-docs'],
   framework: '@storybook/react-vite',
   core: {disableTelemetry: true},
+  storySorts: [{
+    order: [
+      'Packages',
+      'ui',
+      'simple-table',
+      'markdown',
+      'genome-viewer',
+      'protein-viewer',
+      'mut-annot-viewer',
+      'sierra-ui',
+      'asiface'
+    ]
+  }],
   viteFinal: viteConfig => mergeConfig(viteConfig, {
     resolve: {alias: [sourceAlias]}
   })

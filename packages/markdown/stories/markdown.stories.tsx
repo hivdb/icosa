@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import Markdown from '../src';
 
 const meta = {
-  title: 'UI/Markdown',
+  title: 'markdown/Markdown',
   component: Markdown,
   args: {
     children: [

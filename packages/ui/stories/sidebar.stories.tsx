@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import Sidebar, {SidebarItem} from '../src/sidebar';
 
 const meta = {
-  title: 'UI/Sidebar',
+  title: 'ui/Sidebar',
   component: Sidebar,
   args: {
     title: 'Drug classes',

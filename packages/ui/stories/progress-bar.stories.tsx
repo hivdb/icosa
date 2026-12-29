@@ -5,7 +5,7 @@ import ProgressBar from '../src/smooth-progress-bar/progress-bar';
 import SmoothProgressBar from '../src/smooth-progress-bar';
 
 const meta = {
-  title: 'UI/ProgressBar',
+  title: 'ui/ProgressBar',
   component: ProgressBar,
   args: {completed: 40}
 } satisfies Meta<typeof ProgressBar>;

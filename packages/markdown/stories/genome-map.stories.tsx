@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import GenomeMap from '../src/genome-map';
 
 const meta = {
-  title: 'UI/GenomeMap',
+  title: 'markdown/GenomeMap',
   component: GenomeMap,
   args: {
     preset: {

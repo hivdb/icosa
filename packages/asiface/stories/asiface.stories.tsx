@@ -5,7 +5,7 @@ import ASIFace from '../src/asiface';
 const HIVFACTS = 'https://raw.githubusercontent.com/hivdb/hivfacts/main/data';
 
 const meta = {
-  title: 'ASI editor/ASIFace',
+  title: 'asiface/ASIFace',
   component: ASIFace,
   tags: ['network'],
   args: {

@@ -52,6 +52,7 @@
     "types",
     "apps/*/src",
     "apps/storybook/.storybook/*",
+    "apps/storybook/docs",
     "packages/*/src",
     "packages/*/stories"
   ]

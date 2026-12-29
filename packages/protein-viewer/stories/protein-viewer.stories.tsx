@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import ProteinViewer from '../src';
 
 const meta = {
-  title: 'Viewers/ProteinViewer',
+  title: 'protein-viewer/ProteinViewer',
   component: ProteinViewer,
   tags: ['network'],
   args: {

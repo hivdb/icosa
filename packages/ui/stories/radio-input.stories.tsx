@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import RadioInput from '../src/radio-input';
 
 const meta = {
-  title: 'UI/RadioInput',
+  title: 'ui/RadioInput',
   component: RadioInput,
   args: {
     id: 'cmp',

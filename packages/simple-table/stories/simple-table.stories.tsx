@@ -18,7 +18,7 @@ const DATA: Row[] = [
 ];
 
 const meta = {
-  title: 'UI/SimpleTable',
+  title: 'simple-table/SimpleTable',
   component: SimpleTable<Row>,
   args: {
     columnDefs: [

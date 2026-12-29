@@ -8,7 +8,7 @@ import References, {
 } from '../src/references';
 
 const meta = {
-  title: 'UI/References',
+  title: 'ui/References',
   component: References,
   render: function Article() {
     return (

@@ -4,7 +4,7 @@ import Collapsable from '../src/collapsable';
 import {H3} from '../src/heading-tags';
 
 const meta = {
-  title: 'UI/Collapsable',
+  title: 'ui/Collapsable',
   component: Collapsable,
   args: {
     children: ['NRTI', 'NNRTI', 'INSTI'].map(drugClass => (

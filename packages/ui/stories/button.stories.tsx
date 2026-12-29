@@ -4,7 +4,7 @@ import {fn} from 'storybook/test';
 import Button from '../src/button';
 
 const meta = {
-  title: 'UI/Button',
+  title: 'ui/Button',
   component: Button,
   args: {children: 'Analyze', onClick: fn()}
 } satisfies Meta<typeof Button>;

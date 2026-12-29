@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import Intro, {IntroHeader, IntroHeaderSupplement} from '../src/intro';
 
 const meta = {
-  title: 'UI/Intro',
+  title: 'ui/Intro',
   component: Intro,
   args: {
     children: [

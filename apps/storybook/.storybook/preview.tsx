@@ -38,12 +38,7 @@ const withRouter: Decorator = Story => <StoryRouter><Story /></StoryRouter>;
 
 const preview: Preview = {
   tags: ['autodocs'],
-  decorators: [withRouter],
-  parameters: {
-    options: {
-      storySort: {order: ['UI', 'Sierra', 'Viewers', 'ASI editor']}
-    }
-  }
+  decorators: [withRouter]
 };
 
 export default preview;

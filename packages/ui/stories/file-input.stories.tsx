@@ -4,7 +4,7 @@ import {fn} from 'storybook/test';
 import FileInput from '../src/file-input';
 
 const meta = {
-  title: 'UI/FileInput',
+  title: 'ui/FileInput',
   component: FileInput,
   args: {name: 'fasta', onChange: fn()}
 } satisfies Meta<typeof FileInput>;

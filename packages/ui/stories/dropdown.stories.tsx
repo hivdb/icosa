@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import Dropdown from '../src/dropdown';
 
 const meta = {
-  title: 'UI/Dropdown',
+  title: 'ui/Dropdown',
   component: Dropdown,
   args: {
     options: [

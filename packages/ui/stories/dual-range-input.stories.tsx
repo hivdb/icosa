@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import NumberDualRangeInput from '../src/dual-range-input';
 
 const meta = {
-  title: 'UI/NumberDualRangeInput',
+  title: 'ui/NumberDualRangeInput',
   component: NumberDualRangeInput,
   args: {
     nameStart: 'start',

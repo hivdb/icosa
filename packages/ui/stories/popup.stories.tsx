@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {HoverPopup} from '../src/popup';
 
 const meta = {
-  title: 'UI/HoverPopup',
+  title: 'ui/HoverPopup',
   component: HoverPopup,
   args: {
     children: 'M184V',

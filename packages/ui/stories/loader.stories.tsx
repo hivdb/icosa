@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import Loader from '../src/loader';
 
 const meta = {
-  title: 'UI/Loader',
+  title: 'ui/Loader',
   component: Loader,
   args: {}
 } satisfies Meta<typeof Loader>;

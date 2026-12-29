@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {AutoTOC} from '../src/toc';
 
 const meta = {
-  title: 'UI/AutoTOC',
+  title: 'ui/AutoTOC',
   component: AutoTOC,
   args: {
     children: <>

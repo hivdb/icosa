@@ -21,7 +21,7 @@ const CONFIG = {
 };
 
 const meta = {
-  title: 'Sierra/AlgVerSelect',
+  title: 'sierra-ui/AlgVerSelect',
   component: AlgVerSelect,
   args: {
     config: CONFIG,

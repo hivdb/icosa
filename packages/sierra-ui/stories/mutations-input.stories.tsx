@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import MutationsInput from '../src/mutations-input';
 
 const meta = {
-  title: 'Sierra/MutationsInput',
+  title: 'sierra-ui/MutationsInput',
   component: MutationsInput,
   args: {
     config: {

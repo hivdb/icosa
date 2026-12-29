@@ -7,7 +7,7 @@ const OPTIONS: SelectOption[] = ['M41L', 'K65R', 'L74V', 'Y115F', 'M184V']
   .map(mutation => ({label: mutation, value: mutation}));
 
 const meta = {
-  title: 'UI/Select',
+  title: 'ui/Select',
   component: Select,
   args: {
     name: 'mutation',

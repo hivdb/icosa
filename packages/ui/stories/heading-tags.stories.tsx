@@ -3,7 +3,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {H1, H2, H3, H4, H5, H6} from '../src/heading-tags';
 
 const meta = {
-  title: 'UI/HeadingTags',
+  title: 'ui/HeadingTags',
   component: H2,
   args: {children: 'Drug resistance summary'}
 } satisfies Meta<typeof H2>;

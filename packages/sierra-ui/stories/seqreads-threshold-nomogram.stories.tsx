@@ -5,7 +5,7 @@ import Nomogram from '../src/seqreads-threshold-nomogram';
 import report from './nomogram-report.json';
 
 const meta = {
-  title: 'Sierra/SeqReadsThresholdNomogram',
+  title: 'sierra-ui/SeqReadsThresholdNomogram',
   component: Nomogram,
   args: {
     cutoffKeyPoints: report.cutoffKeyPoints,

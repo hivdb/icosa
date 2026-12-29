@@ -4,7 +4,7 @@ import Link from '../src/link';
 import ExtLink from '../src/link/external';
 
 const meta = {
-  title: 'UI/Link',
+  title: 'ui/Link',
   component: Link,
   args: {to: '/page/release-notes/', children: 'Release notes'}
 } satisfies Meta<typeof Link>;
