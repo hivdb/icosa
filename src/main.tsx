@@ -14,7 +14,7 @@ import 'typeface-source-sans-pro';
 
 import routes from './routes';
 import reportWebVitals from './reportWebVitals';
-import './index.module.scss';
+import './index.scss';
 
 const Router = createFarceRouter({
   historyProtocol: new BrowserProtocol(),

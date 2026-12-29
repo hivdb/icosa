@@ -112,7 +112,8 @@ function ExtendedMarkdown({
     // Always sectionize after converting MDAST->HAST and before raw HTML injection
     rehypePlugins: [
       ...(escapeHtml ? [] : [rehypeRaw]),
-      rehypeSectionize
+      // Inline content must not be wrapped in block level sections
+      ...(inline ? [] : [rehypeSectionize])
     ],
     ...props
   };

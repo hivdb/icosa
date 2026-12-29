@@ -2,11 +2,14 @@ import React from 'react';
 
 import {H3} from '../../heading-tags';
 import {parseMutation} from '../../../utils/mutation';
+import SimpleTable, {ColumnDef} from '../../simple-table';
 
 import ReportSection from '../report-section';
 import parentStyle from '../style.module.scss';
 
 import style from './style.module.scss';
+
+type ScoreRow = Record<string, any>;
 
 interface PartialScore {
   mutations: {text: string}[];
@@ -28,11 +31,11 @@ interface DrugClass {
 /**
  * Convert drug score data into a table-friendly structure.
  */
-function scoresToTableData(scores: DrugScore[]): Record<string, any>[] {
+function scoresToTableData(scores: DrugScore[]): ScoreRow[] {
   if (scores.length === 0) {
     return [];
   }
-  const map = new Map<string, Record<string, any>>();
+  const map = new Map<string, ScoreRow>();
   for (const {drug, partialScores} of scores) {
     for (const mutScore of partialScores) {
       const rule = mutScore.mutations.map(({text}) => text).join(' + ');
@@ -43,14 +46,14 @@ function scoresToTableData(scores: DrugScore[]): Record<string, any>[] {
           scores.reduce((row, drugScore2) => {
             row[drugScore2.drug.name] = 0;
             return row;
-          }, {rule} as Record<string, any>)
+          }, {rule} as ScoreRow)
         );
       }
       const row = map.get(rule)!;
       row[drug.name] = mutScore.score;
     }
   }
-  const totalRow: Record<string, any> = {rule: 'Total'};
+  const totalRow: ScoreRow = {rule: 'Total'};
   for (const {drug: {name}, score} of scores) {
     totalRow[name] = score;
   }
@@ -71,9 +74,8 @@ function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutSco
 
   const colDefs = React.useMemo(
     () => [
-      {
+      new ColumnDef<any, ScoreRow>({
         name: 'rule',
-        label: 'rule',
         render: (rule: string) => {
           const [pos] = parseMutation(rule);
           return rule === 'Total' ? (
@@ -86,14 +88,18 @@ function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutSco
               {rule}
             </a>
           );
-        }
-      },
+        },
+        sortable: false
+      }),
       ...scores
         .filter(({drug}) => !disabledDrugSet.has(drug.name))
-        .map(({drug}) => ({name: drug.name, label: drug.displayAbbr}))
+        .map(({drug}) => new ColumnDef<any, ScoreRow>({
+          name: drug.name,
+          label: drug.displayAbbr
+        }))
     ],
     [disabledDrugSet, drugClass.name, scores]
-  ) as Array<{name: string; label: string; render?: (rule: string) => React.ReactNode}>;
+  );
 
   const data = React.useMemo(() => scoresToTableData(scores), [scores]);
   if (data.length <= 2) {
@@ -111,26 +117,15 @@ function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutSco
           >
             Drug resistance mutation scores of {drugClass.name}:
           </H3>
-          <table className={style['dr-mutation-scores-table']}>
-            <thead>
-              <tr>
-                {colDefs.map(col => (
-                  <th key={col.name}>{col.label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((row, rIdx) => (
-                <tr key={rIdx}>
-                  {colDefs.map(col => (
-                    <td key={col.name}>
-                      {col.render ? col.render(row[col.name]) : row[col.name]}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <SimpleTable
+            compact
+            lastCompact
+            className={style['dr-mutation-scores-table']}
+            columnDefs={colDefs}
+            data={data}
+            cacheKey={drugClass.name}
+            key={drugClass.name}
+          />
         </>
       ) : (
         <H3 disableAnchor className={style['dr-mutation-scores-table-header']}>

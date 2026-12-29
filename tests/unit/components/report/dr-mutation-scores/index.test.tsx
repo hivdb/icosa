@@ -39,6 +39,17 @@ describe('DRMutationScores', () => {
     expect(screen.getByText('Total')).toBeInTheDocument();
   });
 
+  it('renders sortable score columns and a copy button', () => {
+    const {container} = render(
+      <DRMutationScores geneDR={baseGeneDR} disabledDrugs={['ATV']} />
+    );
+    expect(screen.getByText('Rule')).toBeInTheDocument();
+    expect(screen.getByText('DRV')).toBeInTheDocument();
+    expect(screen.queryByText('ATV')).not.toBeInTheDocument();
+    expect(screen.getByText('Copy to clipboard')).toBeInTheDocument();
+    expect(container.querySelector('[data-compact="true"]')).not.toBeNull();
+  });
+
   it('shows message when no mutation scores are present', () => {
     const geneDREmpty = {...baseGeneDR, drugScores: []};
     render(<DRMutationScores geneDR={geneDREmpty} disabledDrugs={[]} />);

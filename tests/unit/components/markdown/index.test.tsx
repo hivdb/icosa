@@ -43,6 +43,15 @@ describe('ExtendedMarkdown', () => {
     expect(container.querySelector('section[data-level="2"]')).not.toBeNull();
   });
 
+  it('does not wrap inline markdown in a collapsable section', () => {
+    const {container} = render(
+      <ExtendedMarkdown inline displayReferences={false}>
+        {'plain text'}
+      </ExtendedMarkdown>
+    );
+    expect(container.innerHTML).toBe('plain text');
+  });
+
   it('renders inline markdown without references or heading anchors', () => {
     const {container} = render(
       <ExtendedMarkdown inline displayReferences={false} noHeadingStyle disableHeadingTagAnchor>

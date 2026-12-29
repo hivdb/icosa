@@ -154,16 +154,17 @@
   @include base-select($class-name-prefix, true);
   
   .#{$class-name-prefix}:global(__control) {
-    height: $container-size;
+    color: #333;
     font-size: .9rem;
   }
 
   .#{$class-name-prefix}:global(__value-container) {
-    padding: 0 8px;
+    padding: 4px 7px 4px 12px;
   }
 
   .#{$class-name-prefix}:global(__placeholder),
   .#{$class-name-prefix}:global(__single-value) {
+    color: inherit;
     font-size: .9rem;
   }
 
@@ -171,11 +172,14 @@
     width: $container-size;
 
     &::after {
+      line-height: 1.15;
+      margin-top: -1px;
       font-size: 1rem;
     }
   }
 
   .#{$class-name-prefix}:global(__menu) {
+    margin-top: -1px;
     font-size: .9rem;
   }
 
@@ -184,7 +188,8 @@
   }
 
   .#{$class-name-prefix}:global(__option) {
-    padding: 4px 8px;
+    color: rgba(51, 51, 51, .8);
+    padding: 8px 10px;
     font-size: .9rem;
   }
 }

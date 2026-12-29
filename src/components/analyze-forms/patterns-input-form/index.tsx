@@ -141,7 +141,6 @@ export default function PatternsInputForm({
     },
     [submitDisabled]
   );
-  React.useMemo(() => console.log('submitDisabled changed:', submitDisabled), [submitDisabled]);
 
   const handleReset = React.useCallback(() => setPatterns([newPatternObj()]), [setPatterns]);
 
