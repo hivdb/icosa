@@ -57,7 +57,8 @@ function RefItem({ number, itemId, linkIds, ...rest }: RefItemProps) {
   const handleClick = React.useCallback(
     (evt: React.MouseEvent<HTMLAnchorElement>) => {
       evt.preventDefault();
-      const { href } = evt.currentTarget;
+      // Not the property "href", which is the full address
+      const href = evt.currentTarget.getAttribute('href') ?? '';
       const anchor = href.slice(1);
       router.push({
         ...location,

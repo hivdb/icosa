@@ -1,10 +1,12 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
+
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
 // Router + popup shims must be declared before importing SUTs (ESM hoisting)
 vi.mock('found', () => ({
-  useRouter: () => ({ router: { push: vi.fn(), replace: vi.fn() }, match: { location: { hash: '' } } }),
+  useRouter: () => ({ router: { push, replace: vi.fn() }, match: { location: { hash: '' } } }),
   withRouter: (Comp: any) => Comp,
   Link: ({ to, children, ...rest }: any) => <a href={to} {...rest}>{children}</a>
 }));
@@ -59,5 +61,19 @@ describe('RefLink behavior (inline and deferred)', () => {
     );
     expect(screen.getAllByText('[1]').length).toBe(2);
     expect(await screen.findByText('Foo-CONTENT')).toBeTruthy();
+  });
+
+  it('goes back from a reference to its citation', async () => {
+    render(
+      <RefProvider>
+        <RefLink identifier="Foo" />
+        <References />
+      </RefProvider>
+    );
+    const link = await screen.findByText('^');
+    fireEvent.click(link);
+    expect(push).toHaveBeenLastCalledWith({ hash: link.getAttribute('href') });
+    expect(document.getElementById(link.getAttribute('href')!.slice(1)))
+      .not.toBeNull();
   });
 });

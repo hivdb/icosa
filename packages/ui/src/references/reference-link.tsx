@@ -89,7 +89,7 @@ function RefLinkInternal({
   const handleAnchorClick = React.useCallback(
     (evt: React.MouseEvent<HTMLAnchorElement>) => {
       evt.preventDefault();
-      const anchor = (evt.currentTarget as HTMLAnchorElement).href.split('#')[1];
+      const anchor = (evt.currentTarget.getAttribute('href') ?? '').slice(1);
       router.push({
         ...location,
         hash: `#${anchor}`
