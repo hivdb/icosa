@@ -1,0 +1,15 @@
+{
+  "name": "icosa-e2e",
+  "private": true,
+  "description": "Regression tests that compare two builds of icosa",
+  "scripts": {
+    "record": "E2E_RECORD=1 playwright test --update-snapshots=all --workers=1",
+    "baseline": "playwright test --update-snapshots=all",
+    "compare": "playwright test --update-snapshots=none",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "jszip": "^3.10.1",
+    "playwright": "1.63.0"
+  }
+}
