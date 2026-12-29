@@ -20,7 +20,7 @@
     overflow: visible;
     min-height: auto;
     box-shadow: none;
-    cursor: pointer;
+    cursor: default;
     
     &:hover {
       border-color: colors.color(dropdown-border);
@@ -69,7 +69,7 @@
       align-items: center;
       background-color: colors.color(dropdown-arrow-bg);
       position: relative;
-      cursor: pointer;
+      cursor: default;
       align-self: stretch;
 
       &::before {
@@ -99,7 +99,7 @@
   } @else {
     .#{$class-name-prefix}:global(__dropdown-indicator) {
       padding: 4px;
-      cursor: pointer;
+      cursor: default;
     }
   }
 
