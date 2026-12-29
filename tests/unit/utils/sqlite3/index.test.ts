@@ -1,8 +1,7 @@
 import {renderHook} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
-vi.mock('../../../../src/utils/sqlite3/worker', () => ({default: vi.fn()}));
-vi.mock('sql.js/dist/sql-wasm.wasm', () => ({}));
+vi.mock('../../../../src/utils/sqlite3/create-worker', () => ({default: vi.fn()}));
 
 import {loadBinary, useQuery} from '../../../../src/utils/sqlite3';
 

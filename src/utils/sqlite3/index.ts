@@ -1,10 +1,8 @@
 import React from 'react';
 import memoize from 'lodash/memoize';
 import camelCase from 'lodash/camelCase';
-import Worker from './worker';
 
-// Required to let webpack 4 know it needs to copy the wasm file to our assets
-// eslint-disable-next-line import/no-webpack-loader-syntax, max-len
+import createWorker from './create-worker';
 
 const BASE_URI = 's3-us-west-2.amazonaws.com/cms.hivdb.org';
 
@@ -77,7 +75,7 @@ async function createClient(
       );
     }
     else if (totalWorkers < MAX_WORKERS) {
-      const newWorker = new Worker();
+      const newWorker = createWorker();
       curIdx = totalWorkers;
       updateLocks(curIdx);
       // eslint-disable-next-line no-console

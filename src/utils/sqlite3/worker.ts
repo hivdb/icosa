@@ -1,7 +1,6 @@
 /// <reference lib="WebWorker" />
 
 import initSqlJs from 'sql.js';
-import sqlWASM from 'sql.js/dist/sql-wasm.wasm';
 
 /* eslint no-restricted-globals: ["error"] */
 
@@ -89,6 +88,11 @@ function onError(this: MessageEvent, err: any) {
   });
 }
 
+// Both Vite and webpack 5 copy the file because of this pattern
+const sqlWASM = new URL(
+  'sql.js/dist/sql-wasm-browser.wasm', import.meta.url
+).href;
+
 if (typeof importScripts === "function") {
   db = null;
   const sqlModuleReady = initSqlJs({locateFile: () => sqlWASM});
@@ -98,5 +102,3 @@ if (typeof importScripts === "function") {
       .catch(onError.bind(event));
   };
 }
-
-export default {} as any;

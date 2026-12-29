@@ -3,13 +3,17 @@ import React from 'react';
 export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Percentage between 0 and 100. */
   completed: number;
-  color: string;
+  /** CSS color of the filled part. */
+  color?: string;
+  /** Height in pixels. */
+  height?: number;
 }
 
 /** Horizontal bar filled up to `completed` percent. */
 export default function ProgressBar({
   completed,
-  color,
+  color = '#0bd318',
+  height = 10,
   className = 'progressbar-container',
   children,
   ...props
@@ -22,7 +26,7 @@ export default function ProgressBar({
           backgroundColor: color,
           width: `${completed}%`,
           transition: 'width 200ms',
-          height: 10
+          height
         }}
       >
         {children}

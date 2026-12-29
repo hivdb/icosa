@@ -1,5 +1,5 @@
 @use "sass:math";
-@use "./constants" as *;
+@use "./constants";
 
 /// Remove the unit of a length
 /// @param {Number} $number - Number to remove unit from
@@ -16,7 +16,7 @@
 
 @function rem2px($number) {
   $number: strip-unit($number);
-  @return $number * $global-font-size;
+  @return $number * constants.$global-font-size;
 }
 
 // https://github.com/sass/sass/issues/2849#issuecomment-621991522

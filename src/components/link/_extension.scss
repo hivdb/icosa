@@ -1,9 +1,9 @@
-@use "../../styles" as *;
+@use "../../styles";
 
 %link {
-  color: color(link-text);
+  color: styles.color(link-text);
   &:hover {
-    color: color(link-hover-text);
+    color: styles.color(link-hover-text);
     text-decoration: underline;
   }
   &.help-link {

@@ -1,5 +1,5 @@
-@use "./colors" as *;
-@use "./constants" as *;
+@use "./colors";
+@use "./constants";
 
 %hide-text {
   text-indent: 100%;
@@ -11,19 +11,19 @@
   display: block;
   margin-left: auto;
   margin-right: auto;
-  padding-left: $full-container-gutter;
-  padding-right: $full-container-gutter;
+  padding-left: constants.$full-container-gutter;
+  padding-right: constants.$full-container-gutter;
   box-sizing: border-box;
-  max-width: $full-container-width;
+  max-width: constants.$full-container-width;
 }
 
 %input-general {
-  background-color: color(input-bg);
+  background-color: colors.color(input-bg);
   font-size: .8rem;
   padding-left: .5rem;
   padding-right: .5rem;
   border-width: 1px;
-  border-color: color(dividing-line);
+  border-color: colors.color(dividing-line);
   border-style: solid;
   &::placeholder {
     color: rgba(0, 0, 0, .3);
@@ -37,7 +37,7 @@
 }
 
 %inline-input-notation {
-  color: color(trivia);
+  color: colors.color(trivia);
   padding-left: 1rem;
 }
 
@@ -48,7 +48,7 @@
 }
 
 %inline-input-warning {
-  color: color(warning-text);
+  color: colors.color(warning-text);
   font-size: .8rem;
 }
 
@@ -70,7 +70,7 @@
 }
 
 %fixed-modal {
-  background-color: color(modal-bg);
+  background-color: colors.color(modal-bg);
   position: fixed;
   width: 100vw;
   height: 100vh;
@@ -84,8 +84,8 @@
 
 %fixed-modal-inner {
   padding: 1rem;
-  background-color: color(modal-dialog-bg);
-  border: 1px solid color(dividing-line);
+  background-color: colors.color(modal-dialog-bg);
+  border: 1px solid colors.color(dividing-line);
   display: inline-block;
   line-height: 1.5;
   width: 30rem;
@@ -111,28 +111,28 @@
 
 %fieldset-highlight {
   @extend %fieldset-general;
-  border: 1px solid color(panel-highlight-border);
-  background-color: color(panel-highlight-bg);
+  border: 1px solid colors.color(panel-highlight-border);
+  background-color: colors.color(panel-highlight-bg);
 }
 
 %legend-highlight {
   @extend %legend-general;
-  border: 1px solid color(form-title-bar-alter-border);
-  background-color: color(form-title-bar-alter-bg);
-  color: color(form-title-bar-alter);
+  border: 1px solid colors.color(form-title-bar-alter-border);
+  background-color: colors.color(form-title-bar-alter-bg);
+  color: colors.color(form-title-bar-alter);
 }
 
 %fieldset {
   @extend %fieldset-general;
-  border: 1px solid color(dividing-line-light);
+  border: 1px solid colors.color(dividing-line-light);
   margin: 0 2px;
 }
 
 %legend {
   @extend %legend-general;
-  border: 1px solid color(form-title-bar-border);
-  background-color: color(form-title-bar-bg);
-  color: color(form-title-bar);
+  border: 1px solid colors.color(form-title-bar-border);
+  background-color: colors.color(form-title-bar-bg);
+  color: colors.color(form-title-bar);
 }
 
 %first-para {
@@ -147,9 +147,9 @@
   font-size: 1.1rem;
   margin: 2rem -1rem 1rem;
   padding: .5rem 1rem;
-  border: 1px solid color(form-title-bar-border);
-  background-color: color(form-title-bar-bg);
-  color: color(form-title-bar);
+  border: 1px solid colors.color(form-title-bar-border);
+  background-color: colors.color(form-title-bar-bg);
+  color: colors.color(form-title-bar);
   font-weight: 500;
   @media print {
     -webkit-print-color-adjust: exact;
@@ -164,9 +164,9 @@
   font-size: 1.1rem;
   margin: 2rem -1rem 1rem;
   padding: .5rem 1rem;
-  border: 1px solid color(form-title-bar-alter-border);
-  background-color: color(form-title-bar-alter-bg);
-  color: color(form-title-bar-alter);
+  border: 1px solid colors.color(form-title-bar-alter-border);
+  background-color: colors.color(form-title-bar-alter-bg);
+  color: colors.color(form-title-bar-alter);
   font-weight: 500;
 }
 

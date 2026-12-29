@@ -1,4 +1,4 @@
-@use "./colors" as *;
+@use "./colors";
 
 /**
  * Base mixin for react-select styling to match react-dropdown appearance.
@@ -14,7 +14,7 @@
   }
 
   .#{$class-name-prefix}:global(__control) {
-    background-color: color(dropdown-bg);
+    background-color: colors.color(dropdown-bg);
     border-radius: 0;
     border: none;
     overflow: visible;
@@ -23,10 +23,10 @@
     cursor: pointer;
     
     &:hover {
-      border-color: color(dropdown-border);
+      border-color: colors.color(dropdown-border);
       @if $with-custom-arrow {
         .#{$class-name-prefix}:global(__dropdown-indicator) {
-          background-color: color(dropdown-arrow-active-bg);
+          background-color: colors.color(dropdown-arrow-active-bg);
         }
       }
     }
@@ -40,7 +40,7 @@
 
   .#{$class-name-prefix}:global(__value-container) {
     height: 100%;
-    border-color: color(dropdown-border);
+    border-color: colors.color(dropdown-border);
     border-style: solid;
     border-width: 1px 0 1px 1px;
   }
@@ -67,7 +67,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background-color: color(dropdown-arrow-bg);
+      background-color: colors.color(dropdown-arrow-bg);
       position: relative;
       cursor: pointer;
       align-self: stretch;
@@ -75,7 +75,7 @@
       &::before {
         content: " ";
         position: absolute;
-        background-color: color(btn-flare-bg);
+        background-color: colors.color(btn-flare-bg);
         clip-path: polygon(100% 0, 0 0, 0 100%);
         top: 0;
         bottom: 0;
@@ -85,7 +85,7 @@
 
       &::after {
         content: "▾";
-        color: color(dropdown-arrow);
+        color: colors.color(dropdown-arrow);
         position: relative;
         line-height: 1;
       }
@@ -96,7 +96,7 @@
     }
 
     .#{$class-name-prefix}:global(__control--menu-is-open) .#{$class-name-prefix}:global(__dropdown-indicator) {
-      background-color: color(dropdown-arrow-active-bg);
+      background-color: colors.color(dropdown-arrow-active-bg);
     }
   } @else {
     .#{$class-name-prefix}:global(__dropdown-indicator) {
@@ -123,14 +123,14 @@
     cursor: pointer;
 
     &:hover {
-      background-color: color(dropdown-opt-hover-bg);
-      color: color(dropdown-opt-hover);
+      background-color: colors.color(dropdown-opt-hover-bg);
+      color: colors.color(dropdown-opt-hover);
     }
   }
 
   .#{$class-name-prefix}:global(__option--is-selected) {
-    background-color: color(dropdown-opt-selected-bg);
-    color: color(dropdown-opt-selected);
+    background-color: colors.color(dropdown-opt-selected-bg);
+    color: colors.color(dropdown-opt-selected);
   }
 
   .#{$class-name-prefix}:global(__option--is-focused):not(.#{$class-name-prefix}:global(__option--is-selected)):not(:hover) {
@@ -319,9 +319,9 @@
  */
 @mixin select($class-name-prefix) {
   :global .#{$class-name-prefix}__control {
-    background-color: color(dropdown-bg);
+    background-color: colors.color(dropdown-bg);
     border-radius: 0;
-    border-color: color(dropdown-border);
+    border-color: colors.color(dropdown-border);
     overflow: visible;
     min-height: auto;
   }
@@ -333,7 +333,7 @@
 
   :global .#{$class-name-prefix}__menu {
     border-radius: 0;
-    background-color: color(dropdown-menu-bg);
+    background-color: colors.color(dropdown-menu-bg);
     z-index: 100;
   }
 
@@ -353,12 +353,12 @@
   }
 
   :global .#{$class-name-prefix}__option--is-selected {
-    background-color: color(dropdown-opt-selected-bg);
-    color: color(dropdown-opt-selected);
+    background-color: colors.color(dropdown-opt-selected-bg);
+    color: colors.color(dropdown-opt-selected);
   }
 
   :global .#{$class-name-prefix}__option--is-focused {
-    background-color: color(dropdown-opt-hover-bg);
-    color: color(dropdown-opt-hover);
+    background-color: colors.color(dropdown-opt-hover-bg);
+    color: colors.color(dropdown-opt-hover);
   }
 }

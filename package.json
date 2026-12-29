@@ -1,6 +1,6 @@
 {
   "name": "icosa",
-  "version": "0.3.35",
+  "version": "0.4.0",
   "private": true,
   "resolutions": {
     "vfile": "^6.0.1"
@@ -34,7 +34,7 @@
     "normalize-scss": "^8.0.0",
     "pako": "^3.0.3",
     "pluralize": "^8.0.0",
-    "query-string": "^10.0.1",
+    "query-string": "^9.0.0",
     "react": "^19.3.1",
     "react-children-utilities": "2.10.0",
     "react-dom": "^19.3.1",
@@ -52,6 +52,7 @@
     "sql.js": "^1.17.0",
     "svg-crowbar": "^0.7.0",
     "typeface-source-sans-pro": "^1.1.13",
+    "typescript": "^7.1.2",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "uuid": "^14.0.3",
@@ -73,7 +74,6 @@
     "canvas": "^3.2.5",
     "jsdom": "^31.3.0",
     "sass-embedded": "^1.91.0",
-    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
@@ -83,6 +83,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --project tsconfig.build.json && vite build",
+    "dist": "node scripts/build-dist.mjs",
+    "postinstall": "node scripts/build-dist.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov",
@@ -91,7 +93,7 @@
     "codex": "docker run -it --rm -v $PWD:/workspace -v $PWD/.codex/node_modules:/workspace/node_modules -v $PWD/.codex/.codex:/root/.codex ghcr.io/openai/codex-universal:latest /workspace/scripts/init-codex.sh"
   },
   "engines": {
-    "node": "22"
+    "node": ">=22.13"
   },
   "packageManager": "yarn@4.19.0"
 }
