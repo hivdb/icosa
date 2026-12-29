@@ -90,6 +90,7 @@ function MaxMixtureRate({
        onChange={handleChange}
        isClearable={false}
        isSearchable={false}
+       menuShouldScrollIntoView={false}
        testId="max-mixture-rate-select" />
     </dd>
   </>;

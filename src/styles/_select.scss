@@ -119,6 +119,7 @@
   }
 
   .#{$class-name-prefix}:global(__option) {
+    color: rgba(51, 51, 51, .8);
     cursor: pointer;
 
     &:hover {
@@ -134,7 +135,6 @@
 
   .#{$class-name-prefix}:global(__option--is-focused):not(.#{$class-name-prefix}:global(__option--is-selected)):not(:hover) {
     background-color: transparent;
-    color: inherit;
   }
 }
 
@@ -173,7 +173,7 @@
 
     &::after {
       line-height: 1.15;
-      margin-top: -1px;
+      margin-top: -2px;
       font-size: 1rem;
     }
   }
@@ -188,7 +188,6 @@
   }
 
   .#{$class-name-prefix}:global(__option) {
-    color: rgba(51, 51, 51, .8);
     padding: 8px 10px;
     font-size: .9rem;
   }
@@ -206,42 +205,36 @@
  *   }
  */
 @mixin small-select($class-name-prefix) {
-  $container-size: 20px;
+  $container-size: 25px;
   @include base-select($class-name-prefix, true);
-  
+
   .#{$class-name-prefix}:global(__control) {
-    height: $container-size;
-    font-size: .85rem;
+    color: #333;
   }
 
   .#{$class-name-prefix}:global(__value-container) {
-    padding: 0 6px;
+    padding: 0 7px 0 12px;
   }
 
   .#{$class-name-prefix}:global(__placeholder),
   .#{$class-name-prefix}:global(__single-value) {
-    font-size: .85rem;
+    color: inherit;
   }
 
   .#{$class-name-prefix}:global(__dropdown-indicator) {
     width: $container-size;
-    
-    &::after {
-      font-size: .85rem;
-    }
   }
 
   .#{$class-name-prefix}:global(__menu) {
-    font-size: .85rem;
+    margin-top: -1px;
   }
 
   .#{$class-name-prefix}:global(__menu-list) {
-    max-height: 18rem;
+    max-height: 24rem;
   }
 
   .#{$class-name-prefix}:global(__option) {
-    padding: 2px 6px;
-    font-size: .85rem;
+    padding: 2px 10px;
   }
 }
 
@@ -319,7 +312,53 @@
   }
 }
 
-// Legacy mixin for backward compatibility with existing code
+/**
+ * Look of the selects that were already react-select before the upgrade
+ * (report paginator, algorithm version, protein view). It keeps react-select's
+ * own arrow, and expects a plain string as `classNamePrefix`.
+ */
 @mixin select($class-name-prefix) {
-  @include simple-select($class-name-prefix);
+  :global .#{$class-name-prefix}__control {
+    background-color: color(dropdown-bg);
+    border-radius: 0;
+    border-color: color(dropdown-border);
+    overflow: visible;
+    min-height: auto;
+  }
+
+  :global .#{$class-name-prefix}__indicator {
+    padding: 4px;
+    cursor: pointer;
+  }
+
+  :global .#{$class-name-prefix}__menu {
+    border-radius: 0;
+    background-color: color(dropdown-menu-bg);
+    z-index: 100;
+  }
+
+  :global .#{$class-name-prefix}__option {
+    $line-height: 1.5em;
+    $vertical-spacing: .2em;
+    $line-clamp: 2;
+    padding-top: $vertical-spacing;
+    padding-bottom: $vertical-spacing;
+    line-height: $line-height;
+    max-height: $line-height * $line-clamp + $vertical-spacing * 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: $line-clamp;
+  }
+
+  :global .#{$class-name-prefix}__option--is-selected {
+    background-color: color(dropdown-opt-selected-bg);
+    color: color(dropdown-opt-selected);
+  }
+
+  :global .#{$class-name-prefix}__option--is-focused {
+    background-color: color(dropdown-opt-hover-bg);
+    color: color(dropdown-opt-hover);
+  }
 }

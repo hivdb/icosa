@@ -189,7 +189,7 @@ export default function SequenceInputForm({
          type="text"
          name="header"
         />
-        <span className={style['header-input-notation']}> (optional) </span>
+        <span className={style['header-input-notation']}>(optional)</span>
       </div>
       <div className={style['input-group']}>
         <label className={style['input-label']} htmlFor="fasta-file">

@@ -85,6 +85,7 @@ function MinPrevalence({
        onChange={handleChange}
        isClearable={false}
        isSearchable={false}
+       menuShouldScrollIntoView={false}
        testId="min-prevalence-select"
       />
     </dd>

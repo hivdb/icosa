@@ -4,6 +4,7 @@ import type {Match, Router} from 'found';
 import {getFullLink} from '../../../utils/cms';
 import setTitle from '../../../utils/set-title';
 import AnalyzeForms from '../../../components/analyze-forms';
+import type {FormSubmitState} from '../../../components/analyze-forms/types';
 import useBasePath from '../../../components/analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '../../../components/intro';
 import {ConfigContext} from '../../../components/report';
@@ -128,7 +129,7 @@ function SierraForms({
   // const showAlgOpt = true;
 
   const handleSubmit = useCallback(
-    async () => {
+    async (): Promise<[boolean, FormSubmitState]> => {
       return [true, await getSubmitState()];
     },
     [getSubmitState]

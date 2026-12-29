@@ -68,6 +68,7 @@ export default function MutationSuggestOptions({
         inputId={`mut-${gene}-${pos}`}
         name={`mut-${gene}-${pos}`}
         classNamePrefix={style['mutation-select']}
+        menuShouldScrollIntoView={false}
         options={options}
         value={null}
         placeholder="---"

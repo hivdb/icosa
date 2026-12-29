@@ -99,9 +99,12 @@ export default function NGS2CodFreqForm({
   );
 
   const handleAnalyze = React.useCallback(
-    async (codfreqs: RawSequenceRead[]) => {
+    async (codfreqs: unknown[]) => {
       const geneValidator = buildGeneValidator(config!.geneValidatorDefs);
-      const allSequenceReads = reformCodFreqs(codfreqs, geneValidator);
+      const allSequenceReads = reformCodFreqs(
+        codfreqs as RawSequenceRead[],
+        geneValidator
+      );
       await BigData.clear();
       router.push({
         pathname: analyzeTo!,

@@ -89,6 +89,7 @@ function MinPositionReads({
        onChange={handleChange}
        isClearable={false}
        isSearchable={false}
+       menuShouldScrollIntoView={false}
        testId="min-position-reads-select"
       />
     </dd>

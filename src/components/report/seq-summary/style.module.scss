@@ -18,8 +18,7 @@
   max-width: max(60%, 1400px);
   @include desc-list(var(--title-width), $overflow: visible);
   
-  // Apply general-select styling
-  @include general-select('select');
+  @include small-select('select');
   
   .has-dropdown {
     margin-top: 0.2rem;

@@ -47,7 +47,7 @@ export interface PatternsInputFormProps {
   /** Destination for navigation upon submit. */
   to?: string;
   /** Submit callback receiving the payload. */
-  onSubmit?(e: React.SyntheticEvent, payload: PatternPayload): Promise<[boolean, FormSubmitState]>;
+  onSubmit?(e: React.SyntheticEvent, payload: PatternPayload): Promise<[boolean, FormSubmitState, QueryParams?]>;
 }
 
 /**
@@ -93,6 +93,7 @@ export default function PatternsInputForm({
       const payload: PatternPayload = {
         patterns: patterns.map(({uuid, name, mutations, ...pattern}) => ({
           ...pattern,
+          name: (!name || name === uuid) ? mutations.join('+') : name,
           mutations
         }))
       };
@@ -108,7 +109,7 @@ export default function PatternsInputForm({
         validated,
         state,
         {
-          name: payload.patterns[0].name as string | undefined,
+          name: payload.patterns[0].name,
           mutations: payload.patterns[0].mutations.join(',')
         }
       ];
