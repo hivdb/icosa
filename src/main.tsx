@@ -13,7 +13,6 @@ import {
 import 'typeface-source-sans-pro';
 
 import routes from './routes';
-import reportWebVitals from './reportWebVitals';
 import './index.scss';
 
 const Router = createFarceRouter({
@@ -36,8 +35,3 @@ const Router = createFarceRouter({
 const container = document.getElementById('root') as HTMLElement;
 const root = createRoot(container);
 root.render(<Router resolver={resolver} />);
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();

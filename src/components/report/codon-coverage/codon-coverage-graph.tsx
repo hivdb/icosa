@@ -4,7 +4,7 @@ import { Group } from '@visx/group';
 import { Line } from '@visx/shape';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { withTooltip, Tooltip } from '@visx/tooltip';
-import type { WithTooltipProvidedProps } from '@visx/tooltip/lib/enhancers/withTooltip';
+import type { WithTooltipProvidedProps } from '@visx/tooltip';
 import { range } from 'd3-array';
 import { FaAngleDoubleRight } from '@react-icons/all-files/fa/FaAngleDoubleRight';
 
