@@ -16,21 +16,11 @@ import style from '../style.module.scss';
 export default function AlgDrugClassComparison({
   drugScores
 }: AlgDrugClassComparisonProps) {
-  const container = React.useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = React.useState(
+  // Only the width at the start counts. The table still fits when a slightly
+  // smaller window makes `scrolled` true.
+  const [containerWidth] = React.useState(
     typeof window !== 'undefined' ? window.innerWidth : 0
   );
-
-  React.useEffect(() => {
-    const resize = () => {
-      const newContainerWidth = container.current?.offsetWidth ?? 0;
-      if (newContainerWidth !== containerWidth) {
-        setContainerWidth(newContainerWidth);
-      }
-    };
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, [containerWidth]);
 
   const groupedDrugScores = React.useMemo(
     () =>
@@ -67,10 +57,7 @@ export default function AlgDrugClassComparison({
   const scrolled = allGridsWidth !== '100%' && allGridsWidth > containerWidth;
 
   return (
-    <div
-      ref={container}
-      className={style['alg-drugclass-comparison-container']}
-    >
+    <div className={style['alg-drugclass-comparison-container']}>
       <p className={style.instruction}>
         {scrolled ? (
           <span>

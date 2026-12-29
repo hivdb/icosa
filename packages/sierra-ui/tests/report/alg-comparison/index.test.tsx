@@ -268,32 +268,17 @@ describe('AlgDrugClassComparison', () => {
     expect(screen.getByText(/Scroll right for more/i)).toBeInTheDocument();
   });
 
-  it('handles window resize events', async () => {
-    const drugScores: DrugScore[] = [
-      createDrugScore('AZT', 'AZT', 'HIVDB', 'S')
-    ];
-    
-    const {unmount} = render(<AlgDrugClassComparison drugScores={drugScores} />);
-    
+  it('does not show the instruction because of a resize', () => {
+    const {container} = render(
+      <AlgDrugClassComparison drugScores={[
+        createDrugScore('AZT', 'AZT', 'HIVDB', 'S'),
+        createDrugScore('AZT', 'AZT', 'ANRS', 'S'),
+        createDrugScore('AZT', 'AZT', 'Rega', 'S')
+      ]} />
+    );
+    const before = container.innerHTML;
     fireEvent(window, new Event('resize'));
-    
-    await waitFor(() => {
-      expect(screen.getByText('HIVDB')).toBeInTheDocument();
-    });
-    
-    unmount();
-  });
-
-  it('cleans up resize listener on unmount', () => {
-    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
-    const drugScores: DrugScore[] = [
-      createDrugScore('AZT', 'AZT', 'HIVDB', 'S')
-    ];
-    
-    const {unmount} = render(<AlgDrugClassComparison drugScores={drugScores} />);
-    unmount();
-    
-    expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    expect(container.innerHTML).toBe(before);
   });
 
   it('groups drugs correctly when same drug appears multiple times', () => {

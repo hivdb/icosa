@@ -45,12 +45,14 @@ export function buildMarkdownComponents({
   genomeMaps,
   addComponents = {}
 }: BuildComponentsOptions): MarkdownComponentsMap {
+  // Table cells are Markdown too, with the same components
+  const cellProps: MarkdownRendererProps = {...mdProps};
   const generalComponents = {
     a: MarkdownLink,
     img: ImageFactory({ imagePrefix }),
     'macro-bad-macro-node': withMacroRawProps(BadMacroNode),
     'macro-static-refs-node': withMacroRawProps(StaticRefsNode),
-    'macro-table-node': withMacroRawProps(TableNodeWrapper({ tables, mdProps, cmsPrefix })),
+    'macro-table-node': withMacroRawProps(TableNodeWrapper({ tables, mdProps: cellProps, cmsPrefix })),
     'macro-genome-map-node': withMacroRawProps(GenomeMapNodeWrapper({ genomeMaps: genomeMaps ?? {} })),
     'macro-toc-node': withMacroRawProps(TOCNodeWrapper({ className: tocClassName })),
     // Custom element for footnote references handled via reference context
@@ -70,6 +72,7 @@ export function buildMarkdownComponents({
         }),
     ...addComponents
   } as MarkdownComponentsMap;
+  cellProps.components = generalComponents;
 
   return {
     ...generalComponents,

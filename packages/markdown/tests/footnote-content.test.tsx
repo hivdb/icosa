@@ -166,4 +166,32 @@ describe('Markdown footnote content (inline and deferred)', () => {
     // Only the popup and the list show it, not the place of the definition
     expect(container.querySelector('ref-definition')).toBeNull();
   });
+
+  it('renders references, links and images in table cells', async () => {
+    const { container } = render(
+      <Markdown
+        refDataLoader={MockRefLoader}
+        imagePrefix="/img/"
+        tables={{
+          demo: {
+            columnDefs: [{ name: 'text' }],
+            data: [{
+              text: 'Cell [^Foo] [out](https://example.org/) ![pic](a.png)'
+            }]
+          }
+        }}
+      >
+        {'[table]\ndemo\n[/table]\n'}
+      </Markdown>
+    );
+    const cell = await waitFor(() => {
+      const td = container.querySelector('td')!;
+      expect(td.textContent).toMatch(/Cell \[\d+\]/);
+      return td;
+    });
+    expect(within(cell).getByText('out').getAttribute('target')).toBe('_blank');
+    expect(cell.querySelector('img')!.getAttribute('src')).toBe('/img/a.png');
+    expect(await screen.findByRole('heading', { name: 'References' }))
+      .toBeTruthy();
+  });
 });
