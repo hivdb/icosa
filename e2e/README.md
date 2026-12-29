@@ -41,3 +41,13 @@ request without a recording fails the test.
 requests go to the address in the page's configuration
 (`http://localhost:8111/sierra` for HIV), so a local Sierra must be running.
 Delete a recording to refresh it.
+
+## Intended changes
+
+The TypeScript / React 19 upgrade changes these on purpose. The tests ignore
+exactly these points, for both builds:
+
+- Mutation list form: "Analyze" and "Reset" are disabled while no mutation has
+  been entered. They used to be enabled.
+- Mutation list form: the menus of suggested mutations can be reached with the
+  Tab key and take the focus. They used to work with the mouse only.

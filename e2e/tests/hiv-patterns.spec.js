@@ -25,6 +25,10 @@ const formState = page => page.evaluate(() => {
   const visible = el => el.getClientRects().length > 0;
   const text = el => el.innerText.replace(/\s+/g, ' ').trim();
   const {activeElement: active} = document;
+  // Intended changes, see README.md
+  const isEmpty = !document.querySelector('a[href="#remove-mutation"]');
+  const ignoreFocus = active.id.startsWith('mut-') ||
+    (isEmpty && active.matches('button'));
   return {
     path: window.location.pathname,
     tags: Array.from(document.querySelectorAll('section section')).map(section => [
@@ -42,17 +46,25 @@ const formState = page => page.evaluate(() => {
     ).map(({value}) => value),
     openOptions: Array.from(document.querySelectorAll('[role=option]'))
       .filter(visible).map(text),
-    focus: active.matches('input,button,a,[role=tab]') ?
+    focus: !ignoreFocus && active.matches('input,button,a,[role=tab]') ?
       (active.placeholder || text(active) || active.id || active.name) : null,
     buttons: Array.from(document.querySelectorAll('button')).map(
-      button => `${text(button)}${button.disabled ? ' (disabled)' : ''}`
+      button => `${text(button)}${button.disabled && !isEmpty ? ' (disabled)' : ''}`
     )
   };
 });
 
+// Intended change, see README.md
+const emptyFormButtons = page => [
+  page.getByRole('button', {name: 'Analyze'}),
+  page.getByRole('button', {name: 'Reset'})
+];
+
 test('page looks the same', async ({page}) => {
   await openForm(page);
-  await expect.soft(page).toHaveScreenshot('form.png', {fullPage: true});
+  await expect.soft(page).toHaveScreenshot('form.png', {
+    fullPage: true, mask: emptyFormButtons(page)
+  });
 });
 
 test('typing, pasting and removing mutations', async ({page, journal}) => {
@@ -113,9 +125,13 @@ test('suggested mutations with the mouse', async ({page, journal}) => {
 
   await cell.getByText('---').click();
   await log('open the menu');
-  await expect.soft(page).toHaveScreenshot('menu.png');
+  await expect.soft(page).toHaveScreenshot('menu.png', {
+    mask: emptyFormButtons(page)
+  });
   await cell.getByRole('option', {name: 'V', exact: true}).hover();
-  await expect.soft(page).toHaveScreenshot('menu-hover.png');
+  await expect.soft(page).toHaveScreenshot('menu-hover.png', {
+    mask: emptyFormButtons(page)
+  });
   await cell.getByRole('option', {name: 'V', exact: true}).click();
   await log('choose V');
 
@@ -151,7 +167,12 @@ test('tab order and tab switching', async ({page, journal}) => {
   await geneSection(page, 'Reverse Transcriptase')
     .getByPlaceholder('Enter/paste mutations').click();
   for (let i = 1; i <= 3; i ++) {
-    await page.keyboard.press('Tab');
+    do {
+      await page.keyboard.press('Tab');
+    } while (await page.evaluate(
+      // Intended change, see README.md
+      () => document.activeElement.id.startsWith('mut-')
+    ));
     await log(`Tab ${i}`);
   }
   await page.getByRole('link', {name: 'Input sequences'}).click();
