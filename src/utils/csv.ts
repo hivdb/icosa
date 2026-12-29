@@ -3,16 +3,51 @@
  */
 const CSV_ESCAPE_PATTERN = /([",\n\r])/;
 
+/* Text that spreadsheet programs may evaluate as a formula. The full-width
+ * variants are normalized to the ASCII ones by some locales.
+ */
+const FORMULA_PATTERN = /^\s*[=+\-@\uff0b\uff0d\uff1d\uff20]/;
+
+/* Harmless values that also start with a sign: plain numbers, and gapped
+ * codons / amino acids such as "-", "---" and "-AG".
+ */
+const PLAIN_NUMBER_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?%?$/i;
+const GAPPED_SEQUENCE_PATTERN = /^-[A-Z-]*$/;
+
+function isFormulaLike(value: string): boolean {
+  // Leading apostrophes are skipped so that guardFormula is reversible
+  value = value.replace(/^'+/, '');
+  return (
+    FORMULA_PATTERN.test(value) &&
+    !PLAIN_NUMBER_PATTERN.test(value) &&
+    !GAPPED_SEQUENCE_PATTERN.test(value)
+  );
+}
+
+// Prefix formula-like text with an apostrophe, so spreadsheets keep it as text
+function guardFormula(value: string): string {
+  return isFormulaLike(value) ? `'${value}` : value;
+}
+
+// Reverse guardFormula, so an exported file can be imported again unchanged
+function unguardFormula(value: string): string {
+  return value.startsWith("'") && isFormulaLike(value) ?
+    value.slice(1) : value;
+}
+
 /**
- * Escape a value for inclusion in a CSV cell.
+ * Escape a value for inclusion in a CSV or TSV cell.
  *
  * @param value - String value to escape.
+ * @param delimiter - Character separating the cells.
  * @returns Escaped value.
  */
-function csvEscape(value: string): string {
-  value = value.replace(/"/g, '""');
-  if (CSV_ESCAPE_PATTERN.test(value)) {
-    value = `"${value}"`;
+function csvEscape(value: string, delimiter = ','): string {
+  value = guardFormula(value);
+  // Some locales use semicolons to separate the cells of a CSV file
+  const pattern = delimiter === '\t' ? /["\t\n\r]/ : /[",;\t\n\r]/;
+  if (pattern.test(value) || value.includes(delimiter)) {
+    value = `"${value.replace(/"/g, '""')}"`;
   }
   return value;
 }
@@ -25,7 +60,7 @@ function csvUnescape(value: string): string {
     value = value.replace(/^"|"$/g, '');
     value = value.replace(/""/g, '"');
   }
-  return value;
+  return unguardFormula(value);
 }
 
 function _csvParse(text: string): string[][] {
@@ -124,7 +159,7 @@ function tsvStringify(
     return options.header
       .map(h =>
         (row as any)[h] !== null && (row as any)[h] !== undefined
-          ? (row as any)[h].toString()
+          ? csvEscape((row as any)[h].toString(), '\t')
           : missing
       )
       .join('\t');
@@ -132,7 +167,8 @@ function tsvStringify(
   else {
     return (row as any[])
       .map(c =>
-        c !== null && c !== undefined ? c.toString() : missing
+        c !== null && c !== undefined ?
+          csvEscape(c.toString(), '\t') : missing
       )
       .join('\t');
   }

@@ -55,6 +55,7 @@ export default function AnalyzeForms({
   sequencesOutputOptions,
   seqReadsOutputOptions,
   enableTabs = defaultTabs,
+  hiddenTabs = [],
   ngsRunners,
   ngs2codfreqSide,
   ...otherProps
@@ -131,7 +132,12 @@ export default function AnalyzeForms({
         <Tabs onSelect={() => undefined} selectedIndex={tabIndex}>
           <TabList>
             {tabNames.map((name, idx) => (
-              <Tab key={name}>
+              <Tab
+               key={name}
+               style={{
+                 display: hiddenTabs.includes(enableTabs[idx]) ?
+                   'none' : undefined
+               }}>
                 <Link to={`${basePath}/${name}/`}>{tabTitles[idx]}</Link>
               </Tab>
             ))}

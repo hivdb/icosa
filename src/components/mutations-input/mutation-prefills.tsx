@@ -113,7 +113,7 @@ export default function useMutationPrefills({
     [setValue, handlePrefillSelect]
   );
 
-  if (!mutationPrefills) {
+  if (!mutationPrefills || mutationPrefills.length === 0) {
     return null;
   }
 

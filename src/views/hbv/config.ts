@@ -8,7 +8,7 @@ const config = {
   ),
   graphqlURI: (
     (window as any).__NODE_ENV === 'production' ?
-      '/graphql' :
+      '/hbv/graphql' :
       'http://localhost:8118/Sierra-HBV/graphql'),
   cmsStages: {
     'hivdb.stanford.edu': 'cms.hivdb.org/prod',

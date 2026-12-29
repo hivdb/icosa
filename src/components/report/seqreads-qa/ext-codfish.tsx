@@ -4,6 +4,7 @@ import {FaEye} from '@react-icons/all-files/fa/FaEye';
 import {FaEyeSlash} from '@react-icons/all-files/fa/FaEyeSlash';
 
 import Button from '../../button';
+import {dumpCSV} from '../../../utils/sheet-utils';
 import {makeDownload} from '../../../utils/download';
 import config from '../../../config';
 
@@ -105,7 +106,7 @@ export function prepareOutput(extCodfish: ExtCodfishRow[]): string {
     'IsUnusual',
     'IsApobecMutation',
     'IsApobecDRM'
-  ].join(',');
+  ];
   const rows = extCodfish
     .map(r => [
       r.gene,
@@ -121,9 +122,8 @@ export function prepareOutput(extCodfish: ExtCodfishRow[]): string {
       r.isUnusual ? 'Yes' : '',
       r.isApobecMutation ? 'Yes' : '',
       r.isApobecDRM ? 'Yes' : ''
-    ].join(','))
-    .join('\n');
-  return `${header}\n${rows}`;
+    ]);
+  return dumpCSV([header, ...rows]);
 }
 
 interface ExtCodfishDownloadProps {

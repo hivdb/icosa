@@ -162,6 +162,8 @@ export interface AnalyzeFormsProps {
   onSubmit?(...args: unknown[]): Promise<[boolean, FormSubmitState, QueryParams?]>;
   /** Tabs to display. Defaults to patterns, sequences and reads. */
   enableTabs?: AnalyzeTab[];
+  /** Enabled tabs which can be opened by address but are not listed. */
+  hiddenTabs?: AnalyzeTab[];
   /** Base path used when constructing tab links. */
   basePath: string;
   /** Destination path for mutation pattern submission. */

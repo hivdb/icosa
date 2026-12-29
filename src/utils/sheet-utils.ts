@@ -2,24 +2,24 @@ import {
   write as xlsxWrite,
   utils as xlsxUtils
 } from 'xlsx';
-import escapeRegExp from 'lodash/escapeRegExp';
+import {csvEscape} from './csv';
+
+type Cell = string | number | boolean | null | undefined;
 
 /**
  * Dump rows to a CSV formatted string.
  *
- * @param rows - Array of rows where each row is an array of strings.
+ * @param rows - Array of rows where each row is an array of cells.
  * @param delimiter - Field delimiter, defaults to comma.
  * @param utf8bom - Whether to prefix the output with UTF-8 BOM.
  * @returns CSV formatted string.
  */
 export function dumpCSV(
-  rows: string[][],
+  rows: Cell[][],
   delimiter = ',',
   utf8bom = false
 ): string {
-  // TODO: use csv.js instead
   delimiter = delimiter.slice(0, 1);
-  const pattern = new RegExp(`["\r\n${escapeRegExp(delimiter)}]`);
   let prepend = '';
   if (utf8bom) {
     prepend = '\ufeff';
@@ -31,9 +31,9 @@ export function dumpCSV(
       .map(row =>
         row
           .map(cell =>
-            pattern.test(cell)
-              ? `"${cell.replace('"', '""')}"`
-              : cell
+            cell === null || cell === undefined
+              ? ''
+              : csvEscape(cell.toString(), delimiter)
           )
           .join(delimiter)
       )
@@ -45,11 +45,10 @@ export function dumpCSV(
  * Dump rows to a TSV formatted string.
  */
 export function dumpTSV(
-  rows: string[][],
+  rows: Cell[][],
   delimiter = '\t',
   utf8bom = false
 ): string {
-  // TODO: use csv.js instead
   return dumpCSV(rows, delimiter, utf8bom);
 }
 

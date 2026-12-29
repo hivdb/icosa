@@ -1,4 +1,4 @@
-import React, {ReactElement} from 'react';
+import React, {ReactElement, ReactNode} from 'react';
 import type { ObservePayload } from '../../../utils/use-scroll-observer';
 
 import {
@@ -20,6 +20,8 @@ interface SingleSequenceReportProps {
   index: number;
   onObserve: (payload: ObservePayload) => void;
   onDisconnect?: (payload: ObservePayload) => void;
+  /** Extra sections shown after the drug resistance reports. */
+  children?: ReactNode;
 }
 
 /**
@@ -34,7 +36,8 @@ function SingleSequenceReport({
   header,
   index,
   onObserve,
-  onDisconnect
+  onDisconnect,
+  children
 }: SingleSequenceReportProps): ReactElement {
 
   const {
@@ -80,6 +83,7 @@ function SingleSequenceReport({
                suppressLevels
                {...{geneDR, output, strain}} />
             </React.Fragment>)}
+          {children}
         </> : null}
       </RefContextWrapper>
     </article>
@@ -95,21 +99,24 @@ export default React.memo(
       output: prevOutput,
       onObserve: prevOnObserve,
       header: prevHeader,
-      sequenceResult: prevResult
+      sequenceResult: prevResult,
+      children: prevChildren
     },
     {
       index: nextIndex,
       output: nextOutput,
       onObserve: nextOnObserve,
       header: nextHeader,
-      sequenceResult: nextResult
+      sequenceResult: nextResult,
+      children: nextChildren
     }
   ) => (
     prevIndex === nextIndex &&
     prevOutput === nextOutput &&
     prevOnObserve === nextOnObserve &&
     prevHeader === nextHeader &&
-    prevResult === nextResult
+    prevResult === nextResult &&
+    prevChildren === nextChildren
   )
 );
 
