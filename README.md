@@ -9,6 +9,7 @@ The common library used by the websites ([hivdb.stanford.edu](https://hivdb.stan
 | [`@hivdb/ui`](packages/ui) | Shared components and Sass styles |
 | [`@hivdb/viewers`](packages/viewers) | Protein structure, mutation annotation and genome viewers |
 | [`@hivdb/sierra-ui`](packages/sierra-ui) | Input forms and reports of the sequence analysis programs |
+| [`@hivdb/asiface`](packages/asiface) | Editor of drug resistance algorithms in the ASI XML format, with command line tools |
 
 Each package only imports from those above it. The path of a file in `src` is
 its import path: `packages/ui/src/button/index.tsx` is `@hivdb/ui/button`.

@@ -17,6 +17,7 @@ import DebugRefDataLoader from '@hivdb/sierra-ui/debug-ref-data-loader';
 import SeqReadsThresholdNomogramDebugger from
   './views/seqreads-threshold-nomogram-debugger';
 import ProteinViewerDev from './views/protein-viewer-dev';
+import asiEditorRoutes from './views/asi-editor';
 import config from '@hivdb/sierra-ui/config';
 
 /**
@@ -92,6 +93,7 @@ const routes = (
       {MutAnnotViewerRoutes(config.mutAnnotViewer)}
       {GenomeViewerRoutes(config.genomeViewer)}
     </Route>
+    {asiEditorRoutes}
   </Route>
 );
 

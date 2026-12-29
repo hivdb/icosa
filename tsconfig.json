@@ -14,6 +14,7 @@
     "esModuleInterop": true,
     "types": ["vite/client", "node", "react"],
     "paths": {
+      "@hivdb/asiface/*": ["./packages/asiface/src/*"],
       "@hivdb/sierra-ui/*": ["./packages/sierra-ui/src/*"],
       "@hivdb/ui/*": ["./packages/ui/src/*"],
       "@hivdb/utils/*": ["./packages/utils/src/*"],

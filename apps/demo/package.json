@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@apollo/client": "^4.3.12",
+    "@hivdb/asiface": "workspace:^",
     "@hivdb/sierra-ui": "workspace:^",
     "@hivdb/ui": "workspace:^",
     "@hivdb/viewers": "workspace:^",

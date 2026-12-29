@@ -12,8 +12,10 @@ import {
 import {createRequire} from 'node:module';
 import path from 'node:path';
 
+import {build} from 'rolldown';
+
 // Each package only depends on earlier ones, whose type declarations it needs
-const PACKAGES = ['utils', 'ui', 'viewers', 'sierra-ui'];
+const PACKAGES = ['utils', 'ui', 'viewers', 'sierra-ui', 'asiface'];
 
 const root = path.join(import.meta.dirname, '..');
 const tsc = path.join(
@@ -91,6 +93,27 @@ function makeExports(dist) {
 }
 
 
+/**
+ * Bundle each command with what it uses of our packages. Those are written for
+ * bundlers and Node.js can't load all of them.
+ */
+async function buildCommands(pkgDir) {
+  const {bin = {}} = JSON.parse(
+    readFileSync(path.join(pkgDir, 'package.json'), 'utf-8')
+  );
+  const cli = path.join(pkgDir, 'dist/cli');
+  await build(Object.values(bin).map(file => ({
+    input: path.join(pkgDir, file.replace(/\.mjs$/, '.js')),
+    platform: 'node',
+    external: id => /^[^./]/.test(id) && !id.startsWith('@hivdb/'),
+    output: {file: path.join(pkgDir, file)}
+  })));
+  for (const file of globSync('*.{js,d.ts}', {cwd: cli})) {
+    rmSync(path.join(cli, file));
+  }
+}
+
+
 for (const name of PACKAGES) {
   const pkgDir = path.join(root, 'packages', name);
   const src = path.join(pkgDir, 'src');
@@ -108,11 +131,13 @@ for (const name of PACKAGES) {
 
   cpSync(src, dist, {
     recursive: true,
-    filter: file => statSync(file).isDirectory() || !/\.tsx?$/.test(file)
+    filter: file => statSync(file).isDirectory() || !/(?<!\.d)\.tsx?$/.test(file)
   });
   for (const file of globSync('**/*.{js,d.ts}', {cwd: dist})) {
     completeImports(path.join(dist, file));
   }
+
+  await buildCommands(pkgDir);
 
   const pkgFile = path.join(pkgDir, 'package.json');
   const pkgText = readFileSync(pkgFile, 'utf-8');

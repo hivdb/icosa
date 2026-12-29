@@ -1,5 +1,5 @@
-@import "icosa/styles/colors";
-@import "icosa/styles/tabs";
+@use "@hivdb/ui/styles/colors" as *;
+@use "@hivdb/ui/styles/tabs" as *;
 
 .asi-comparison {
   @extend %react-tabs-container;

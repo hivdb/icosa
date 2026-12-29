@@ -96,6 +96,12 @@ export default function Home() {
         </ul>
       </li>
       <li>
+        <Link to="/asi-editor/">ASI Editor</Link>
+        <ul>
+          <li><Link to="/json-extender/">Add scores to a JSON file</Link></li>
+        </ul>
+      </li>
+      <li>
         <Link to="/markdown-debugger/">Markdown Debugger</Link>
       </li>
       <li>

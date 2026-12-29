@@ -1,6 +1,6 @@
-@import "icosa/styles/colors";
-@import "icosa/styles/select";
-@import "icosa/styles/tabs";
+@use "@hivdb/ui/styles/colors" as *;
+@use "@hivdb/ui/styles/select" as *;
+@use "@hivdb/ui/styles/tabs" as *;
 
 $grid-gap: .5rem;
 

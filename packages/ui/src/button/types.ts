@@ -15,6 +15,10 @@ export type ButtonSize = 'xlarge' | 'large' | 'normal' | 'small';
  */
 export interface ButtonProps {
   /**
+   * Element ID.
+   */
+  id?: string;
+  /**
    * Click event handler.
    */
   onClick?: React.MouseEventHandler<HTMLElement>;

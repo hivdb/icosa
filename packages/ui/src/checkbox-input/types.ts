@@ -11,7 +11,7 @@ export interface CheckboxInputProps extends React.InputHTMLAttributes<HTMLInputE
   /**
    * Name attribute for the checkbox input.
    */
-  name: string;
+  name?: string;
   /**
    * Additional CSS class names.
    */
@@ -19,7 +19,7 @@ export interface CheckboxInputProps extends React.InputHTMLAttributes<HTMLInputE
   /**
    * Value of the checkbox when checked.
    */
-  value: string | number | readonly string[];
+  value?: string | number | readonly string[];
   /**
    * Label content for the checkbox.
    */

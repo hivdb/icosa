@@ -34,6 +34,8 @@
 
 ### Productions ###
 
+@preprocessor typescript
+
 asi -> ( booleancondition {% id %} | scorecondition {% id %} ) {% id %}
 
 booleancondition -> (
@@ -130,19 +132,19 @@ wschar -> [ \t\n\r] {% id %}
 
 @{%
 
-function booleancondition(d) {
+function booleancondition(d: any[]) {
   return {op: d[1], leftCond: d[0], rightCond: d[2]};
 }
 
-function residue(d) {
+function residue(d: any[]) {
   return {op: 'RESIDUE_MATCH', ref: d[0], pos: d[1], aas: d[2].join('')};
 }
 
-function residuenot(d) {
+function residuenot(d: any[]) {
   return {op: 'RESIDUE_NOT', ref: d[1], pos: d[2], aas: d[3].join('')};
 }
 
-function residueinvert(d) {
+function residueinvert(d: any[]) {
   return {op: 'RESIDUE_INVERT', ref: d[0], pos: d[1], aas: d[3].join('')};
 }
 
