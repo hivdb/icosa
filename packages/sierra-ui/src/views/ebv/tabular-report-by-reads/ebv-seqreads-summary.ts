@@ -120,9 +120,12 @@ async function seqReadsSummary({
               geneFilter: g => g === gene,
               mutWithGene: false
             });
-            acc[`# ${gene} Mutations`] = `${geneSeqs.find(
+            // Not every sequence has all genes
+            const geneSeq = geneSeqs.find(
               ({gene: {name}}: any) => name === gene
-            ).mutationCount}`;
+            );
+            acc[`# ${gene} Mutations`] = geneSeq ?
+              `${geneSeq.mutationCount}` : null;
             return acc;
           },
           {}
