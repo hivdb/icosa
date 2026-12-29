@@ -10,6 +10,8 @@
     "dev": "yarn workspace @hivdb/demo dev",
     "build": "node scripts/build-packages.mjs",
     "build:demo": "yarn workspace @hivdb/demo build",
+    "storybook": "yarn workspace @hivdb/storybook dev",
+    "build:storybook": "yarn workspace @hivdb/storybook build",
     "typecheck": "tsc",
     "test": "vitest run",
     "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov",

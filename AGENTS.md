@@ -67,6 +67,7 @@ Note: The per-test timeout is configured in `vitest.config.ts`, but that doesnâ€
 
 ## Build
 
+* A new component needs a story in `packages/*/stories`.
 * `yarn typecheck` and `yarn build` must pass.
 * `yarn build` rewrites the `exports` in each `package.json`; commit the result.
 * A package may only import from another one through its name (`@hivdb/ui/button`), never through a relative path, and must list it in its `dependencies`.

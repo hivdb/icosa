@@ -1,0 +1,6 @@
+@use "@hivdb/ui/styles/globals";
+@use "@hivdb/ui/styles/default-colors" as default-colors;
+
+body {
+  @include default-colors.default-color;
+}

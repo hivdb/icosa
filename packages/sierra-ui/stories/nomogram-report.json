@@ -1,0 +1,374 @@
+{
+ "cutoffKeyPoints": [
+  {
+   "mixtureRate": 0.0,
+   "minPrevalence": 1.0,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 3.522491105709958e-05,
+   "minPrevalence": 0.29961089494163423,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 7.044982211419916e-05,
+   "minPrevalence": 0.2524503311258278,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.00010567473317129874,
+   "minPrevalence": 0.22161131881826845,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0001761245552854979,
+   "minPrevalence": 0.1938449240607514,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.00024657437739969705,
+   "minPrevalence": 0.17363896848137536,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0004931487547993941,
+   "minPrevalence": 0.1627518114499562,
+   "isAboveMixtureRateThreshold": false,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0005988234879706929,
+   "minPrevalence": 0.16265923566878981,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0006340483990277925,
+   "minPrevalence": 0.15082059988681382,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0006692733100848921,
+   "minPrevalence": 0.14829443447037702,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0007044982211419916,
+   "minPrevalence": 0.14326426865901565,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0007397231321990912,
+   "minPrevalence": 0.13976483164083378,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0007749480432561908,
+   "minPrevalence": 0.1389751552795031,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0008101729543132903,
+   "minPrevalence": 0.12941176470588237,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0008453978653703899,
+   "minPrevalence": 0.1292921213506256,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0008806227764274895,
+   "minPrevalence": 0.12087912087912088,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.0009158476874845891,
+   "minPrevalence": 0.10692771084337349,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": false
+  },
+  {
+   "mixtureRate": 0.001021522420655888,
+   "minPrevalence": 0.09288537549407115,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0011271971538271866,
+   "minPrevalence": 0.08397932816537468,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.001268096798055585,
+   "minPrevalence": 0.0732276119402985,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0014089964422839831,
+   "minPrevalence": 0.06292989417989418,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0015498960865123815,
+   "minPrevalence": 0.05130925274270337,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0017260206417978794,
+   "minPrevalence": 0.04649214659685864,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0019021451970833774,
+   "minPrevalence": 0.04071166928309786,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.002113494663425975,
+   "minPrevalence": 0.03262496258605208,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.002360069040825672,
+   "minPrevalence": 0.02599388379204893,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.002606643418225369,
+   "minPrevalence": 0.02288329519450801,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0028884427066821657,
+   "minPrevalence": 0.020077914294276297,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.0034872661946528587,
+   "minPrevalence": 0.018248750986063635,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.003980414949452253,
+   "minPrevalence": 0.01654970147690374,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.004614463348480045,
+   "minPrevalence": 0.014942528735632184,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.005107612103279439,
+   "minPrevalence": 0.013576010741459048,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.006023459790764028,
+   "minPrevalence": 0.012313968421847852,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.007044982211419916,
+   "minPrevalence": 0.011164274322169059,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.008277854098418401,
+   "minPrevalence": 0.010139416983523447,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.009722075451759484,
+   "minPrevalence": 0.009198285774014842,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.011377646271443165,
+   "minPrevalence": 0.008348240906380441,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.013174116735355243,
+   "minPrevalence": 0.00758702767033621,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.015815985064637713,
+   "minPrevalence": 0.00689035350509287,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.018669202860262777,
+   "minPrevalence": 0.006256015399422521,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.022156469054915636,
+   "minPrevalence": 0.005683836589698046,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.026207333826482087,
+   "minPrevalence": 0.005158218430711239,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.029941174398534644,
+   "minPrevalence": 0.004686795853988283,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.03452041283595759,
+   "minPrevalence": 0.004254390749427294,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.04110747120363521,
+   "minPrevalence": 0.003865596193874517,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.047166155905456336,
+   "minPrevalence": 0.0035127380227806277,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.054422487583218854,
+   "minPrevalence": 0.0031923383878691143,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.06344006481383635,
+   "minPrevalence": 0.0029006526468455403,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.07122477015745535,
+   "minPrevalence": 0.0026342451874366768,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.08041847194335834,
+   "minPrevalence": 0.002394731590500898,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.08911902497446193,
+   "minPrevalence": 0.0021764178722314684,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.09905244989256402,
+   "minPrevalence": 0.001977587343441002,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.110007397231322,
+   "minPrevalence": 0.0017967145790554414,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.12103279439219417,
+   "minPrevalence": 0.0016298710920136317,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.1331501637958364,
+   "minPrevalence": 0.0014721345951629863,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.14646518017542007,
+   "minPrevalence": 0.001312910284463895,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.1611187431751735,
+   "minPrevalence": 0.001154370867877007,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.1772517524393251,
+   "minPrevalence": 0.0009949258780220873,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.19500510761210327,
+   "minPrevalence": 0.0008279859242392879,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.21451970833773645,
+   "minPrevalence": 0.0006073225750477182,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  },
+  {
+   "mixtureRate": 0.23015956884708866,
+   "minPrevalence": 0.0001473578733311721,
+   "isAboveMixtureRateThreshold": true,
+   "isBelowMinPrevalenceThreshold": true
+  }
+ ],
+ "maxMixtureRate": 0.0005,
+ "minPrevalence": 0.1,
+ "mixtureRate": 0.0004931487547993941,
+ "actualMinPrevalence": 0.1627518114499562
+}

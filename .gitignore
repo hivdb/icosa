@@ -34,3 +34,6 @@ dist/
 
 .codex
 icosa-origin
+
+# Storybook
+storybook-static/

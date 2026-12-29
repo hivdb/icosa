@@ -24,6 +24,8 @@
   "include": [
     "types",
     "apps/*/src",
-    "packages/*/src"
+    "apps/storybook/.storybook/*",
+    "packages/*/src",
+    "packages/*/stories"
   ]
 }
