@@ -1,4 +1,5 @@
 const {test, expect} = require('../fixtures');
+const {logReport} = require('../helpers');
 
 const FORM = '/hiv/by-patterns/';
 
@@ -198,19 +199,7 @@ test('analyze shows the report', async ({page, journal}) => {
     await cell.getByRole('option', {name: aa, exact: true}).click();
   }
   await page.getByRole('button', {name: 'Analyze'}).click();
-  await expect(page).toHaveURL(/\/report\//);
-  await expect(page.locator('article[data-loaded=true]')).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.fonts.ready);
-  journal.add('url', new URL(page.url()).search);
-  journal.add('title', await page.title());
-  journal.add('text', (await page.locator('main').innerText()).split('\n')
-    .map(line => line.replace(/\s+/g, ' ').trim()).filter(line => line));
-  journal.add('links', await page.locator('main a[href]').evaluateAll(
-    links => links.map(link => [
-      link.innerText.trim(), link.getAttribute('href')
-    ])
-  ));
+  await logReport(page, journal);
   await expect.soft(page).toHaveScreenshot('report.png', {fullPage: true});
   journal.expect('report');
 });

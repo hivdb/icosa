@@ -27,6 +27,19 @@ const test = base.test.extend({
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.clock.setFixedTime(new Date('2026-01-15T20:00:00Z'));
+    // Without a file picker, files are saved the way other browsers save them
+    await page.addInitScript(() => {
+      delete window.showSaveFilePicker;
+      // The test host is not a secure context, so there is no real clipboard
+      window.copiedText = null;
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async text => {
+            window.copiedText = text;
+          }
+        }
+      });
+    });
     const unrecorded = await replay(page);
     await use(page);
     base.expect.soft(unrecorded, 'requests without a recording').toEqual([]);
