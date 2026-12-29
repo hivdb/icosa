@@ -3,7 +3,10 @@ import {describe, it, expect, vi} from 'vitest';
 import '@testing-library/jest-dom';
 
 vi.mock('found', () => ({
-  Link: ({to, children, ...props}: any) => <a href={to} {...props}>{children}</a>
+  // Like the real one, it keeps `target` to itself
+  Link: ({as: Component = 'a', to, target: _target, children, ...props}: any) => (
+    <Component href={to} {...props}>{children}</Component>
+  )
 }));
 
 import Link from '../../src/link';
@@ -15,6 +18,13 @@ describe('Link', () => {
     const link = screen.getByText('Internal Link');
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute('href', '/test');
+  });
+
+  it('writes the target of an internal route on the element', () => {
+    render(<Link to="/test" target="_blank">New tab</Link>);
+    const link = screen.getByText('New tab');
+    expect(link).toHaveAttribute('href', '/test');
+    expect(link).toHaveAttribute('target', '_blank');
   });
 
   it('renders with external href using anchor tag', () => {

@@ -7,6 +7,14 @@ import type {LinkProps} from './types';
 
 export type {LinkProps};
 
+/** `Link` of found acts on `target`, but does not write it on the element. */
+const Anchor = ({
+  anchorTarget,
+  ...props
+}: React.ComponentProps<'a'> & {anchorTarget?: string}) => (
+  <a {...props} target={anchorTarget} />
+);
+
 const Link: React.FC<LinkProps> = ({
   to,
   children,
@@ -38,7 +46,12 @@ const Link: React.FC<LinkProps> = ({
   }
   className = classNames(noDefaultStyle ? null : style.link, className);
   const Component: React.ElementType = to ? FoundLink : 'a';
-  const componentSpecificProps = to ? {to} : {};
+  const componentSpecificProps = to
+    ? {
+        to,
+        ...(props.target ? {as: Anchor, anchorTarget: props.target} : {})
+      }
+    : {};
   return (
     <Component
       {...props}
