@@ -17,6 +17,7 @@
       "types": "./dist/algver-select/index.d.ts",
       "default": "./dist/algver-select/index.js"
     },
+    "./algver-select/style.module.scss": "./dist/algver-select/style.module.scss",
     "./analyze-forms": {
       "types": "./dist/analyze-forms/index.d.ts",
       "default": "./dist/analyze-forms/index.js"
@@ -29,10 +30,12 @@
       "types": "./dist/analyze-forms/patterns-input-form/index.d.ts",
       "default": "./dist/analyze-forms/patterns-input-form/index.js"
     },
+    "./analyze-forms/patterns-input-form/style.module.scss": "./dist/analyze-forms/patterns-input-form/style.module.scss",
     "./analyze-forms/sequence-reads-input-form": {
       "types": "./dist/analyze-forms/sequence-reads-input-form/index.d.ts",
       "default": "./dist/analyze-forms/sequence-reads-input-form/index.js"
     },
+    "./analyze-forms/style.module.scss": "./dist/analyze-forms/style.module.scss",
     "./cumu-query": {
       "types": "./dist/cumu-query/index.d.ts",
       "default": "./dist/cumu-query/index.js"
@@ -41,10 +44,12 @@
       "types": "./dist/mutation/index.d.ts",
       "default": "./dist/mutation/index.js"
     },
+    "./mutation/style.module.scss": "./dist/mutation/style.module.scss",
     "./mutations-input": {
       "types": "./dist/mutations-input/index.d.ts",
       "default": "./dist/mutations-input/index.js"
     },
+    "./mutations-input/style.module.scss": "./dist/mutations-input/style.module.scss",
     "./ngs2codfreq": {
       "types": "./dist/ngs2codfreq/index.d.ts",
       "default": "./dist/ngs2codfreq/index.js"
@@ -61,10 +66,12 @@
       "types": "./dist/ngs2codfreq/options-form/primer-sequence-input/index.d.ts",
       "default": "./dist/ngs2codfreq/options-form/primer-sequence-input/index.js"
     },
+    "./ngs2codfreq/options-form/style.module.scss": "./dist/ngs2codfreq/options-form/style.module.scss",
     "./ngs2codfreq/preview-files": {
       "types": "./dist/ngs2codfreq/preview-files/index.d.ts",
       "default": "./dist/ngs2codfreq/preview-files/index.js"
     },
+    "./ngs2codfreq/style.module.scss": "./dist/ngs2codfreq/style.module.scss",
     "./pattern-analysis-layout": {
       "types": "./dist/pattern-analysis-layout/index.d.ts",
       "default": "./dist/pattern-analysis-layout/index.js"
@@ -77,6 +84,7 @@
       "types": "./dist/report/index.d.ts",
       "default": "./dist/report/index.js"
     },
+    "./report/_ext.scss": "./dist/report/_ext.scss",
     "./report/alg-comparison": {
       "types": "./dist/report/alg-comparison/index.d.ts",
       "default": "./dist/report/alg-comparison/index.js"
@@ -85,59 +93,74 @@
       "types": "./dist/report/codon-coverage/index.d.ts",
       "default": "./dist/report/codon-coverage/index.js"
     },
+    "./report/codon-coverage/style.module.scss": "./dist/report/codon-coverage/style.module.scss",
     "./report/dr-interpretation": {
       "types": "./dist/report/dr-interpretation/index.d.ts",
       "default": "./dist/report/dr-interpretation/index.js"
     },
+    "./report/dr-interpretation/style.module.scss": "./dist/report/dr-interpretation/style.module.scss",
     "./report/dr-mutation-scores": {
       "types": "./dist/report/dr-mutation-scores/index.d.ts",
       "default": "./dist/report/dr-mutation-scores/index.js"
     },
+    "./report/dr-mutation-scores/style.module.scss": "./dist/report/dr-mutation-scores/style.module.scss",
     "./report/ext": "./dist/report/_ext.scss",
     "./report/mutation-list": {
       "types": "./dist/report/mutation-list/index.d.ts",
       "default": "./dist/report/mutation-list/index.js"
     },
+    "./report/mutation-list/style.module.scss": "./dist/report/mutation-list/style.module.scss",
     "./report/mutation-stats": {
       "types": "./dist/report/mutation-stats/index.d.ts",
       "default": "./dist/report/mutation-stats/index.js"
     },
+    "./report/mutation-stats/style.module.scss": "./dist/report/mutation-stats/style.module.scss",
     "./report/mutation-viewer": {
       "types": "./dist/report/mutation-viewer/index.d.ts",
       "default": "./dist/report/mutation-viewer/index.js"
     },
+    "./report/mutation-viewer/style.module.scss": "./dist/report/mutation-viewer/style.module.scss",
     "./report/report-header": {
       "types": "./dist/report/report-header/index.d.ts",
       "default": "./dist/report/report-header/index.js"
     },
+    "./report/report-header/style.module.scss": "./dist/report/report-header/style.module.scss",
     "./report/report-paginator": {
       "types": "./dist/report/report-paginator/index.d.ts",
       "default": "./dist/report/report-paginator/index.js"
     },
+    "./report/report-paginator/style.module.scss": "./dist/report/report-paginator/style.module.scss",
     "./report/report-section": {
       "types": "./dist/report/report-section/index.d.ts",
       "default": "./dist/report/report-section/index.js"
     },
+    "./report/report-section/style.module.scss": "./dist/report/report-section/style.module.scss",
     "./report/seq-mutation-prevalence": {
       "types": "./dist/report/seq-mutation-prevalence/index.d.ts",
       "default": "./dist/report/seq-mutation-prevalence/index.js"
     },
+    "./report/seq-mutation-prevalence/style.module.scss": "./dist/report/seq-mutation-prevalence/style.module.scss",
     "./report/seq-summary": {
       "types": "./dist/report/seq-summary/index.d.ts",
       "default": "./dist/report/seq-summary/index.js"
     },
+    "./report/seq-summary/style.module.scss": "./dist/report/seq-summary/style.module.scss",
     "./report/seqreads-qa": {
       "types": "./dist/report/seqreads-qa/index.d.ts",
       "default": "./dist/report/seqreads-qa/index.js"
     },
+    "./report/seqreads-qa/style.module.scss": "./dist/report/seqreads-qa/style.module.scss",
     "./report/sequence-qa": {
       "types": "./dist/report/sequence-qa/index.d.ts",
       "default": "./dist/report/sequence-qa/index.js"
     },
+    "./report/sequence-qa/style.module.scss": "./dist/report/sequence-qa/style.module.scss",
+    "./report/style.module.scss": "./dist/report/style.module.scss",
     "./sars2-mutation-comments": {
       "types": "./dist/sars2-mutation-comments/index.d.ts",
       "default": "./dist/sars2-mutation-comments/index.js"
     },
+    "./sars2-mutation-comments/style.module.scss": "./dist/sars2-mutation-comments/style.module.scss",
     "./seqreads-analysis-layout": {
       "types": "./dist/seqreads-analysis-layout/index.d.ts",
       "default": "./dist/seqreads-analysis-layout/index.js"
@@ -162,10 +185,12 @@
       "types": "./dist/sir-pcnt-bar/index.d.ts",
       "default": "./dist/sir-pcnt-bar/index.js"
     },
+    "./sir-pcnt-bar/style.module.scss": "./dist/sir-pcnt-bar/style.module.scss",
     "./susc-summary": {
       "types": "./dist/susc-summary/index.d.ts",
       "default": "./dist/susc-summary/index.js"
     },
+    "./susc-summary/style.module.scss": "./dist/susc-summary/style.module.scss",
     "./views/ebv": {
       "types": "./dist/views/ebv/index.d.ts",
       "default": "./dist/views/ebv/index.js"
@@ -174,6 +199,7 @@
       "types": "./dist/views/ebv/forms/index.d.ts",
       "default": "./dist/views/ebv/forms/index.js"
     },
+    "./views/ebv/forms/style.module.scss": "./dist/views/ebv/forms/style.module.scss",
     "./views/ebv/report-by-patterns": {
       "types": "./dist/views/ebv/report-by-patterns/index.d.ts",
       "default": "./dist/views/ebv/report-by-patterns/index.js"
@@ -186,6 +212,7 @@
       "types": "./dist/views/ebv/report-by-sequences/index.d.ts",
       "default": "./dist/views/ebv/report-by-sequences/index.js"
     },
+    "./views/ebv/style.module.scss": "./dist/views/ebv/style.module.scss",
     "./views/ebv/tabular-report-by-reads": {
       "types": "./dist/views/ebv/tabular-report-by-reads/index.d.ts",
       "default": "./dist/views/ebv/tabular-report-by-reads/index.js"
@@ -202,6 +229,7 @@
       "types": "./dist/views/hbv/forms/index.d.ts",
       "default": "./dist/views/hbv/forms/index.js"
     },
+    "./views/hbv/forms/style.module.scss": "./dist/views/hbv/forms/style.module.scss",
     "./views/hbv/report-by-patterns": {
       "types": "./dist/views/hbv/report-by-patterns/index.d.ts",
       "default": "./dist/views/hbv/report-by-patterns/index.js"
@@ -214,6 +242,7 @@
       "types": "./dist/views/hbv/report-by-sequences/index.d.ts",
       "default": "./dist/views/hbv/report-by-sequences/index.js"
     },
+    "./views/hbv/style.module.scss": "./dist/views/hbv/style.module.scss",
     "./views/hbv/tabular-report-by-reads": {
       "types": "./dist/views/hbv/tabular-report-by-reads/index.d.ts",
       "default": "./dist/views/hbv/tabular-report-by-reads/index.js"
@@ -226,6 +255,9 @@
       "types": "./dist/views/hcv/index.d.ts",
       "default": "./dist/views/hcv/index.js"
     },
+    "./views/hcv/drm-list.json": "./dist/views/hcv/drm-list.json",
+    "./views/hcv/gene-references.json": "./dist/views/hcv/gene-references.json",
+    "./views/hcv/style.module.scss": "./dist/views/hcv/style.module.scss",
     "./views/hcv/tabular-report-by-sequences": {
       "types": "./dist/views/hcv/tabular-report-by-sequences/index.d.ts",
       "default": "./dist/views/hcv/tabular-report-by-sequences/index.js"
@@ -238,6 +270,7 @@
       "types": "./dist/views/hiv/forms/index.d.ts",
       "default": "./dist/views/hiv/forms/index.js"
     },
+    "./views/hiv/forms/style.module.scss": "./dist/views/hiv/forms/style.module.scss",
     "./views/hiv/report-by-patterns": {
       "types": "./dist/views/hiv/report-by-patterns/index.d.ts",
       "default": "./dist/views/hiv/report-by-patterns/index.js"
@@ -250,6 +283,7 @@
       "types": "./dist/views/hiv/report-by-sequences/index.d.ts",
       "default": "./dist/views/hiv/report-by-sequences/index.js"
     },
+    "./views/hiv/style.module.scss": "./dist/views/hiv/style.module.scss",
     "./views/hiv/tabular-report-by-reads": {
       "types": "./dist/views/hiv/tabular-report-by-reads/index.d.ts",
       "default": "./dist/views/hiv/tabular-report-by-reads/index.js"
@@ -266,6 +300,7 @@
       "types": "./dist/views/sars2/forms/index.d.ts",
       "default": "./dist/views/sars2/forms/index.js"
     },
+    "./views/sars2/forms/style.module.scss": "./dist/views/sars2/forms/style.module.scss",
     "./views/sars2/report-by-patterns": {
       "types": "./dist/views/sars2/report-by-patterns/index.d.ts",
       "default": "./dist/views/sars2/report-by-patterns/index.js"
@@ -278,6 +313,7 @@
       "types": "./dist/views/sars2/report-by-sequences/index.d.ts",
       "default": "./dist/views/sars2/report-by-sequences/index.js"
     },
+    "./views/sars2/style.module.scss": "./dist/views/sars2/style.module.scss",
     "./views/sars2/tabular-report-by-reads": {
       "types": "./dist/views/sars2/tabular-report-by-reads/index.d.ts",
       "default": "./dist/views/sars2/tabular-report-by-reads/index.js"
@@ -290,8 +326,6 @@
       "types": "./dist/views/sars2/tabular-report/sars2-susc-summary/index.d.ts",
       "default": "./dist/views/sars2/tabular-report/sars2-susc-summary/index.js"
     },
-    "./*.scss": "./dist/*.scss",
-    "./*.json": "./dist/*.json",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

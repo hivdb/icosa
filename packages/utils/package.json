@@ -17,12 +17,11 @@
       "types": "./dist/colors/index.d.ts",
       "default": "./dist/colors/index.js"
     },
+    "./colors/colors.json": "./dist/colors/colors.json",
     "./sqlite3": {
       "types": "./dist/sqlite3/index.d.ts",
       "default": "./dist/sqlite3/index.js"
     },
-    "./*.scss": "./dist/*.scss",
-    "./*.json": "./dist/*.json",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

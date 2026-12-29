@@ -17,22 +17,27 @@
       "types": "./dist/back-to-top/index.d.ts",
       "default": "./dist/back-to-top/index.js"
     },
+    "./back-to-top/style.module.scss": "./dist/back-to-top/style.module.scss",
     "./button": {
       "types": "./dist/button/index.d.ts",
       "default": "./dist/button/index.js"
     },
+    "./button/style.module.scss": "./dist/button/style.module.scss",
     "./checkbox-input": {
       "types": "./dist/checkbox-input/index.d.ts",
       "default": "./dist/checkbox-input/index.js"
     },
+    "./checkbox-input/style.module.scss": "./dist/checkbox-input/style.module.scss",
     "./collapsable": {
       "types": "./dist/collapsable/index.d.ts",
       "default": "./dist/collapsable/index.js"
     },
+    "./collapsable/style.module.scss": "./dist/collapsable/style.module.scss",
     "./download-svg": {
       "types": "./dist/download-svg/index.d.ts",
       "default": "./dist/download-svg/index.js"
     },
+    "./download-svg/style.module.scss": "./dist/download-svg/style.module.scss",
     "./dropdown": {
       "types": "./dist/dropdown/index.d.ts",
       "default": "./dist/dropdown/index.js"
@@ -41,22 +46,27 @@
       "types": "./dist/dual-range-input/index.d.ts",
       "default": "./dist/dual-range-input/index.js"
     },
+    "./dual-range-input/style.module.scss": "./dist/dual-range-input/style.module.scss",
     "./file-input": {
       "types": "./dist/file-input/index.d.ts",
       "default": "./dist/file-input/index.js"
     },
+    "./file-input/style.module.scss": "./dist/file-input/style.module.scss",
     "./fixed-loader": {
       "types": "./dist/fixed-loader/index.d.ts",
       "default": "./dist/fixed-loader/index.js"
     },
+    "./fixed-loader/style.module.scss": "./dist/fixed-loader/style.module.scss",
     "./genome-map": {
       "types": "./dist/genome-map/index.d.ts",
       "default": "./dist/genome-map/index.js"
     },
+    "./genome-map/style.module.scss": "./dist/genome-map/style.module.scss",
     "./heading-tags": {
       "types": "./dist/heading-tags/index.d.ts",
       "default": "./dist/heading-tags/index.js"
     },
+    "./heading-tags/style.module.scss": "./dist/heading-tags/style.module.scss",
     "./inline-loader": {
       "types": "./dist/inline-loader/index.d.ts",
       "default": "./dist/inline-loader/index.js"
@@ -65,23 +75,29 @@
       "types": "./dist/intro/index.d.ts",
       "default": "./dist/intro/index.js"
     },
+    "./intro/style.module.scss": "./dist/intro/style.module.scss",
     "./layout": {
       "types": "./dist/layout/index.d.ts",
       "default": "./dist/layout/index.js"
     },
+    "./layout/style.module.scss": "./dist/layout/style.module.scss",
     "./link": {
       "types": "./dist/link/index.d.ts",
       "default": "./dist/link/index.js"
     },
+    "./link/_extension.scss": "./dist/link/_extension.scss",
     "./link/extension": "./dist/link/_extension.scss",
+    "./link/style.module.scss": "./dist/link/style.module.scss",
     "./loader": {
       "types": "./dist/loader/index.d.ts",
       "default": "./dist/loader/index.js"
     },
+    "./loader/style.module.scss": "./dist/loader/style.module.scss",
     "./markdown": {
       "types": "./dist/markdown/index.d.ts",
       "default": "./dist/markdown/index.js"
     },
+    "./markdown/style.module.scss": "./dist/markdown/style.module.scss",
     "./new-window": {
       "types": "./dist/new-window/index.d.ts",
       "default": "./dist/new-window/index.js"
@@ -90,23 +106,29 @@
       "types": "./dist/page-break/index.d.ts",
       "default": "./dist/page-break/index.js"
     },
+    "./page-break/style.module.scss": "./dist/page-break/style.module.scss",
     "./paginator": {
       "types": "./dist/paginator/index.d.ts",
       "default": "./dist/paginator/index.js"
     },
+    "./paginator/_variables.scss": "./dist/paginator/_variables.scss",
+    "./paginator/style.module.scss": "./dist/paginator/style.module.scss",
     "./paginator/variables": "./dist/paginator/_variables.scss",
     "./popup": {
       "types": "./dist/popup/index.d.ts",
       "default": "./dist/popup/index.js"
     },
+    "./popup/style.module.scss": "./dist/popup/style.module.scss",
     "./radio-input": {
       "types": "./dist/radio-input/index.d.ts",
       "default": "./dist/radio-input/index.js"
     },
+    "./radio-input/style.module.scss": "./dist/radio-input/style.module.scss",
     "./references": {
       "types": "./dist/references/index.d.ts",
       "default": "./dist/references/index.js"
     },
+    "./references/style.module.scss": "./dist/references/style.module.scss",
     "./select": {
       "types": "./dist/select/index.d.ts",
       "default": "./dist/select/index.js"
@@ -115,24 +137,45 @@
       "types": "./dist/sidebar/index.d.ts",
       "default": "./dist/sidebar/index.js"
     },
+    "./sidebar/style.module.scss": "./dist/sidebar/style.module.scss",
     "./simple-table": {
       "types": "./dist/simple-table/index.d.ts",
       "default": "./dist/simple-table/index.js"
     },
+    "./simple-table/style.module.scss": "./dist/simple-table/style.module.scss",
     "./smooth-progress-bar": {
       "types": "./dist/smooth-progress-bar/index.d.ts",
       "default": "./dist/smooth-progress-bar/index.js"
     },
+    "./smooth-progress-bar/style.module.scss": "./dist/smooth-progress-bar/style.module.scss",
     "./styles": "./dist/styles/index.scss",
+    "./styles/_colors.scss": "./dist/styles/_colors.scss",
+    "./styles/_constants.scss": "./dist/styles/_constants.scss",
+    "./styles/_default-colors.scss": "./dist/styles/_default-colors.scss",
+    "./styles/_dropdown.scss": "./dist/styles/_dropdown.scss",
+    "./styles/_extension.scss": "./dist/styles/_extension.scss",
+    "./styles/_functions.scss": "./dist/styles/_functions.scss",
+    "./styles/_mixins.scss": "./dist/styles/_mixins.scss",
+    "./styles/_placeholder.scss": "./dist/styles/_placeholder.scss",
+    "./styles/_popup.scss": "./dist/styles/_popup.scss",
+    "./styles/_react-dropdown.scss": "./dist/styles/_react-dropdown.scss",
+    "./styles/_react-tabs.scss": "./dist/styles/_react-tabs.scss",
+    "./styles/_select.scss": "./dist/styles/_select.scss",
+    "./styles/_table.scss": "./dist/styles/_table.scss",
+    "./styles/_tabs.scss": "./dist/styles/_tabs.scss",
     "./styles/colors": "./dist/styles/_colors.scss",
     "./styles/constants": "./dist/styles/_constants.scss",
     "./styles/content": "./dist/styles/content.scss",
+    "./styles/content.scss": "./dist/styles/content.scss",
     "./styles/default-colors": "./dist/styles/_default-colors.scss",
     "./styles/dropdown": "./dist/styles/_dropdown.scss",
     "./styles/extension": "./dist/styles/_extension.scss",
     "./styles/functions": "./dist/styles/_functions.scss",
     "./styles/globals": "./dist/styles/globals.scss",
+    "./styles/globals.scss": "./dist/styles/globals.scss",
     "./styles/griddle-table": "./dist/styles/griddle-table.scss",
+    "./styles/griddle-table.scss": "./dist/styles/griddle-table.scss",
+    "./styles/index.scss": "./dist/styles/index.scss",
     "./styles/mixins": "./dist/styles/_mixins.scss",
     "./styles/placeholder": "./dist/styles/_placeholder.scss",
     "./styles/popup": "./dist/styles/_popup.scss",
@@ -145,6 +188,7 @@
       "types": "./dist/toc/index.d.ts",
       "default": "./dist/toc/index.js"
     },
+    "./toc/style.module.scss": "./dist/toc/style.module.scss",
     "./vendor/remark-macro": {
       "types": "./dist/vendor/remark-macro/index.d.ts",
       "default": "./dist/vendor/remark-macro/index.js"
@@ -153,8 +197,7 @@
       "types": "./dist/vertical-tabs-style/index.d.ts",
       "default": "./dist/vertical-tabs-style/index.js"
     },
-    "./*.scss": "./dist/*.scss",
-    "./*.json": "./dist/*.json",
+    "./vertical-tabs-style/style.module.scss": "./dist/vertical-tabs-style/style.module.scss",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

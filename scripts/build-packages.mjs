@@ -72,8 +72,11 @@ function makeExports(dist) {
       default: `./dist/${file}`
     };
   }
-  for (const file of globSync('**/*.scss', {cwd: dist})) {
-    if (file.endsWith('.module.scss')) {
+  // List these files by name too, as older versions of webpack don't support
+  // patterns such as "./*.scss"
+  for (const file of globSync('**/*.{scss,json}', {cwd: dist})) {
+    entries[`./${file}`] = `./dist/${file}`;
+    if (!/(?<!\.module)\.scss$/.test(file)) {
       continue;
     }
     const name = `./${file}`
@@ -85,8 +88,6 @@ function makeExports(dist) {
     ...Object.fromEntries(
       Object.entries(entries).sort(([a], [b]) => a < b ? -1 : 1)
     ),
-    './*.scss': './dist/*.scss',
-    './*.json': './dist/*.json',
     './*': {types: './dist/*.d.ts', default: './dist/*.js'},
     './package.json': './package.json'
   };

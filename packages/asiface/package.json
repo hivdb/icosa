@@ -23,6 +23,8 @@
       "types": "./dist/score-comparator/index.d.ts",
       "default": "./dist/score-comparator/index.js"
     },
+    "./score-comparator/style.module.scss": "./dist/score-comparator/style.module.scss",
+    "./style.module.scss": "./dist/style.module.scss",
     "./vendor/asi-interpreter": {
       "types": "./dist/vendor/asi-interpreter/index.d.ts",
       "default": "./dist/vendor/asi-interpreter/index.js"
@@ -31,8 +33,7 @@
       "types": "./dist/visual-editor/index.d.ts",
       "default": "./dist/visual-editor/index.js"
     },
-    "./*.scss": "./dist/*.scss",
-    "./*.json": "./dist/*.json",
+    "./visual-editor/style.module.scss": "./dist/visual-editor/style.module.scss",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

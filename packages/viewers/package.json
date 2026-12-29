@@ -17,6 +17,7 @@
       "types": "./dist/genome-viewer/index.d.ts",
       "default": "./dist/genome-viewer/index.js"
     },
+    "./genome-viewer/style.module.scss": "./dist/genome-viewer/style.module.scss",
     "./mut-annot-viewer": {
       "types": "./dist/mut-annot-viewer/index.d.ts",
       "default": "./dist/mut-annot-viewer/index.js"
@@ -41,6 +42,7 @@
       "types": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/selected-layer/index.d.ts",
       "default": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/selected-layer/index.js"
     },
+    "./mut-annot-viewer/components/canvas-sequence-viewer/style.module.scss": "./dist/mut-annot-viewer/components/canvas-sequence-viewer/style.module.scss",
     "./mut-annot-viewer/components/legend-context": {
       "types": "./dist/mut-annot-viewer/components/legend-context/index.d.ts",
       "default": "./dist/mut-annot-viewer/components/legend-context/index.js"
@@ -49,14 +51,18 @@
       "types": "./dist/mut-annot-viewer/components/viewer-controller/index.d.ts",
       "default": "./dist/mut-annot-viewer/components/viewer-controller/index.js"
     },
+    "./mut-annot-viewer/components/viewer-controller/style.module.scss": "./dist/mut-annot-viewer/components/viewer-controller/style.module.scss",
     "./mut-annot-viewer/components/viewer-footer": {
       "types": "./dist/mut-annot-viewer/components/viewer-footer/index.d.ts",
       "default": "./dist/mut-annot-viewer/components/viewer-footer/index.js"
     },
+    "./mut-annot-viewer/components/viewer-footer/style.module.scss": "./dist/mut-annot-viewer/components/viewer-footer/style.module.scss",
     "./mut-annot-viewer/components/viewer-legend": {
       "types": "./dist/mut-annot-viewer/components/viewer-legend/index.d.ts",
       "default": "./dist/mut-annot-viewer/components/viewer-legend/index.js"
     },
+    "./mut-annot-viewer/components/viewer-legend/style.module.scss": "./dist/mut-annot-viewer/components/viewer-legend/style.module.scss",
+    "./mut-annot-viewer/style.module.scss": "./dist/mut-annot-viewer/style.module.scss",
     "./mut-annot-viewer/utils": {
       "types": "./dist/mut-annot-viewer/utils/index.d.ts",
       "default": "./dist/mut-annot-viewer/utils/index.js"
@@ -73,8 +79,7 @@
       "types": "./dist/protein-viewer/residue-layer/index.d.ts",
       "default": "./dist/protein-viewer/residue-layer/index.js"
     },
-    "./*.scss": "./dist/*.scss",
-    "./*.json": "./dist/*.json",
+    "./protein-viewer/style.module.scss": "./dist/protein-viewer/style.module.scss",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
