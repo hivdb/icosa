@@ -1,11 +1,14 @@
 import React from 'react';
+import lazy from '@hivdb/ui/lazy';
 import {HoverPopup} from '@hivdb/ui/popup';
 import {ConfigContext} from '../report';
 
 // Lazily load Markdown to avoid pulling heavy dependencies when the
 // description message is absent. This also simplifies testing as the
 // Markdown component relies on additional third-party packages.
-const Markdown = React.lazy(() => import('@hivdb/markdown'));
+const Markdown = lazy(
+  () => import('@hivdb/markdown'), {fallback: null}
+);
 
 import type {Antibody} from './types';
 
@@ -34,9 +37,7 @@ export default function LabelAntibodies({antibodies}: LabelAntibodiesProps) {
 
   return <HoverPopup message={
     message ? (
-      <React.Suspense fallback={null}>
-        <Markdown escapehtml={false}>{message}</Markdown>
-      </React.Suspense>
+      <Markdown escapehtml={false}>{message}</Markdown>
     ) : null
   }>
     {antibodies

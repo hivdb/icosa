@@ -1,7 +1,7 @@
-import React, {Suspense, lazy} from 'react';
+import React from 'react';
 import {Route} from 'found';
 import makeClassNames from 'classnames';
-import Loader from '@hivdb/ui/loader';
+import lazy from '@hivdb/ui/lazy';
 import type {FragmentOption} from './types';
 
 import CustomColors from '@hivdb/ui/custom-colors';
@@ -91,9 +91,7 @@ export default function mutAnnotViewerRoutes({
    */
   function wrapper(props: any): React.ReactElement {
     return (
-      <Suspense fallback={<Loader />}>
-        <CustomColors {...props} className={wrapperClassName} colors={colors} />
-      </Suspense>
+      <CustomColors {...props} className={wrapperClassName} colors={colors} />
     );
   }
 }

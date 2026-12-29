@@ -1,6 +1,6 @@
-import {Suspense, lazy, type ReactNode} from 'react';
+import {type ReactNode} from 'react';
 import {Route, Redirect} from 'found';
-import Loader from '@hivdb/ui/loader';
+import lazy from '@hivdb/ui/lazy';
 import ConfigContext, {useConfigLoader} from '../../config-context';
 import defaultConfig from './config';
 import style from './style.module.scss';
@@ -16,13 +16,11 @@ interface LayoutProps {
 
 function Layout({children, data: {config}}: LayoutProps) {
   const loadConfig = useConfigLoader(config);
-  return <Suspense fallback={<Loader />}>
-    <div className={style['sierra-webui']}>
-      <ConfigContext.Provider value={loadConfig}>
-        {children}
-      </ConfigContext.Provider>
-    </div>
-  </Suspense>;
+  return <div className={style['sierra-webui']}>
+    <ConfigContext.Provider value={loadConfig}>
+      {children}
+    </ConfigContext.Provider>
+  </div>;
 }
 
 

@@ -1,7 +1,7 @@
-import React, {Suspense, lazy} from 'react';
+import React from 'react';
 import {Route, RouteRenderArgs} from 'found';
 import makeClassNames from 'classnames';
-import Loader from '@hivdb/ui/loader';
+import lazy from '@hivdb/ui/lazy';
 
 import PromiseComponent from '@hivdb/ui/promise-component';
 import CustomColors from '@hivdb/ui/custom-colors';
@@ -72,13 +72,11 @@ export default function GenomeViewerRoutes({
    */
   function wrapper(props: any) {
     return (
-      <Suspense fallback={<Loader />}>
-        <CustomColors
-          {...props}
-          className={wrapperClassName}
-          colors={colors}
-        />
-      </Suspense>
+      <CustomColors
+        {...props}
+        className={wrapperClassName}
+        colors={colors}
+      />
     );
   }
 }

@@ -1,7 +1,7 @@
-import React, {Suspense, lazy} from 'react';
+import React from 'react';
 import {Route as FoundRoute, Redirect as FoundRedirect} from 'found';
 import makeClassNames from 'classnames';
-import Loader from '@hivdb/ui/loader';
+import lazy from '@hivdb/ui/lazy';
 
 import style from './style.module.scss';
 import defaultConfig from './config';
@@ -57,13 +57,11 @@ function Layout({
   );
   const configContextLoader = useConfigLoader(combinedConfig);
   const layoutClassName = makeClassNames(style['sierra-webui'], className);
-  return <Suspense fallback={<Loader />}>
-    <CustomColors className={layoutClassName} colors={colors}>
-      <ConfigContext.Provider value={configContextLoader}>
-        {children}
-      </ConfigContext.Provider>
-    </CustomColors>
-  </Suspense>;
+  return <CustomColors className={layoutClassName} colors={colors}>
+    <ConfigContext.Provider value={configContextLoader}>
+      {children}
+    </ConfigContext.Provider>
+  </CustomColors>;
 }
 
 

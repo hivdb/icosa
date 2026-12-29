@@ -76,6 +76,10 @@
       "default": "./dist/layout/index.js"
     },
     "./layout/style.module.scss": "./dist/layout/style.module.scss",
+    "./lazy": {
+      "types": "./dist/lazy/index.d.ts",
+      "default": "./dist/lazy/index.js"
+    },
     "./link": {
       "types": "./dist/link/index.d.ts",
       "default": "./dist/link/index.js"
