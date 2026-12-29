@@ -54,6 +54,10 @@ function ReportPaginator({
 
   React.useEffect(() => {
     window.addEventListener('scroll', handleWindowScroll, false);
+    // After going back, the browser may have scrolled already
+    if (window.scrollY > 0) {
+      handleWindowScroll();
+    }
     return () => (
       window.removeEventListener('scroll', handleWindowScroll, false)
     );
