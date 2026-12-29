@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - ts-react-19-refactor
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn typecheck
+      - run: yarn test
+      - name: Build the packages, their exports must be up to date
+        run: yarn build --check
+
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      # What the current version is compared with, see e2e/README.md
+      BASELINE: '811e38ef249692a9a6513fa7582da511e9fa41e1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: Install Playwright
+        working-directory: e2e
+        run: npm install && npx playwright install --with-deps chromium
+
+      - name: Check that every story renders
+        run: yarn build:storybook && node apps/storybook/check.mjs
+
+      - name: Build the demo app with the built packages
+        run: yarn build && yarn build:demo
+        env:
+          ICOSA_USE_DIST: 1
+
+      - id: baseline
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/baseline-site
+          key: e2e-baseline-${{ env.BASELINE }}
+      - name: Build the baseline
+        if: steps.baseline.outputs.cache-hit != 'true'
+        run: |
+          git worktree add "$RUNNER_TEMP/baseline" "$BASELINE"
+          cd "$RUNNER_TEMP/baseline"
+          npx --yes yarn@1.22.22 install --frozen-lockfile
+          CI=false npx craco build
+          mv build "$RUNNER_TEMP/baseline-site"
+
+      - name: Compare both in a browser
+        working-directory: e2e
+        run: |
+          E2E_SITE_DIR="$RUNNER_TEMP/baseline-site" npm run baseline
+          E2E_SITE_DIR="$GITHUB_WORKSPACE/apps/demo/dist" npm run compare
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report
+          path: e2e/playwright-report
+          if-no-files-found: ignore

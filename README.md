@@ -67,6 +67,43 @@ be built. `yarn typecheck` checks the types. `yarn build` builds what gets
 published into `packages/*/dist` and updates the `exports` in each
 `package.json`; commit those.
 
+## Storybook
+
+`yarn storybook` opens a catalog of the components with live examples on
+http://localhost:6006. The examples are in `packages/*/stories`.
+
+`node apps/storybook/check.mjs` opens every example of a built Storybook
+(`yarn build:storybook`) in a browser and fails when one has an error. It needs
+the setup of [e2e](e2e/README.md).
+
+## Releases
+
+All packages have the same version. To release one:
+
+```bash
+yarn workspaces foreach -A --no-private version 0.5.1
+yarn install
+git commit -am "Release 0.5.1" && git tag v0.5.1 && git push origin HEAD v0.5.1
+```
+
+The tag starts the `Publish` workflow. A version such as `0.6.0-beta.1` is
+published as `next` in place of `latest`.
+
+The workflow has no npm token, npm trusts it instead
+([documentation](https://docs.npmjs.com/trusted-publishers)). npm only lets you
+set this up for a package that exists, so the first version of a new package is
+published by hand, by a member of the `hivdb` organization on npm:
+
+```bash
+yarn install && yarn build
+yarn npm login --publish
+yarn workspaces foreach -A --no-private --topological-dev npm publish --access public --tolerate-republish
+npx npm@12 login
+for name in utils ui viewers sierra-ui asiface; do
+  npx npm@12 trust github "@hivdb/$name" --file publish.yml --repo hivdb/icosa --env npm --allow-publish --yes
+done
+```
+
 ## Testing & Coverage
 
 Unit tests are described here, tests in a real browser in [`e2e`](e2e).
