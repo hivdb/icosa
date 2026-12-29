@@ -86,8 +86,6 @@
       &::after {
         content: "▾";
         color: colors.color(dropdown-arrow);
-        position: relative;
-        line-height: 1;
       }
 
       svg {
@@ -170,12 +168,6 @@
 
   .#{$class-name-prefix}:global(__dropdown-indicator) {
     width: $container-size;
-
-    &::after {
-      line-height: 1.15;
-      margin-top: -2px;
-      font-size: 1rem;
-    }
   }
 
   .#{$class-name-prefix}:global(__menu) {
