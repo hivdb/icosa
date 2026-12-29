@@ -11,7 +11,7 @@ import query from './query.graphql';
 import SeqReadsReports from './reports';
 
 interface ReportByReadsContainerProps {
-  config?: Record<string, any>;
+  config: Record<string, any>;
   router: any;
   match: any;
   lazyLoad: boolean;
@@ -34,10 +34,7 @@ function ReportByReadsContainer({
   output,
   allSequenceReads,
   currentSelected
-}: ReportByReadsContainerProps): ReactElement | null {
-  if (!config) {
-    return null;
-  }
+}: ReportByReadsContainerProps): ReactElement {
   const client = useApolloClient({
     payload: allSequenceReads,
     config

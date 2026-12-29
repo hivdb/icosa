@@ -11,7 +11,7 @@ import query from './query.graphql';
 import PatternReports from './reports';
 
 interface ReportByPatternsContainerProps {
-  config?: Record<string, any>;
+  config: Record<string, any>;
   router: any;
   match: any;
   lazyLoad: boolean;
@@ -36,16 +36,12 @@ function ReportByPatternsContainer({
   isPending,
   patterns,
   currentSelected
-}: ReportByPatternsContainerProps): ReactElement | null {
+}: ReportByPatternsContainerProps): ReactElement {
 
   if (!isPending && patterns.length === 0) {
     router.replace({
       pathname: match.location.pathname.replace(/report\/*$/, '')
     });
-  }
-
-  if (!config) {
-    return null;
   }
 
   const client = useApolloClient({

@@ -45,9 +45,30 @@ for (const id of ['6M0J', '6VXX']) {
   FIXTURES[`/${id}.bcif.gz`] = structure(`${id}.bcif.gz`);
 }
 
-// The development stage of the SARS-CoV-2 CMS is not public, production is
+// A lineage that the page has to fetch on its own
+const PANGOLIN = {
+  version: null,
+  latestVersion: null,
+  loaded: false,
+  asyncResultsURI: 'http://pangolin.test/pangolin-result.json',
+  taxon: null,
+  lineage: null,
+  probability: null,
+  status: null,
+  note: null,
+  __typename: 'Pangolin'
+};
+FIXTURES['/pangolin-result.json'] = JSON.stringify({
+  reportTimestamp: '2026-01-15T20:00:00Z',
+  version: 'PANGO-v1.0',
+  reports: [
+    {taxon: 'sample', lineage: 'B.1.351', probability: 1, status: 'pass_qc'}
+  ]
+});
+
+// The development stages of the SARS-CoV-2 CMS are not public, production is
 const liveURL = url => url.replace(
-  '/cms.hivdb.org/chiro-dev2/', '/cms.hivdb.org/chiro-prod/'
+  /\/cms\.hivdb\.org\/chiro-dev2?\//, '/cms.hivdb.org/chiro-prod/'
 );
 
 const contentType = name => (
@@ -103,15 +124,27 @@ function recordingPath(request) {
 
 function fetchLive(request) {
   // curl honors the proxy settings of the environment
-  const args = ['-sSf', '-X', request.method(), liveURL(request.url())];
-  args.push('--compressed');
-  const body = request.postData();
+  const args = [
+    '-sS', '--fail-with-body', '--compressed',
+    '-X', request.method(), liveURL(request.url())
+  ];
+  const postData = request.postData() || '';
+  // Sierra-SARS2 needs an AWS account for PANGO lineages
+  const body = postData.replace(/pangolin\(\w+: \w+\) \{[^}]*\}/g, '');
   if (body) {
     args.push('-H', 'Content-Type: application/json', '--data-binary', '@-');
   }
-  return execFileSync(
-    'curl', args, {input: body || '', maxBuffer: 1 << 30}
+  const response = execFileSync(
+    'curl', args, {input: body, maxBuffer: 1 << 30}
   );
+  if (body === postData) {
+    return response;
+  }
+  const {data, ...rest} = JSON.parse(response);
+  for (const result of data.sequenceAnalysis || data.sequenceReadsAnalysis) {
+    result.pangolin = PANGOLIN;
+  }
+  return JSON.stringify({...rest, data});
 }
 
 /**
@@ -144,7 +177,7 @@ async function replay(page) {
         fs.writeFileSync(file, zlib.gzipSync(fetchLive(request), {level: 9}));
       }
       catch (e) {
-        console.error(`Not recorded: ${request.url()} ${e.message}`);
+        console.error(`Not recorded: ${request.url()} ${e.message} ${e.stdout}`);
       }
     }
     if (!fs.existsSync(file)) {

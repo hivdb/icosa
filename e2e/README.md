@@ -48,12 +48,13 @@ request without a recording fails the test.
 
 `npm run record` fetches missing recordings from the real services. GraphQL
 requests go to the address in the page's configuration
-(`http://localhost:8111/sierra` for HIV), so a local Sierra must be running.
+(`http://localhost:8111/sierra` for HIV, see `config.ts` of the others), so a
+local Sierra of that virus must be running.
 Delete a recording to refresh it.
 
-The configuration of the genome viewer and the protein structures are not
-recorded. `data/` has made-up ones; `data/make-structures.py` wrote the
-structures.
+The PANGO lineage, the configuration of the genome viewer and the protein
+structures are not recorded. `replay.js` and `data/` have made-up ones;
+`data/make-structures.py` wrote the structures.
 
 ## Intended changes
 

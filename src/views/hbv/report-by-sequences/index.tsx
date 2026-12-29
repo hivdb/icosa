@@ -11,7 +11,7 @@ import query from './query.graphql';
 import SeqReports from './reports';
 
 interface ReportBySequencesContainerProps {
-  config?: Record<string, any>;
+  config: Record<string, any>;
   lazyLoad: boolean;
   output?: string;
   match: any;
@@ -32,17 +32,13 @@ function ReportBySequencesContainer({
   match,
   sequences,
   currentSelected
-}: ReportBySequencesContainerProps): ReactElement | null {
+}: ReportBySequencesContainerProps): ReactElement {
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line no-console
     console.log(
       'Begin rendering ReportBySequenceContainer',
       (new Date()).getTime()
     );
-  }
-
-  if (!config) {
-    return null;
   }
 
   const client = useApolloClient({
