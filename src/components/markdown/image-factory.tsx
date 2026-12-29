@@ -1,6 +1,7 @@
 import React from 'react';
 import * as queryString from 'query-string';
-import * as youtubeUrl from 'youtube-url';
+
+import {getYoutubeId} from '../../utils/youtube-url';
 
 interface CommonProps extends React.HTMLAttributes<HTMLImageElement> {
   src: string | number;
@@ -10,7 +11,7 @@ interface CommonProps extends React.HTMLAttributes<HTMLImageElement> {
 }
 
 function Youtube({src, style, alt, ...props}: CommonProps) {
-  const youtubeId = youtubeUrl.extractId(String(src));
+  const youtubeId = getYoutubeId(String(src));
   const iframeProps = props as React.IframeHTMLAttributes<HTMLIFrameElement>;
   return (
     <iframe
@@ -40,7 +41,7 @@ export default function ImageFactory({imagePrefix}: {imagePrefix?: string}) {
       style = {...style};
     }
 
-    if (youtubeUrl.valid(source)) {
+    if (getYoutubeId(source)) {
       return <Youtube {...props} {...{src: source, style, alt}} />;
     }
     return <Image {...props} {...{src: source, style, alt, imagePrefix}} />;

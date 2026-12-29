@@ -1,8 +1,8 @@
 import React from 'react';
-import {Text} from '@vx/text';
-import {Group} from '@vx/group';
-import {AxisLeft, AxisBottom} from '@vx/axis';
-import {withTooltip, Tooltip} from '@vx/tooltip';
+import {Text} from '@visx/text';
+import {Group} from '@visx/group';
+import {AxisLeft, AxisBottom} from '@visx/axis';
+import {withTooltip, Tooltip} from '@visx/tooltip';
 import {scaleBand, scaleLinear} from 'd3-scale';
 
 import {SitesType, Site} from './types';

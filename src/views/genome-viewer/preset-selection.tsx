@@ -1,8 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import {useRouter} from 'found';
-import Select from '../../components/select';
-import type {SelectOption} from '../../components/select';
+import Dropdown from '../../components/dropdown';
 import type {PresetSelectionProps} from './types';
 
 import style from './style.module.scss';
@@ -43,11 +42,7 @@ export default function PresetSelection({
 
   // Swap the preset segment in the path when the user picks a new option
   const handleChange = React.useCallback(
-    (selectedOption: SelectOption | null) => {
-      if (!selectedOption?.value) {
-        return;
-      }
-      const {value} = selectedOption;
+    ({value}: {value: string}) => {
       const presetName = splittedPathName[splittedPathName.length - 1];
       let pathname: string;
       if (options.find(({value: v}) => v === presetName)) {
@@ -61,16 +56,11 @@ export default function PresetSelection({
   );
 
   const Wrapper: React.ElementType = Component;
-  const selectedValue = React.useMemo(
-    () => options.find(opt => opt.value === current) ?? null,
-    [current, options]
-  );
 
   return (
     <Wrapper className={classNames(style['preset-selection'], className)}>
-      <Select
-        name="preset"
-        value={selectedValue}
+      <Dropdown
+        value={current}
         placeholder="Choose a genome view..."
         options={options}
         onChange={handleChange}

@@ -1,7 +1,7 @@
 import React, {useEffect} from 'react';
-import {useComponent, useStage} from 'react-ngl';
-import {Selection, TextBuffer, Shape} from 'ngl';
-import {Color} from 'three';
+import {useComponent, useStage} from '../../ngl';
+import {Color, Selection, TextBuffer, Shape} from 'ngl';
+import type {ShapeComponent} from 'ngl';
 
 import type {ResidueAnnot} from '../types';
 import style from '../style.module.scss';
@@ -51,9 +51,9 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
         const {label, color} = hlAtom[atom.resno] || {};
         if (label) {
           const textBuffer = new TextBuffer({
-            position: [atom.x, atom.y, atom.z],
-            size: [3],
-            color: new Color(color as any).toArray(),
+            position: new Float32Array([atom.x, atom.y, atom.z]),
+            size: new Float32Array([3]),
+            color: new Float32Array(new Color(color as any).toArray()),
             text: [label]
           }, {
             attachment: 'middle-center',
@@ -62,8 +62,8 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
           shape.addBuffer(textBuffer);
         }
       }
-      const shapeComp = stage.addComponentFromObject(shape);
-      shapeComp.addRepresentation('buffer');
+      const shapeComp = stage.addComponentFromObject(shape) as ShapeComponent;
+      shapeComp.addRepresentation('buffer', {});
       return () => {
         stage.removeComponent(shapeComp);
         shape.dispose();

@@ -26,7 +26,6 @@ interface OutbreakInfoProps {
 function useOutbreakInfo(props: OutbreakInfoProps) {
   const {
     data: pangoData,
-    error,
     isPending
   } = usePangoLineage(props);
   const {
@@ -39,14 +38,14 @@ function useOutbreakInfo(props: OutbreakInfoProps) {
     }
   } = props;
   let data: Array<{name: string; total_count: number}> = [];
-  if (!error && !isPending && pangoData) {
+  if (!isPending && pangoData) {
     data = results.filter(
       ({name}) =>
         name.toLocaleUpperCase('en-US') ===
         pangoData.lineage?.toLocaleUpperCase('en-US')
     );
   }
-  return {data, error, isPending};
+  return {data, isPending};
 }
 
 
@@ -59,13 +58,10 @@ function useOutbreakInfo(props: OutbreakInfoProps) {
  * @returns Definition list entries displaying outbreak data.
  */
 export default function OutbreakInfo(props: OutbreakInfoProps) {
-  const {data, error, isPending} = useOutbreakInfo(props);
+  const {data, isPending} = useOutbreakInfo(props);
 
   let child;
-  if (error) {
-    child = `Error! ${error.message}`;
-  }
-  else if (isPending) {
+  if (isPending) {
     child = <Loader inline />;
   }
   else {

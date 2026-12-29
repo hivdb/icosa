@@ -1,5 +1,5 @@
 import React from 'react';
-import Dropdown from 'react-dropdown';
+import Dropdown from '../../../../components/dropdown';
 
 import type {FragmentOption} from '../../types';
 

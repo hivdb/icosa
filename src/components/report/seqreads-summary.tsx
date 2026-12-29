@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import gql from 'graphql-tag';
 import {FaEye} from '@react-icons/all-files/fa/FaEye';
 import {FaEyeSlash} from '@react-icons/all-files/fa/FaEyeSlash';
-import Dropdown from 'react-dropdown';
+import Dropdown from '../dropdown';
 
 import ConfigContext from '../../utils/config-context';
 import {includeFragment} from '../../utils/graphql-helper';

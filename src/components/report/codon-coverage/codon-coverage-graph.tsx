@@ -1,10 +1,10 @@
 import React, { useMemo, useRef } from 'react';
-import { AxisBottom, AxisLeft } from '@vx/axis';
-import { Group } from '@vx/group';
-import { Line } from '@vx/shape';
-import { scaleBand, scaleLinear } from '@vx/scale';
-import { withTooltip, Tooltip } from '@vx/tooltip';
-import type { WithTooltipProvidedProps } from '@vx/tooltip/lib/enhancers/withTooltip';
+import { AxisBottom, AxisLeft } from '@visx/axis';
+import { Group } from '@visx/group';
+import { Line } from '@visx/shape';
+import { scaleBand, scaleLinear } from '@visx/scale';
+import { withTooltip, Tooltip } from '@visx/tooltip';
+import type { WithTooltipProvidedProps } from '@visx/tooltip/lib/enhancers/withTooltip';
 import { range } from 'd3-array';
 import { FaAngleDoubleRight } from '@react-icons/all-files/fa/FaAngleDoubleRight';
 

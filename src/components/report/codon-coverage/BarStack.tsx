@@ -1,8 +1,8 @@
 import React from 'react';
 import cx from 'classnames';
-import { Group } from '@vx/group';
+import { Group } from '@visx/group';
 import { stack as d3stack } from 'd3-shape';
-import { Bar } from '@vx/shape';
+import { Bar } from '@visx/shape';
 
 /**
  * Props for {@link BarStack} component.

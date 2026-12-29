@@ -1,6 +1,7 @@
 import React, {ReactNode, useContext, useEffect, useMemo} from 'react';
-import {useStage} from 'react-ngl';
-import { Shape } from 'ngl';
+import {useStage} from '../ngl';
+import {Shape} from 'ngl';
+import type {ShapeComponent} from 'ngl';
 
 /** Context carrying the NGL Shape used for temporary buffers */
 const BufferShapeContext = React.createContext<any>(undefined);
@@ -39,8 +40,8 @@ export default function BufferShape({children}: BufferShapeProps) {
 
   useEffect(
     () => {
-      const shapeComp = stage.addComponentFromObject(shape);
-      shapeComp.addRepresentation('buffer');
+      const shapeComp = stage.addComponentFromObject(shape) as ShapeComponent;
+      shapeComp.addRepresentation('buffer', {});
       return () => {
         stage.removeComponent(shapeComp);
         shape.dispose();

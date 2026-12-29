@@ -10,12 +10,16 @@ let mockComponent: any;
 let mockShapeComp: any;
 let mockShape: any;
 
-vi.mock('react-ngl', () => ({
+vi.mock('../../../../../src/components/ngl', () => ({
   useStage: () => mockStage,
   useComponent: () => mockComponent
 }));
 
 vi.mock('ngl', () => ({
+  Color: class {
+    constructor(public color: any) {}
+    toArray() { return [1, 0, 0]; }
+  },
   Selection: class {
     constructor(public sele: string) {}
   },
@@ -28,13 +32,6 @@ vi.mock('ngl', () => ({
     }
     addBuffer = vi.fn();
     dispose = vi.fn();
-  }
-}));
-
-vi.mock('three', () => ({
-  Color: class {
-    constructor(public color: any) {}
-    toArray() { return [1, 0, 0]; }
   }
 }));
 
@@ -93,7 +90,7 @@ describe('ResidueLayer', () => {
     render(<ResidueLayer residues={residues} />);
     
     expect(mockStage.addComponentFromObject).toHaveBeenCalled();
-    expect(mockShapeComp.addRepresentation).toHaveBeenCalledWith('buffer');
+    expect(mockShapeComp.addRepresentation).toHaveBeenCalledWith('buffer', {});
   });
 
   it('adds text buffers for residues with labels', () => {

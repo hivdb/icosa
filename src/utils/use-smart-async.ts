@@ -1,43 +1,62 @@
 import React from 'react';
 import isEqual from 'lodash/isEqual';
-import {useAsync, AsyncOptions} from 'react-async';
+
+/** Loads data for `props`. The signal is aborted when it is not needed. */
+export type PromiseFn<T> = (props: any, signal: AbortSignal) => Promise<T>;
+
+interface Request<T> {
+  promiseFn: PromiseFn<T>;
+  props: Record<string, unknown>;
+}
+
+interface Result<T> {
+  request: Request<T>;
+  data?: T;
+  error?: unknown;
+}
+
+export interface SmartAsyncState<T> {
+  data: T | undefined;
+  isPending: boolean;
+}
 
 /**
- * A thin wrapper around `react-async`'s `useAsync` that stabilizes inputs and
- * outputs for React 19.
+ * Call `promiseFn` with the other options, and call it again when any of them
+ * changes. Options are compared by content, except for functions.
  *
- * @typeParam T - Resolved data type of the async operation.
- * @param options - Standard `react-async` options. Provide `promiseFn` for an
- *                  immediate operation. Any other keys will be used to derive
- *                  a stable watch key.
- * @returns Object containing the latest `data`, `error`, and `isPending` flags.
+ * @returns The data once it is loaded. An error is thrown while rendering, for
+ *   the closest error boundary.
  */
 export default function useSmartAsync<T>(
-  {promiseFn, ...keys}: AsyncOptions<T>
-): {data: T | undefined; error: Error | undefined; isPending: boolean} {
+  {promiseFn, ...props}: {promiseFn: PromiseFn<T>; [key: string]: unknown}
+): SmartAsyncState<T> {
+  const [request, setRequest] = React.useState<Request<T>>({promiseFn, props});
+  const [result, setResult] = React.useState<Result<T>>();
 
-  const {data, error, isPending} = useAsync<T>({
-    promiseFn,
-    ...keys
-  });
-  if (error) {
-    throw new Error(error.message);
+  if (request.promiseFn !== promiseFn || !isEqual(request.props, props)) {
+    setRequest({promiseFn, props});
   }
-  // useRef for curbing fluctuations
-  const {current} = React.useRef<any>({});
-  if (
-    !isEqual(current.keys, keys) ||
-    current.isPending !== isPending
-  ) {
-    current.keys = keys;
-    current.promiseFn = promiseFn;
-    current.isPending = isPending;
-    current.data = data;
-    current.error = error;
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const finish = (outcome: Omit<Result<T>, 'request'>) => {
+      if (!controller.signal.aborted) {
+        setResult({request, ...outcome});
+      }
+    };
+    request.promiseFn(request.props, controller.signal).then(
+      data => finish({data}),
+      error => finish({error: error ?? new Error('Unable to load data')})
+    );
+    return () => controller.abort();
+  }, [request]);
+
+  if (result?.request !== request) {
+    return {data: undefined, isPending: true};
   }
-  return {
-    data: current.data as T | undefined,
-    error: current.error as Error | undefined,
-    isPending: current.isPending as boolean
-  };
+  if (result.error) {
+    throw result.error instanceof Error ?
+      result.error : new Error(String(result.error));
+  }
+  return {data: result.data, isPending: false};
 }

@@ -31,26 +31,30 @@ function NewWindowPropsProvider({routeProps, overrideProps, Component}: NewWindo
  * The route path is automatically suffixed with `popup/` and the rendered
  * component receives its props via the {@link NewWindowPropsProvider}.
  */
-export function NewWindowRoute({
-  pathPrefix,
-  overrideProps,
-  Component,
-  ...props
-}: NewWindowRouteProps): React.ReactElement {
-  const path = pathPrefix ? pathPrefix.replace(/\/*$/, '/') + 'popup/' : 'popup/';
-  return (
-    <Route
-      {...props}
-      path={path}
-      render={({props: routeProps}: any) => (
+export class NewWindowRoute extends Route {
+  // `found` creates JSX routes with `new Type(props)` and reads their fields,
+  // so this must be a class. A function component would never be matched.
+  constructor({
+    pathPrefix,
+    overrideProps,
+    Component,
+    ...props
+  }: NewWindowRouteProps) {
+    const path = pathPrefix ?
+      pathPrefix.replace(/\/*$/, '/') + 'popup/' :
+      'popup/';
+    super({
+      ...props,
+      path,
+      render: ({props: routeProps}: any) => (
         <NewWindowPropsProvider
           routeProps={routeProps}
           overrideProps={overrideProps}
           Component={Component}
         />
-      )}
-    />
-  );
+      )
+    } as any);
+  }
 }
 
 export function useNewWindow(

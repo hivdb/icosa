@@ -6,7 +6,7 @@ import '@testing-library/jest-dom';
 vi.mock('../../../../../src/components/report/codon-coverage/codon-coverage-graph', () => ({
   default: (props: any) => <div data-testid="graph" data-width={props.containerWidth} />
 }));
-vi.mock('graphql-tag.macro', () => ({
+vi.mock('graphql-tag', () => ({
   default: () => ''
 }));
 

@@ -3,7 +3,6 @@ import ReactSelect from 'react-select';
 import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
 import AsyncCreatableSelect from 'react-select/async-creatable';
-import VirtualizedSelect from 'react-virtualized-select';
 
 import type {SelectProps, SelectOption, NewOptionCreatorArgs, IsOptionUniqueArgs} from './types';
 
@@ -46,11 +45,11 @@ function isValidNewOption(inputValue: string): boolean {
 }
 
 /**
- * A flexible select component that supports async loading, creation of new options,
- * and virtualization for large option lists.
+ * A flexible select component that supports async loading and creation of new
+ * options.
  *
  * @param props - Component props
- * @returns A configured ReactSelect or VirtualizedSelect component
+ * @returns A configured ReactSelect component
  */
 export default function Select({
   options,
@@ -120,52 +119,15 @@ export default function Select({
   // Use early returns to avoid type assertions
 
   if (loadOptions && allowCreate) {
-    if (options && options.length > 100) {
-      return (
-        <VirtualizedSelect
-          {...commonProps}
-          {...asyncProps}
-          {...creatableProps}
-          selectComponent={AsyncCreatableSelect}
-        />
-      );
-    }
     return <AsyncCreatableSelect {...commonProps} {...asyncProps} {...creatableProps} />;
   }
 
   if (loadOptions) {
-    if (options && options.length > 100) {
-      return (
-        <VirtualizedSelect
-          {...commonProps}
-          {...asyncProps}
-          selectComponent={AsyncSelect}
-        />
-      );
-    }
     return <AsyncSelect {...commonProps} {...asyncProps} />;
   }
 
   if (allowCreate) {
-    if (options && options.length > 100) {
-      return (
-        <VirtualizedSelect
-          {...commonProps}
-          {...creatableProps}
-          selectComponent={CreatableSelect}
-        />
-      );
-    }
     return <CreatableSelect {...commonProps} {...creatableProps} />;
-  }
-
-  if (options && options.length > 100) {
-    return (
-      <VirtualizedSelect
-        {...commonProps}
-        selectComponent={ReactSelect}
-      />
-    );
   }
 
   return <ReactSelect {...commonProps} />;

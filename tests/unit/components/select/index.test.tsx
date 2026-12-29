@@ -90,34 +90,6 @@ vi.mock('react-select/async-creatable', () => ({
   )
 }));
 
-vi.mock('react-virtualized-select', () => ({
-  default: ({onChange, value, options, selectComponent: SelectComp, ...props}: any) => {
-    const Component = SelectComp || 'select';
-    return (
-      <div data-testid="virtualized-select">
-        {typeof Component === 'string' ? (
-          <select
-            value={value?.value || ''}
-            onChange={(e) => {
-              const selected = options?.find((opt: any) => opt.value === e.target.value);
-              onChange(selected || null);
-            }}
-            {...props}
-          >
-            {options?.map((opt: any) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <Component onChange={onChange} value={value} options={options} {...props} />
-        )}
-      </div>
-    );
-  }
-}));
-
 describe('Select component', () => {
   const mockOptions: SelectOption[] = [
     {value: 'option1', label: 'Option 1'},
@@ -187,7 +159,7 @@ describe('Select component', () => {
     expect(select.value).toBe('option2');
   });
 
-  test('uses VirtualizedSelect for large option lists (>100)', () => {
+  test('renders large option lists', () => {
     const largeOptions: SelectOption[] = Array.from({length: 150}, (_, i) => ({
       value: `option${i}`,
       label: `Option ${i}`
@@ -201,20 +173,7 @@ describe('Select component', () => {
       />
     );
 
-    expect(screen.getByTestId('virtualized-select')).toBeInTheDocument();
-  });
-
-  test('does not use VirtualizedSelect for small option lists', () => {
-    render(
-      <Select
-        name="test-select"
-        options={mockOptions}
-        onChange={mockOnChange}
-      />
-    );
-
-    expect(screen.queryByTestId('virtualized-select')).not.toBeInTheDocument();
-    expect(screen.getByTestId('react-select')).toBeInTheDocument();
+    expect(screen.getByTestId('react-select').children).toHaveLength(150);
   });
 
   test('handles allowCreate prop', () => {
@@ -448,104 +407,6 @@ describe('Select component', () => {
     );
 
     expect(screen.getByTestId('react-select')).toBeInTheDocument();
-  });
-
-  test('handles exactly 100 options (boundary case)', () => {
-    const exactlyHundred: SelectOption[] = Array.from({length: 100}, (_, i) => ({
-      value: `option${i}`,
-      label: `Option ${i}`
-    }));
-
-    render(
-      <Select
-        name="test-select"
-        options={exactlyHundred}
-        onChange={mockOnChange}
-      />
-    );
-
-    // Should NOT use virtualized select for exactly 100 items
-    expect(screen.queryByTestId('virtualized-select')).not.toBeInTheDocument();
-    expect(screen.getByTestId('react-select')).toBeInTheDocument();
-  });
-
-  test('handles 101 options (just over boundary)', () => {
-    const justOverHundred: SelectOption[] = Array.from({length: 101}, (_, i) => ({
-      value: `option${i}`,
-      label: `Option ${i}`
-    }));
-
-    render(
-      <Select
-        name="test-select"
-        options={justOverHundred}
-        onChange={mockOnChange}
-      />
-    );
-
-    // Should use virtualized select for 101 items
-    expect(screen.getByTestId('virtualized-select')).toBeInTheDocument();
-  });
-
-  test('combines loadOptions and large options list', () => {
-    const loadOptions = vi.fn();
-    const largeOptions: SelectOption[] = Array.from({length: 150}, (_, i) => ({
-      value: `option${i}`,
-      label: `Option ${i}`
-    }));
-
-    render(
-      <Select
-        name="test-select"
-        loadOptions={loadOptions}
-        options={largeOptions}
-        onChange={mockOnChange}
-      />
-    );
-
-    expect(screen.getByTestId('virtualized-select')).toBeInTheDocument();
-  });
-
-  test('combines allowCreate and large options list', () => {
-    const onCreate = vi.fn();
-    const largeOptions: SelectOption[] = Array.from({length: 150}, (_, i) => ({
-      value: `option${i}`,
-      label: `Option ${i}`
-    }));
-
-    render(
-      <Select
-        name="test-select"
-        allowCreate
-        onCreate={onCreate}
-        options={largeOptions}
-        onChange={mockOnChange}
-      />
-    );
-
-    expect(screen.getByTestId('virtualized-select')).toBeInTheDocument();
-  });
-
-  test('combines all features: loadOptions, allowCreate, and large list', () => {
-    const loadOptions = vi.fn();
-    const onCreate = vi.fn();
-    const largeOptions: SelectOption[] = Array.from({length: 150}, (_, i) => ({
-      value: `option${i}`,
-      label: `Option ${i}`
-    }));
-
-    render(
-      <Select
-        name="test-select"
-        loadOptions={loadOptions}
-        allowCreate
-        onCreate={onCreate}
-        options={largeOptions}
-        onChange={mockOnChange}
-      />
-    );
-
-    expect(screen.getByTestId('virtualized-select')).toBeInTheDocument();
   });
 
   test('component renders with all prop combinations for coverage', () => {

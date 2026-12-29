@@ -5,7 +5,7 @@ import ProteinViewer from '../../../../src/components/protein-viewer';
 
 let capturedReprList: any[] = [];
 
-vi.mock('react-ngl', () => ({
+vi.mock('../../../../src/components/ngl', () => ({
   Stage: ({children}: any) => <div data-testid="stage">{children}</div>,
   StructureComponent: ({children, reprList}: any) => {
     capturedReprList = reprList;

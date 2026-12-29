@@ -3,6 +3,7 @@ import {render, waitFor, act} from '@testing-library/react';
 import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
+import {Route, makeRouteConfig} from 'found';
 import {NewWindowRoute, useNewWindow} from '../../../../src/components/new-window';
 
 vi.mock('../../../../src/utils/use-mounted', () => ({
@@ -15,66 +16,78 @@ function DummyComponent({testProp}: {testProp?: string}) {
 
 describe('NewWindowRoute', () => {
   it('wraps component with popup path when pathPrefix is provided', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       pathPrefix: 'test',
       overrideProps: {foo: 'bar'},
       Component: DummyComponent
     } as any) as any;
 
-    expect(element.props.path).toBe('test/popup/');
-    expect(element.type.name).toBe('Route');
+    expect(element.path).toBe('test/popup/');
+    expect(element).toBeInstanceOf(Route);
   });
 
   it('wraps component with default popup path when no pathPrefix', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       overrideProps: {foo: 'bar'},
       Component: DummyComponent
     } as any) as any;
 
-    expect(element.props.path).toBe('popup/');
+    expect(element.path).toBe('popup/');
   });
 
   it('normalizes pathPrefix by adding trailing slash', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       pathPrefix: 'test/path',
       Component: DummyComponent
     } as any) as any;
 
-    expect(element.props.path).toBe('test/path/popup/');
+    expect(element.path).toBe('test/path/popup/');
   });
 
   it('handles pathPrefix with trailing slashes', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       pathPrefix: 'test///',
       Component: DummyComponent
     } as any) as any;
 
-    expect(element.props.path).toBe('test/popup/');
+    expect(element.path).toBe('test/popup/');
   });
 
   it('passes additional props to Route', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       pathPrefix: 'test',
       Component: DummyComponent,
       exact: true,
       customProp: 'value'
     } as any) as any;
 
-    expect(element.props.exact).toBe(true);
-    expect(element.props.customProp).toBe('value');
+    expect(element.exact).toBe(true);
+    expect(element.customProp).toBe('value');
   });
 
   it('renders NewWindowPropsProvider with correct props', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       pathPrefix: 'test',
       overrideProps: {override: 'value'},
       Component: DummyComponent
     } as any) as any;
 
-    const rendered = element.props.render({props: {route: 'prop'}});
+    const rendered = element.render({props: {route: 'prop'}});
     expect(rendered.props.routeProps).toEqual({route: 'prop'});
     expect(rendered.props.overrideProps).toEqual({override: 'value'});
     expect(rendered.props.Component).toBe(DummyComponent);
+  });
+});
+
+describe('NewWindowRoute in a route tree', () => {
+  it('keeps its own path when found reads the JSX routes', () => {
+    const [config] = makeRouteConfig(
+      <Route path="/viewer/">
+        <NewWindowRoute pathPrefix="gene" Component={DummyComponent} />
+      </Route>
+    ) as any;
+    expect(config.children[0].path).toBe('gene/popup/');
+    expect(config.children[0].render).toBeInstanceOf(Function);
   });
 });
 
@@ -93,21 +106,21 @@ describe('NewWindowPropsProvider', () => {
   });
 
   it('does not render component initially before setProps is called', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       Component: DummyComponent
     } as any) as any;
 
-    const {container} = render(element.props.render({props: {}}));
+    const {container} = render(element.render({props: {}}));
 
     expect(container.querySelector('[data-testid="dummy"]')).not.toBeInTheDocument();
   });
 
   it('dispatches ready event on mount', () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       Component: DummyComponent
     } as any) as any;
 
-    render(element.props.render({props: {}}));
+    render(element.render({props: {}}));
 
     expect(dispatchEventSpy).toHaveBeenCalledWith(expect.any(Event));
     const event = dispatchEventSpy.mock.calls[0][0];
@@ -115,12 +128,12 @@ describe('NewWindowPropsProvider', () => {
   });
 
   it('exposes setProps on window and renders component after calling it', async () => {
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       overrideProps: {override: 'test'},
       Component: DummyComponent
     } as any) as any;
 
-    const {container} = render(element.props.render({props: {route: 'value'}}));
+    const {container} = render(element.render({props: {route: 'value'}}));
 
     expect(container.querySelector('[data-testid="dummy"]')).not.toBeInTheDocument();
 
@@ -144,12 +157,12 @@ describe('NewWindowPropsProvider', () => {
       </div>
     );
 
-    const element = NewWindowRoute({
+    const element = new NewWindowRoute({
       overrideProps: {override: 'overrideValue'},
       Component: TestComponent
     } as any) as any;
 
-    const {container} = render(element.props.render({props: {route: 'routeValue'}}));
+    const {container} = render(element.render({props: {route: 'routeValue'}}));
 
     act(() => {
       (window as any).setProps({set: 'setValue'});

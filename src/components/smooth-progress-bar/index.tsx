@@ -1,5 +1,5 @@
 import React from 'react';
-import ProgressBar from 'react-progressbar';
+import ProgressBar from './progress-bar';
 
 import style from './style.module.scss';
 

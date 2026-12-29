@@ -4,7 +4,7 @@ import sleep from 'sleep-promise';
 
 import Loader from '../../loader';
 import useSmartAsync from '../../../utils/use-smart-async';
-import type {PromiseFn} from 'react-async';
+import type {PromiseFn} from '../../../utils/use-smart-async';
 
 
 /**
@@ -94,21 +94,18 @@ interface PangoLineageComponentProps extends PangoProps {
 export default function PangoLineage({
   ...pangolin
 }: PangoLineageComponentProps) {
-  const {data, error, isPending} = usePangoLineage(pangolin);
+  const {data, isPending} = usePangoLineage(pangolin);
 
   let child;
-  if (error) {
-    child = `Error! ${error.message}`;
-  }
-  else if (isPending) {
+  if (isPending) {
     child = <Loader inline />;
   }
-    else {
-      const {lineage, probability = null, version} = data!;
-      child = `${lineage} (Prob=${
-        probability === null ? 'NA' : probability.toFixed(1)
-      }; ${version})`;
-    }
+  else {
+    const {lineage, probability = null, version} = data!;
+    child = `${lineage} (Prob=${
+      probability === null ? 'NA' : probability.toFixed(1)
+    }; ${version})`;
+  }
   return <>
     <dt>PANGO lineage:</dt>
     <dd>{child}</dd>

@@ -1,6 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
-import TagsInput from 'react-tagsinput';
+import TagsInput from './tags-input';
 
 import {
   parseMutation,
@@ -160,12 +160,8 @@ export default function MutationsTagsInput({
     <div className={style['mutations-tagsinput-container']}>
       {labelText ? <label>{labelText}</label> : null}
       <TagsInput
-        key="tagsInput"
-        tabIndex={0}
         addKeys={[13, 32, 187, 188, 190]}
-        addOnBlur
-        addOnPaste
-          pasteSplit={(data: string) => data.split(/[\s,;+.]+/g)}
+        pasteSplit={(data: string) => data.split(/[\s,;+.]+/g)}
         value={filteredMutations}
         renderTag={renderMutTag}
         inputProps={{

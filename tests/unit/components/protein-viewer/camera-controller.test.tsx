@@ -35,7 +35,7 @@ const mocks = {
   component: null as any
 };
 
-vi.mock('react-ngl', () => {
+vi.mock('../../../../src/components/ngl', () => {
   class MockPosition {
     x: number; y: number; z: number;
     constructor(x = 0, y = 0, z = 0) {
@@ -73,7 +73,7 @@ describe('CameraController', () => {
       }
     };
     // Import Position and Rotation from the mocked module
-    const {Position, Rotation} = await import('react-ngl');
+    const {Position, Rotation} = await import('../../../../src/components/ngl');
     
     mocks.component = {
       getCenter: vi.fn(() => new Position(10, 20, 30)),

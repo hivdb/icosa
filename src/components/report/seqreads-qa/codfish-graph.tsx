@@ -1,7 +1,7 @@
 import {FC, useEffect, useMemo, useRef} from 'react';
-import { Group } from '@vx/group';
-import { Line } from '@vx/shape';
-import { AxisLeft, AxisBottom } from '@vx/axis';
+import { Group } from '@visx/group';
+import { Line } from '@visx/shape';
+import { AxisLeft, AxisBottom } from '@visx/axis';
 import { scaleBand, scaleLinear } from 'd3-scale';
 
 import style from './style.module.scss';

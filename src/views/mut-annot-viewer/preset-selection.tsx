@@ -1,5 +1,5 @@
 import {useCallback} from 'react';
-import Dropdown from 'react-dropdown';
+import Dropdown from '../../components/dropdown';
 import type {Match, Router} from 'found';
 
 import style from './style.module.scss';

@@ -1,4 +1,4 @@
-import gql from 'graphql-tag.macro';
+import gql from 'graphql-tag';
 
 /** GraphQL fragments used throughout report components. */
 

@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import localforage from 'localforage';
 import useSmartAsync from './use-smart-async';
-import {PromiseFn} from 'react-async';
+import type {PromiseFn} from './use-smart-async';
 
 /**
  * Determine whether a given key references a BigData record.
@@ -97,14 +97,10 @@ function useBigData<T = unknown>(key: string): [T | undefined, boolean] {
   if (!key) {
     throw new Error('key is empty');
   }
-  const {data, error, isPending} = useSmartAsync<T>({
-    // @ts-expect-error AsyncProps accepts arbitrary keys
+  const {data, isPending} = useSmartAsync<T>({
     promiseFn: load as PromiseFn<T>,
     key
   });
-  if (error) {
-    throw new Error(error.message);
-  }
   return [data, isPending];
 }
 

@@ -2,7 +2,7 @@
  * Type definitions for genome viewer components.
  */
 
-import type {SelectOption} from '../../components/select';
+import type {DropdownOption} from '../../components/dropdown';
 import type {Preset} from '../../components/genome-map/types';
 
 /**
@@ -18,7 +18,7 @@ export interface PresetSummary {
  */
 export interface PresetSelectionProps {
   className?: string;
-  options: SelectOption[];
+  options: DropdownOption[];
   as?: keyof React.JSX.IntrinsicElements | React.ComponentType<any>;
 }
 
@@ -26,7 +26,7 @@ export interface PresetSelectionProps {
  * Props for the GenomeViewer component.
  */
 export interface GenomeViewerProps {
-  options: SelectOption[];
+  options: DropdownOption[];
   preset: Preset;
 }
 

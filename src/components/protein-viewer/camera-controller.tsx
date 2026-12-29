@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo} from 'react';
-import {useStage, useComponent, Position, Rotation} from 'react-ngl';
+import {useStage, useComponent, Position, Rotation} from '../ngl';
 
 import Select, { SelectOption } from '../select';
 import Button from '../button';
@@ -131,13 +131,11 @@ export default function CameraController({
   );
 
   const handleDownload = useCallback(
-    () => {
-      stage.viewer.getImage().then(
-        (blob: Blob) => (
-          mounted() &&
-          makeDownload(`${pdb}.png`, 'image/png', blob, true)
-        )
-      );
+    async () => {
+      const blob = await stage.viewer.getImage(false) as Blob;
+      if (mounted()) {
+        makeDownload(`${pdb}.png`, 'image/png', blob, true);
+      }
     },
     [pdb, mounted, stage]
   );

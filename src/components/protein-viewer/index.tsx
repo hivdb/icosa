@@ -1,11 +1,11 @@
 import React from 'react';
-import {Stage, StructureComponent} from 'react-ngl';
-import * as NGL from 'ngl';
+import {Stage, StructureComponent} from '../ngl';
+import {ColormakerRegistry} from 'ngl';
 
 import {getColorInt} from '../../utils/colors';
 
 import type {View, PositionAnnot, ResidueAnnot, CameraState} from './types';
-import type { RepresentationDescriptor } from 'react-ngl';
+import type { RepresentationDescriptor } from '../ngl';
 import ResidueLayer from './residue-layer';
 import CameraController from './camera-controller';
 
@@ -35,14 +35,23 @@ const defaultProps = {
 };
 
 /**
+ * Clipping and fog range, in percent of the size of the structure. By default
+ * NGL 2.5 cuts off or fades what is far from the scene center, while NGL 2.0
+ * used a larger range for structures that are not centered at their origin.
+ */
+const DEPTH_PARAMS = {
+  clipNear: -125,
+  clipFar: 225,
+  fogNear: 50,
+  fogFar: 225
+};
+
+/**
  * Wrapper component rendering an interactive protein viewer using NGL.
  *
  * @param props - {@link ProteinViewerProps}
  * @returns JSX element containing the stage and control widgets.
  */
-const StageAny = Stage as unknown as React.ComponentType<any>;
-const StructureComponentAny = StructureComponent as unknown as React.ComponentType<any>;
-
 export default function ProteinViewer({
   width = defaultProps.width,
   height = defaultProps.height,
@@ -82,7 +91,7 @@ export default function ProteinViewer({
         },
         {}
       );
-    const schemeId = NGL.ColormakerRegistry.addScheme(
+    const schemeId = ColormakerRegistry.addScheme(
       function(this: any) {
         this.atomColor = (atom: any) => {
           if (atom.resno in hlAtom) {
@@ -118,16 +127,21 @@ export default function ProteinViewer({
       return list;
     }, [residues, sele]);
 
+  const stageParams = React.useMemo(
+    () => ({...DEPTH_PARAMS, backgroundColor}),
+    [backgroundColor]
+  );
+
   return React.useMemo(
     () => (
-        <StageAny
+        <Stage
          key={`stage-${viewName}`}
-         width={`${width}`}
-         height={`${height}`}
-         params={{backgroundColor}}
+         width={width}
+         height={height}
+         params={stageParams}
          cameraState={cameraState}
          onCameraMove={handleCameraMove}>
-        <StructureComponentAny
+        <StructureComponent
           key={`component-${viewName}`}
           path={`rcsb://${pdb}`}
           reprList={reprList}>
@@ -142,8 +156,8 @@ export default function ProteinViewer({
            defaultCameraState={defaultCameraState}
            cameraState={cameraState}
            setCameraState={setCameraState} />
-        </StructureComponentAny>
-      </StageAny>
+        </StructureComponent>
+      </Stage>
     ),
     [
       sele,
@@ -151,7 +165,7 @@ export default function ProteinViewer({
       views,
       width,
       height,
-      backgroundColor,
+      stageParams,
       verboseCameraController,
       defaultCameraState,
       cameraState,

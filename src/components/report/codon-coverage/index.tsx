@@ -1,5 +1,5 @@
 import React from 'react';
-import gql from 'graphql-tag.macro';
+import gql from 'graphql-tag';
 
 import CodonCoverageGraph from './codon-coverage-graph';
 import style from './style.module.scss';

@@ -8,7 +8,7 @@ const mockParseMutation = vi.fn((m: string) => ['', '', '', m.split(':')[0] || '
 const mockSanitizeMutations = vi.fn((muts: string[], config?: any): [string[], MutationError[]] => [muts, []]);
 const mockParseAndValidateMutation = vi.fn((tag: string): {text: string; errors: string[]} => ({text: tag, errors: []}));
 
-vi.mock('react-tagsinput', () => ({
+vi.mock('../../../../src/components/mutations-input/tags-input', () => ({
   __esModule: true,
   default: ({value, onChange, inputProps, renderTag, className, focusedClassName, tagProps, pasteSplit}: any) => (
     <div className={className} data-testid="tagsinput-container">

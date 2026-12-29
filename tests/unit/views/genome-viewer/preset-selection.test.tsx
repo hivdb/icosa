@@ -3,16 +3,16 @@ import React from 'react';
 import {render, fireEvent} from '@testing-library/react';
 import RouterContext from 'found/RouterContext';
 import PresetSelection from '../../../../src/views/genome-viewer/preset-selection';
-import type {SelectOption} from '../../../../src/components/select';
+import type {DropdownOption} from '../../../../src/components/dropdown';
 
-vi.mock('../../../../src/components/select', () => ({
+vi.mock('../../../../src/components/dropdown', () => ({
   __esModule: true,
-  default: ({options, onChange}: {options: SelectOption[]; onChange: (opt: SelectOption | null) => void}) => (
+  default: ({options, onChange}: {options: DropdownOption[]; onChange: (opt: DropdownOption) => void}) => (
     <select 
       data-testid="select" 
       onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
         const selected = options.find(opt => opt.value === e.target.value);
-        onChange(selected || null);
+        onChange(selected!);
       }}
     >
       {options.map((opt) => (
@@ -92,24 +92,6 @@ describe('PresetSelection', () => {
     }).toThrow('PresetSelection must be used within a router');
     
     consoleError.mockRestore();
-  });
-
-  it('handles null selectedOption in onChange', () => {
-    const push = vi.fn();
-    const context = {router: {push}, match: {location: {pathname: '/genome-viewer/foo/'}}};
-    const options = [{value: 'foo', label: 'Foo'}];
-    
-    const {getByTestId} = render(
-      <RouterContext.Provider value={context}>
-        <PresetSelection options={options} />
-      </RouterContext.Provider>
-    );
-    
-    // Simulate selecting an invalid option that returns null
-    fireEvent.change(getByTestId('select'), {target: {value: ''}});
-    
-    // push should not be called when value is empty
-    expect(push).not.toHaveBeenCalled();
   });
 
   it('correctly identifies current preset from pathname', () => {

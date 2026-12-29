@@ -3,8 +3,8 @@ import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import BarStack from '../../../../../src/components/report/codon-coverage/BarStack';
 
-vi.mock('@vx/group', () => ({ Group: (props: any) => <g {...props} /> }));
-vi.mock('@vx/shape', () => ({ Bar: (props: any) => <rect data-testid="bar" {...props} /> }));
+vi.mock('@visx/group', () => ({ Group: (props: any) => <g {...props} /> }));
+vi.mock('@visx/shape', () => ({ Bar: (props: any) => <rect data-testid="bar" {...props} /> }));
 
 // xScale and yScale mocks with minimal APIs
 const xScale: any = (x: string) => (x === 'a' ? 0 : 10);

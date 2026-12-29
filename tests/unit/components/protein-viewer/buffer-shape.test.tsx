@@ -10,7 +10,7 @@ let mockStage = {
   removeComponent: vi.fn()
 };
 
-vi.mock('react-ngl', () => ({
+vi.mock('../../../../src/components/ngl', () => ({
   useStage: () => mockStage
 }));
 
@@ -55,7 +55,7 @@ describe('BufferShape', () => {
   it('adds shape component to stage', () => {
     render(<BufferShape><span>Test</span></BufferShape>);
     expect(mockStage.addComponentFromObject).toHaveBeenCalledWith(mockShape);
-    expect(mockShapeComp.addRepresentation).toHaveBeenCalledWith('buffer');
+    expect(mockShapeComp.addRepresentation).toHaveBeenCalledWith('buffer', {});
   });
 
   it('provides shape via useBufferShape hook', () => {

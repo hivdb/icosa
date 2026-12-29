@@ -1,8 +1,8 @@
 import React, {type ComponentProps} from 'react';
-import {AxisBottom} from '@vx/axis';
-import {Group} from '@vx/group';
-import {scaleBand, scaleLinear} from '@vx/scale';
-import {withTooltip, Tooltip, TooltipWithBounds} from '@vx/tooltip';
+import {AxisBottom} from '@visx/axis';
+import {Group} from '@visx/group';
+import {scaleBand, scaleLinear} from '@visx/scale';
+import {withTooltip, Tooltip, TooltipWithBounds} from '@visx/tooltip';
 import {range} from 'd3-array';
 
 import config from '../../../config';

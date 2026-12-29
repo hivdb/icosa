@@ -1,4 +1,4 @@
-import type {Position, Rotation} from 'react-ngl';
+import type {Position, Rotation} from '../ngl';
 import type {ReactNode} from 'react';
 
 /** Annotation for a residue within a structure */
