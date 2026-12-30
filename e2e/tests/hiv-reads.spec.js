@@ -15,6 +15,11 @@ async function upload(page) {
   await expect(page.getByRole('button', {name: 'Analyze'})).toBeEnabled();
 }
 
+// Intended change, see README.md
+const withoutVersion = content => content
+  .replace(/"currentVersion": \{[^}]*\}/, '"currentVersion": {}')
+  .replace(/,(?:NA,NA|HIVDB,[\d.]+),(\d{4}-\d\d-\d\d)$/m, ',$1');
+
 const analyze = page => page.getByRole('button', {name: 'Analyze'}).click();
 
 test('page looks the same', async ({page}) => {
@@ -61,7 +66,7 @@ test('machine-readable data', async ({page}) => {
   expect.soft(files.map(([name]) => name).join('\n'))
     .toMatchSnapshot('files.txt');
   for (const [name, content] of files) {
-    expect.soft(content)
+    expect.soft(withoutVersion(content))
       .toMatchSnapshot(`download-${path.basename(name).replace(/\W+/g, '-')}.txt`);
   }
 });

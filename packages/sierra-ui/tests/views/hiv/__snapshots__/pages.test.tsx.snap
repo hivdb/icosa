@@ -1576,7 +1576,7 @@ exports[`sequence reads > machine-readable data > Raw_sample.json 1`] = `
     "name refSequence length drugClasses __typename",
   ],
   "currentProgramVersion": "text publishDate __typename",
-  "currentVersion": "text publishDate __typename display",
+  "currentVersion": "text publishDate __typename display family version",
   "report": "name mutationPrevalences algorithmComparison drugResistance bestMatchingSubtype readDepthStats availableGenes mixtureRate maxMixtureRate actualMinPrevalence minPrevalence minPositionReads mutations unusualMutations insertions deletions stopCodons ambiguousMutations apobecMutations assembledConsensus assembledUnambiguousConsensus allGeneSequenceReads __typename",
 }
 `;
@@ -1595,7 +1595,7 @@ exports[`sequence reads > machine-readable data > file 1`] = `"NGS-analysis-repo
 
 exports[`sequence reads > machine-readable data > resistanceSummaries.csv 1`] = `
 "﻿Sequence Name,Genes,PI Major,PI Accessory,ATV/r Score,ATV/r Level,DRV/r Score,DRV/r Level,FPV/r Score,FPV/r Level,IDV/r Score,IDV/r Level,LPV/r Score,LPV/r Level,NFV Score,NFV Level,SQV/r Score,SQV/r Level,TPV/r Score,TPV/r Level,NRTI,ABC Score,ABC Level,AZT Score,AZT Level,D4T Score,D4T Level,DDI Score,DDI Level,FTC Score,FTC Level,ISL Score,ISL Level,3TC Score,3TC Level,TDF Score,TDF Level,NNRTI,DOR Score,DOR Level,DPV Score,DPV Level,EFV Score,EFV Level,ETR Score,ETR Level,NVP Score,NVP Level,RPV Score,RPV Level,INSTI Major,INSTI Accessory,BIC Score,BIC Level,CAB Score,CAB Level,DTG Score,DTG Level,EVG Score,EVG Level,RAL Score,RAL Level,Algorithm Name,Algorithm Version,Algorithm Date
-sample,"PR,RT,IN",None,None,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,None,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,V106VI,5,1,5,1,5,1,5,1,5,1,5,1,None,None,0,1,0,1,0,1,0,1,0,1,NA,NA,2026-04-26"
+sample,"PR,RT,IN",None,None,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,None,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,V106VI,5,1,5,1,5,1,5,1,5,1,5,1,None,None,0,1,0,1,0,1,0,1,0,1,HIVDB,10.2,2026-04-26"
 `;
 
 exports[`sequence reads > machine-readable data > sequenceSummaries.csv 1`] = `

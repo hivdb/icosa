@@ -29,6 +29,7 @@ export default function getQuery(subOptions: string[]): DocumentNode {
   return gql`
     fragment TabularReportBySeqReads_Root on Root {
       ${rootLevel}
+      currentVersion { family version publishDate }
       allGenes: genes(names: $includeGenes) {
         name
         refSequence
