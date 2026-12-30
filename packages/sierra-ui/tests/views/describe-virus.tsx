@@ -5,7 +5,7 @@ import {describe, expect, it} from 'vitest';
 import {
   analyze, enterMutations, enterSequences, matchSavedReports, openPage,
   readData, reportText, uploadReads
-} from '.';
+} from '../../../../tests/site';
 
 interface Virus {
   routes: ReactElement;

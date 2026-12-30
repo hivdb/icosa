@@ -1,5 +1,5 @@
 import sars2Routes from '../../../src/views/sars2';
-import describeVirus from '../../site/virus';
+import describeVirus from '../describe-virus';
 
 describeVirus({
   routes: sars2Routes(),

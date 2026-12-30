@@ -4,8 +4,8 @@ import {it, vi} from 'vitest';
 import hivRoutes from '../../../src/views/hiv';
 import {
   analyze, enterSequences, matchSavedReports, openPage, readData
-} from '../../site';
-import describeVirus from '../../site/virus';
+} from '../../../../../tests/site';
+import describeVirus from '../describe-virus';
 
 describeVirus({
   routes: hivRoutes(),
