@@ -97,4 +97,62 @@ describe('useWheelEvent', () => {
     
     expect(result.current).toHaveProperty('current');
   });
+
+  describe('with an element', () => {
+    function attach(items: number) {
+      const nav = document.createElement('nav');
+      const onScroll = vi.fn();
+      const resetScrollOffset = vi.fn();
+      const props = {
+        childItems: Array.from({length: items}),
+        displayNums: 10,
+        resetScrollOffset,
+        onScroll
+      };
+      const {result, rerender, unmount} = renderHook(
+        hookProps => useWheelEvent(hookProps), {initialProps: props}
+      );
+      result.current.current = nav;
+      rerender({...props, childItems: [...props.childItems]});
+      const wheel = (deltaX: number, deltaY: number) => {
+        const event = new WheelEvent('wheel', {deltaY, cancelable: true});
+        Object.assign(event, {wheelDeltaX: -deltaX, wheelDeltaY: -deltaY});
+        nav.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      return {onScroll, resetScrollOffset, wheel, unmount};
+    }
+
+    it('scrolls once the wheel moved far enough', () => {
+      const {onScroll, wheel} = attach(15);
+      expect(wheel(0, 30)).toBe(true);
+      expect(onScroll).not.toHaveBeenCalled();
+      wheel(0, 30);
+      expect(onScroll).toHaveBeenLastCalledWith(1);
+      wheel(0, -200);
+      expect(onScroll).toHaveBeenLastCalledWith(-2);
+      wheel(400, 0);
+      expect(onScroll).toHaveBeenLastCalledWith(3);
+      wheel(-50, 10);
+      expect(onScroll).toHaveBeenLastCalledWith(-1);
+    });
+
+    it('leaves the wheel to the page if all items are visible', () => {
+      const {onScroll, wheel} = attach(10);
+      expect(wheel(0, 100)).toBe(false);
+      expect(onScroll).not.toHaveBeenCalled();
+    });
+
+    it('resets the scroll offset on request', () => {
+      const {resetScrollOffset, unmount} = attach(15);
+      const reset = () => (
+        window.dispatchEvent(new Event('--sierra-paginator-reset-scroll'))
+      );
+      reset();
+      expect(resetScrollOffset).toHaveBeenCalledTimes(1);
+      unmount();
+      reset();
+      expect(resetScrollOffset).toHaveBeenCalledTimes(1);
+    });
+  });
 });
