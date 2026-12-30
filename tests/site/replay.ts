@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const E2E = path.join(import.meta.dirname, '../../../../e2e');
+const E2E = path.join(import.meta.dirname, '../../e2e');
 const FOLDER = path.join(import.meta.dirname, 'recordings');
 
 /** The public services in place of the ones the development site uses */

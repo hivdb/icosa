@@ -1,5 +1,5 @@
 import ebvRoutes from '../../../src/views/ebv';
-import describeVirus from '../../site/virus';
+import describeVirus from '../describe-virus';
 
 describeVirus({
   routes: ebvRoutes(),

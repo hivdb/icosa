@@ -39,7 +39,7 @@ Note: The per-test timeout is configured in `vitest.config.ts`, but that doesnâ€
 
 ### Coverage
 
-* Generate coverage (text summary + lcov) with **c8**:
+* Generate coverage (text summary + lcov) with V8:
 
   ```bash
   yarn coverage
@@ -51,7 +51,7 @@ Note: The per-test timeout is configured in `vitest.config.ts`, but that doesnâ€
   yarn coverage:html
   ```
 
-* Check minimum coverage thresholds:
+* Check that at least 90% of the lines are covered, as CI does:
 
   ```bash
   yarn coverage:check

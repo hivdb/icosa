@@ -145,7 +145,7 @@ function residuenot(d: any[]) {
 }
 
 function residueinvert(d: any[]) {
-  return {op: 'RESIDUE_INVERT', ref: d[0], pos: d[1], aas: d[3].join('')};
+  return {op: 'RESIDUE_INVERT', ref: d[0], pos: d[1], aas: d[4].join('')};
 }
 
 %}

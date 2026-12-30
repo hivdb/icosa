@@ -1,5 +1,5 @@
 import hcvRoutes from '../../../src/views/hcv';
-import describeVirus from '../../site/virus';
+import describeVirus from '../describe-virus';
 
 describeVirus({
   routes: hcvRoutes(),

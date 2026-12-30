@@ -112,8 +112,7 @@ function AlgorithmSelector({
 
   const handleAdd = useCallback(
     ({ value, label }: { value: string; label: ReactNode }) => {
-      algorithms[value] = { value, label };
-      onChange(algorithms);
+      onChange({ ...algorithms, [value]: { value, label } });
     },
     [algorithms, onChange]
   );
@@ -121,8 +120,8 @@ function AlgorithmSelector({
   const handleRemove = useCallback(
     (name: string) => {
       if (Object.keys(algorithms).length > 2) {
-        delete algorithms[name];
-        onChange(algorithms);
+        const { [name]: _removed, ...rest } = algorithms;
+        onChange(rest);
       }
       else {
         setCheckboxError('At least 2 algorithms must be selected!');

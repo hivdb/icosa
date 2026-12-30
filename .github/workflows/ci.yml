@@ -26,7 +26,8 @@ jobs:
       - run: corepack enable
       - run: yarn install --immutable
       - run: yarn typecheck
-      - run: yarn test
+      # Fails if less than 90% of the lines are covered, see vitest.config.ts
+      - run: yarn coverage:check
       - name: Build the packages, their exports must be up to date
         run: yarn build --check
 
