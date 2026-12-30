@@ -51,6 +51,43 @@ function formatDate(date: Date): string {
 }
 
 /**
+ * The input of the date picker. It corrects two habits of `react-datepicker`:
+ *
+ * - The picker takes the focus away from the input once a day was selected or
+ *   the calendar was closed with the keyboard. Users go on typing there.
+ * - The picker focuses a day when it renders while nothing has the focus. That
+ *   is so for a moment while the focus moves from the input to another field,
+ *   which would then not get it.
+ */
+function PickerInput({
+  ref, onBlur, ...props
+}: React.ComponentPropsWithRef<'input'>) {
+  const setRef = React.useCallback(
+    (elem: HTMLInputElement | null) => {
+      if (elem) {
+        elem.blur = () => undefined;
+      }
+      if (typeof ref === 'function') {
+        ref(elem);
+      }
+      else if (ref) {
+        ref.current = elem;
+      }
+    },
+    [ref]
+  );
+  return (
+    <input
+      {...props}
+      ref={setRef}
+      onBlur={evt => {
+        setTimeout(() => onBlur?.(evt));
+      }}
+    />
+  );
+}
+
+/**
  * Field for a day, which is typed or selected in a calendar.
  *
  * @param props - {@link DateInputProps}
@@ -80,7 +117,10 @@ export default function DateInput({
       <FieldLabel htmlFor={id} name={name} label={label} />
       {editable ? (
         <DatePicker
-          {...{id, name, autoFocus, openToDate, excludeDates, highlightDates}}
+          {...{id, name, autoFocus, excludeDates, highlightDates}}
+          customInput={<PickerInput type="text" />}
+          // The picker prefers this month to the one of the value
+          openToDate={value ? undefined : openToDate}
           selected={value}
           onChange={(date: Date | null) => onChange?.(date)}
           onBlur={handleBlur}
