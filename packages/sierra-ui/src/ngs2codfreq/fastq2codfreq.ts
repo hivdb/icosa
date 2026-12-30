@@ -455,71 +455,67 @@ async function fetchCodfreqs(taskKey: string) {
   if (!resp || !resp.body) {
     throw new Error('Invalid codfreqs response');
   }
+  // The response can be larger than the longest string that a browser allows,
+  // so every codfreq is cut out and parsed on its own.
   const beginMarker = '"codfreqs": [';
-  const sepMarker = ', ';
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
-  const codfreqs = [];
-  let buffer = '';
+  const codfreqs: any[] = [];
+  let text = '';
   let begin = false;
-  let allDone = false;
-  let numBraces = 0;
-  let unprocessedText = '';
+  let start = 0;
+  let offset = 0;
+  let depth = 0;
+  let inString = false;
 
-  // The response from fetch-codfreqs can be very huge,
-  // following is a hack way to extract each codfreq and
-  // parse them separatedly.
-  do {
+  while (true) {
     const {done, value} = await reader.read();
-    let text = unprocessedText + decoder.decode(value);
-    if (begin) {
-      unprocessedText = '';
-    }
-    else {
-      const idx = text.indexOf(beginMarker);
-      if (idx < 0) {
-        unprocessedText = text;
-        continue;
-      }
-      text = text.slice(idx + beginMarker.length);
-      begin = true;
-    }
-    let offset = 0;
-    do {
-      let openIdx = text.indexOf('{', offset);
-      let closeIdx = text.indexOf('}', offset);
-      openIdx = openIdx > -1 ? openIdx : text.length;
-      closeIdx = closeIdx > -1 ? closeIdx : text.length + 1;
-      if (openIdx < text.length && openIdx < closeIdx) {
-        numBraces ++;
-        offset = openIdx + 1;
-      }
-      else if (closeIdx < text.length && closeIdx < openIdx) {
-        numBraces --;
-        offset = closeIdx + 1;
-      }
-      else {
-        offset = text.length;
-      }
-    } while (numBraces > 0 && offset < text.length);
-    buffer += text.slice(0, offset);
-    if (numBraces === 0) {
-      codfreqs.push(JSON.parse(buffer));
-      const remains = text.slice(offset);
-      if (remains.startsWith(sepMarker)) {
-        buffer = '';
-        unprocessedText = remains.slice(sepMarker.length);
-      }
-      else {
-        allDone = true;
-        break;
-      }
-    }
     if (done) {
-      allDone = true;
       break;
     }
-  } while (!allDone);
+    // drop what is parsed already
+    text = text.slice(start) + decoder.decode(value, {stream: true});
+    offset -= start;
+    start = 0;
+    if (!begin) {
+      const idx = text.indexOf(beginMarker);
+      if (idx < 0) {
+        continue;
+      }
+      offset = idx + beginMarker.length;
+      begin = true;
+    }
+    for (; offset < text.length; offset ++) {
+      const char = text[offset];
+      if (inString) {
+        if (char === '\\') {
+          offset ++;
+        }
+        else if (char === '"') {
+          inString = false;
+        }
+      }
+      else if (char === '"') {
+        inString = true;
+      }
+      else if (char === '{') {
+        if (depth === 0) {
+          start = offset;
+        }
+        depth ++;
+      }
+      else if (char === '}') {
+        depth --;
+        if (depth === 0) {
+          codfreqs.push(JSON.parse(text.slice(start, offset + 1)));
+          start = offset + 1;
+        }
+      }
+      else if (char === ']' && depth === 0) {
+        return codfreqs;
+      }
+    }
+  }
   return codfreqs;
 }
 

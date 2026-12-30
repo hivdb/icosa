@@ -22,6 +22,9 @@ test.describe('genome viewer', () => {
     await expect.soft(page).toHaveScreenshot('genome-menu.png');
     await page.getByRole('option').first().click();
     await expect(page.locator('svg text').first()).toBeVisible();
+    // The buttons only show with the mouse over the map. Where the mouse was,
+    // the browser doesn't always notice that the map appeared under it.
+    await page.locator('svg:has(text)').first().hover({position: {x: 300, y: 60}});
     await expect(page.getByText('Download SVG')).toBeVisible();
     await expect(page.getByText('This work is made available')).toBeVisible();
     await logPage(page, journal, page.locator('body'));

@@ -51,6 +51,10 @@ jobs:
 
       - name: Check that every story renders
         run: yarn build:storybook && node apps/storybook/check.mjs
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.event.repository.has_pages
+        with:
+          path: apps/storybook/storybook-static
 
       - name: Build the demo app with the built packages
         run: yarn build && yarn build:demo
@@ -82,3 +86,20 @@ jobs:
           name: e2e-report
           path: e2e/playwright-report
           if-no-files-found: ignore
+
+  # https://hivdb.github.io/icosa/, from the last push that passed. Runs once
+  # GitHub Actions is the source in Settings > Pages of the repository.
+  storybook:
+    if: github.event_name == 'push' && github.event.repository.has_pages
+    needs: [test, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # The usual environment, github-pages, only takes the default branch
+    environment:
+      name: storybook
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

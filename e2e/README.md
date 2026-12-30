@@ -67,5 +67,8 @@ exactly these points, for both builds:
 
 - Mutation list form: "Analyze" and "Reset" are disabled while no mutation has
   been entered. They used to be enabled.
+- Machine-readable data of sequence reads (HIV): the algorithm's name and
+  version are in the resistance summary and in the JSON report. They used to be
+  missing.
 - Mutation list form: the menus of suggested mutations can be reached with the
   Tab key and take the focus. They used to work with the mouse only.
