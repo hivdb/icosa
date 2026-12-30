@@ -49,6 +49,28 @@ describe('NGSResults component', () => {
     expect(screen.getByText('Analyzing data')).toBeInTheDocument();
   });
 
+  test('shows why the task failed and stops waiting', () => {
+    const progressLookup: Record<string, ProgressPayload> = {
+      step1: {step: 'step1', description: 'Pre-processing', count: 0, total: 1}
+    };
+    render(<NGSResults progressLookup={progressLookup} error="Damaged FASTQ file." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Damaged FASTQ file.');
+    expect(screen.getByText('Pre-processing')).toBeInTheDocument();
+    expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
+  });
+
+  test('shows warnings apart from the steps, also with results', () => {
+    const progressLookup: Record<string, ProgressPayload> = {
+      step1: {step: 'step1', description: 'Pre-processing', count: 1, total: 1},
+      'warning-a': {step: 'warning-a', description: 'a: skipped', isWarning: true, count: 1, total: 1},
+      'finish-task': {step: 'finish-task', description: 'Done', count: 1, total: 1, codfreqs: [{}]}
+    };
+    const {container} = render(<NGSResults progressLookup={progressLookup} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/Please note:\s*a: skipped/);
+    expect(container.querySelectorAll('[data-step]')).toHaveLength(2);
+    expect(screen.getByText('Download')).toBeInTheDocument();
+  });
+
   test('displays progress counts when total > 1', () => {
     const progressLookup: Record<string, ProgressPayload> = {
       step1: {step: 'step1', description: 'Processing', count: 5, total: 10}

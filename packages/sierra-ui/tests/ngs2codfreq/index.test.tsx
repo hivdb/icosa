@@ -546,6 +546,55 @@ describe('NGS2CodFreq', () => {
     });
   });
 
+  describe('Errors', () => {
+    const created = {
+      step: 'create-task', description: 'Task created', count: 1, total: 1
+    };
+    const failing = (message: string, ...steps: object[]) => (
+      async function* () {
+        yield* steps;
+        throw new Error(message);
+      }
+    )() as any;
+
+    it('passes the error of a restored task to the results', async () => {
+      vi.mocked(restoreTask).mockReturnValue(failing('Damaged file', created));
+      render(<NGS2CodFreq taskKey="key" />);
+      await waitFor(() => {
+        expect(vi.mocked(NGSResults).mock.lastCall?.[0].error).toBe('Damaged file');
+      });
+    });
+
+    it('shows the error with the form if there is no task yet', async () => {
+      let onSubmit: ((pairs: FastqPair[]) => unknown) | undefined;
+      vi.mocked(UploadForm).mockImplementation(props => {
+        onSubmit = props.onSubmit;
+        return <div data-testid="upload-form">Upload Form</div>;
+      });
+      vi.mocked(fastq2codfreq).mockReturnValue(failing('Network Error'));
+      render(<NGS2CodFreq />);
+      await onSubmit!([{} as FastqPair]);
+      expect(await screen.findByRole('alert')).toHaveTextContent('Network Error');
+      expect(screen.getByTestId('upload-form')).toBeInTheDocument();
+    });
+
+    it('ignores the error of a page that was left', async () => {
+      let fail: (e: Error) => void = () => undefined;
+      vi.mocked(restoreTask).mockReturnValue((async function* () {
+        yield created;
+        await new Promise((_, reject) => {
+          fail = reject;
+        });
+      })() as any);
+      const {unmount} = render(<NGS2CodFreq taskKey="key" />);
+      await screen.findByTestId('results');
+      unmount();
+      fail(new Error('too late'));
+      await new Promise(resolve => setTimeout(resolve, 10));
+      expect(vi.mocked(NGSResults).mock.lastCall?.[0].error).toBeNull();
+    });
+  });
+
   describe('Results Display', () => {
     it('passes taskKey to results component', async () => {
       const mockProgress = {

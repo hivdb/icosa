@@ -53,6 +53,8 @@ export interface ProgressPayload {
   taskKey?: string;
   loaded?: boolean;
   codfreqs?: unknown[];
+  /** The description is not a step, but something that the user should know. */
+  isWarning?: boolean;
   description: string;
   count: number;
   total: number;
@@ -77,6 +79,8 @@ export interface NGS2CodFreqProps {
 export interface NGSResultsProps {
   taskKey?: string;
   progressLookup: Record<string, ProgressPayload>;
+  /** Why the task failed. */
+  error?: string | null;
   className?: string;
   onAnalyze?: (codfreqs: unknown[]) => void;
 }
