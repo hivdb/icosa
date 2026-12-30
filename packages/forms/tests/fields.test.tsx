@@ -1,4 +1,4 @@
-import {render, screen, fireEvent} from '@testing-library/react';
+import {act, render, screen, fireEvent} from '@testing-library/react';
 import {describe, it, expect, vi} from 'vitest';
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -140,6 +140,19 @@ describe('TextInput of several parts', () => {
     expect(fireEvent.keyDown(last, {key: 'Enter'})).toBe(false);
   });
 
+  it('goes on from the end of the previous part', () => {
+    render(<Fullname initial="Doe, " />);
+    const [last, first] = getParts();
+    for (const key of ['ArrowLeft', 'Backspace']) {
+      first.focus();
+      window.getSelection()!.collapse(first, 0);
+      fireEvent.keyDown(first, {key});
+      expect(last).toHaveFocus();
+      fireEvent.keyDown(last, {key: 'ArrowRight'});
+      expect(first).toHaveFocus();
+    }
+  });
+
   it('focuses the last part after a click next to the text', () => {
     render(<Fullname />);
     fireEvent.click(screen.getByRole('group'));
@@ -210,6 +223,79 @@ describe('DateInput', () => {
   });
 });
 
+describe('calendar of DateInput', () => {
+  function Birthday(props: {editableByDefault?: boolean}) {
+    const [value, setValue] = React.useState<Date | null>(null);
+    return (
+      <DateInput
+        {...props}
+        name="birthday" label="DOB" openToDate={new Date(1990, 0, 1)}
+        value={value} onChange={setValue}
+      />
+    );
+  }
+  const getMonth = () => (
+    document.querySelector('.react-datepicker__current-month')?.textContent
+  );
+  // The picker moves the focus in timers and animation frames
+  const wait = () => act(
+    () => new Promise(resolve => setTimeout(resolve, 50))
+  );
+
+  it('opens at the month of the value', async () => {
+    render(<Birthday />);
+    const input = screen.getByLabelText('DOB:');
+    act(() => input.focus());
+    expect(getMonth()).toBe('January 1990');
+    fireEvent.change(input, {target: {value: '03/22/1973'}});
+    fireEvent.keyDown(input, {key: 'Escape'});
+    await wait();
+    expect(getMonth()).toBeUndefined();
+    fireEvent.click(input);
+    expect(getMonth()).toBe('March 1973');
+  });
+
+  it.each(['Enter', 'Escape'])(
+    'keeps the focus after the %s key', async key => {
+      render(<Birthday />);
+      const input = screen.getByLabelText('DOB:');
+      act(() => input.focus());
+      fireEvent.change(input, {target: {value: '03/22/1973'}});
+      fireEvent.keyDown(input, {key});
+      await wait();
+      expect(getMonth()).toBeUndefined();
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue('03/22/1973');
+    }
+  );
+
+  it('focuses the input again after a day was selected', async () => {
+    render(<Birthday editableByDefault={false} />);
+    fireEvent.click(screen.getByText('(edit)'));
+    const day = screen.getByRole('gridcell', {name: /January 15th, 1990/});
+    act(() => day.focus());
+    await wait();
+    fireEvent.click(day);
+    await wait();
+    expect(screen.getByLabelText('DOB:')).toHaveFocus();
+    expect(screen.getByLabelText('DOB:')).toHaveValue('01/15/1990');
+    fireEvent.blur(screen.getByLabelText('DOB:'));
+    await wait();
+    expect(screen.queryByLabelText('DOB:')).toBeNull();
+    expect(screen.getByText('01/15/1990')).toBeInTheDocument();
+  });
+
+  it('leaves the focus to another field', async () => {
+    render(<><Birthday /><input aria-label="other" /></>);
+    const input = screen.getByLabelText('DOB:');
+    act(() => input.focus());
+    fireEvent.change(input, {target: {value: '03/22/1973'}});
+    act(() => screen.getByLabelText('other').focus());
+    await wait();
+    expect(screen.getByLabelText('other')).toHaveFocus();
+  });
+});
+
 describe('SelectInput', () => {
   const options = [
     {value: '1', label: 'Doe, Jane'},
@@ -260,6 +346,40 @@ describe('SelectInput', () => {
     expect(getOptions()).toEqual(['Create physician "doe, jan"', 'Doe, Jane']);
     fireEvent.click(screen.getByText('Create physician "doe, jan"'));
     expect(onCreate).toHaveBeenCalledWith({label: 'doe, jan'});
+  });
+
+  it('ignores accents in a search', () => {
+    render(
+      <SelectInput
+        name="physician"
+        options={[{value: '1', label: 'M\u00fcller'}, {value: '2', label: 'Roe'}]}
+        filterOption={({label}, input) => label.startsWith(input)}
+      />
+    );
+    type('Mul');
+    expect(getOptions()).toEqual(['M\u00fcller']);
+    type('R\u00f6');
+    expect(getOptions()).toEqual(['Roe']);
+  });
+
+  it('selects the first option with the enter key', () => {
+    const onChange = vi.fn();
+    const onCreate = vi.fn();
+    render(
+      <SelectInput
+        name="physician" options={options} allowCreate
+        isValidNewOption={input => input.length > 4}
+        onChange={onChange} onCreate={onCreate}
+      />
+    );
+    const input = screen.getByLabelText('Physician:');
+    type('Doe,');
+    type('Doe, J');
+    fireEvent.keyDown(input, {key: 'Enter'});
+    expect(onCreate).toHaveBeenCalledWith({label: 'Doe, J'});
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, {key: 'Escape'});
+    expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
   it('shows the label of a saved value', () => {

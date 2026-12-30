@@ -31,7 +31,7 @@ export interface SelectInputProps<
   isClearable?: boolean;
   /**
    * Find the options for the typed text. By default, those that contain it
-   * anywhere.
+   * anywhere. Both the label and the text come without accents.
    */
   filterOption?: (option: Option, input: string) => boolean;
   /** Whether the user can add an option, which `onCreate` has to do. */
@@ -48,6 +48,11 @@ export interface SelectInputProps<
   isSameOption?: (option: Option, input: string) => boolean;
   /** Messages of the validation. */
   messages?: Message[];
+}
+
+/** Accents don't matter in a search. */
+function stripAccents(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 function hasSameLabel(option: SelectOption, input: string): boolean {
@@ -89,8 +94,23 @@ export default function SelectInput<
   const customFilter = filterOption && (
     // react-select marks the option that creates another one with `__isNew__`
     ({data}: {data: Option & {__isNew__?: boolean}}, input: string) => (
-      Boolean(data.__isNew__) || filterOption(data, input)
+      Boolean(data.__isNew__) || filterOption(
+        {...data, label: stripAccents(data.label)}, stripAccents(input)
+      )
     )
+  );
+
+  // While the user types, react-select stays at the option it was at. The first
+  // one can be a new option by now, which the enter key has to select then.
+  const selectRef = React.useRef<{focusOption: (at: 'first') => void}>(null);
+  const [input, setInput] = React.useState('');
+  React.useLayoutEffect(
+    () => {
+      if (input) {
+        selectRef.current?.focusOption('first');
+      }
+    },
+    [input]
   );
 
   return (
@@ -104,7 +124,10 @@ export default function SelectInput<
               onCreate, autoFocus
             }}
             {...(customFilter ? {filterOption: customFilter} : {})}
+            ref={selectRef}
             inputId={id}
+            onInputChange={setInput}
+            escapeClearsValue
             value={selected}
             onChange={option => onChange?.(option as Option | null)}
             onBlur={handleBlur}

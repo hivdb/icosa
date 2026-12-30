@@ -24,6 +24,19 @@ function moveCaretToEnd(elem: HTMLElement) {
   selection?.collapseToEnd();
 }
 
+/** Number of characters before the caret, `null` when text is selected. */
+function getCaret(elem: HTMLElement): number | null {
+  const selection = window.getSelection();
+  if (!selection?.isCollapsed || !elem.contains(selection.anchorNode)) {
+    return null;
+  }
+  // The position can refer to the text or to the element around it
+  const range = document.createRange();
+  range.selectNodeContents(elem);
+  range.setEnd(selection.anchorNode!, selection.anchorOffset);
+  return range.toString().length;
+}
+
 /** The last part gets everything that is left. */
 function splitValue(value: string, delimiter: string, count: number) {
   const parts = value ? value.split(delimiter) : [];
@@ -107,8 +120,7 @@ export default function PartsInput({
     }
     const elems = elemsRef.current;
     const length = evt.currentTarget.textContent?.length ?? 0;
-    const selection = window.getSelection();
-    const caret = selection?.isCollapsed ? selection.anchorOffset : null;
+    const caret = getCaret(evt.currentTarget);
 
     if (evt.key === 'Enter' || (evt.key === ' ' && caret === 0)) {
       evt.preventDefault();
@@ -122,8 +134,7 @@ export default function PartsInput({
       return;
     }
     else if (
-      index < lastIndex &&
-      evt.key === 'ArrowRight' && (caret === length || length === 0)
+      index < lastIndex && evt.key === 'ArrowRight' && caret === length
     ) {
       evt.preventDefault();
       elems[index + 1]?.focus();
@@ -134,7 +145,7 @@ export default function PartsInput({
     }
     else if (
       index > 0 && (
-        (evt.key === 'ArrowLeft' && (caret === 0 || length === 0)) ||
+        (evt.key === 'ArrowLeft' && caret === 0) ||
         (evt.key === 'Backspace' && length === 0)
       )
     ) {
