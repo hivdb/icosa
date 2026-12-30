@@ -9,7 +9,7 @@ import type {PromiseFn} from './use-smart-async';
  * @param key - The candidate key to check.
  * @returns `true` when the key matches the BigData prefix; otherwise `false`.
  */
-export function isBigData(key: unknown): boolean {
+export function isBigData(key: string | null | undefined): key is string {
   return typeof key === 'string' && key.startsWith('@@bigData/');
 }
 
@@ -30,7 +30,7 @@ export function isBigData(key: unknown): boolean {
  * @returns A promise that resolves to the stored value or the original key
  *          when the key does not represent BigData.
  */
-async function load<T = unknown>(key: string | {key: string}): Promise<T | string> {
+async function load<T>(key: string | {key: string}): Promise<T | string> {
   if (typeof key === 'object' && 'key' in key) {
     key = key.key;
   }
@@ -47,7 +47,7 @@ async function load<T = unknown>(key: string | {key: string}): Promise<T | strin
  * @param data - Serializable value to store.
  * @returns A promise resolving to the generated BigData key.
  */
-async function save<T = unknown>(data: T): Promise<string> {
+async function save<T>(data: T): Promise<string> {
   const key = `@@bigData/${randomKey()}`;
   const serialized = JSON.stringify(data);
   await localforage.setItem(`*${key}`, Date.now());
@@ -78,7 +78,7 @@ async function remove(key: string): Promise<void> {
 async function clear(timeout = 3600000): Promise<void> {
   const minTs = Date.now() - timeout;
   for (const key of await localforage.keys()) {
-    if (typeof key === 'string' && isBigData(key)) {
+    if (isBigData(key)) {
       const ts = await localforage.getItem<number>(`*${key}`);
       if (ts != null && ts < minTs) {
         await remove(key);
@@ -93,12 +93,12 @@ async function clear(timeout = 3600000): Promise<void> {
  * @param key - BigData key to load.
  * @returns Tuple containing the loaded data and a pending flag.
  */
-function useBigData<T = unknown>(key: string): [T | undefined, boolean] {
+function useBigData<T>(key: string): [T | undefined, boolean] {
   if (!key) {
     throw new Error('key is empty');
   }
-  const {data, isPending} = useSmartAsync<T>({
-    promiseFn: load as PromiseFn<T>,
+  const {data, isPending} = useSmartAsync({
+    promiseFn: load as PromiseFn<T, {key: string}>,
     key
   });
   return [data, isPending];

@@ -4,6 +4,7 @@ import Popup from 'reactjs-popup';
 import Children from 'react-children-utilities';
 
 import ReferenceContext from './reference-context';
+import type { ReferenceNumber, ReferenceObject } from './reference-context';
 import InlineRef from './inline-reference';
 import buildRef, { BuildRefProps } from './build-ref';
 import { focusElement } from './funcs';
@@ -13,7 +14,7 @@ import style from './style.module.scss';
 interface RefLinkInternalProps extends BuildRefProps {
   group?: string;
   name: string;
-  refContext: any;
+  refContext: ReferenceObject;
 }
 
 function RefLinkInternal({
@@ -23,7 +24,7 @@ function RefLinkInternal({
   ...ref
 }: RefLinkInternalProps) {
   const linkRef = React.useRef<HTMLAnchorElement>(null);
-  const [refObj, setRefObj] = React.useState<any>();
+  const [refObj, setRefObj] = React.useState<ReferenceNumber>();
 
   // Build a stable key for the reference metadata to avoid ref identity churn
   const refKey = React.useMemo(() => {
@@ -84,7 +85,7 @@ function RefLinkInternal({
     []
   );
 
-  const { match: { location }, router } = useRouter<any>();
+  const { match: { location }, router } = useRouter<never>();
 
   const handleAnchorClick = React.useCallback(
     (evt: React.MouseEvent<HTMLAnchorElement>) => {
@@ -98,7 +99,7 @@ function RefLinkInternal({
         const elem = document.getElementById(anchor);
         if (elem) {
           const parentLi = elem.closest('li');
-          focusElement(parentLi as HTMLElement | null);
+          focusElement(parentLi);
         }
       });
     },
@@ -137,7 +138,7 @@ function RefLinkInternal({
         <a onClick={handleAnchorClick} href={`#${anchorTarget}`}>
           {number}
         </a>.{' '}
-        {buildRef(getReference(name))}
+        {buildRef(getReference(name) ?? {})}
       </Popup>
     ),
     trigger
@@ -148,6 +149,7 @@ export interface RefLinkProps extends BuildRefProps {
   group?: string;
   name?: string;
   identifier?: string;
+  authors?: string;
   year?: number | string;
   children?: React.ReactNode;
 }
@@ -165,7 +167,7 @@ export default function RefLink({ group, name, identifier, ...props }: RefLinkPr
 
   name = name || identifier;
   if (!name) {
-    const { authors, year } = props as any;
+    const { authors, year } = props;
     if (authors) {
       name = `${authors.split(' ', 2)[0]}${year}`;
     } else {
@@ -175,7 +177,7 @@ export default function RefLink({ group, name, identifier, ...props }: RefLinkPr
 
   for (const [key, val] of Object.entries(props)) {
     if (val === undefined) {
-      delete (props as any)[key];
+      delete props[key as keyof typeof props];
     }
   }
 

@@ -27,7 +27,7 @@ export default function VirtualMenuList(
 ) {
   const {children, maxHeight, innerRef} = props;
   // Its type has the JSX namespace of an older React
-  const MenuList = components.MenuList as unknown as React.ComponentType<
+  const MenuList = components.MenuList as React.ElementType<
     MenuListProps<SelectOption, false>
   >;
   const listRef = React.useRef<HTMLDivElement | null>(null);

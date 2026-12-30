@@ -1,4 +1,5 @@
 import React from 'react';
+import type {PickingProxy} from 'ngl';
 import type {ResidueAnnot} from '../types';
 
 /**
@@ -24,13 +25,13 @@ export default function useHoverResidues(sele: string | undefined, residues: Res
   );
 
   const onHover = React.useCallback(
-    (proxy: any) => {
+    (proxy?: PickingProxy) => {
       const tooltip = tooltipRef.current;
       if (!tooltip) {
         return;
       }
-      if (proxy && (proxy.atom || proxy.bond)) {
-        const atom = proxy.atom || proxy.closestBondAtom;
+      const atom = proxy && (proxy.atom || proxy.closestBondAtom);
+      if (atom) {
         const mp = proxy.mouse.position;
         if (atom.resno in tooltipDesc) {
           const desc = tooltipDesc[atom.resno] || atom.qualifiedName();

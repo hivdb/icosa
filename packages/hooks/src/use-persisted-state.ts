@@ -35,7 +35,7 @@ function parseItem<T>(item: string | null, initialValue: T): T {
     return initialValue;
   }
   try {
-    return JSON.parse(item);
+    return JSON.parse(item) as T;
   }
   catch {
     return initialValue;

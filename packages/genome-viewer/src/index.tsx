@@ -5,6 +5,7 @@ import lazy from '@hivdb/ui/lazy';
 
 import PromiseComponent from '@hivdb/ui/promise-component';
 import CustomColors from '@hivdb/ui/custom-colors';
+import type {CustomColorsProps} from '@hivdb/ui/custom-colors';
 import type {SelectOption} from '@hivdb/ui/select';
 import type {GenomeViewerRoutesProps} from './types';
 import style from './style.module.scss';
@@ -61,7 +62,7 @@ export default function GenomeViewerRoutes({
               params: {name}
             } = match;
             const presetLoader = makePresetLoader(name);
-            return <GenomeViewer {...props} presetLoader={presetLoader} />;
+            return <GenomeViewer presetLoader={presetLoader} />;
           }}
         />
     </Route>
@@ -70,7 +71,7 @@ export default function GenomeViewerRoutes({
   /**
    * Wrapper component that provides color overrides and a suspense fallback.
    */
-  function wrapper(props: any) {
+  function wrapper(props: CustomColorsProps) {
     return (
       <CustomColors
         {...props}

@@ -137,7 +137,7 @@ export default function Region({
       offsetY: regionOffsetY = 0,
       labelPosition = 'over'
     } = region;
-    const attrs: Record<string, unknown> = {};
+    const attrs: React.SVGAttributes<SVGTextElement> = {};
 
     let x: number, y: number;
     if (labelPosition === 'over' || labelPosition === 'after') {
@@ -178,7 +178,7 @@ export default function Region({
       offsetY: regionOffsetY = 0,
       labelPosition = 'above'
     } = region;
-    const attrs: Record<string, unknown> = {};
+    const attrs: React.SVGAttributes<SVGTextElement> = {};
 
     let x: number, y: number;
     if (labelPosition === 'over') {
@@ -213,8 +213,8 @@ export default function Region({
 
   let {shapeType} = region;
   let elemType: string = shapeType;
-  let shapeProps: Record<string, unknown> | null = {};
-  let labelProps: Record<string, unknown> = {};
+  let shapeProps: React.SVGAttributes<SVGElement> | null = {};
+  let labelProps: React.SVGAttributes<SVGTextElement> = {};
   if (shapeType === 'rect') {
     shapeProps = rectProps;
     labelProps = rectLabelProps;

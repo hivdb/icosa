@@ -1,5 +1,14 @@
 import React from 'react';
 import {useRouter} from 'found';
+import type {Location, Router} from 'found';
+
+/** The router, with values of type `T` in the state of the location */
+interface LocationStateRouter<T> {
+  router: Router;
+  match: {
+    location: Omit<Location, 'state'> & {state?: Record<string, T>};
+  };
+}
 
 /**
  * Persist a state value in the router location state, allowing
@@ -21,26 +30,26 @@ export function useLocationState<T>(
     router,
     match: {
       location: {
-        state = {},
+        // The state of a location may hold the values of many hooks
+        state = {} as Record<string, T>,
         ...locRemains
       }
     }
-  } = useRouter<any>();
+  } = useRouter<never>() as LocationStateRouter<T>;
 
   let initValue = defaultValue;
   if (saveCondition() && name in state) {
-    initValue = (state as Record<string, T>)[name];
+    initValue = state[name];
   }
   const [value, setValue] = React.useState<T>(initValue);
 
   const setValueWithLocation = React.useCallback(
     (newValue: React.SetStateAction<T>) => {
-      if (newValue instanceof Function) {
-        newValue = newValue(value);
-      }
-      setValue(newValue as T);
+      const updated = newValue instanceof Function ?
+        newValue(value) : newValue;
+      setValue(updated);
       if (saveCondition()) {
-        (state as Record<string, T>)[name] = newValue as T;
+        state[name] = updated;
         router.replace({...locRemains, state});
       }
     },

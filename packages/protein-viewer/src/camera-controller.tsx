@@ -6,7 +6,7 @@ import Button from '@hivdb/ui/button';
 import {makeDownload} from '@hivdb/files/download';
 import useMounted from '@hivdb/hooks/use-mounted';
 
-import type {CameraState, View} from './types';
+import type {CameraState, DefaultCameraState, View} from './types';
 import style from './style.module.scss';
 
 /** Props for {@link CameraController} */
@@ -26,9 +26,16 @@ interface CameraControllerProps {
   /** Current camera state */
   cameraState?: CameraState;
   /** Default camera state for reset */
-  defaultCameraState?: CameraState;
+  defaultCameraState?: DefaultCameraState;
   /** Update callback for camera state */
   setCameraState: (state: CameraState) => void;
+}
+
+const POSITION_AXES = ['x', 'y', 'z'] as const;
+const ROTATION_AXES = ['x', 'y', 'z', 'w'] as const;
+
+function getNumber(event: React.ChangeEvent<HTMLInputElement>): number {
+  return Number.parseFloat(event.currentTarget.value);
 }
 
 /**
@@ -56,10 +63,10 @@ export default function CameraController({
     () => {
       const defaultPosition = defaultCameraState?.position;
       if (Array.isArray(defaultPosition)) {
-        return new Position(...defaultPosition as number[]);
+        return new Position(...defaultPosition);
       }
       else if (defaultPosition) {
-        return defaultPosition as Position;
+        return defaultPosition;
       }
       return component.getCenter(sele).multiplyScalar(-1);
     },
@@ -69,10 +76,10 @@ export default function CameraController({
     () => {
       const defaultRotation = defaultCameraState?.rotation;
       if (Array.isArray(defaultRotation)) {
-        return new Rotation(...defaultRotation as number[]);
+        return new Rotation(...defaultRotation);
       }
       else if (defaultRotation) {
-        return defaultRotation as Rotation;
+        return defaultRotation;
       }
       return new Rotation(0, 0, 0, 1);
     },
@@ -102,22 +109,28 @@ export default function CameraController({
     [initPosition, initRotation, initDistance, setCameraState]
   );
 
-  const handleChange = useCallback(
-    (type: keyof CameraState, axis?: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
-      const value = Number.parseFloat(event.currentTarget.value);
-      let typeState: any = (cameraState as any)[type];
-      if (axis) {
-        typeState = typeState.clone();
-        typeState[axis] = value;
-      }
-      else {
-        typeState = value;
-      }
-      setCameraState({
-        ...cameraState,
-        [type]: typeState
-      });
+  const handleChangePosition = useCallback(
+    (axis: typeof POSITION_AXES[number], value: number) => {
+      const position = cameraState!.position!.clone();
+      position[axis] = value;
+      setCameraState({...cameraState, position});
     },
+    [cameraState, setCameraState]
+  );
+
+  const handleChangeRotation = useCallback(
+    (axis: typeof ROTATION_AXES[number], value: number) => {
+      const rotation = cameraState!.rotation!.clone();
+      rotation[axis] = value;
+      setCameraState({...cameraState, rotation});
+    },
+    [cameraState, setCameraState]
+  );
+
+  const handleChangeDistance = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => (
+      setCameraState({...cameraState, distance: getNumber(event)})
+    ),
     [cameraState, setCameraState]
   );
 
@@ -143,7 +156,7 @@ export default function CameraController({
   const viewOptions = useMemo(
     () => views.map(({name, label}) => ({
       value: name,
-      label: (label as any) || name
+      label: label || name
     })),
     [views]
   );
@@ -160,6 +173,8 @@ export default function CameraController({
     [handleReset]
   );
 
+  const {position, rotation} = cameraState ?? {};
+
   return React.useMemo(
     () => <>
       <div className={style['camera-options']}>
@@ -172,7 +187,7 @@ export default function CameraController({
            value={curViewOption}
            onChange={handleSelectView} /> :
           <label className={style['view-select']}>
-            {viewOptions[0].label || (viewOptions[0] as any).name}:
+            {viewOptions[0].label}:
           </label>}
         <Button onClick={handleDownload} btnStyle="primary">
           Save image
@@ -182,41 +197,41 @@ export default function CameraController({
         </Button>
       </div>
       {verbose ? <>
-        {cameraState?.position ?
+        {position ?
           <ul className={style['camera-controll']}>
-            {'xyz'.split('').map(axis => (
+            {POSITION_AXES.map(axis => (
               <li key={`position-axis-input_${axis}`}>
                 <label htmlFor={`position-axis-input_${axis}`}>
                   <strong>P{axis}</strong>
-                  : {cameraState.position[axis].toFixed(1)}
+                  : {position[axis].toFixed(1)}
                 </label>
                 <input
                  name={`position-axis-input_${axis}`}
                  type="range"
-                 value={cameraState.position[axis]}
+                 value={position[axis]}
                  step="0.1"
                  min={positionBox.min[axis]}
                  max={positionBox.max[axis]}
-                 onChange={handleChange('position', axis)} />
+                 onChange={evt => handleChangePosition(axis, getNumber(evt))} />
               </li>
             ))}
           </ul> : null}
-        {cameraState?.rotation ?
+        {rotation ?
           <ul className={style['camera-controll']}>
-            {'xyzw'.split('').map(axis => (
+            {ROTATION_AXES.map(axis => (
               <li key={`rotation-axis-input_${axis}`}>
                 <label htmlFor={`rotation-axis-input_${axis}`}>
                   <strong>R{axis}</strong>
-                  : {cameraState.rotation[axis].toFixed(4)}
+                  : {rotation[axis].toFixed(4)}
                 </label>
                 <input
                  name={`rotation-axis-input_${axis}`}
                  type="range"
-                 value={cameraState.rotation[axis]}
+                 value={rotation[axis]}
                  step="0.01"
                  min="-1"
                  max="1"
-                 onChange={handleChange('rotation', axis)} />
+                 onChange={evt => handleChangeRotation(axis, getNumber(evt))} />
               </li>
             ))}
           </ul> : null}
@@ -234,7 +249,7 @@ export default function CameraController({
                step="0.1"
                min={initDistance - 200}
                max={initDistance + 200}
-               onChange={handleChange('distance')} />
+               onChange={handleChangeDistance} />
             </li>
           </ul> : null}
       </> : null}
@@ -246,9 +261,13 @@ export default function CameraController({
       viewOptions,
       positionBox,
       cameraState,
+      position,
+      rotation,
       handleReset,
       handleDownload,
-      handleChange,
+      handleChangePosition,
+      handleChangeRotation,
+      handleChangeDistance,
       initDistance
     ]
   );

@@ -95,15 +95,43 @@ function _csvParse(text: string): string[][] {
   return rows;
 }
 
+/** A value that can be written into a cell. Null and undefined are empty. */
+export type CSVCell = string | number | boolean | Date | null | undefined;
+
+/** A row with a cell for each column of the header */
+export type CSVRecord<K extends string = string> = {
+  readonly [column in K]?: CSVCell;
+};
+
+export interface CSVOptions {
+  /** Written for an empty cell */
+  missing?: string;
+  /** Only for rows that are objects */
+  header?: null;
+}
+
+export interface CSVRecordOptions<K extends string = string> {
+  /** Written for an empty cell */
+  missing?: string;
+  /** Columns to write */
+  header: readonly K[];
+}
+
 /**
  * Parse a CSV string into rows or objects.
  *
+ * @template K - Names of the columns, if they are known.
  * @param text - CSV formatted string.
  * @param withHeader - When true, use first row as header and return objects.
  */
-function csvParse(text: string, withHeader = true): any[] {
-  let header: string[] | undefined;
-  let rows: string[][] = [];
+function csvParse<K extends string = string>(
+  text: string, withHeader?: true
+): Record<K, string>[];
+function csvParse(text: string, withHeader: false): string[][];
+function csvParse(
+  text: string, withHeader = true
+): Record<string, string>[] | string[][] {
+  const rows: string[][] = [];
   for (const row of _csvParse(text)) {
     if (!row || row.length === 0) {
       continue;
@@ -114,9 +142,9 @@ function csvParse(text: string, withHeader = true): any[] {
     rows.push(row);
   }
   if (withHeader) {
-    [header, ...rows] = rows;
-    return rows.map(row =>
-      (header as string[]).reduce<Record<string, string>>((acc, k, idx) => {
+    const [header, ...records] = rows;
+    return records.map(row =>
+      header.reduce<Record<string, string>>((acc, k, idx) => {
         acc[k] = row[idx];
         return acc;
       }, {})
@@ -127,51 +155,57 @@ function csvParse(text: string, withHeader = true): any[] {
   }
 }
 
+/** The cells of a row, in the order of the header if there is one */
+function getCells<K extends string>(
+  row: CSVRecord<K> | readonly CSVCell[],
+  header?: readonly K[] | null
+): readonly CSVCell[] {
+  if (header) {
+    const record = row as CSVRecord<K>;
+    return header.map(column => record[column]);
+  }
+  return row as readonly CSVCell[];
+}
+
 /**
  * Stringify an array or object into a CSV row.
+ *
+ * @param row - The cells, or an object with the cells by the `header`.
  */
-function csvStringify(
-  row: Record<string, any> | any[],
-  options: {missing?: string; header?: string[] | null} = {missing: '', header: null}
+function csvStringify<K extends string>(
+  row: CSVRecord<NoInfer<K>>, options: CSVRecordOptions<K>
+): string;
+function csvStringify(row: readonly CSVCell[], options?: CSVOptions): string;
+function csvStringify<K extends string>(
+  row: CSVRecord<K> | readonly CSVCell[],
+  options: CSVOptions | CSVRecordOptions<K> = {}
 ): string {
   const missing = options.missing ?? '';
-  if (options.header) {
-    return options.header
-      .map(h => (row as any)[h] ? csvEscape((row as any)[h].toString()) : missing)
-      .join(',');
-  }
-  else {
-    return (row as any[])
-      .map(c => (c ? csvEscape(c.toString()) : missing))
-      .join(',');
-  }
+  return getCells(row, options.header)
+    .map(cell => cell ? csvEscape(cell.toString()) : missing)
+    .join(',');
 }
 
 /**
  * Stringify an array or object into a TSV row.
+ *
+ * @param row - The cells, or an object with the cells by the `header`.
  */
-function tsvStringify(
-  row: Record<string, any> | any[],
-  options: {missing?: string; header?: string[] | null} = {missing: '', header: null}
+function tsvStringify<K extends string>(
+  row: CSVRecord<NoInfer<K>>, options: CSVRecordOptions<K>
+): string;
+function tsvStringify(row: readonly CSVCell[], options?: CSVOptions): string;
+function tsvStringify<K extends string>(
+  row: CSVRecord<K> | readonly CSVCell[],
+  options: CSVOptions | CSVRecordOptions<K> = {}
 ): string {
   const missing = options.missing ?? '';
-  if (options.header) {
-    return options.header
-      .map(h =>
-        (row as any)[h] !== null && (row as any)[h] !== undefined
-          ? csvEscape((row as any)[h].toString(), '\t')
-          : missing
-      )
-      .join('\t');
-  }
-  else {
-    return (row as any[])
-      .map(c =>
-        c !== null && c !== undefined ?
-          csvEscape(c.toString(), '\t') : missing
-      )
-      .join('\t');
-  }
+  return getCells(row, options.header)
+    .map(cell => (
+      cell !== null && cell !== undefined ?
+        csvEscape(cell.toString(), '\t') : missing
+    ))
+    .join('\t');
 }
 
 export {csvEscape, csvUnescape, csvParse, csvStringify, tsvStringify};

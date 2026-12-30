@@ -2,14 +2,7 @@ import React from 'react';
 import JSZip from 'jszip';
 import useMounted from '@hivdb/hooks/use-mounted';
 
-declare global {
-  interface Window {
-    showSaveFilePicker?: (options?: any) => Promise<any>;
-    showDirectoryPicker?: (options?: any) => Promise<any>;
-  }
-}
-
-interface FilePickerAcceptType {
+export interface FilePickerAcceptType {
   description?: string;
   accept: Record<string, string[]>;
 }
@@ -25,13 +18,27 @@ interface DirectoryPickerOptions {
   id?: string;
 }
 
+// These functions of the File System Access API only exist in Chromium
+declare global {
+  interface Window {
+    showSaveFilePicker?: (
+      options?: SaveFilePickerOptions
+    ) => Promise<FileSystemFileHandle>;
+    showDirectoryPicker?: (
+      options?: DirectoryPickerOptions
+    ) => Promise<FileSystemDirectoryHandle>;
+  }
+}
+
 /**
  * Show a file picker dialog when supported by the browser.
  *
  * @param fileName - Suggested filename for the picker.
  * @returns A file handle or `undefined` when the API is unavailable.
  */
-export async function showFilePicker(fileName: string): Promise<any | undefined> {
+export async function showFilePicker(
+  fileName: string
+): Promise<FileSystemFileHandle | undefined> {
   if (window.showSaveFilePicker) {
     return await window.showSaveFilePicker({
       suggestedName: fileName
@@ -50,8 +57,8 @@ export async function showFilePicker(fileName: string): Promise<any | undefined>
 export async function makeZip(
   fileName: string,
   files: {folder?: string; fileName: string; data: Blob | string}[],
-  fileHandle: any = null
-): Promise<any> {
+  fileHandle: FileSystemFileHandle | null = null
+): Promise<void> {
   const zip = new JSZip();
   const reports = zip.folder(fileName.replace(/\.zip$/, ''));
   if (!reports) {
@@ -59,10 +66,10 @@ export async function makeZip(
   }
     files.forEach(({folder, fileName, data}) => {
       if (folder) {
-        reports.folder(folder)?.file(fileName, data as any);
+        reports.folder(folder)?.file(fileName, data);
       }
       else {
-        reports.file(fileName, data as any);
+        reports.file(fileName, data);
       }
     });
   return zip
@@ -101,7 +108,7 @@ export async function makeDownload(
   mediaType: string | null,
   data: Blob | string,
   isBlob = false,
-  fileHandle: any = null
+  fileHandle: FileSystemFileHandle | null | undefined = null
 ): Promise<void> {
   if (typeof document === 'undefined') {
     return;
@@ -110,8 +117,8 @@ export async function makeDownload(
     try {
       fileHandle = await showFilePicker(fileName);
     }
-    catch (error: any) {
-      if (error.name === 'AbortError') {
+    catch (error) {
+      if ((error as Error).name === 'AbortError') {
         // user aborts downloading
         return;
       }
@@ -176,7 +183,7 @@ function fallbackDownload(fileName: string, data: Blob): void {
  * @param fileHandle - Handle representing the destination file.
  * @param data - Blob to persist.
  */
-async function writeToFileHandle(fileHandle: any, data: Blob): Promise<void> {
+async function writeToFileHandle(fileHandle: FileSystemFileHandle, data: Blob): Promise<void> {
   const writeFS = await fileHandle.createWritable();
   await writeFS.write(data);
   await writeFS.close();
@@ -190,23 +197,31 @@ function cleanFileName(name: string): string {
   return name.replace(/[\\/:*?"<>|]/g, '.');
 }
 
+interface DownloadState {
+  initiated: boolean;
+  loadedFiles: string[];
+  dirHandle: FileSystemDirectoryHandle | null;
+  fileHandle: FileSystemFileHandle | null;
+  zipObj: JSZip | null;
+}
+
 /**
  * Create the mutable state object used by {@link useDownload}.
  */
-function defaultState() {
+function defaultState(): DownloadState {
   return {
     initiated: false,
-    loadedFiles: [] as string[],
-    dirHandle: null as any,
-    fileHandle: null as any,
-    zipObj: null as any
+    loadedFiles: [],
+    dirHandle: null,
+    fileHandle: null,
+    zipObj: null
   };
 }
 
 interface UseDownloadArgs {
   name: string;
   suffix: string;
-  types: any;
+  types: FilePickerAcceptType[];
   multiple?: boolean;
 }
 
@@ -302,7 +317,7 @@ export function useDownload({name, suffix, types, multiple = true}: UseDownloadA
       else if (zipObj !== null) {
         // multiple files save in ZIP
         const filePath = folder ? `${folder}/${fileName}` : fileName;
-        zipObj.folder(name).file(filePath, blobData);
+        zipObj.folder(name)!.file(filePath, blobData);
       }
       else if (fileHandle !== null) {
         // single file save to fileHandle

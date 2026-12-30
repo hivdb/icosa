@@ -32,6 +32,31 @@ export interface GenePositionRecord {
   allCodonReads: {codon: string, reads: number}[];
 }
 
+/** A region outside of the genes, and the consensus of its reads */
+export interface UntranslatedRegion {
+  name: string;
+  refStart: number;
+  refEnd: number;
+  consensus: string;
+}
+
+/** Reads of one sample */
+export interface SequenceReads {
+  name: string;
+  allReads: GenePositionRecord[];
+  /** Not available for AAVF files */
+  untranslatedRegions?: UntranslatedRegion[];
+}
+
+/**
+ * Normalize the name of a gene and a position in it. Both are null when they
+ * are not valid.
+ */
+export type GeneValidator = (
+  gene: string,
+  pos: number
+) => [gene: string, pos: number] | [gene: null, pos: null];
+
 /**
  * Build a function to normalize gene names and positions.
  *
@@ -40,7 +65,7 @@ export interface GenePositionRecord {
  */
 export function buildGeneValidator(
   geneValidatorDefs: GeneValidatorDef[]
-): (gene: string, pos: number) => [string|null, number|null] {
+): GeneValidator {
   const patternPairs: [RegExp, string, number, [number, number]?][] = [];
   for (const {
     regexp,
@@ -50,7 +75,7 @@ export function buildGeneValidator(
   } of geneValidatorDefs) {
     patternPairs.push([new RegExp(regexp, 'i'), gene, posOffset, range]);
   }
-  return (gene: string, pos: number): [string|null, number|null] => {
+  return (gene, pos) => {
     for (const [pattern, normGene, posOffset, range] of patternPairs) {
       if (pattern.test(gene)) {
         if (!range || (pos >= range[0] && pos <= range[1])) {
@@ -65,7 +90,7 @@ export function buildGeneValidator(
 function parseAAVF(
   name: string,
   rows: string[],
-  geneValidator: (gene: string, pos: number) => [string | null, number | null]
+  geneValidator: GeneValidator
 ) {
   const gpMap: Record<string, GenePositionRecord> = {};
   const gpRefMap: Record<string, string> = {};
@@ -191,7 +216,7 @@ function parseAAVF(
 }
 
 
-function detectCodFreqDialect(firstRow: any[]): string {
+function detectCodFreqDialect(firstRow: string[]): string {
   if (isEqual(firstRow, [
     'gene',
     'pos',
@@ -212,39 +237,36 @@ function detectCodFreqDialect(firstRow: any[]): string {
 
 function parseCodFreq(
   name: string,
-  rows: any[],
-  geneValidator: (gene: string, pos: number) => [string | null, number | null]
+  rows: string[][],
+  geneValidator: GeneValidator
 ) {
   const gpMap: Record<string, GenePositionRecord> = {};
   // Gene, AAPos, TotalReads, Codon, CodonReads
   const [firstRow] = rows;
   const dialect = detectCodFreqDialect(firstRow);
-  for (let row of rows) {
-    let gene, aaPos, totalReads, codon, codonReads;
-    if (row.length >= 5) {
-      [gene, aaPos, totalReads, codon, codonReads] = row;
-    }
-    else {
+  for (const row of rows) {
+    if (row.length < 5) {
       continue;
     }
-    codon = codon.toUpperCase();
-    aaPos = parseInt(aaPos, 10);
-    if (isNaN(aaPos)) {
+    const [geneText, posText, totalReadsText, codonText, codonReadsText] = row;
+    let codon = codonText.toUpperCase();
+    const origPos = parseInt(posText, 10);
+    if (isNaN(origPos)) {
       continue;
     }
-    [gene, aaPos] = geneValidator(gene, aaPos);
+    let [gene, aaPos] = geneValidator(geneText, origPos);
     // skip header and problem rows
     if ( gene == null || aaPos == null) {
       continue;
     }
-    totalReads = parseInt(totalReads, 10);
+    const totalReads = parseInt(totalReadsText, 10);
     if (isNaN(totalReads)) {
       continue;
     }
     if (totalReads === 0) {
       continue;
     }
-    codonReads = parseInt(codonReads, 10);
+    const codonReads = parseInt(codonReadsText, 10);
     if (isNaN(codonReads)) {
       continue;
     }
@@ -310,9 +332,11 @@ const utrPattern = (
   /# *(?<name>[\S]+) (?<refStart>\d+)\.\.(?<refEnd>\d+): *(?<consensus>[\S]+)/
 );
 
-function parseUntransRegions(rows: string[]): [any[], string[]] {
+function parseUntransRegions(
+  rows: string[]
+): [UntranslatedRegion[], string[]] {
   let begin = false;
-  const results: any[] = [];
+  const results: UntranslatedRegion[] = [];
   const remainRows: string[] = [];
   for (const row of rows) {
     if (utrEnd.test(row)) {
@@ -351,13 +375,13 @@ function parseUntransRegions(rows: string[]): [any[], string[]] {
 export function parseSequenceReads(
   name: string,
   data: string,
-  geneValidator: (gene: string, pos: number) => [string|null, number|null]
-) {
+  geneValidator: GeneValidator
+): SequenceReads {
   const [
     untranslatedRegions,
     unparsedRows
   ] = parseUntransRegions(data.split(/[\r\n]+/g));
-  let rows: any[];
+  let rows: string[][];
   if (unparsedRows[0].startsWith('##fileformat=AAVF')) {
     return parseAAVF(name, unparsedRows, geneValidator);
   }
@@ -365,7 +389,7 @@ export function parseSequenceReads(
     rows = unparsedRows.map(tsvrow);
   }
   else {
-    rows = csvParse(unparsedRows.join('\n'), false) as any[];
+    rows = csvParse(unparsedRows.join('\n'), false);
   }
   return {
     ...parseCodFreq(name, rows, geneValidator),

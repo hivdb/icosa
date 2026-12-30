@@ -5,32 +5,40 @@
  * with bidirectional communication between parent and child windows.
  */
 
+import type React from 'react';
+import type {RouteObjectBase} from 'found';
+
+/** A popup window whose component gets its props from the opener */
+export interface PopupWindow<P extends object> extends Window {
+  setProps?: (props: P) => void;
+}
+
 /**
  * Props for the NewWindowPropsProvider internal component.
  *
  * @internal
  */
-export interface NewWindowPropsProviderProps {
+export interface NewWindowPropsProviderProps<P extends object> {
   /** Props passed from the route */
-  routeProps: Record<string, any>;
+  routeProps?: object;
   /** Optional props to override route props */
-  overrideProps?: Record<string, any>;
+  overrideProps?: Partial<P>;
   /** Component to render in the new window */
-  Component: React.ComponentType<any>;
+  Component: React.ComponentType<P>;
 }
 
 /**
  * Props for the NewWindowRoute component.
  */
-export interface NewWindowRouteProps {
+export interface NewWindowRouteProps<P extends object> extends Pick<
+  RouteObjectBase, 'data' | 'getData' | 'defer'
+> {
   /** Optional prefix used to build the popup path. */
   pathPrefix?: string;
   /** Props injected into the rendered component inside the popup. */
-  overrideProps?: Record<string, any>;
+  overrideProps?: Partial<P>;
   /** Component rendered within the new window route. */
-  Component: React.ComponentType<any>;
-  /** Additional route props */
-  [key: string]: any;
+  Component: React.ComponentType<P>;
 }
 
 /**

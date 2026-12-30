@@ -29,7 +29,7 @@ export default function Intro({className, children}: IntroProps) {
     children = [children];
   }
   for (const element of children) {
-    if (element && (element as any).type === IntroHeader) {
+    if (React.isValidElement(element) && element.type === IntroHeader) {
       header = element;
     }
     else {

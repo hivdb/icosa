@@ -2,6 +2,7 @@ import {
   write as xlsxWrite,
   utils as xlsxUtils
 } from 'xlsx';
+import type {CellObject, WorkSheet} from 'xlsx';
 import {csvEscape} from '@hivdb/csv';
 
 type Cell = string | number | boolean | null | undefined;
@@ -63,7 +64,7 @@ export function dumpTSV(
 export function dumpExcelSimple(
   rows: string[][],
   sheetName = 'Sheet1',
-  config: Record<string, any> = {}
+  config: WorkSheet = {}
 ): Blob {
   const wb = xlsxUtils.book_new();
   const ws = xlsxUtils.aoa_to_sheet(rows);
@@ -71,12 +72,11 @@ export function dumpExcelSimple(
     if (key.startsWith('!')) {
       continue;
     }
-    const cell = (ws as any)[key];
+    const cell = ws[key] as CellObject;
     cell.s = {alignment: {wrapText: true}};
   }
-  for (const [key, value] of Object.entries(config)) {
-    (ws as any)[key] = value;
-  }
+  Object.assign(ws, config);
+
   xlsxUtils.book_append_sheet(wb, ws, sheetName);
   const wopts = {
     bookType: 'xlsx' as const,
@@ -84,7 +84,7 @@ export function dumpExcelSimple(
     type: 'array' as const,
     cellStyles: true
   };
-  const wbout = xlsxWrite(wb, wopts);
+  const wbout = xlsxWrite(wb, wopts) as ArrayBuffer;
   return new Blob(
     [wbout],
     {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}

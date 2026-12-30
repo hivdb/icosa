@@ -18,9 +18,9 @@ import { getRawProps } from './raw-store';
  * @param Comp - The component that expects full macro props.
  * @returns A component that merges raw macro props at render time.
  */
-export function withMacroRawProps<P>(Comp: React.ComponentType<P>): React.FC<P & { __rawId?: string }> {
+export function withMacroRawProps<P extends object>(Comp: React.ComponentType<P>): React.FC<P & { __rawId?: string }> {
   return function MacroRawPropsWrapper(props: P & { __rawId?: string }): React.ReactNode {
-    const raw = getRawProps(props?.__rawId) || {};
+    const raw = getRawProps(props?.__rawId);
     const merged = { ...props, ...raw } as React.JSX.IntrinsicAttributes & P;
     return <Comp {...merged} />;
   };

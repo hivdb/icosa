@@ -37,7 +37,7 @@ export default function LabelAntibodies({antibodies}: LabelAntibodiesProps) {
 
   return <HoverPopup message={
     message ? (
-      <Markdown escapehtml={false}>{message}</Markdown>
+      <Markdown>{message}</Markdown>
     ) : null
   }>
     {antibodies

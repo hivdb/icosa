@@ -2039,6 +2039,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/emscripten@npm:*":
+  version: 1.41.6
+  resolution: "@types/emscripten@npm:1.41.6"
+  checksum: 10c0/b51a730b6cb2848ac5e3f0536707bf656b6887be21f20e96b01e74a59ed52319dd0942f49b1072b1ca6d38df19e2d633f540df54d6ba1f7216be14af7373a41f
+  languageName: node
+  linkType: hard
+
 "@types/enzyme@npm:^3.10.12":
   version: 3.10.19
   resolution: "@types/enzyme@npm:3.10.19"
@@ -2224,6 +2231,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/pluralize@npm:^0.0.33":
+  version: 0.0.33
+  resolution: "@types/pluralize@npm:0.0.33"
+  checksum: 10c0/24899caf85b79dd291a6b6e9b9f3b67b452b18d578d0ac0d531a705bf5ee0361d9386ea1f8532c64de9e22c6e9606c5497787bb5e31bd299c487980436c59785
+  languageName: node
+  linkType: hard
+
 "@types/prop-types@npm:*":
   version: 15.7.15
   resolution: "@types/prop-types@npm:15.7.15"
@@ -2327,10 +2341,46 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/signals@npm:^1.0.4":
+  version: 1.0.4
+  resolution: "@types/signals@npm:1.0.4"
+  checksum: 10c0/8b4d1df63361ac448a06874ab40556080fae4ed582507b1f9299dd657d44f04706d7e1b15d21ffc873f0f44492358519f55416323a5a95b37168aa6b0968be6b
+  languageName: node
+  linkType: hard
+
+"@types/sql.js@npm:^1.16.1":
+  version: 1.16.1
+  resolution: "@types/sql.js@npm:1.16.1"
+  dependencies:
+    "@types/emscripten": "npm:*"
+    "@types/node": "npm:*"
+  checksum: 10c0/a279bc9ae3f8d33bbd604b3476ec27217ff9150d52ee88a58f0dc670b1de6d16c387eacb84498152dfaeb372d6462b40a015e00a2f6aa7ef5e7a512ecba90f79
+  languageName: node
+  linkType: hard
+
+"@types/stats.js@npm:*":
+  version: 0.17.4
+  resolution: "@types/stats.js@npm:0.17.4"
+  checksum: 10c0/4fe0429998519f0476f03a25b4900b4d4a1474606478657271e40a884f7936ba902ea564b1c95cfd33a8e84af46cef6e1e98bb23e86fd3b6676cd5b974987151
+  languageName: node
+  linkType: hard
+
 "@types/swagger-ui-dist@npm:3.30.5":
   version: 3.30.5
   resolution: "@types/swagger-ui-dist@npm:3.30.5"
   checksum: 10c0/0e6ea1b6add4fb9cfd82dcdbd8156b3d0921a6bd2d511b92c05fc6d76e94a78d89eab81ffd6bb34c0c52e97b5e4a61eea77fab502698e9cf170aabf5d2c09510
+  languageName: node
+  linkType: hard
+
+"@types/three@npm:~0.158.3":
+  version: 0.158.3
+  resolution: "@types/three@npm:0.158.3"
+  dependencies:
+    "@types/stats.js": "npm:*"
+    "@types/webxr": "npm:*"
+    fflate: "npm:~0.6.10"
+    meshoptimizer: "npm:~0.18.1"
+  checksum: 10c0/8e654b7a85be47cf116f7278d1ca013a7bb532c198a6b11de609d852e391813cdf40c3cef774c8d47015452300ba23e302758fc27c52404e0de470fd25150151
   languageName: node
   linkType: hard
 
@@ -2359,6 +2409,13 @@ __metadata:
   version: 0.0.3
   resolution: "@types/use-sync-external-store@npm:0.0.3"
   checksum: 10c0/82824c1051ba40a00e3d47964cdf4546a224e95f172e15a9c62aa3f118acee1c7518b627a34f3aa87298a2039f982e8509f92bfcc18bea7c255c189c293ba547
+  languageName: node
+  linkType: hard
+
+"@types/webxr@npm:*":
+  version: 0.5.24
+  resolution: "@types/webxr@npm:0.5.24"
+  checksum: 10c0/ff59ffd390d06ca3f89ab2531d583ac10bc5e2ab82e5a01ecc40fbc365224a3375e7caa5b14649cf6141db21fb024940da7ad2bd8faa3cd497a6665257cb53b5
   languageName: node
   linkType: hard
 
@@ -4212,6 +4269,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fflate@npm:~0.6.10":
+  version: 0.6.11
+  resolution: "fflate@npm:0.6.11"
+  checksum: 10c0/5bbf4a7557db6f65b25c7bb12621008c400a116ec1cc65bea78abd75c0c049d8a22fb92f0a59fbf9a7ad1a24a47d2112ce10fd817d08db0e1bf7dc82e780faa1
+  languageName: node
+  linkType: hard
+
 "file-selector@npm:^5.0.3":
   version: 5.0.3
   resolution: "file-selector@npm:5.0.3"
@@ -4740,8 +4804,12 @@ __metadata:
     "@types/d3-array": "npm:^3.2.2"
     "@types/lodash": "npm:^4.17.0"
     "@types/node": "npm:^22.0.0"
+    "@types/pluralize": "npm:^0.0.33"
     "@types/react": "npm:^19.3.4"
     "@types/react-dom": "npm:^19.3.0"
+    "@types/signals": "npm:^1.0.4"
+    "@types/sql.js": "npm:^1.16.1"
+    "@types/three": "npm:~0.158.3"
     "@vitejs/plugin-react": "npm:^6.4.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     canvas: "npm:^3.2.5"
@@ -5773,6 +5841,13 @@ __metadata:
   version: 2.0.0
   resolution: "merge-descriptors@npm:2.0.0"
   checksum: 10c0/95389b7ced3f9b36fbdcf32eb946dc3dd1774c2fdf164609e55b18d03aa499b12bd3aae3a76c1c7185b96279e9803525550d3eb292b5224866060a288f335cb3
+  languageName: node
+  linkType: hard
+
+"meshoptimizer@npm:~0.18.1":
+  version: 0.18.1
+  resolution: "meshoptimizer@npm:0.18.1"
+  checksum: 10c0/8a825c58b20b65585e8d00788843929b60c66ba4297e89afaa49f7c51ab9a0f7b9130f90cc9ad1b9b48b3d1bee3beb1bc93608acba0d73e78995c3e6e5ca436b
   languageName: node
   linkType: hard
 

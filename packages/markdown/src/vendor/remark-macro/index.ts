@@ -1,18 +1,29 @@
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
-import { parseProps, type MacroRegistry, type MacroHelpers, type BadMacroNode } from './types';
+import type { Node, Parent, Point } from 'unist';
+import type { Paragraph } from 'mdast';
+import type { VFile } from 'vfile';
+import { parseProps } from './types';
+import type {
+  BadMacroNode,
+  MacroDef,
+  MacroFn,
+  MacroHelpers,
+  MacroNode,
+  MacroRegistry,
+  MacroTreeNode,
+} from './types';
 import { attachRawProps } from './raw-store';
 
 // Matches lines that start with optional two spaces, then [macroName props?]\n
 const macroRegex = /^(\s{2})?\[(\w+)(.*)?\](?!\()\n?/;
 
-function makeBadNode(ctx: any, message: string, ruleId?: string): BadMacroNode {
+function makeBadNode(message: string, ruleId?: string): BadMacroNode {
   return {
     type: 'BadMacroNode',
     props: {
       ruleId: ruleId || 'syntax-error',
-      sourcePath: ctx?.file?.path,
     },
     data: {
       hName: 'div',
@@ -26,15 +37,11 @@ function makeBadNode(ctx: any, message: string, ruleId?: string): BadMacroNode {
   };
 }
 
-function linterFn(tree: any, file: any) {
-  visit(tree, 'BadMacroNode', (node: any) => {
+function linterFn(tree: Node, file: VFile) {
+  visit(tree, 'BadMacroNode', (node: BadMacroNode) => {
     const message = file.message(node.data.hChildren[0].value, node.position?.start);
     message.ruleId = node.props.ruleId;
     message.fatal = true;
-    if (node.props.sourcePath) {
-      message.name = message.name.replace(message.file, node.props.sourcePath);
-      message.file = node.props.sourcePath;
-    }
   });
 }
 
@@ -58,21 +65,17 @@ function toKebab(input: string): string {
  * - Stores the original props in the raw store and writes the id to
  *   `hProperties.__rawId` while also copying shallow props for convenience.
  */
-function ensureHName(node: any) {
-  if (!node || typeof node !== 'object') return node;
-  const type = node.type;
+function ensureHName(node: MacroNode): MacroNode {
   // If consumer didn't set an hName, infer a custom tag for react-markdown >= v6
-  if (!node.data || !node.data.hName) {
-    node.data = node.data || {};
-    if (typeof type === 'string') {
-      node.data.hName = `macro-${toKebab(type)}`;
-    }
+  const data = (node.data ??= {});
+  if (!data.hName && typeof node.type === 'string') {
+    data.hName = `macro-${toKebab(node.type)}`;
   }
   // Expose node fields as hProperties so components receive them as props
   const { children, type: _t, position: _p, data: _d, ...rest } = node;
   // Use a stable hProperties object so FinalizationRegistry registration
   // targets the same reference that is ultimately attached to the node.
-  const hProps = (node.data.hProperties = node.data.hProperties || {});
+  const hProps = (data.hProperties ??= {});
   // Attach flattened props for react-markdown, and store a raw copy in a
   // side-channel map to preserve complex values (arrays, ReactNodes, objects)
   // through the mdast -> hast pipeline.
@@ -81,17 +84,22 @@ function ensureHName(node: any) {
   return node;
 }
 
-function processInline(eat: any, value: string, { $, macro, props }: any, helpers: MacroHelpers) {
-  const propsHash = props ? parseProps(props) : {};
-  const astNode = ensureHName(macro.fn(propsHash, helpers));
-  // legacy eat API
-  astNode ? eat($)(astNode) : eat($);
+/** Replace the text of a macro with a node, or remove it without one */
+type Eat = (consumed: string) => (replacement?: MacroNode) => void;
+
+/** The start tag of a macro */
+interface MacroTag {
+  $: string;
+  spaces: string;
+  macroName: string;
+  macro: MacroDef;
+  props: string;
 }
 
 function processBlock(
-  eat: any,
+  eat: Eat,
   value: string,
-  { $, spaces, macroName, macro, props }: any,
+  { $, spaces, macroName, macro, props }: MacroTag,
   helpers: MacroHelpers,
 ) {
   let isClosed = false;
@@ -117,8 +125,8 @@ function processBlock(
   }
 
   const propsHash = props ? parseProps(props) : {};
-  const astNode = ensureHName(macro.fn(children.join('\n'), propsHash, helpers));
-  astNode ? eat(body.join('\n'))(astNode) : eat(body.join('\n'));
+  const astNode = macro.fn(children.join('\n'), propsHash, helpers);
+  astNode ? eat(body.join('\n'))(ensureHName(astNode)) : eat(body.join('\n'));
 }
 
 /**
@@ -132,14 +140,14 @@ function processBlock(
 export default function RemarkMacro() {
   const macros: MacroRegistry = {};
 
-function attacher(this: any) {
+function attacher() {
   // Modern remark path: AST transform for paragraphs starting with macros
-  return (tree: any, file: any) => {
-    visit(tree, 'paragraph', (node: any, index?: number, parent?: any) => {
+  return (tree: Node, file: VFile) => {
+    visit(tree, 'paragraph', (node: Paragraph, index?: number, parent?: Parent) => {
       if (!parent || typeof index !== 'number') return;
-      const first = node.children?.[0];
+      const first = node.children[0];
       if (!first || first.type !== 'text') return;
-      const value: string = String(first.value);
+      const {value} = first;
       if (!value.trim().startsWith('[')) return;
       const match = macroRegex.exec(value + '\n');
       if (!match || match.index !== 0) return;
@@ -153,35 +161,32 @@ function attacher(this: any) {
 
         // Compute the original markdown tail starting from the macro's first character.
         // This preserves punctuation and formatting markers (e.g., **, ##, backticks).
-        const fileValue: string = typeof file?.value === 'string' ? String(file.value) : String(file || '');
+        const fileValue = String(file);
         let text: string;
         // Precompute 0-based line start offsets to translate (line, column) -> absolute offset.
         const lineStarts: number[] = [0];
         for (let i = 0; i < fileValue.length; i++) {
           if (fileValue.charCodeAt(i) === 10 /* '\n' */) lineStarts.push(i + 1);
         }
-        const startPos = first?.position?.start;
-        const macroStartAbs = startPos
-          ? (lineStarts[Math.max(0, (startPos.line || 1) - 1)] ?? 0) + Math.max(0, (startPos.column || 1) - 1)
-          : 0;
+        const toOffset = ({ line, column }: Point) => (lineStarts[line - 1] ?? 0) + column - 1;
+        const startPos = first.position?.start;
+        const macroStartAbs = startPos ? toOffset(startPos) : 0;
         if (startPos && fileValue) {
           text = fileValue.slice(macroStartAbs);
         } else {
           // Fallback: best-effort text extraction from AST nodes (may drop markdown syntax).
-          function toText(n: any): string {
-            if (!n) return '';
-            if (typeof n.value === 'string') return String(n.value);
-            if (Array.isArray(n.children)) return n.children.map(toText).join('\n');
-            return '';
+          function toText(n: MacroTreeNode & {value?: string}): string {
+            if (typeof n.value === 'string') return n.value;
+            return (n.children ?? []).map(toText).join('\n');
           }
           text = parent.children
             .slice(index)
-            .map((n: any) => toText(n))
+            .map(toText)
             .join('\n');
         }
 
         const helpers: MacroHelpers = {
-          badNode: (msg: string, ruleId?: string) => makeBadNode(this, msg, ruleId),
+          badNode: (msg: string, ruleId?: string) => makeBadNode(msg, ruleId),
           parseBlock: (markdown: string) => {
             const root = unified().use(remarkParse).parse(markdown);
             return root.children;
@@ -189,20 +194,20 @@ function attacher(this: any) {
         };
 
         // Use legacy processors to parse body bounds
-        const eat = (consumed: string) => (replacement?: any) => {
+        const eat: Eat = consumed => replacement => {
           // Remove all nodes from the macro start up to the end of `consumed` slice
-          if (!consumed || typeof consumed !== 'string') return;
+          if (!consumed) return;
           const startAbs = macroStartAbs;
           const endAbs = startAbs + consumed.length;
           // Determine how many siblings to remove starting at `index`
           let removeCount = 0;
           for (let i = index; i < parent.children.length; i++) {
             const child = parent.children[i];
-            const cStart = child?.position?.start;
-            const cEnd = child?.position?.end;
+            const cStart = child.position?.start;
+            const cEnd = child.position?.end;
             if (!cStart || !cEnd) break;
-            const childStartAbs = (lineStarts[Math.max(0, (cStart.line || 1) - 1)] ?? 0) + Math.max(0, (cStart.column || 1) - 1);
-            const childEndAbs = (lineStarts[Math.max(0, (cEnd.line || 1) - 1)] ?? 0) + Math.max(0, (cEnd.column || 1) - 1);
+            const childStartAbs = toOffset(cStart);
+            const childEndAbs = toOffset(cEnd);
             // Stop once we've moved past the consumed region
             if (childStartAbs >= endAbs) break;
             removeCount += 1;
@@ -225,7 +230,7 @@ function attacher(this: any) {
 }
 
   return {
-    addMacro(name: string, fn: any, inline?: boolean) {
+    addMacro(name: string, fn: MacroFn, inline?: boolean) {
       if (macros[name]) throw new Error(`Cannot redefine the macro ${name}. One already exists`);
       if (typeof fn !== 'function') throw new Error('addMacro expects 2nd argument to be a function');
       macros[name] = { fn, inline: !!inline };

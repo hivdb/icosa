@@ -1,7 +1,7 @@
 import React from 'react';
 import PaginatorItem from './paginator-item';
 import style from './style.module.scss';
-import type {UsePaginatorListProps, PaginatorItemProps, PaginatorChildItem} from './types';
+import type {UsePaginatorListProps} from './types';
 
 /**
  * Build a list of paginator items and track the currently hovered item.
@@ -25,7 +25,7 @@ export default function usePaginatorList({
           {childItems.map((props, idx) => (
             <PaginatorItem
              key={idx}
-             {...(props as unknown as PaginatorItemProps)}
+             {...props}
              index={idx}
              isSelected={currentSelected === props.name}
              isHovering={currentHovering === props.name}

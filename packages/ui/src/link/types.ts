@@ -5,6 +5,7 @@
  */
 
 import type React from 'react';
+import type {LocationDescriptor} from 'found';
 
 /**
  * Props for Link component.
@@ -20,7 +21,7 @@ import type React from 'react';
  */
 export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   /** Internal route path or route object for Found router */
-  to?: string | Record<string, unknown>;
+  to?: LocationDescriptor;
   /** External URL for standard anchor tag */
   href?: string;
   /** Click event handler */

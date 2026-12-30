@@ -20,5 +20,5 @@ export function rulesToCSV(rules: AlgorithmRule[]) {
 
 
 export function csvToRules(csvRules: string): AlgorithmRule[] {
-  return csvParse(csvRules);
+  return csvParse<'rule'>(csvRules);
 }

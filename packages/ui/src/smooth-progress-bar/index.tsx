@@ -1,15 +1,17 @@
 import React from 'react';
 import ProgressBar from './progress-bar';
+import type {ProgressBarProps} from './progress-bar';
 
 import style from './style.module.scss';
 
-export interface SmoothProgressBarProps {
+export interface SmoothProgressBarProps extends Omit<
+  ProgressBarProps, 'completed'
+> {
   loaded: boolean;
   progressText: (progress: number, total: number) => React.ReactNode;
   progress: number;
   nextProgress: number;
   total: number;
-  [key: string]: any;
 }
 
 /**

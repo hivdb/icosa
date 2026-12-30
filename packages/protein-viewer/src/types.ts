@@ -1,5 +1,4 @@
-import type {Position, Rotation} from './ngl';
-import type {ReactNode} from 'react';
+import type {NGLCameraState, Position, Rotation} from './ngl';
 
 /** Annotation for a residue within a structure */
 export interface ResidueAnnot {
@@ -29,12 +28,15 @@ export interface PositionAnnot {
   color: string | number;
 }
 
-/** Camera state describing view in NGL */
-export interface CameraState {
-  /** Camera position vector */
-  position?: Position | number[] | object;
-  /** Camera rotation quaternion */
-  rotation?: Rotation | number[] | object;
+/** Current camera state in NGL */
+export type CameraState = Partial<NGLCameraState>;
+
+/** Camera state to start with. Arrays allow it to come from a JSON file. */
+export interface DefaultCameraState {
+  /** Camera position vector, or its x, y and z */
+  position?: Position | number[];
+  /** Camera rotation quaternion, or its x, y, z and w */
+  rotation?: Rotation | number[];
   /** Camera distance */
   distance?: number;
 }
@@ -46,12 +48,12 @@ export interface View {
   /** RCSB PDB identifier */
   pdb: string;
   /** Optional label for UI */
-  label?: ReactNode;
+  label?: string;
   /** Optional selection string */
   sele?: string;
   /** Offset to add to positions */
   positionOffset?: number;
   /** Default camera state for this view */
-  defaultCameraState?: CameraState;
+  defaultCameraState?: DefaultCameraState;
 }
 

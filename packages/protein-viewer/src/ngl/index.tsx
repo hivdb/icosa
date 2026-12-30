@@ -22,7 +22,7 @@ export type {NGLCameraState} from './camera-state';
 
 export interface RepresentationDescriptor {
   type: NGL.StructureRepresentationType;
-  params?: Record<string, any>;
+  params?: Parameters<NGL.StructureComponent['addRepresentation']>[1];
 }
 
 const StageContext = React.createContext<NGL.Stage | undefined>(undefined);

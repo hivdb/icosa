@@ -1,5 +1,4 @@
 import type {ReactNode} from 'react';
-import type ColumnDefClass from './column-def';
 
 /**
  * Function that sorts an array of rows based on a column name.
@@ -38,44 +37,78 @@ export interface SortState<R extends RowRecord> {
  * Generic row shape for SimpleTable data. Use a broad object type to allow
  * domain-specific row interfaces to be passed in without an index signature.
  */
-export interface RowRecord {};
+export type RowRecord = object;
+
+/** Any value a cell can have, when its type is not known */
+export type CellValue =
+  | string
+  | number
+  | bigint
+  | boolean
+  | null
+  | undefined
+  | object;
+
+/** A value that rows can be compared or sorted by */
+export type RowKey =
+  | string
+  | number
+  | bigint
+  | boolean
+  | null
+  | undefined
+  | readonly RowKey[];
 
 /**
  * Function to extract a string key from a row for rowspan calculations.
  */
-export type RowSpanKeyGetter = (row: RowRecord) => unknown;
+export type RowSpanKeyGetter<R extends RowRecord = RowRecord> = (
+  row: R
+) => CellValue;
 
 /**
- * Context object passed to cell renderers for additional information.
+ * Passed to all cell renderers of a column, which may keep values in it for
+ * the next rows.
  */
-export type RowContext = Record<string, unknown>;
+export type RowContext = Record<string, CellValue>;
 
 /**
  * Configuration object passed to cell renderers for custom behavior.
  */
-export type RenderConfig = Record<string, unknown>;
+export type RenderConfig = Record<string, CellValue>;
 
-export type Decorator<T, R extends RowRecord> = (
+export type Decorator<T extends CellValue, R extends RowRecord> = (
   cellData: T,
   rowData: R,
   rowContext?: RowContext
 ) => T;
 
-export type ColumnRender<T, R extends RowRecord> = (
+export type ColumnRender<T extends CellValue, R extends RowRecord> = (
   cellData: T,
   rowData: R,
   rowContext: RowContext,
   renderConfig: RenderConfig
 ) => ReactNode;
 
-export type ColumnExportCell<T, R extends RowRecord> = (
+/** An object is written into one column for each of its keys */
+export type ExportRecord = {readonly [key: string]: CellValue};
+
+/** What the file or the clipboard gets for a cell. Lists are merged. */
+export type ExportValue = CellValue | readonly CellValue[];
+
+export type ColumnExportCell<T extends CellValue, R extends RowRecord> = (
   cellData: T,
   rowData: R
-) => unknown;
+) => ExportValue;
 
-export type SortKeyGetter<R extends RowRecord> = (row: R) => unknown;
+export type SortKeyGetter<R extends RowRecord> = (
+  row: R
+) => RowKey;
 
-export interface ColumnDefOptions<T, R extends RowRecord> {
+export interface ColumnDefOptions<
+  T extends CellValue = CellValue,
+  R extends RowRecord = RowRecord
+> {
   name: string;
   label?: ReactNode;
   exportLabel?: string;
@@ -92,9 +125,41 @@ export interface ColumnDefOptions<T, R extends RowRecord> {
   none?: string;
   multiCells?: boolean;
   rowSpanKey?: string;
-  rowSpanKeyGetter?: RowSpanKeyGetter;
+  rowSpanKeyGetter?: RowSpanKeyGetter<R>;
   headCellStyle?: React.CSSProperties;
   bodyCellStyle?: React.CSSProperties;
   bodyCellColSpan?: number;
 }
 
+/**
+ * A column of a table with rows of type `R`, whatever its cells contain. Every
+ * `ColumnDef<T, R>` is one, so a table can have cells of different types.
+ *
+ * The functions are declared as methods on purpose: TypeScript allows these to
+ * accept fewer types of cells than `CellValue`.
+ */
+export interface TableColumn<R extends RowRecord> extends Pick<
+  Required<ColumnDefOptions<CellValue, R>>,
+  | 'name'
+  | 'renderConfig'
+  | 'sortable'
+  | 'textAlign'
+  | 'nullsLast'
+  | 'multiCells'
+  | 'headCellStyle'
+  | 'bodyCellStyle'
+  | 'bodyCellColSpan'
+> {
+  label: ReactNode;
+  exportLabel?: string;
+  rowSpanKey?: string;
+  rowSpanKeyGetter?(row: R): CellValue;
+  sort(rows: R[], name: string): R[];
+  render(
+    cellData: CellValue,
+    rowData: R,
+    rowContext: RowContext,
+    renderConfig: RenderConfig
+  ): ReactNode;
+  exportCell?(cellData: CellValue, rowData: R): ExportValue;
+}

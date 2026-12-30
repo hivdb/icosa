@@ -7,8 +7,20 @@ import type {SimpleTableTableProps} from './table';
 import ColumnDef from './column-def';
 import style from './style.module.scss';
 export {ColumnDef};
-import type {RowSpanKeyGetter, RowRecord, RowContext} from './types';
-export type {RowSpanKeyGetter, RowRecord, RowContext};
+import type {
+  CellValue,
+  RowSpanKeyGetter,
+  RowRecord,
+  RowContext,
+  TableColumn
+} from './types';
+export type {
+  CellValue,
+  RowSpanKeyGetter,
+  RowRecord,
+  RowContext,
+  TableColumn
+};
 
 interface SimpleTableProps<R extends RowRecord> extends Omit<SimpleTableTableProps<R>, 'enableRowSpan' | 'onBeforeSort' | 'onSort'> {
   windowScroll?: boolean;

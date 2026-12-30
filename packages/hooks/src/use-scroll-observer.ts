@@ -5,7 +5,7 @@ const DOWN = 'asc';
 const UP = 'desc';
 
 function inView(node: Element): boolean {
-  const {top, bottom} = (node as HTMLElement).getBoundingClientRect();
+  const {top, bottom} = node.getBoundingClientRect();
   return bottom >= 0 && top <= window.innerHeight;
 }
 
@@ -17,6 +17,23 @@ function noSmoothScrollTo(top: number): void {
   window.scrollTo({top, behavior});
 }
 
+
+/** What the callbacks of the hook share. The records are by item name. */
+interface ObserverState {
+  name: string;
+  loaded: boolean;
+  /** Set while the hook itself scrolls */
+  preventObserver: boolean;
+  observer?: IntersectionObserver;
+  observingNodes: Record<string, HTMLElement>;
+  previousYs: Record<string, number>;
+  previousRatios: Record<string, number>;
+}
+
+/** An item that is entering the view, and where it comes from */
+interface ObservedNode extends ObservePayload {
+  direction: typeof DOWN | typeof UP;
+}
 
 interface Options {
   loaded: boolean;
@@ -47,7 +64,10 @@ export default function useScrollObserver({
   afterLoadNewItem
 }: Options) {
 
-  const self = React.useRef<any>({
+  const self = React.useRef<ObserverState>({
+    name: currentSelected.name,
+    loaded,
+    preventObserver: false,
     observingNodes: {},
     previousYs: {},
     previousRatios: {}
@@ -65,8 +85,6 @@ export default function useScrollObserver({
   const resetScrollObserver = React.useCallback(
     () => {
       self.current.preventObserver = false;
-      self.current.prevRatioMap = {};
-      self.current.candidateMap = {};
     },
     []
   );
@@ -77,14 +95,14 @@ export default function useScrollObserver({
       intersectionRatio: currentRatio,
       isIntersecting,
       target
-    }: IntersectionObserverEntry) => {
+    }: IntersectionObserverEntry): ObservedNode | null => {
       const element = target as HTMLElement;
       const name = element.dataset.scrollObserveName!;
       const index = Number(element.dataset.scrollObserveIndex!);
       // see https://stackoverflow.com/a/51976805
       const previousY = self.current.previousYs[name] || 0;
       const previousRatio = self.current.previousRatios[name] || 0;
-      let direction = null;
+      let direction: ObservedNode['direction'] | null = null;
       if (currentRatio > previousRatio && isIntersecting) {
         if (currentY < previousY) {
           direction = DOWN;
@@ -95,7 +113,7 @@ export default function useScrollObserver({
       }
       self.current.previousYs[name] = currentY;
       self.current.previousRatios[name] = currentRatio;
-      return {
+      return direction && {
         node: self.current.observingNodes[name] || null,
         direction,
         name,
@@ -117,20 +135,15 @@ export default function useScrollObserver({
 
       let observedNodes = entries
         .map(getNodeAndDirection)
-        .filter(({ direction }) => !!direction) as Array<{
-          node: HTMLElement | null;
-          name: string;
-          index: number;
-          direction: 'asc' | 'desc' | null;
-        }>;
-      const { direction } = observedNodes[0] || {};
-      if (!direction) {
+        .filter(observed => observed !== null);
+      if (observedNodes.length === 0) {
         return;
       }
+      const {direction} = observedNodes[0];
       observedNodes = orderBy(
         observedNodes,
         ['index'],
-        [direction as 'asc' | 'desc']
+        [direction]
       );
 
       for (const {node, name} of observedNodes) {
@@ -155,7 +168,7 @@ export default function useScrollObserver({
         self.current.observer.disconnect();
       }
       self.current.observer = new IntersectionObserver(observerCallback, options);
-      for (const node of Object.values(self.current.observingNodes) as HTMLElement[]) {
+      for (const node of Object.values(self.current.observingNodes)) {
         // re-register all known nodes
         self.current.observer.observe(node);
       }

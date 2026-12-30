@@ -28,11 +28,15 @@ export function normalizeChildren(children: string | string[]): string {
  * Structure of a table referenced by markdown macros.
  */
 import type {MarkdownTablePreset} from './types';
+import type {Preset} from './genome-map/types';
+import type {RefDataLoader} from '@hivdb/ui/references';
 
 /**
  * Props accepted by {@link ExtendedMarkdown}.
  */
-export interface ExtendedMarkdownProps {
+export interface ExtendedMarkdownProps extends Omit<
+  MarkdownRendererProps, 'components'
+> {
   /** Enable automatic table of contents rendering. */
   toc?: boolean;
   /** Markdown source string or array of strings. */
@@ -54,7 +58,7 @@ export interface ExtendedMarkdownProps {
   /** Heading level for the references section. */
     referenceHeadingTagLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Optional component to load references asynchronously. */
-  refDataLoader?: React.ComponentType<any>;
+  refDataLoader?: RefDataLoader;
   /** Prefix prepended to relative image sources. */
   imagePrefix?: string;
   /** Optional CMS prefix for tables. */
@@ -62,7 +66,7 @@ export interface ExtendedMarkdownProps {
   /** Toggle rendering of footnote references. */
   displayReferences?: boolean;
   /** Presets for genome map macros. */
-  genomeMaps?: Record<string, unknown>;
+  genomeMaps?: Record<string, Preset>;
   /** Table data available for the `table` macro. */
   tables?: Record<string, MarkdownTablePreset>;
   /**
@@ -70,10 +74,6 @@ export interface ExtendedMarkdownProps {
    * Defaults to `true` for security reasons.
    */
   escapeHtml?: boolean;
-  /**
-   * Any additional props are forwarded to `react-markdown`.
-   */
-  [key: string]: unknown;
 }
 
 /**
@@ -140,7 +140,7 @@ function ExtendedMarkdown({
     </ReactMarkdown>
   );
   const refContext = useReference(
-    refDataLoader as React.ComponentType<any> | undefined,
+    refDataLoader,
     /* cacheKey = */ children
   );
   if (displayReferences) {

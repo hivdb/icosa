@@ -6,7 +6,7 @@
  * render objects are garbage collected.
  */
 
-const store = new Map<string, any>();
+const store = new Map<string, object>();
 
 /** Generate a unique id for storing raw props. */
 function genId(): string {
@@ -26,11 +26,11 @@ const registry: FinalizationRegistry<string> | null = (typeof FinalizationRegist
  * created during transformation). When the target is garbage collected, the
  * entry will be removed from the store.
  */
-export function attachRawProps(target: object, obj: any): string {
+export function attachRawProps(target: object, obj: object): string {
   const id = genId();
   store.set(id, obj);
   try {
-    registry?.register(target as object, id);
+    registry?.register(target, id);
   } catch (_e) {
     // Ignore if registration fails; manual clear functions remain available
   }
@@ -38,13 +38,13 @@ export function attachRawProps(target: object, obj: any): string {
 }
 
 /** Backward-compat: store an object and return its id without registration. */
-export function putRawProps(obj: any): string {
+export function putRawProps(obj: object): string {
   const id = genId();
   store.set(id, obj);
   return id;
 }
 
-export function getRawProps(id?: string | null): any | undefined {
+export function getRawProps(id?: string | null): object | undefined {
   if (!id) return undefined;
   return store.get(id);
 }

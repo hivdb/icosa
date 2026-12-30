@@ -12,13 +12,33 @@ export interface CMSConfig {
   cmsStages: CMSStages;
 }
 
-/** Content of a page, with the addresses its images and links start with. */
-export interface CMSPage {
+/** Any value of a JSON file */
+export type JSONValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JSONValue[]
+  | JSONObject;
+
+export interface JSONObject {
+  [key: string]: JSONValue;
+}
+
+/** What is added to a page: where its images and links start. */
+export interface CMSPageInfo {
   pageName: string;
   imagePrefix: string;
   cmsPrefix: string;
-  [key: string]: any;
 }
+
+/**
+ * A page of the CMS.
+ *
+ * @typeParam Content - The fields in the JSON file of the page.
+ */
+export type CMSPage<Content extends object = JSONObject> =
+  Content & CMSPageInfo;
 
 /** What the hooks return: the content or an error, is pending, has error */
 export type CMSResult<T> = [T | Error | null, boolean, boolean | null];
@@ -28,13 +48,20 @@ export interface CMSOptions {
   serverHostname?: string;
 }
 
+declare global {
+  interface Window {
+    /** Set by the website when it renders pages without a browser */
+    __SERVER_RENDERING?: boolean;
+  }
+}
+
 const DEFAULT_SERVER_HOSTNAME = 'hivdb.stanford.edu';
 
 function getStage(
   stages: CMSStages,
   serverHostname = DEFAULT_SERVER_HOSTNAME
 ): string {
-  const hostname = (window as any).__SERVER_RENDERING ?
+  const hostname = window.__SERVER_RENDERING ?
     serverHostname : window.location.hostname;
   return stages[hostname] || stages['*'];
 }
@@ -88,7 +115,7 @@ export function useCMS(
       let mounted = true;
       loadText(path, getStage(stages))
         .then(data => mounted ? setPayload([data, false, false]) : null)
-        .catch(error => mounted ? setPayload([error, false, true]) : null);
+        .catch((error: Error) => mounted ? setPayload([error, false, true]) : null);
       return () => { mounted = false; };
     },
     [stages, path]
@@ -129,11 +156,11 @@ export function createCMS(
   });
 
   const loadPageOnce = memoizeLoader(
-    async (pageName: string): Promise<CMSPage> => {
+    async (pageName: string): Promise<JSONObject & CMSPageInfo> => {
       const [resp, stage] = await fetchCMS(`pages/${pageName}.json`);
       assertFound(resp, `Page not found: ${pageName}`);
       return {
-        ...await resp.json(),
+        ...await resp.json() as JSONObject,
         pageName,
         imagePrefix: `https://${stage}/images/`,
         cmsPrefix: `https://${stage}/`
@@ -144,17 +171,33 @@ export function createCMS(
   /**
    * Load a page, with `props` added to it. Each call returns a new promise and
    * a new object, so the caller may use them as the state of a component.
+   *
+   * @typeParam Content - The fields in the JSON file of the page. They are not
+   *   checked.
+   * @typeParam Props - The fields to add.
    */
-  async function loadPage(
+  async function loadPage<
+    Content extends object = JSONObject,
+    Props extends object = object
+  >(
     pageName: string,
-    props: Record<string, any> = {}
-  ): Promise<CMSPage> {
-    return {...await loadPageOnce(pageName), ...props};
+    props?: Props
+  ): Promise<CMSPage<Content> & Props> {
+    const page = await loadPageOnce(pageName);
+    return {...page as CMSPage<Content>, ...props as Props};
   }
 
-  /** React hook to load a page, unless `skip` is set. */
-  function usePage(pageName: string, skip = false): CMSResult<CMSPage> {
-    const [payload, setPayload] = useState<CMSResult<CMSPage>>(
+  /**
+   * React hook to load a page, unless `skip` is set.
+   *
+   * @typeParam Content - The fields in the JSON file of the page. They are not
+   *   checked.
+   */
+  function usePage<Content extends object = JSONObject>(
+    pageName: string,
+    skip = false
+  ): CMSResult<CMSPage<Content>> {
+    const [payload, setPayload] = useState<CMSResult<CMSPage<Content>>>(
       [null, true, null]
     );
 
@@ -164,9 +207,9 @@ export function createCMS(
           return;
         }
         let mounted = true;
-        loadPage(pageName)
+        loadPage<Content>(pageName)
           .then(page => mounted ? setPayload([page, false, false]) : null)
-          .catch(error => mounted ? setPayload([error, false, true]) : null);
+          .catch((error: Error) => mounted ? setPayload([error, false, true]) : null);
         return () => { mounted = false; };
       },
       [pageName, skip]

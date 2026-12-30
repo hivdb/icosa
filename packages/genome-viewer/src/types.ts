@@ -3,7 +3,12 @@
  */
 
 import type {DropdownOption} from '@hivdb/ui/dropdown';
-import type {Preset} from '@hivdb/markdown/genome-map/types';
+import type {
+  Domain,
+  Position,
+  PositionGroup,
+  Preset
+} from '@hivdb/markdown/genome-map/types';
 
 /**
  * Summary information for a genome viewer preset.
@@ -19,7 +24,9 @@ export interface PresetSummary {
 export interface PresetSelectionProps {
   className?: string;
   options: DropdownOption[];
-  as?: keyof React.JSX.IntrinsicElements | React.ComponentType<any>;
+  as?:
+    | keyof React.JSX.IntrinsicElements
+    | React.ComponentType<React.PropsWithChildren<{className?: string}>>;
 }
 
 /**
@@ -43,85 +50,25 @@ export interface GenomeViewerLoaderProps {
 export interface GenomeViewerRoutesProps {
   pathPrefix?: string;
   indexLoader: () => Promise<{presets: PresetSummary[]}>;
-  makePresetLoader: (name: string) => () => Promise<any>;
+  makePresetLoader: (name: string) => GenomeViewerLoaderProps['presetLoader'];
   colors?: Record<string, string>;
   className?: string;
 }
 
-/**
- * Annotation of a genome region such as a gene or domain.
- */
-export interface Region {
-  name: string;
-  label?: string;
-  posStart: number;
-  posEnd: number;
-  fill?: string;
-  color?: string;
-  offsetY?: number;
-  shapeType: 'rect' | 'line';
-  labelPosition?: 'above' | 'over' | 'below' | 'after';
-}
+export type {
+  Region,
+  Regions,
+  Position,
+  Domain,
+  PositionAxis,
+  PositionGroup
+} from '@hivdb/markdown/genome-map/types';
 
-/**
- * List of {@link Region} items.
- */
-export type Regions = Region[];
-
-/**
- * Annotation at a specific position along the genome.
- */
-export interface Position {
-  name: string;
-  label?: string;
-  pos: number;
-  stroke?: string;
-  color?: string;
-  fontWeight?: string;
-  arrows?: string[];
-}
-
-/**
- * List of {@link Position} annotations.
- */
+/** List of {@link Position} annotations. */
 export type Positions = Position[];
 
-/**
- * Domain spanning a range of positions with a scale ratio.
- */
-export interface Domain {
-  posStart: number;
-  posEnd: number;
-  scaleRatio: number;
-}
-
-/**
- * List of {@link Domain} entries.
- */
+/** List of {@link Domain} entries. */
 export type Domains = Domain[];
 
-/**
- * Axis configuration for positioning annotations.
- */
-export interface PositionAxis {
-  posOffset?: number;
-  posStart?: number;
-  posEnd?: number;
-  convertToAA?: boolean;
-  tickCount?: number;
-  roundToNearest?: number;
-}
-
-/**
- * Group of positions sharing a label.
- */
-export interface PositionGroup {
-  name: string;
-  label?: string;
-  positions: Positions;
-}
-
-/**
- * List of {@link PositionGroup} entries.
- */
+/** List of {@link PositionGroup} entries. */
 export type PositionGroups = PositionGroup[];
