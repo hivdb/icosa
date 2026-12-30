@@ -162,7 +162,7 @@ export default function NGS2CodFreq({
   }
   else {
     return <>
-      {error ? <TaskError>{error}</TaskError> : null}
+      {error ? <TaskError message={error} /> : null}
       <UploadForm
        isOptionsDefault={isOptionsDefault}
        showOptionsForm={showOptionsForm}

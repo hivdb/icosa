@@ -7,6 +7,25 @@
   border-left: .25rem solid #b1040e;
   background-color: #fbeaea;
   overflow-wrap: anywhere;
+
+  p, ul {
+    margin: .5rem 0 0;
+  }
+
+  .task-error-title {
+    margin-top: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  details {
+    margin-top: .75rem;
+    font-size: .9rem;
+  }
+
+  summary {
+    cursor: pointer;
+  }
 }
 
 label.input-label {

@@ -114,7 +114,7 @@ export default function NGSResults({
         </li>
       ))}
     </ul>
-    {error ? <TaskError>{error}</TaskError> : !isDownloading && codfreqs && codfreqs.length > 0 ?
+    {error ? <TaskError message={error} taskKey={taskKey} /> : !isDownloading && codfreqs && codfreqs.length > 0 ?
       <div className={classNames(
         style['button-group'],
         className ? `${className}__button-group` : null
