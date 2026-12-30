@@ -203,4 +203,27 @@ describe('NGSUploadForm component', () => {
     expect(await screen.findByText('0 files:')).toBeInTheDocument();
     alerted.mockRestore();
   });
+
+  test('refuses files that are too large for one upload', async () => {
+    const alerted = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const {container} = render(
+      <NGSUploadForm isOptionsDefault showOptionsForm={false} />,
+      {wrapper: Wrapper}
+    );
+    const limit = 5 * 1024 ** 3;
+    const files = [['a.fastq', limit], ['b.fastq', limit * 1.5]].map(
+      ([name, size]) => Object.defineProperty(
+        new File(['@'], String(name), {type: 'application/gzip'}),
+        'size',
+        {value: size}
+      )
+    );
+    fireEvent.change(
+      container.querySelector('input[type="file"]')!, {target: {files}}
+    );
+    expect(await screen.findByText('1 file:')).toBeInTheDocument();
+    expect(alerted).toHaveBeenCalledTimes(1);
+    expect(alerted.mock.lastCall![0]).toMatch(/limit is 5 GB .*\n - b.fastq \(7.5 GB\)\n/);
+    alerted.mockRestore();
+  });
 });
