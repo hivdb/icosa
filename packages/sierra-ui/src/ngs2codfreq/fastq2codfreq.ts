@@ -308,6 +308,18 @@ async function* fetchRunnerProgress(taskKey: string) {
         }
         break;
       }
+      case 'warning': {
+        const {message} = event as any;
+        yield {
+          // parallel tasks can have the same warning
+          step: `warning-${message}`,
+          description: message,
+          isWarning: true,
+          count: 1,
+          total: 1
+        };
+        break;
+      }
       default:
         continue;
     }

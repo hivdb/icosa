@@ -53,6 +53,8 @@ export interface ProgressPayload {
   taskKey?: string;
   loaded?: boolean;
   codfreqs?: unknown[];
+  /** The description is not a step, but something that the user should know. */
+  isWarning?: boolean;
   description: string;
   count: number;
   total: number;

@@ -30,7 +30,10 @@ export default function NGSResults({
   className,
   onAnalyze
 }: NGSResultsProps) {
-  const allProgress = Object.values(progressLookup);
+  const allProgress = Object.values(progressLookup)
+    .filter(({isWarning}) => !isWarning);
+  const warnings = Object.values(progressLookup)
+    .filter(({isWarning}) => isWarning);
   const finalStep = allProgress.find(({step}) => step === 'finish-task');
   const {codfreqs} = finalStep || {codfreqs: []};
 
@@ -114,6 +117,12 @@ export default function NGSResults({
         </li>
       ))}
     </ul>
+    {warnings.length > 0 ? <div role="status" className={style['task-warning']}>
+      <strong>Please note:</strong>
+      <ul>
+        {warnings.map(({step, description}) => <li key={step}>{description}</li>)}
+      </ul>
+    </div> : null}
     {error ? <TaskError message={error} taskKey={taskKey} /> : !isDownloading && codfreqs && codfreqs.length > 0 ?
       <div className={classNames(
         style['button-group'],

@@ -204,7 +204,8 @@ describe('restoreTask', () => {
             timestamp: 6, op: 'alignment', status: 'working',
             query: 'x/b.fastq', target: 'HXB2'
           },
-          {timestamp: 7, op: 'unknown'}
+          {timestamp: 7, op: 'unknown'},
+          {timestamp: 8, op: 'warning', message: 'b: trimming was skipped'}
         )
       ]}
     ];
@@ -225,8 +226,10 @@ describe('restoreTask', () => {
         '1/1',
       'align-t2-b.fastq | Aligning b.fastq with HXB2 using Minimap2, this ' +
         'may take 1-2 minutes... | 0/1',
+      'warning-b: trimming was skipped | b: trimming was skipped | 1/1',
       'finish-task | Task finished. | 1/1'
     ]);
+    expect(steps.filter(step => (step as any).isWarning)).toHaveLength(1);
     expect(requests[1]).toEqual(
       ['/fetch-runner-logs', {taskKey: 'key', startTime: '11,1'}]
     );

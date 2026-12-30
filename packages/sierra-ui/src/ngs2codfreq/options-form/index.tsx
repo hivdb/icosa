@@ -213,8 +213,9 @@ export default function NGSOptionsForm(props: NGSOptionsFormProps) {
        value={adapterSequence}
        onChange={onChange}>
         The adapter for read1. For single-end data, if not specified, the
-        adapter will be auto-detected. For paired-end data, this is used if
-        R1/R2 are found not overlapped.
+        adapter will be auto-detected. The auto-detection is skipped if there
+        are reads longer than 2,000 bases (PacBio or Nanopore). For paired-end
+        data, this is used if R1/R2 are found not overlapped.
       </AdapterInput>
       <AdapterInput
        disabled={disableAdapterTrimming}
