@@ -285,6 +285,67 @@ describe('calendar of DateInput', () => {
     expect(screen.getByText('01/15/1990')).toBeInTheDocument();
   });
 
+  it('keeps what is not a day, but not the previous day', async () => {
+    const onSubmit = vi.fn();
+    function Form() {
+      const [value, setValue] = React.useState<Date | null>(
+        new Date(1973, 2, 22)
+      );
+      onSubmit.mockImplementation(() => value);
+      return (
+        <DateInput
+          name="birthday" label="DOB" editableByDefault={false}
+          value={value} onChange={setValue}
+        />
+      );
+    }
+    render(<Form />);
+    fireEvent.click(screen.getByText('(edit)'));
+    const input = screen.getByLabelText('DOB:');
+    const enter = async (text: string) => {
+      fireEvent.change(input, {target: {value: text}});
+      fireEvent.keyDown(input, {key: 'Escape'});
+      await wait();
+      expect(input).toHaveValue(text);
+      fireEvent.blur(input);
+      await wait();
+    };
+    for (const text of ['02/30/1973', '03/22/197', '03/22/2999', 'abc']) {
+      await enter(text);
+      expect(input).toHaveValue(text);
+      expect(screen.getByText(/not valid or out of range/)).toBeInTheDocument();
+      expect(onSubmit()).toBeNull();
+    }
+    // The same day as before is accepted again
+    await enter('3/22/1973');
+    expect(screen.getByText('03/22/1973')).toBeInTheDocument();
+    expect(screen.queryByText(/not valid/)).toBeNull();
+    expect(onSubmit()).toEqual(new Date(1973, 2, 22));
+  });
+
+  it('is emptied by a reset and by another value', async () => {
+    const field = (value: Date | null) => (
+      <form><DateInput name="day" value={value} /><button type="reset" /></form>
+    );
+    const {rerender} = render(field(null));
+    const input = screen.getByLabelText('Day:');
+    const enter = async () => {
+      fireEvent.change(input, {target: {value: 'abc'}});
+      fireEvent.keyDown(input, {key: 'Escape'});
+      await wait();
+      fireEvent.blur(input);
+      await wait();
+      expect(input).toHaveValue('abc');
+    };
+    await enter();
+    fireEvent.click(screen.getByRole('button'));
+    expect(input).toHaveValue('');
+    await enter();
+    rerender(field(new Date(1973, 2, 22)));
+    expect(input).toHaveValue('03/22/1973');
+    expect(screen.queryByText(/not valid/)).toBeNull();
+  });
+
   it('leaves the focus to another field', async () => {
     render(<><Birthday /><input aria-label="other" /></>);
     const input = screen.getByLabelText('DOB:');

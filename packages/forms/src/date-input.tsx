@@ -15,6 +15,10 @@ const DATE_FORMATS = [
   'yyyy-MM-dd', 'yyyy-M-d', 'yyyy/MM/dd', 'yyyy/M/d'
 ];
 
+const INVALID_MESSAGE: Message = {
+  text: 'This date is not valid or out of range.', level: 'error'
+};
+
 export interface DateInputProps extends EditableProps {
   /** Name of the field. */
   name: string;
@@ -22,7 +26,10 @@ export interface DateInputProps extends EditableProps {
   label?: React.ReactNode;
   /** The day in local time. */
   value?: Date | null;
-  /** Called with the new day, or with `null` when the input is empty. */
+  /**
+   * Called with the new day, or with `null` when the input is empty or was left
+   * with something else than a day that can be selected.
+   */
   onChange?: (value: Date | null) => void;
   /** First day that can be selected, by default 120 years ago. */
   minDate?: Date;
@@ -88,7 +95,8 @@ function PickerInput({
 }
 
 /**
- * Field for a day, which is typed or selected in a calendar.
+ * Field for a day, which is typed or selected in a calendar. What is not a day
+ * stays in the input, so that the user can correct it.
  *
  * @param props - {@link DateInputProps}
  * @returns The label, the input and its messages.
@@ -111,20 +119,87 @@ export default function DateInput({
   const {editable, autoFocus, makeEditable, handleBlur} = useEditable(
     {editableByDefault, readOnly}
   );
+  // What the user typed until it is a day and the input was left
+  const [text, setText] = React.useState<string | null>(null);
+  const [isInvalid, setInvalid] = React.useState(false);
+  const isAcceptedRef = React.useRef(true);
+  const fieldRef = React.useRef<HTMLDivElement>(null);
+
+  const accept = () => {
+    isAcceptedRef.current = true;
+    setText(null);
+    setInvalid(false);
+  };
+
+  // Another value replaces the text, such as the initial one
+  const time = value?.getTime();
+  React.useEffect(
+    () => {
+      if (isInvalid && time !== undefined) {
+        accept();
+      }
+    },
+    [isInvalid, time]
+  );
+
+  // A reset doesn't change the value when there was none
+  React.useEffect(
+    () => {
+      const form = fieldRef.current?.closest('form');
+      form?.addEventListener('reset', accept);
+      return () => form?.removeEventListener('reset', accept);
+    },
+    []
+  );
+
+  const handleChangeRaw = (
+    evt?: React.MouseEvent<HTMLElement> | React.KeyboardEvent<HTMLElement> |
+      React.ChangeEvent<HTMLElement>
+  ) => {
+    if (evt?.type === 'change' && evt.target instanceof HTMLInputElement) {
+      setText(evt.target.value);
+      setInvalid(false);
+      // Until `onChange` is called, which happens next
+      isAcceptedRef.current = false;
+    }
+    else {
+      accept();
+    }
+  };
+
+  const handleLeave = () => {
+    if (isAcceptedRef.current) {
+      setText(null);
+      handleBlur();
+    }
+    else {
+      setInvalid(true);
+      // The previous day must not be submitted in place of the text
+      if (value) {
+        onChange?.(null);
+      }
+    }
+  };
 
   return (
-    <FormGroup>
+    <FormGroup ref={fieldRef}>
       <FieldLabel htmlFor={id} name={name} label={label} />
-      {editable ? (
+      {editable || isInvalid ? (
         <DatePicker
           {...{id, name, autoFocus, excludeDates, highlightDates}}
           customInput={<PickerInput type="text" />}
           // The picker prefers this month to the one of the value
           openToDate={value ? undefined : openToDate}
           selected={value}
-          onChange={(date: Date | null) => onChange?.(date)}
-          onBlur={handleBlur}
-          onClickOutside={handleBlur}
+          value={text ?? undefined}
+          onChangeRaw={handleChangeRaw}
+          onChange={(date: Date | null) => {
+            isAcceptedRef.current = true;
+            onChange?.(date);
+          }}
+          allowSameDay
+          onBlur={handleLeave}
+          onClickOutside={handleLeave}
           minDate={minDate ?? getYearsAgo(120)}
           maxDate={maxDate ?? new Date()}
           dateFormat={DATE_FORMATS}
@@ -142,7 +217,7 @@ export default function DateInput({
           {value ? formatDate(value) : null}
         </ValueViewer>
       )}
-      <Messages messages={messages} />
+      <Messages messages={isInvalid ? [INVALID_MESSAGE] : messages} />
     </FormGroup>
   );
 }
