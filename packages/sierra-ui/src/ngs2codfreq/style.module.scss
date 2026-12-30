@@ -1,6 +1,14 @@
 @use "@hivdb/styles" as *;
 @use "@hivdb/styles/tabs" as *;
 
+.task-error {
+  margin: 1rem 0;
+  padding: .75rem 1rem;
+  border-left: .25rem solid #b1040e;
+  background-color: #fbeaea;
+  overflow-wrap: anywhere;
+}
+
 label.input-label {
   @include inline-input-label(8rem);
 }

@@ -77,6 +77,8 @@ export interface NGS2CodFreqProps {
 export interface NGSResultsProps {
   taskKey?: string;
   progressLookup: Record<string, ProgressPayload>;
+  /** Why the task failed. */
+  error?: string | null;
   className?: string;
   onAnalyze?: (codfreqs: unknown[]) => void;
 }

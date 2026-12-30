@@ -59,7 +59,11 @@ function handleResponseError(e: any): never {
   if (!e.response || !e.response.data) {
     throw e;
   }
-  const {error} = e.response.data;
+  const {error, status} = e.response.data;
+  if (status === 'failed') {
+    // the runner explains what is wrong with the files
+    throw new Error(error);
+  }
   throw new Error(`Server rejected our request: ${error}`);
 }
 
@@ -105,11 +109,11 @@ async function* uploadFile(
   }
   formData.append('file', file);
   const fileSize = file.size;
-  let progress: Promise<UploadProgressTuple> | null = new Promise(resolve => axios
+  let progress: Promise<UploadProgressTuple> | null = new Promise((resolve, reject) => axios
     .post(url, formData, {
       onUploadProgress: evt => {
         let nextProgress: Promise<UploadProgressTuple>;
-        nextProgress = new Promise<UploadProgressTuple>(nextResolve => {
+        nextProgress = new Promise<UploadProgressTuple>((nextResolve, nextReject) => {
           if (evt.loaded >= fileSize) {
             return;
           }
@@ -119,12 +123,13 @@ async function* uploadFile(
               nextProgress
             ]);
             resolve = nextResolve;
+            reject = nextReject;
           }, 0);
         });
       }
     })
     .then(() => resolve([fileSize, null]))
-    .catch((e) => handleResponseError(e)));
+    .catch(e => reject(e)));
   let prevCount = 0;
     while (progress !== null) {
       const [count, nextProgress]: UploadProgressTuple = await progress;

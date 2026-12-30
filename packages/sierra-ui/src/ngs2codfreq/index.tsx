@@ -5,6 +5,7 @@ import fastq2codfreq, {restoreTask} from './fastq2codfreq';
 import UploadForm from './upload-form';
 import OptionsForm from './options-form';
 import NGSResults from './results';
+import TaskError from './task-error';
 
 import useOptions from './use-options';
 import type {
@@ -50,6 +51,11 @@ function updateProgress({
   return false;
 }
 
+/** Get the text of something that was thrown. */
+function getMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
 /** Main component orchestrating the upload and processing of FASTQ files. */
 export default function NGS2CodFreq({
   showOptionsForm = false,
@@ -63,23 +69,32 @@ export default function NGS2CodFreq({
 
   const [, forceUpdate] = React.useReducer(n => n + 1, 0);
   const {current: progressLookup} = React.useRef<Record<string, ProgressPayload>>({});
+  const [error, setError] = React.useState<string | null>(null);
   const [options, setOptions, isOptionsDefault] = useOptions();
 
   React.useEffect(
     () => {
       let mounted = true;
       if (mounted && taskKey) {
+        setError(null);
         (async () => {
-          for await (const progress of restoreTask(taskKey)) {
-            const shouldBreak = updateProgress({
-              progress,
-              progressLookup,
-              forceUpdate,
-              onTriggerRunner,
-              onLoad
-            });
-            if (shouldBreak) {
-              break;
+          try {
+            for await (const progress of restoreTask(taskKey)) {
+              const shouldBreak = updateProgress({
+                progress,
+                progressLookup,
+                forceUpdate,
+                onTriggerRunner,
+                onLoad
+              });
+              if (shouldBreak) {
+                break;
+              }
+            }
+          }
+          catch (e) {
+            if (mounted) {
+              setError(getMessage(e));
             }
           }
         })();
@@ -106,23 +121,29 @@ export default function NGS2CodFreq({
         else if (primerType === 'bed') {
           requestOptions.ivarConfig = ivarConfig;
         }
-        for await (
-          const progress of fastq2codfreq(
-            fastqPairs,
-            runners,
-            requestOptions
-          )
-        ) {
-          const shouldBreak = updateProgress({
-            progress,
-            progressLookup,
-            forceUpdate,
-            onTriggerRunner,
-            onLoad
-          });
-          if (shouldBreak) {
-            break;
+        setError(null);
+        try {
+          for await (
+            const progress of fastq2codfreq(
+              fastqPairs,
+              runners,
+              requestOptions
+            )
+          ) {
+            const shouldBreak = updateProgress({
+              progress,
+              progressLookup,
+              forceUpdate,
+              onTriggerRunner,
+              onLoad
+            });
+            if (shouldBreak) {
+              break;
+            }
           }
+        }
+        catch (e) {
+          setError(getMessage(e));
         }
       }
     },
@@ -135,11 +156,13 @@ export default function NGS2CodFreq({
        taskKey={taskKey}
        className={className}
        onAnalyze={onAnalyze}
-       progressLookup={progressLookup} />
+       progressLookup={progressLookup}
+       error={error} />
     );
   }
   else {
     return <>
+      {error ? <TaskError>{error}</TaskError> : null}
       <UploadForm
        isOptionsDefault={isOptionsDefault}
        showOptionsForm={showOptionsForm}

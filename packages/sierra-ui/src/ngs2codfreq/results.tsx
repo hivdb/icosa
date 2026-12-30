@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import {useDownload} from '@hivdb/files/download';
 import {downloadCodfreqs, saveAllFiles} from './fastq2codfreq';
 import Loader from '@hivdb/ui/loader';
+import TaskError from './task-error';
 // import ProgressBar from 'react-progressbar';
 
 import type {NGSResultsProps} from './types';
@@ -18,12 +19,14 @@ import style from './style.module.scss';
  * @param props - Component properties
  * @param props.taskKey - Key identifying the current task
  * @param props.progressLookup - Map of step ids to progress info
+ * @param props.error - Why the task failed
  * @param props.className - Optional BEM class suffix
  * @param props.onAnalyze - Callback invoked when the analyze button is clicked
  */
 export default function NGSResults({
   taskKey,
   progressLookup,
+  error,
   className,
   onAnalyze
 }: NGSResultsProps) {
@@ -111,7 +114,7 @@ export default function NGSResults({
         </li>
       ))}
     </ul>
-    {!isDownloading && codfreqs && codfreqs.length > 0 ?
+    {error ? <TaskError>{error}</TaskError> : !isDownloading && codfreqs && codfreqs.length > 0 ?
       <div className={classNames(
         style['button-group'],
         className ? `${className}__button-group` : null

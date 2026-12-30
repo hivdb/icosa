@@ -15,6 +15,8 @@ const S3 = 'https://s3.test/';
 
 /** Answers of the service by path, the last one is repeated */
 let answers: Record<string, any[]>;
+/** Stops every upload in the middle */
+let uploadError: Error | null;
 let requests: [path: string, body: any][];
 
 const nextAnswer = (path: string) => {
@@ -63,6 +65,7 @@ const log = (ecsTaskId: string, ...events: object[]) => ({
 
 beforeEach(() => {
   requests = [];
+  uploadError = null;
   answers = {
     '/create-task': [{
       taskKey: 'key', lastUpdatedAt: '2026-01-02', status: 'created'
@@ -80,6 +83,9 @@ beforeEach(() => {
       requests.push([url, Object.fromEntries(body as FormData)]);
       config!.onUploadProgress!({loaded: size / 2} as any);
       await new Promise(resolve => setTimeout(resolve, 5));
+      if (uploadError) {
+        throw uploadError;
+      }
       config!.onUploadProgress!({loaded: size} as any);
       return {};
     }
@@ -163,6 +169,12 @@ describe('fastq2codfreq', () => {
     await expect(collect(fastq2codfreq(PAIRS, RUNNERS, {})))
       .rejects.toThrow('Network Error');
   });
+
+  it('reports that an upload was interrupted', async () => {
+    uploadError = new Error('Network Error');
+    await expect(collect(fastq2codfreq(PAIRS, RUNNERS, {})))
+      .rejects.toThrow('Network Error');
+  });
 });
 
 describe('restoreTask', () => {
@@ -229,6 +241,15 @@ describe('restoreTask', () => {
       'description', 'Try fetching task results...'
     );
     expect(steps.at(-1)).toHaveProperty('codfreqs', CODFREQS);
+  });
+
+  it('shows the reason of a failed task as it is', async () => {
+    answers['/fetch-runner-logs'] = [Object.assign(new Error('400'), {
+      response: {data: {status: 'failed', error: 'Damaged FASTQ file.'}}
+    })];
+    await expect(collect(restoreTask('key'))).rejects.toThrow(
+      /^Damaged FASTQ file\.$/
+    );
   });
 
   it('reports other errors', async () => {

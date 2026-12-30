@@ -49,6 +49,16 @@ describe('NGSResults component', () => {
     expect(screen.getByText('Analyzing data')).toBeInTheDocument();
   });
 
+  test('shows why the task failed and stops waiting', () => {
+    const progressLookup: Record<string, ProgressPayload> = {
+      step1: {step: 'step1', description: 'Pre-processing', count: 0, total: 1}
+    };
+    render(<NGSResults progressLookup={progressLookup} error="Damaged FASTQ file." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Damaged FASTQ file.');
+    expect(screen.getByText('Pre-processing')).toBeInTheDocument();
+    expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
+  });
+
   test('displays progress counts when total > 1', () => {
     const progressLookup: Record<string, ProgressPayload> = {
       step1: {step: 'step1', description: 'Processing', count: 5, total: 10}
