@@ -7,27 +7,23 @@ declare global {
     showSaveFilePicker?: (options?: any) => Promise<any>;
     showDirectoryPicker?: (options?: any) => Promise<any>;
   }
+}
 
-    interface Navigator {
-      msSaveOrOpenBlob?: (blob: Blob, fileName: string) => void;
-    }
-  }
+interface FilePickerAcceptType {
+  description?: string;
+  accept: Record<string, string[]>;
+}
 
-  interface FilePickerAcceptType {
-    description?: string;
-    accept: Record<string, string[]>;
-  }
+interface SaveFilePickerOptions {
+  suggestedName?: string;
+  types?: FilePickerAcceptType[];
+}
 
-  interface SaveFilePickerOptions {
-    suggestedName?: string;
-    types?: FilePickerAcceptType[];
-  }
-
-  interface DirectoryPickerOptions {
-    startIn: string;
-    mode: 'read' | 'readwrite';
-    id?: string;
-  }
+interface DirectoryPickerOptions {
+  startIn: string;
+  mode: 'read' | 'readwrite';
+  id?: string;
+}
 
 /**
  * Show a file picker dialog when supported by the browser.
@@ -139,22 +135,16 @@ export async function makeDownload(
   }
   else {
     const uri = URL.createObjectURL(blob);
-    if (window.navigator.msSaveOrOpenBlob) {
-      // download method of IE
-      window.navigator.msSaveOrOpenBlob(blob, fileName);
-    }
-    else {
-      const a = document.createElement('a');
+    const a = document.createElement('a');
 
-      // firefox required a tag being attached to document
-      a.style.display = 'none';
-      document.body.appendChild(a);
+    // firefox required a tag being attached to document
+    a.style.display = 'none';
+    document.body.appendChild(a);
 
-      a.setAttribute('href', uri);
-      a.setAttribute('download', fileName);
-      a.click();
-      setTimeout(() => document.body.removeChild(a));
-    }
+    a.setAttribute('href', uri);
+    a.setAttribute('download', fileName);
+    a.click();
+    setTimeout(() => document.body.removeChild(a));
   }
 }
 
@@ -168,22 +158,16 @@ function fallbackDownload(fileName: string, data: Blob): void {
   const ts = new Date().getTime();
   fileName = fileName.replace(/(\.[^.]+$|$)/, `_${ts}$1`);
   const uri = URL.createObjectURL(data);
-  if (window.navigator.msSaveOrOpenBlob) {
-    // download method of IE
-    window.navigator.msSaveOrOpenBlob(data, fileName);
-  }
-  else {
-    const a = document.createElement('a');
+  const a = document.createElement('a');
 
-    // firefox required a tag being attached to document
-    a.style.display = 'none';
-    document.body.appendChild(a);
+  // firefox required a tag being attached to document
+  a.style.display = 'none';
+  document.body.appendChild(a);
 
-    a.setAttribute('href', uri);
-    a.setAttribute('download', fileName);
-    a.click();
-    setTimeout(() => document.body.removeChild(a));
-  }
+  a.setAttribute('href', uri);
+  a.setAttribute('download', fileName);
+  a.click();
+  setTimeout(() => document.body.removeChild(a));
 }
 
 /**

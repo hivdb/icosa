@@ -90,10 +90,6 @@
         @include track();
       }
 
-      &::-ms-track {
-        @include track();
-      }
-
       &.range-start {
         &::-webkit-slider-runnable-track {
           @include track-bg();
@@ -101,16 +97,9 @@
         &::-moz-range-track {
           @include track-bg();
         }
-        &::-ms-track {
-          @include track-bg();
-        }
       }
     
       &::-moz-range-thumb {
-        @include thumb();
-      }
-    
-      &::-ms-thumb {
         @include thumb();
       }
 
@@ -130,14 +119,6 @@
         /* &::-moz-range-track {
           @include track-hover();
         } */
-    
-        &::-ms-thumb {
-          @include thumb-hover();
-        }
-
-        &::-ms-track {
-          @include track-hover()
-        }
       }
 
       &:disabled {
@@ -155,14 +136,6 @@
 
         &::-moz-range-track {
           @include track-disabled();
-        }
-    
-        &::-ms-thumb {
-          @include thumb-disabled();
-        }
-
-        &::-ms-track {
-          @include track-disabled()
         }
       }
     }

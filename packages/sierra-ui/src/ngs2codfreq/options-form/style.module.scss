@@ -106,14 +106,6 @@ form.ngs-options-form {
     &::-moz-range-track {
       @include track();
     }
-  
-    &::-ms-thumb {
-      @include thumb();
-    }
-
-    &::-ms-track {
-      @include track();
-    }
 
     &:hover {
       &::-webkit-slider-thumb {
@@ -131,14 +123,6 @@ form.ngs-options-form {
       /* &::-moz-range-track {
         @include track-hover();
       } */
-  
-      &::-ms-thumb {
-        @include thumb-hover();
-      }
-
-      &::-ms-track {
-        @include track-hover()
-      }
     }
 
     &:disabled {
@@ -156,14 +140,6 @@ form.ngs-options-form {
 
       &::-moz-range-track {
         @include track-disabled();
-      }
-  
-      &::-ms-thumb {
-        @include thumb-disabled();
-      }
-
-      &::-ms-track {
-        @include track-disabled()
       }
     }
   }

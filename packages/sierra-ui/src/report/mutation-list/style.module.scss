@@ -11,7 +11,7 @@ ul.mutation-list {
     display: flex;
     -webkit-column-break-inside: avoid; /* Chrome, Safari, Opera */
     page-break-inside: avoid;           /* Firefox */
-    break-inside: avoid;                /* IE 10+ */
+    break-inside: avoid;
     &:not(:first-of-type) {
       margin-top: .5rem;
     }
