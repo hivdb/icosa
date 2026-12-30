@@ -112,3 +112,17 @@ export default function explainError(message: string): Explanation {
   const found = EXPLANATIONS.find(([pattern]) => pattern.test(message));
   return found ? found[1] : UNKNOWN;
 }
+
+/**
+ * Find the files or samples that an error is about.
+ *
+ * @param message - The message of the runner.
+ */
+export function findAffected(message: string): string[] {
+  const files = message.match(/[\w.()-]+\.fastq(\.gz)?\b/gi);
+  const samples = Array.from(
+    message.matchAll(/([\w.()-]+): (?:no reads are left|the FASTQ file has)/g),
+    ([, name]) => name
+  );
+  return Array.from(new Set(files ?? samples));
+}

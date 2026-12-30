@@ -1,6 +1,6 @@
 import React from 'react';
 
-import explainError from './explain-error';
+import explainError, {findAffected} from './explain-error';
 import style from './style.module.scss';
 
 interface TaskErrorProps {
@@ -12,8 +12,10 @@ interface TaskErrorProps {
 /** Tell the user what went wrong, and what to do. */
 export default function TaskError({message, taskKey}: TaskErrorProps) {
   const {title, advice, isOurs} = explainError(message);
+  const affected = findAffected(message);
   return <div role="alert" className={style['task-error']}>
     <p className={style['task-error-title']}>{title}</p>
+    {affected.length > 0 ? <p>Affected: {affected.join(', ')}</p> : null}
     <p>What you can do:</p>
     <ul>
       {advice.map(text => <li key={text}>{text}</li>)}

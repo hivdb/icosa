@@ -47,6 +47,15 @@ describe('TaskError', () => {
   });
 
   it.each([
+    ['Damaged FASTQ file. a_R1.fastq.gz: read 3 is bad; a_R2.FASTQ: bad.', 'a_R1.fastq.gz, a_R2.FASTQ'],
+    ['The paired FASTQ files have different numbers of reads: a_1.fastq has 9, a_2.fastq has 8.', 'a_1.fastq, a_2.fastq'],
+    ['a.1: no reads are left after filtering (9 low quality). b: the FASTQ file has no reads.', 'a.1, b']
+  ])('names the files of "%s"', (message, names) => {
+    render(<TaskError message={message} />);
+    expect(screen.getByText(`Affected: ${names}`)).toBeInTheDocument();
+  });
+
+  it.each([
     'The CodFreq runner stopped unexpectedly (unknown reason).',
     'fastp failed: error: it crashed (SIGSEGV)'
   ])('shows the details to report "%s"', message => {
@@ -54,6 +63,7 @@ describe('TaskError', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/Something went wrong/);
     const details = container.querySelector('details')!;
     expect(details.open).toBe(true);
+    expect(screen.queryByText(/^Affected/)).not.toBeInTheDocument();
     expect(details).toHaveTextContent(message);
     expect(details).toHaveTextContent('Task: key-1');
   });
