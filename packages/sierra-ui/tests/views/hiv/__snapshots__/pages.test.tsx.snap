@@ -1,0 +1,3495 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`XML report > file 1`] = `"resistance.xml"`;
+
+exports[`XML report 1`] = `
+"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<DrugResistance_Interpretation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://hivdb.stanford.edu/_wrapper/DR/schema/sierra.xsd">
+  <algorithmName>HIVDB</algorithmName>
+  <algorithmVersion>10.2</algorithmVersion>
+  <webServiceVersion>2.0</webServiceVersion>
+  <schemaVersion>1.1</schemaVersion>
+  <submissionName/>
+  <dateTime>2026-01-02T00:00:00.000Z</dateTime>
+  <result>
+    <success>true</success>
+    <inputSequence>
+      <md5sum>405c326b37f472a36db3d4eeedc75d10</md5sum>
+      <name>NC599-1997|AY030413</name>
+      <sequence>CCTCAAATCACTCTTTGGCAACGACCCATCGTCACAATAAGGATAGGAGGGCAACTAAAGGAAGCTCTATTAGATACAGGAGCAGATGATACAGTATTAGAAGAAATGAATTTGCCAGGAAAATGGAAACCAAAAATGATAGGGGGAATTGGAGGTTTTGTCAAAGTAAGACAGTATGAGCAGATACCCGTAGAAATCTGCGGACATAAAGTTATAGGTACAGTATTAGTAGGACCTACACCTGCCAACATAATTGGAAGAAATCTGATGACTCAGCTTGGTTGTACTTTAAATTTTCCCATTAGTCCTATTGAAACTGTACCAGTAAAATTAAAGCCAGGAATGGATGGCCCAAAAGTTAAACAATGGCCATTGACAGAGGAAAAAATAAATGCATTAGTAGAAATTTGTGCAGAAATGGAAAAGGAAGGGAAAATTTCWAAAATTGGGCCTGAAAATCCATACAATACTCCAGTATTTGCYATAAAGAAAAAGAACAGTACTAGATGGAGAAAATTAGTAGATTTCAGAGAACTTAATAAGAGAACTCAAGACTTCTGGGAAGTTCAATTAGGAATACCACATCCCKCAGGGTTAAAAAAGAAAAAATCAGTAACAGTACTGGATGTGGGTGATGCATACTTTTCAGTTCCCTTATATGAAGACTTTAGAAAGTATACTGCATTTACCATACCTAGTAAAAACAATGAGACACCAGGGATTAGATACCAGTATAATGTGCTTCCACAGGGATGGAAAGGATCACCAGCAATATTCCAAAGTAGCATGACAAAAATCTTAGAGCCTTTTAGACAACAAAATCCAGACCTAGTTATCTATCAATACATGGATGATTTGTATGTAGGATCTGACTTAGAAATAGGGCAGCATAGAACAAAAATAGAGGAACTGAGACAACATCTGTTGAGGTGGGGATTTTTCACACCAGATCAAAAACATCAGAARGAACCYCCATTCCTTTGGATGGGTTATGAACTCCATCCTGATAAATGGACAGTACAGCCTATACAGCTGCCAGAA</sequence>
+    </inputSequence>
+    <GAHypermutated>false</GAHypermutated>
+    <geneData>
+      <gene>PR</gene>
+      <present>true</present>
+      <consensus>PQITLWQRPLVTIKIGGQLKEALLDTGADDTVLEEMNLPGRWKPKMIGGIGGFIKVRQYDQILIEICGHKAIGTVLVGPTPVNIIGRNLLTQIGCTLNF</consensus>
+      <alignedNASequence>CCTCAAATCACTCTTTGGCAACGACCCATCGTCACAATAAGGATAGGAGGGCAACTAAAGGAAGCTCTATTAGATACAGGAGCAGATGATACAGTATTAGAAGAAATGAATTTGCCAGGAAAATGGAAACCAAAAATGATAGGGGGAATTGGAGGTTTTGTCAAAGTAAGACAGTATGAGCAGATACCCGTAGAAATCTGCGGACATAAAGTTATAGGTACAGTATTAGTAGGACCTACACCTGCCAACATAATTGGAAGAAATCTGATGACTCAGCTTGGTTGTACTTTAAATTTT</alignedNASequence>
+      <alignedAASequence>PQITLWQRPIVTIRIGGQLKEALLDTGADDTVLEEMNLPGKWKPKMIGGIGGFVKVRQYEQIPVEICGHKVIGTVLVGPTPANIIGRNLMTQLGCTLNF</alignedAASequence>
+      <firstAA>1</firstAA>
+      <lastAA>99</lastAA>
+      <subtype>
+        <type>B (2.69%)</type>
+        <percentSimilarity>97.3</percentSimilarity>
+      </subtype>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>L10I</mutationString>
+        <wildType>L</wildType>
+        <position>10</position>
+        <nucleicAcid>ATC</nucleicAcid>
+        <translatedNA>I</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>K14R</mutationString>
+        <wildType>K</wildType>
+        <position>14</position>
+        <nucleicAcid>AGG</nucleicAcid>
+        <translatedNA>R</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>R41K</mutationString>
+        <wildType>R</wildType>
+        <position>41</position>
+        <nucleicAcid>AAA</nucleicAcid>
+        <translatedNA>K</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>I54V</mutationString>
+        <wildType>I</wildType>
+        <position>54</position>
+        <nucleicAcid>GTC</nucleicAcid>
+        <translatedNA>V</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>D60E</mutationString>
+        <wildType>D</wildType>
+        <position>60</position>
+        <nucleicAcid>GAG</nucleicAcid>
+        <translatedNA>E</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>L63P</mutationString>
+        <wildType>L</wildType>
+        <position>63</position>
+        <nucleicAcid>CCC</nucleicAcid>
+        <translatedNA>P</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>I64V</mutationString>
+        <wildType>I</wildType>
+        <position>64</position>
+        <nucleicAcid>GTA</nucleicAcid>
+        <translatedNA>V</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>A71V</mutationString>
+        <wildType>A</wildType>
+        <position>71</position>
+        <nucleicAcid>GTT</nucleicAcid>
+        <translatedNA>V</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>V82A</mutationString>
+        <wildType>V</wildType>
+        <position>82</position>
+        <nucleicAcid>GCC</nucleicAcid>
+        <translatedNA>A</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>L90M</mutationString>
+        <wildType>L</wildType>
+        <position>90</position>
+        <nucleicAcid>ATG</nucleicAcid>
+        <translatedNA>M</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>I93L</mutationString>
+        <wildType>I</wildType>
+        <position>93</position>
+        <nucleicAcid>CTT</nucleicAcid>
+        <translatedNA>L</translatedNA>
+      </mutation>
+      <quality/>
+    </geneData>
+    <geneData>
+      <gene>RT</gene>
+      <present>true</present>
+      <consensus>PISPIETVPVKLKPGMDGPKVKQWPLTEEKIKALVEICTEMEKEGKISKIGPENPYNTPVFAIKKKDSTKWRKLVDFRELNKRTQDFWEVQLGIPHPAGLKKKKSVTVLDVGDAYFSVPLDKDFRKYTAFTIPSINNETPGIRYQYNVLPQGWKGSPAIFQSSMTKILEPFRKQNPDIVIYQYMDDLYVGSDLEIGQHRTKIEELRQHLLRWGFTTPDKKHQKEPPFLWMGYELHPDKWTVQPIVLPEKDSWTVNDIQKLVGKLNWASQIYAGIKVKQLCKLLRGTKALTEVIPLTEEAELELAENREILKEPVHGVYYDPSKDLIAEIQKQGQGQWTYQIYQEPFKNLKTGKYARMRGAHTNDVKQLTEAVQKIATESIVIWGKTPKFKLPIQKETWEAWWTEYWQATWIPEWEFVNTPPLVKLWYQLEKEPIVGAETFYVDGAANRETKLGKAGYVTDRGRQKVVSLTDTTNQKTELQAIHLALQDSGLEVNIVTDSQYALGIIQAQPDKSESELVSQIIEQLIKKEKVYLAWVPAHKGIGGNEQVDKLVSAGIRKVL</consensus>
+      <alignedNASequence>CCCATTAGTCCTATTGAAACTGTACCAGTAAAATTAAAGCCAGGAATGGATGGCCCAAAAGTTAAACAATGGCCATTGACAGAGGAAAAAATAAATGCATTAGTAGAAATTTGTGCAGAAATGGAAAAGGAAGGGAAAATTTCWAAAATTGGGCCTGAAAATCCATACAATACTCCAGTATTTGCYATAAAGAAAAAGAACAGTACTAGATGGAGAAAATTAGTAGATTTCAGAGAACTTAATAAGAGAACTCAAGACTTCTGGGAAGTTCAATTAGGAATACCACATCCCKCAGGGTTAAAAAAGAAAAAATCAGTAACAGTACTGGATGTGGGTGATGCATACTTTTCAGTTCCCTTATATGAAGACTTTAGAAAGTATACTGCATTTACCATACCTAGTAAAAACAATGAGACACCAGGGATTAGATACCAGTATAATGTGCTTCCACAGGGATGGAAAGGATCACCAGCAATATTCCAAAGTAGCATGACAAAAATCTTAGAGCCTTTTAGACAACAAAATCCAGACCTAGTTATCTATCAATACATGGATGATTTGTATGTAGGATCTGACTTAGAAATAGGGCAGCATAGAACAAAAATAGAGGAACTGAGACAACATCTGTTGAGGTGGGGATTTTTCACACCAGATCAAAAACATCAGAARGAACCYCCATTCCTTTGGATGGGTTATGAACTCCATCCTGATAAATGGACAGTACAGCCTATACAGCTGCCAGAA</alignedNASequence>
+      <alignedAASequence>PISPIETVPVKLKPGMDGPKVKQWPLTEEKINALVEICAEMEKEGKISKIGPENPYNTPVFAIKKKNSTRWRKLVDFRELNKRTQDFWEVQLGIPHPSGLKKKKSVTVLDVGDAYFSVPLYEDFRKYTAFTIPSKNNETPGIRYQYNVLPQGWKGSPAIFQSSMTKILEPFRQQNPDLVIYQYMDDLYVGSDLEIGQHRTKIEELRQHLLRWGFFTPDQKHQKEPPFLWMGYELHPDKWTVQPIQLPE</alignedAASequence>
+      <firstAA>1</firstAA>
+      <lastAA>248</lastAA>
+      <subtype>
+        <type>B (2.69%)</type>
+        <percentSimilarity>97.3</percentSimilarity>
+      </subtype>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>K32N</mutationString>
+        <wildType>K</wildType>
+        <position>32</position>
+        <nucleicAcid>AAT</nucleicAcid>
+        <translatedNA>N</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>T39A</mutationString>
+        <wildType>T</wildType>
+        <position>39</position>
+        <nucleicAcid>GCA</nucleicAcid>
+        <translatedNA>A</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>NRTI</classification>
+        <type>mutation</type>
+        <mutationString>D67N</mutationString>
+        <wildType>D</wildType>
+        <position>67</position>
+        <nucleicAcid>AAC</nucleicAcid>
+        <translatedNA>N</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>NRTI</classification>
+        <type>mutation</type>
+        <mutationString>K70R</mutationString>
+        <wildType>K</wildType>
+        <position>70</position>
+        <nucleicAcid>AGA</nucleicAcid>
+        <translatedNA>R</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>A98AS</mutationString>
+        <wildType>A</wildType>
+        <position>98</position>
+        <nucleicAcid>KCA</nucleicAcid>
+        <translatedNA>AS</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>D121Y</mutationString>
+        <wildType>D</wildType>
+        <position>121</position>
+        <nucleicAcid>TAT</nucleicAcid>
+        <translatedNA>Y</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>K122E</mutationString>
+        <wildType>K</wildType>
+        <position>122</position>
+        <nucleicAcid>GAA</nucleicAcid>
+        <translatedNA>E</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>I135K</mutationString>
+        <wildType>I</wildType>
+        <position>135</position>
+        <nucleicAcid>AAA</nucleicAcid>
+        <translatedNA>K</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>K173Q</mutationString>
+        <wildType>K</wildType>
+        <position>173</position>
+        <nucleicAcid>CAA</nucleicAcid>
+        <translatedNA>Q</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>I178L</mutationString>
+        <wildType>I</wildType>
+        <position>178</position>
+        <nucleicAcid>CTA</nucleicAcid>
+        <translatedNA>L</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>NRTI</classification>
+        <type>mutation</type>
+        <mutationString>T215F</mutationString>
+        <wildType>T</wildType>
+        <position>215</position>
+        <nucleicAcid>TTC</nucleicAcid>
+        <translatedNA>F</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>NRTI</classification>
+        <type>mutation</type>
+        <mutationString>K219Q</mutationString>
+        <wildType>K</wildType>
+        <position>219</position>
+        <nucleicAcid>CAA</nucleicAcid>
+        <translatedNA>Q</translatedNA>
+      </mutation>
+      <mutation>
+        <classification>OTHER</classification>
+        <type>mutation</type>
+        <mutationString>V245Q</mutationString>
+        <wildType>V</wildType>
+        <position>245</position>
+        <nucleicAcid>CAG</nucleicAcid>
+        <translatedNA>Q</translatedNA>
+      </mutation>
+      <quality/>
+    </geneData>
+    <sequenceQualityCounts>
+      <insertions>0</insertions>
+      <deletions>0</deletions>
+      <ambiguous>0</ambiguous>
+      <stops>0</stops>
+      <frameshifts>0</frameshifts>
+    </sequenceQualityCounts>
+    <drugScore>
+      <drugCode>ATV/r</drugCode>
+      <genericName>atazanavir/r</genericName>
+      <type>PI</type>
+      <score>80</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>V82A</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>L90M</mutation>
+        <score>20</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>DRV/r</drugCode>
+      <genericName>darunavir/r</genericName>
+      <type>PI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <drugScore>
+      <drugCode>FPV/r</drugCode>
+      <genericName>fosamprenavir/r</genericName>
+      <type>PI</type>
+      <score>75</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>V82A</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>L90M</mutation>
+        <score>20</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>IDV/r</drugCode>
+      <genericName>indinavir/r</genericName>
+      <type>PI</type>
+      <score>105</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>V82A</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <score>30</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>L90M</mutation>
+        <score>30</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>LPV/r</drugCode>
+      <genericName>lopinavir/r</genericName>
+      <type>PI</type>
+      <score>75</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>V82A</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>L90M</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <score>30</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <mutation>L90M</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>NFV</drugCode>
+      <genericName>nelfinavir</genericName>
+      <type>PI</type>
+      <score>140</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>20</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>V82A</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <score>30</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>L90M</mutation>
+        <score>60</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>SQV/r</drugCode>
+      <genericName>saquinavir/r</genericName>
+      <type>PI</type>
+      <score>105</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>V82A</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>V82A</mutation>
+        <mutation>L90M</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>L90M</mutation>
+        <score>45</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>TPV/r</drugCode>
+      <genericName>tipranavir/r</genericName>
+      <type>PI</type>
+      <score>20</score>
+      <resistanceLevel>3</resistanceLevel>
+      <resistanceLevelText>Low-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>I</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>I54V</mutation>
+        <score>20</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>ABC</drugCode>
+      <genericName>abacavir</genericName>
+      <type>NRTI</type>
+      <score>35</score>
+      <resistanceLevel>4</resistanceLevel>
+      <resistanceLevelText>Intermediate Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>I</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>T215F</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>T215F</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>AZT</drugCode>
+      <genericName>zidovudine</genericName>
+      <type>NRTI</type>
+      <score>135</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>T215F</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <score>30</score>
+      </partialScore>
+      <partialScore>
+        <mutation>T215F</mutation>
+        <score>60</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>D4T</drugCode>
+      <genericName>stavudine</genericName>
+      <type>NRTI</type>
+      <score>100</score>
+      <resistanceLevel>5</resistanceLevel>
+      <resistanceLevelText>High-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>R</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>T215F</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <mutation>T215F</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>T215F</mutation>
+        <score>40</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>DDI</drugCode>
+      <genericName>didanosine</genericName>
+      <type>NRTI</type>
+      <score>55</score>
+      <resistanceLevel>4</resistanceLevel>
+      <resistanceLevelText>Intermediate Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>I</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>T215F</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <mutation>T215F</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>T215F</mutation>
+        <score>15</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>FTC</drugCode>
+      <genericName>emtricitabine</genericName>
+      <type>NRTI</type>
+      <score>10</score>
+      <resistanceLevel>2</resistanceLevel>
+      <resistanceLevelText>Potential Low-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>ISL</drugCode>
+      <genericName>islatravir</genericName>
+      <type>NRTI</type>
+      <score>25</score>
+      <resistanceLevel>3</resistanceLevel>
+      <resistanceLevelText>Low-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>I</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>T215F</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>T215F</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>3TC</drugCode>
+      <genericName>lamivudine</genericName>
+      <type>NRTI</type>
+      <score>10</score>
+      <resistanceLevel>2</resistanceLevel>
+      <resistanceLevelText>Potential Low-Level Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>TDF</drugCode>
+      <genericName>tenofovir</genericName>
+      <type>NRTI</type>
+      <score>35</score>
+      <resistanceLevel>4</resistanceLevel>
+      <resistanceLevelText>Intermediate Resistance</resistanceLevelText>
+      <threeStepResistanceLevel>I</threeStepResistanceLevel>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>K70R</mutation>
+        <mutation>K219Q</mutation>
+        <score>10</score>
+      </partialScore>
+      <partialScore>
+        <mutation>D67N</mutation>
+        <mutation>T215F</mutation>
+        <mutation>K219Q</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>K70R</mutation>
+        <score>5</score>
+      </partialScore>
+      <partialScore>
+        <mutation>T215F</mutation>
+        <score>10</score>
+      </partialScore>
+    </drugScore>
+    <drugScore>
+      <drugCode>DOR</drugCode>
+      <genericName>doravirine</genericName>
+      <type>NNRTI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <drugScore>
+      <drugCode>DPV</drugCode>
+      <genericName>dapivirine</genericName>
+      <type>NNRTI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <drugScore>
+      <drugCode>EFV</drugCode>
+      <genericName>efavirenz</genericName>
+      <type>NNRTI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <drugScore>
+      <drugCode>ETR</drugCode>
+      <genericName>etravirine</genericName>
+      <type>NNRTI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <drugScore>
+      <drugCode>NVP</drugCode>
+      <genericName>nevirapine</genericName>
+      <type>NNRTI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <drugScore>
+      <drugCode>RPV</drugCode>
+      <genericName>rilpivirine</genericName>
+      <type>NNRTI</type>
+      <score>0</score>
+      <resistanceLevel>1</resistanceLevel>
+      <resistanceLevelText>Susceptible</resistanceLevelText>
+      <threeStepResistanceLevel>S</threeStepResistanceLevel>
+    </drugScore>
+    <scoreTable>
+      <scoreRow>
+        <score value="PI"/>
+        <score value="ATV/r"/>
+        <score value="DRV/r"/>
+        <score value="FPV/r"/>
+        <score value="IDV/r"/>
+        <score value="LPV/r"/>
+        <score value="NFV"/>
+        <score value="SQV/r"/>
+        <score value="TPV/r"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="Total:"/>
+        <score class="PI" drug="ATV/r" value="80"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="75"/>
+        <score class="PI" drug="IDV/r" value="105"/>
+        <score class="PI" drug="LPV/r" value="75"/>
+        <score class="PI" drug="NFV" value="140"/>
+        <score class="PI" drug="SQV/r" value="105"/>
+        <score class="PI" drug="TPV/r" value="20"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="I54V"/>
+        <score class="PI" drug="ATV/r" value="15"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="10"/>
+        <score class="PI" drug="IDV/r" value="15"/>
+        <score class="PI" drug="LPV/r" value="15"/>
+        <score class="PI" drug="NFV" value="20"/>
+        <score class="PI" drug="SQV/r" value="15"/>
+        <score class="PI" drug="TPV/r" value="20"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="I54V+V82A"/>
+        <score class="PI" drug="ATV/r" value="10"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="10"/>
+        <score class="PI" drug="IDV/r" value="10"/>
+        <score class="PI" drug="LPV/r" value="10"/>
+        <score class="PI" drug="NFV" value="10"/>
+        <score class="PI" drug="SQV/r" value="10"/>
+        <score class="PI" drug="TPV/r" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="I54V+L90M"/>
+        <score class="PI" drug="ATV/r" value="10"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="10"/>
+        <score class="PI" drug="IDV/r" value="10"/>
+        <score class="PI" drug="LPV/r" value="5"/>
+        <score class="PI" drug="NFV" value="10"/>
+        <score class="PI" drug="SQV/r" value="10"/>
+        <score class="PI" drug="TPV/r" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="V82A"/>
+        <score class="PI" drug="ATV/r" value="15"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="15"/>
+        <score class="PI" drug="IDV/r" value="30"/>
+        <score class="PI" drug="LPV/r" value="30"/>
+        <score class="PI" drug="NFV" value="30"/>
+        <score class="PI" drug="SQV/r" value="15"/>
+        <score class="PI" drug="TPV/r" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="V82A+L90M"/>
+        <score class="PI" drug="ATV/r" value="10"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="10"/>
+        <score class="PI" drug="IDV/r" value="10"/>
+        <score class="PI" drug="LPV/r" value="5"/>
+        <score class="PI" drug="NFV" value="10"/>
+        <score class="PI" drug="SQV/r" value="10"/>
+        <score class="PI" drug="TPV/r" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="L90M"/>
+        <score class="PI" drug="ATV/r" value="20"/>
+        <score class="PI" drug="DRV/r" value="0"/>
+        <score class="PI" drug="FPV/r" value="20"/>
+        <score class="PI" drug="IDV/r" value="30"/>
+        <score class="PI" drug="LPV/r" value="10"/>
+        <score class="PI" drug="NFV" value="60"/>
+        <score class="PI" drug="SQV/r" value="45"/>
+        <score class="PI" drug="TPV/r" value="0"/>
+      </scoreRow>
+    </scoreTable>
+    <scoreTable>
+      <scoreRow>
+        <score value="NRTI"/>
+        <score value="ABC"/>
+        <score value="AZT"/>
+        <score value="D4T"/>
+        <score value="DDI"/>
+        <score value="FTC"/>
+        <score value="ISL"/>
+        <score value="3TC"/>
+        <score value="TDF"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="Total:"/>
+        <score class="NRTI" drug="ABC" value="35"/>
+        <score class="NRTI" drug="AZT" value="135"/>
+        <score class="NRTI" drug="D4T" value="100"/>
+        <score class="NRTI" drug="DDI" value="55"/>
+        <score class="NRTI" drug="FTC" value="10"/>
+        <score class="NRTI" drug="ISL" value="25"/>
+        <score class="NRTI" drug="3TC" value="10"/>
+        <score class="NRTI" drug="TDF" value="35"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="D67N"/>
+        <score class="NRTI" drug="ABC" value="5"/>
+        <score class="NRTI" drug="AZT" value="15"/>
+        <score class="NRTI" drug="D4T" value="15"/>
+        <score class="NRTI" drug="DDI" value="5"/>
+        <score class="NRTI" drug="FTC" value="0"/>
+        <score class="NRTI" drug="ISL" value="0"/>
+        <score class="NRTI" drug="3TC" value="0"/>
+        <score class="NRTI" drug="TDF" value="5"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="D67N+K70R+K219Q"/>
+        <score class="NRTI" drug="ABC" value="10"/>
+        <score class="NRTI" drug="AZT" value="15"/>
+        <score class="NRTI" drug="D4T" value="10"/>
+        <score class="NRTI" drug="DDI" value="10"/>
+        <score class="NRTI" drug="FTC" value="10"/>
+        <score class="NRTI" drug="ISL" value="5"/>
+        <score class="NRTI" drug="3TC" value="10"/>
+        <score class="NRTI" drug="TDF" value="10"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="D67N+T215F+K219Q"/>
+        <score class="NRTI" drug="ABC" value="5"/>
+        <score class="NRTI" drug="AZT" value="5"/>
+        <score class="NRTI" drug="D4T" value="5"/>
+        <score class="NRTI" drug="DDI" value="5"/>
+        <score class="NRTI" drug="FTC" value="0"/>
+        <score class="NRTI" drug="ISL" value="5"/>
+        <score class="NRTI" drug="3TC" value="0"/>
+        <score class="NRTI" drug="TDF" value="5"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="K70R"/>
+        <score class="NRTI" drug="ABC" value="5"/>
+        <score class="NRTI" drug="AZT" value="30"/>
+        <score class="NRTI" drug="D4T" value="15"/>
+        <score class="NRTI" drug="DDI" value="10"/>
+        <score class="NRTI" drug="FTC" value="0"/>
+        <score class="NRTI" drug="ISL" value="5"/>
+        <score class="NRTI" drug="3TC" value="0"/>
+        <score class="NRTI" drug="TDF" value="5"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="T215F"/>
+        <score class="NRTI" drug="ABC" value="10"/>
+        <score class="NRTI" drug="AZT" value="60"/>
+        <score class="NRTI" drug="D4T" value="40"/>
+        <score class="NRTI" drug="DDI" value="15"/>
+        <score class="NRTI" drug="FTC" value="0"/>
+        <score class="NRTI" drug="ISL" value="10"/>
+        <score class="NRTI" drug="3TC" value="0"/>
+        <score class="NRTI" drug="TDF" value="10"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="K219Q"/>
+        <score class="NRTI" drug="ABC" value="0"/>
+        <score class="NRTI" drug="AZT" value="10"/>
+        <score class="NRTI" drug="D4T" value="10"/>
+        <score class="NRTI" drug="DDI" value="5"/>
+        <score class="NRTI" drug="FTC" value="0"/>
+        <score class="NRTI" drug="ISL" value="0"/>
+        <score class="NRTI" drug="3TC" value="0"/>
+        <score class="NRTI" drug="TDF" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="K70R+T215F"/>
+        <score class="NRTI" drug="ABC" value="0"/>
+        <score class="NRTI" drug="AZT" value="0"/>
+        <score class="NRTI" drug="D4T" value="5"/>
+        <score class="NRTI" drug="DDI" value="5"/>
+        <score class="NRTI" drug="FTC" value="0"/>
+        <score class="NRTI" drug="ISL" value="0"/>
+        <score class="NRTI" drug="3TC" value="0"/>
+        <score class="NRTI" drug="TDF" value="0"/>
+      </scoreRow>
+    </scoreTable>
+    <scoreTable>
+      <scoreRow>
+        <score value="NNRTI"/>
+        <score value="DOR"/>
+        <score value="DPV"/>
+        <score value="EFV"/>
+        <score value="ETR"/>
+        <score value="NVP"/>
+        <score value="RPV"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="Total:"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="D67N"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="D67N+K70R+K219Q"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="D67N+T215F+K219Q"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="K70R"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="T215F"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="K219Q"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+      <scoreRow>
+        <score value="K70R+T215F"/>
+        <score class="NNRTI" drug="DOR" value="0"/>
+        <score class="NNRTI" drug="DPV" value="0"/>
+        <score class="NNRTI" drug="EFV" value="0"/>
+        <score class="NNRTI" drug="ETR" value="0"/>
+        <score class="NNRTI" drug="NVP" value="0"/>
+        <score class="NNRTI" drug="RPV" value="0"/>
+      </scoreRow>
+    </scoreTable>
+    <comment>
+      <gene>PR</gene>
+      <grouping>Major</grouping>
+      <position>54</position>
+      <commentString>I54V is a non-polymorphic PI-selected mutation that contributes reduced susceptibility to each of the PIs except DRV.</commentString>
+      <mutationString>I54V</mutationString>
+    </comment>
+    <comment>
+      <gene>PR</gene>
+      <grouping>Major</grouping>
+      <position>82</position>
+      <commentString>V82A is a non-polymorphic mutation selected primarily by IDV and LPV. It is associated with reduced susceptibility to LPV and to a lesser extent ATV. It increases DRV susceptibility.</commentString>
+      <mutationString>V82A</mutationString>
+    </comment>
+    <comment>
+      <gene>PR</gene>
+      <grouping>Major</grouping>
+      <position>90</position>
+      <commentString>L90M is a non-polymorphic PI-selected mutation that reduces susceptibility to ATV and to a lesser extent LPV.</commentString>
+      <mutationString>L90M</mutationString>
+    </comment>
+    <comment>
+      <gene>PR</gene>
+      <grouping>Other</grouping>
+      <position>10</position>
+      <commentString>L10I/V are polymorphic, PI-selected accessory mutations that increase the replication of viruses with other PI-resistance mutations.</commentString>
+      <mutationString>L10I</mutationString>
+    </comment>
+    <comment>
+      <gene>PR</gene>
+      <grouping>Other</grouping>
+      <position>71</position>
+      <commentString>A71V/T are polymorphic, PI-selected accessory mutations that increase the replication of viruses with other PI-resistance mutations.</commentString>
+      <mutationString>A71V</mutationString>
+    </comment>
+    <comment>
+      <gene>RT</gene>
+      <grouping>NRTI</grouping>
+      <position>67</position>
+      <commentString>D67N is a non-polymorphic TAM associated with low-level resistance to AZT.</commentString>
+      <mutationString>D67N</mutationString>
+    </comment>
+    <comment>
+      <gene>RT</gene>
+      <grouping>NRTI</grouping>
+      <position>70</position>
+      <commentString>K70R is a TAM that confers intermediate resistance to AZT and contributes to reduced ABC and TDF susceptibility in combination with other TAMs. The presence of multiple TAMs contribute to reduced ISL susceptibility.</commentString>
+      <mutationString>K70R</mutationString>
+    </comment>
+    <comment>
+      <gene>RT</gene>
+      <grouping>NRTI</grouping>
+      <position>215</position>
+      <commentString>T215Y/F are TAMs that causes intermediate/high-level resistance to AZT and potentially low-level resistance to ABC and TDF. The presence of ≥2 TAMs appears to reduce islatravir susceptibility but the impact of individual TAMs is not known. The presence of multiple TAMs contribute to reduced ISL susceptibility.</commentString>
+      <mutationString>T215F</mutationString>
+    </comment>
+    <comment>
+      <gene>RT</gene>
+      <grouping>NRTI</grouping>
+      <position>219</position>
+      <commentString>K219E/Q/N/R are accessory TAMS that usually occur in combination with multiple other TAMs.</commentString>
+      <mutationString>K219Q</mutationString>
+    </comment>
+  </result>
+</DrugResistance_Interpretation>"
+`;
+
+exports[`mutations > report 1`] = `
+"Copy Permanent Link
+1. RT:M184V+RT:K65R+IN:N155H+PR:L90M
+1
+.
+RT:M184V+RT:K65R+IN:N155H+PR:L90M
+Mutation quality assessment
+Collapse genes
+Protease (PR)
+Download SVG
+1
+5
+10
+15
+25
+30
+35
+40
+45
+50
+55
+65
+70
+75
+80
+85
+90
+99
+Protease
+L90M
+Reverse transcriptase (RT)
+Download SVG
+1
+20
+40
+65
+85
+110
+130
+155
+175
+200
+220
+245
+270
+290
+315
+335
+390
+560
+Reverse transcriptase
+K65R
+M184V
+Integrase (IN)
+Download SVG
+1
+15
+30
+50
+65
+80
+100
+115
+130
+150
+165
+180
+200
+215
+230
+250
+265
+288
+Integrase
+N155H
+There are no known mutation quality issues.
+Drug resistance interpretation: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+PI Major
+Mutations:
+L90M
+,
+PI Accessory
+Mutations:
+None
+PR Other
+Mutations:
+None
+Protease Inhibitor
+s
+atazanavir/r
+(
+ATV/r
+)
+Low-Level Resistance
+darunavir/r
+(
+DRV/r
+)
+Susceptible
+lopinavir/r
+(
+LPV/r
+)
+Potential Low-Level Resistance
+PR
+comments
+Major
+L90M
+is a non-polymorphic PI-selected mutation that reduces susceptibility to ATV and to a lesser extent LPV.
+Mutation scoring: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+PI
+:
+Rule
+ATV/r
+DRV/r
+LPV/r
+L90M
+20
+0
+10
+Copy to clipboard
+Drug resistance interpretation: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+NRTI
+Mutations:
+K65R
+,
+M184V
+,
+NNRTI
+Mutations:
+None
+RT Other
+Mutations:
+None
+Nucleoside Reverse Transcriptase Inhibitor
+s
+abacavir
+(
+ABC
+)
+High-Level Resistance
+zidovudine
+(
+AZT
+)
+Susceptible
+emtricitabine
+(
+FTC
+)
+High-Level Resistance
+islatravir
+(
+ISL
+)
+Low-Level Resistance
+lamivudine
+(
+3TC
+)
+High-Level Resistance
+tenofovir
+(
+TDF
+)
+Intermediate Resistance
+Non-nucleoside Reverse Transcriptase Inhibitor
+s
+doravirine
+(
+DOR
+)
+Susceptible
+efavirenz
+(
+EFV
+)
+Susceptible
+etravirine
+(
+ETR
+)
+Susceptible
+nevirapine
+(
+NVP
+)
+Susceptible
+rilpivirine
+(
+RPV
+)
+Susceptible
+RT
+comments
+NRTI
+K65R
+confers intermediate reductions in susceptibility to TDF, ABC, and 3TC/FTC. Other than M184VI, it is the most common DRM emerging in patients receiving TDF/XTC. In NRTI-experienced, INSTI-naïve patients with
+K65R
+, TDF/3TC/DTG is usually highly effective and more effective than AZT/3TC/DTG. However, in patients receiving TDF/3TC/DTG, there is a risk of emergent DTG resistance that does not arise in NRTI-naïve patients receiving TDF/3TC/DTG.
+K65R
+increases susceptibility to AZT and ISL.
+M184V/I
+cause high-level in vitro resistance to 3TC and FTC and low/intermediate resistance to ABC (3-fold reduced susceptibility).
+M184V/I
+are not contraindications to continued treatment with 3TC or FTC because they increase susceptibility to AZT and TDF and are associated with clinically significant reductions in HIV-1 replication.
+M184V/I
+causes a 5-fold reduction in islatravir susceptibility of uncertain clinical significance.
+Mutation scoring: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+NRTI
+:
+Rule
+ABC
+AZT
+FTC
+ISL
+3TC
+TDF
+K65R
+45
+-10
+15
+-10
+15
+45
+M184V
+15
+-10
+60
+30
+60
+-10
+Total
+60
+-20
+75
+20
+75
+35
+Copy to clipboard
+No drug resistance mutations were found for
+NNRTI
+.
+Drug resistance interpretation: IN
+HIVDB
+10.2
+(
+2026-04-26
+)
+INSTI Major
+Mutations:
+N155H
+,
+INSTI Accessory
+Mutations:
+None
+IN Other
+Mutations:
+None
+Integrase Strand Transfer Inhibitor
+s
+bictegravir
+(
+BIC
+)
+Potential Low-Level Resistance
+cabotegravir
+(
+CAB
+)
+Low-Level Resistance
+dolutegravir
+(
+DTG
+)
+Potential Low-Level Resistance
+elvitegravir
+(
+EVG
+)
+High-Level Resistance
+raltegravir
+(
+RAL
+)
+High-Level Resistance
+IN
+comments
+Major
+N155H
+is a common nonpolymorphic INSTI-resistance mutations. It has been reported in a high proportion of persons developing VF and HIVDR while receiving RAL, EVG, DTG, and CAB. Few data are available for BIC. Alone, it reduces RAL and EVG susceptibility >10-fold while reducing DTG, BIC, and CAB by about 1.5-fold.
+Mutation scoring: IN
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+INSTI
+:
+Rule
+BIC
+CAB
+DTG
+EVG
+RAL
+N155H
+10
+25
+10
+60
+60
+Copy to clipboard"
+`;
+
+exports[`sequence reads > machine-readable data > MutationList_sample.csv 1`] = `
+"﻿Sequence Name,Gene,Position,Codon,RefAA,MutAA,Mutation,Is Unusual,Count,Total,Percent
+sample,PR,13,GTA,I,V,PR:I13V,No,27282,27677,98.57282219893774
+sample,PR,62,GTA,I,V,PR:I62V,No,26322,26457,99.48973806554031
+sample,PR,63,CCC,L,P,PR:L63P,No,25635,27197,94.25671949112035
+sample,PR,64,GTA,I,V,PR:I64V,No,27815,27958,99.48851849202374
+sample,PR,74,GCA,T,A,PR:T74A,No,28865,28956,99.68573007321453
+sample,PR,77,ATA,V,I,PR:V77I,No,35023,35047,99.93152052957457
+sample,RT,35,AYA,V,I,RT:V35I,No,32753,47025,69.6501860712387
+sample,RT,35,AYA,V,T,RT:V35T,No,13863,47025,29.48006379585327
+sample,RT,39,RCA,T,A,RT:T39A,No,15612,45782,34.10073828142065
+sample,RT,39,RCA,T,T,RT:T39T,No,29320,45782,64.04263684417457
+sample,RT,106,RTA,V,I,RT:V106I,No,7915,46068,17.181123556481722
+sample,RT,106,RTA,V,V,RT:V106V,No,37822,46068,82.10037336111836
+sample,RT,123,GAG,D,E,RT:D123E,No,41909,42285,99.11079579046942
+sample,RT,135,ACA,I,T,RT:I135T,No,42912,43629,98.3565976758578
+sample,RT,162,TGC,S,C,RT:S162C,No,40809,41053,99.40564635958395
+sample,RT,178,ATR,I,I,RT:I178I,No,14979,44393,33.74180614060776
+sample,RT,178,ATR,I,M,RT:I178M,No,29375,44393,66.170342171063
+sample,RT,211,ARG,R,K,RT:R211K,No,6176,42401,14.565694205325347
+sample,RT,211,ARG,R,R,RT:R211R,No,35814,42401,84.46498903327752
+sample,RT,286,RCC,T,A,RT:T286A,No,12401,27284,45.451546694033134
+sample,RT,286,RCC,T,T,RT:T286T,No,14239,27284,52.188095587157314
+sample,RT,288,RCA,A,A,RT:A288A,No,19306,27268,70.8009388293971
+sample,RT,288,RCA,A,T,RT:A288T,No,7798,27268,28.5976235880886
+sample,RT,294,YCA,P,P,RT:P294P,No,24112,28085,85.85365853658537
+sample,RT,294,YCA,P,S,RT:P294S,No,3846,28085,13.694142780843869
+sample,RT,313,HCA,P,P,RT:P313P,No,12034,28652,42.00055842524082
+sample,RT,313,HCA,P,S,RT:P313S,No,6268,28652,21.876308809158175
+sample,RT,313,HCA,P,T,RT:P313T,No,10279,28652,35.87533156498674
+sample,RT,317,GCA,V,A,RT:V317A,No,25126,26638,94.32389819055484
+sample,RT,329,CTA,I,L,RT:I329L,No,25814,26330,98.0402582605393
+sample,RT,357,ACA,M,T,RT:M357T,No,27528,27667,99.49759641450103
+sample,RT,358,ARG,R,K,RT:R358K,No,3363,27554,12.205124482833709
+sample,RT,358,ARG,R,R,RT:R358R,No,24107,27554,87.49001959788053
+sample,RT,400,ACA,A,T,RT:A400T,No,26123,26171,99.81659088303849
+sample,RT,435,GMA,V,A,RT:V435A,No,22362,26686,83.79674735816533
+sample,RT,435,GMA,V,E,RT:V435E,No,4112,26686,15.408828599265533
+sample,RT,436,GAA,G,E,RT:G436E,No,25791,26242,98.28138099230242
+sample,RT,449,GAM,E,D,RT:E449D,No,20365,24091,84.53364326927068
+sample,RT,449,GAM,E,E,RT:E449E,No,3459,24091,14.358059026192354
+sample,RT,451,AGA,K,R,RT:K451R,No,22934,23684,96.83330518493499
+sample,RT,452,ACA,L,T,RT:L452T,No,22936,23717,96.70700341527174
+sample,RT,460,AAC,D,N,RT:D460N,No,29168,29274,99.63790394206463
+sample,RT,461,AAA,R,K,RT:R461K,No,29207,29293,99.7064145017581
+sample,RT,467,ATC,V,I,RT:V467I,No,24607,24717,99.5549621717846
+sample,RT,480,GAA,Q,E,RT:Q480E,No,29681,29850,99.43383584589614
+sample,RT,487,AAG,Q,K,RT:Q487K,No,29147,30050,96.99500831946756
+sample,RT,491,TCA,L,S,RT:L491S,No,28716,29005,99.00362006550594
+sample,IN,11,GAC,E,D,IN:E11D,No,24701,26127,94.54204462816243
+sample,IN,14,AGA,K,R,IN:K14R,No,27561,27813,99.09394887282926
+sample,IN,31,ATA,V,I,IN:V31I,No,27922,27940,99.93557623478884
+sample,IN,39,TGC,S,C,IN:S39C,No,26729,27456,97.35212703962704
+sample,IN,57,AAT,S,N,IN:S57N,No,34872,35135,99.25145865945638
+sample,IN,84,ATG,I,M,IN:I84M,No,31851,32034,99.42873197227945
+sample,IN,101,ATC,L,I,IN:L101I,No,27461,28419,96.6290157992892
+sample,IN,119,ACC,S,T,IN:S119T,No,25971,26134,99.37629142113722
+sample,IN,125,RCG,T,A,IN:T125A,No,7536,31333,24.05131969489037
+sample,IN,125,RCG,T,T,IN:T125T,No,23145,31333,73.8678071043309
+sample,IN,201,ATA,V,I,IN:V201I,No,29798,29811,99.9563919358626
+sample,IN,206,TCA,T,S,IN:T206S,No,27640,27678,99.86270684297999
+sample,IN,215,AAT,K,N,IN:K215N,No,27046,27081,99.87075809608213
+sample,IN,230,AAC,S,N,IN:S230N,No,31637,33740,93.76704208654417"
+`;
+
+exports[`sequence reads > machine-readable data > PrettyAA_IN.csv 1`] = `
+"﻿Sequence Name,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288
+Ref Sequence,F,L,D,G,I,D,K,A,Q,E,E,H,E,K,Y,H,S,N,W,R,A,M,A,S,D,F,N,L,P,P,V,V,A,K,E,I,V,A,S,C,D,K,C,Q,L,K,G,E,A,M,H,G,Q,V,D,C,S,P,G,I,W,Q,L,D,C,T,H,L,E,G,K,I,I,L,V,A,V,H,V,A,S,G,Y,I,E,A,E,V,I,P,A,E,T,G,Q,E,T,A,Y,F,L,L,K,L,A,G,R,W,P,V,K,T,I,H,T,D,N,G,S,N,F,T,S,T,T,V,K,A,A,C,W,W,A,G,I,K,Q,E,F,G,I,P,Y,N,P,Q,S,Q,G,V,V,E,S,M,N,K,E,L,K,K,I,I,G,Q,V,R,D,Q,A,E,H,L,K,T,A,V,Q,M,A,V,F,I,H,N,F,K,R,K,G,G,I,G,G,Y,S,A,G,E,R,I,V,D,I,I,A,T,D,I,Q,T,K,E,L,Q,K,Q,I,T,K,I,Q,N,F,R,V,Y,Y,R,D,S,R,D,P,L,W,K,G,P,A,K,L,L,W,K,G,E,G,A,V,V,I,Q,D,N,S,D,I,K,V,V,P,R,R,K,A,K,I,I,R,D,Y,G,K,Q,M,A,G,D,D,C,V,A,S,R,Q,D,E,D
+sample,-,-,-,-,-,-,-,-,-,-,D,-,-,R,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,I,-,-,-,-,-,-,-,C,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,N,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,M,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,I,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,T,-,-,-,-,-,AT,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,I,-,-,-,-,S,-,-,-,-,-,-,-,-,N,-,-,-,-,-,-,-,-,-,-,-,-,-,-,N,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-"
+`;
+
+exports[`sequence reads > machine-readable data > PrettyAA_PR.csv 1`] = `
+"﻿Sequence Name,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99
+Ref Sequence,P,Q,I,T,L,W,Q,R,P,L,V,T,I,K,I,G,G,Q,L,K,E,A,L,L,D,T,G,A,D,D,T,V,L,E,E,M,N,L,P,G,R,W,K,P,K,M,I,G,G,I,G,G,F,I,K,V,R,Q,Y,D,Q,I,L,I,E,I,C,G,H,K,A,I,G,T,V,L,V,G,P,T,P,V,N,I,I,G,R,N,L,L,T,Q,I,G,C,T,L,N,F
+sample,-,-,-,-,-,-,-,-,-,-,-,-,V,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,V,P,V,-,-,-,-,-,-,-,-,-,A,-,-,I,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-"
+`;
+
+exports[`sequence reads > machine-readable data > PrettyAA_RT.csv 1`] = `
+"﻿Sequence Name,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,495,496,497,498,499,500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560
+Ref Sequence,P,I,S,P,I,E,T,V,P,V,K,L,K,P,G,M,D,G,P,K,V,K,Q,W,P,L,T,E,E,K,I,K,A,L,V,E,I,C,T,E,M,E,K,E,G,K,I,S,K,I,G,P,E,N,P,Y,N,T,P,V,F,A,I,K,K,K,D,S,T,K,W,R,K,L,V,D,F,R,E,L,N,K,R,T,Q,D,F,W,E,V,Q,L,G,I,P,H,P,A,G,L,K,K,K,K,S,V,T,V,L,D,V,G,D,A,Y,F,S,V,P,L,D,K,D,F,R,K,Y,T,A,F,T,I,P,S,I,N,N,E,T,P,G,I,R,Y,Q,Y,N,V,L,P,Q,G,W,K,G,S,P,A,I,F,Q,S,S,M,T,K,I,L,E,P,F,R,K,Q,N,P,D,I,V,I,Y,Q,Y,M,D,D,L,Y,V,G,S,D,L,E,I,G,Q,H,R,T,K,I,E,E,L,R,Q,H,L,L,R,W,G,F,T,T,P,D,K,K,H,Q,K,E,P,P,F,L,W,M,G,Y,E,L,H,P,D,K,W,T,V,Q,P,I,V,L,P,E,K,D,S,W,T,V,N,D,I,Q,K,L,V,G,K,L,N,W,A,S,Q,I,Y,A,G,I,K,V,K,Q,L,C,K,L,L,R,G,T,K,A,L,T,E,V,I,P,L,T,E,E,A,E,L,E,L,A,E,N,R,E,I,L,K,E,P,V,H,G,V,Y,Y,D,P,S,K,D,L,I,A,E,I,Q,K,Q,G,Q,G,Q,W,T,Y,Q,I,Y,Q,E,P,F,K,N,L,K,T,G,K,Y,A,R,M,R,G,A,H,T,N,D,V,K,Q,L,T,E,A,V,Q,K,I,A,T,E,S,I,V,I,W,G,K,T,P,K,F,K,L,P,I,Q,K,E,T,W,E,A,W,W,T,E,Y,W,Q,A,T,W,I,P,E,W,E,F,V,N,T,P,P,L,V,K,L,W,Y,Q,L,E,K,E,P,I,V,G,A,E,T,F,Y,V,D,G,A,A,N,R,E,T,K,L,G,K,A,G,Y,V,T,D,R,G,R,Q,K,V,V,S,L,T,D,T,T,N,Q,K,T,E,L,Q,A,I,H,L,A,L,Q,D,S,G,L,E,V,N,I,V,T,D,S,Q,Y,A,L,G,I,I,Q,A,Q,P,D,K,S,E,S,E,L,V,S,Q,I,I,E,Q,L,I,K,K,E,K,V,Y,L,A,W,V,P,A,H,K,G,I,G,G,N,E,Q,V,D,K,L,V,S,A,G,I,R,K,V,L
+sample,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,IT,-,-,-,AT,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,IV,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,E,-,-,-,-,-,-,-,-,-,-,-,T,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,C,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,IM,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,KR,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,AT,-,AT,-,-,-,-,-,PS,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,PST,-,-,-,A,-,-,-,-,-,-,-,-,-,-,-,L,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,T,KR,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,T,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,AE,E,-,-,-,-,-,-,-,-,-,-,-,-,DE,-,R,T,-,-,-,-,-,-,-,N,K,-,-,-,-,-,I,-,-,-,-,-,-,-,-,-,-,-,-,E,-,-,-,-,-,-,K,-,-,-,S,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-"
+`;
+
+exports[`sequence reads > machine-readable data > Raw_sample.json 1`] = `
+{
+  "allGenes": [
+    "3 items",
+    "name refSequence length drugClasses __typename",
+  ],
+  "currentProgramVersion": "text publishDate __typename",
+  "currentVersion": "text publishDate __typename display",
+  "report": "name mutationPrevalences algorithmComparison drugResistance bestMatchingSubtype readDepthStats availableGenes mixtureRate maxMixtureRate actualMinPrevalence minPrevalence minPositionReads mutations unusualMutations insertions deletions stopCodons ambiguousMutations apobecMutations assembledConsensus assembledUnambiguousConsensus allGeneSequenceReads __typename",
+}
+`;
+
+exports[`sequence reads > machine-readable data > consensusSequences-AmbiguousNA.fas 1`] = `
+">sample posreads: 50; cutoff: 0.1; mixrate: 0.05
+CCTCAGATCACTCTTTGGCAGCGACCCCTCGTCACAGTAAAGATAGGGGGGCAGCTAAAGGAAGCTCTATTAGATACAGGAGCAGATGATACAGTATTAGAAGAAATGAATTTGCCAGGAAGATGGAAACCAAAAATGATAGGGGGAATTGGAGGTTTTATCAAAGTAAGACAGTATGATCARGTACCCGTAGAAATCTGTGGACACAAAGCTATAGGTGCAGTATTAATAGGACCTACACCTGTCAACATAATTGGAAGAAATCTGTTGACCCAGATTGGTTGCACTTTAAATTTTCCCATTAGTCCTATTGAAACTGTACCAGTAAAACTAAAGCCAGGAATGGATGGCCCAAAAGTTAARCAATGGCCATTAACAGAAGAAAAAATAAAAGCATTAAYAGAAATTTGTRCAGAAATGGAAAAGGAAGGAAAAATTTCAAAGATTGGGCCTGAAAATCCATACAATACTCCAGTATTTGCCATAAAGAAAAAAGACAGTACTAAATGGAGAAAGTTAGTAGATTTCAGGGAGCTTAATAAGAGAACTCAAGACTTCTGGGAAGTTCAATTAGGAATACCACATCCCGCAGGGTTAAAAAAGAAAAAATCARTAACAGTACTRGATGTGGGGGATGCATATTTTTCAGTTCCCTTAGATAAAGAGTTCAGGAAGTATACTGCATTTACCATACCAAGTACAAATAATGAAACACCAGGGATTAGATATCAGTAYAATGTGCTTCCACAAGGATGGAAAGGATCACCAGCAATATTCCAATGCAGCATGACAAAAATCTTAGAGCCCTTTAGAAAACAAAATCCAGACATRGTTATCTATCAATACATGGATGACTTGTATGTAGGATCTGACTTAGAAATAGGGCAGCATAGAACAAAAATAGAGGAACTGAGACAACATCTGTTGARGTGGGGATTTACCACACCAGACAAAAAGCATCAGAAAGAACCTCCATTTCTTTGGATGGGTTATGAACTCCATCCTGATAAATGGACAGTGCARCCTATAGTGTTRCCAGAAAAGGACAGCTGGACTGTCAATGACATACAGAAGTTAGTGGGTAAGTTRAATTGGGCAAGTCAGATTTACGCAGGRATCAAAGTAAAGCAATTATGTAAACTCCTTAGGGGARCCAAARCACTAACAGAAGTAATAYCAYTAACAGAAGAAGCAGAGCTAGAACTGGCAGAAAACAGGGAGATTCTAAAAGAAHCAGTACATGGAGCATATTATGACCCATCAAAAGACTTAATAGCAGAACTACAAAAGCARGGGCAGGGCCAATGGACATAYCAAATTTATCAGGAGCCATTTAAAAATCTGAAAACAGGAAAATATGCAAGAACAARGGGGGCCCACACTAATGATGTAAAACAATTAACAGAGGCAGTGCAAAAAATAGCCACAGAAAGCATAGTGATATGGGGAAAAACTCCTAAATTTAAACTACCCATACAAAAGGAAACATGGGAAACATGGTGGACAGAGTATTGGCAAGCCACCTGGATTCCTGAGTGGGAGTTTGTCAATACCCCTCCCCTAGTRAAATTATGGTATCAGTTAGAAAAAGAACCCATAGMAGAAGCAGAAACTTTCTATGTAGATGGGGCAGCCAACAGAGAMACTAGAACAGGAAAAGCTGGATATGTAACTAACAAAGGAAGACAAAARGTTATCTCCCTAACTGACACAACAAATCAGAAGACTGAGTTAGAAGCAATCCATCTAGCTTTRAAGGAYTCAGGATCAGAAGTAAACATAGTAACAGACTCACAATATGCACTAGGAATTATTCAAGCACAGCCAGATAAAAGTGAATCAGAATTAGTCAGTCAAATAATAGAGCAGTTAATAAAAAAGGAGAAGGTCTACTTGGCATGGGTACCAGCACACAAAGGAATTGGAGGAAATGAACAAGTAGATAAATTAGTCAGTGCTGGAATCAGAAAGGTACTATTTTTAGATGGAATAGACAAGGCTCAGGARGACCATGAAAGATATCACAGTAACTGGAGAGCAATGGCYAGTGATTTTAACCTGCCCCCTATAGTAGCAAAAGARATAGTAGCCTGCTGTGATAAATGTCAGYTAAAAGGAGAAGCCATGCATGGACAAGTAGACTGTAATCCAGGAATATGGCAACTAGATTGTACACATTTAGAAGGAAAAATTATCCTGGTAGCAGTTCATGTAGCTAGTGGATATATGGAGGCAGAAGTTATCCCAGCAGAGACAGGGCAAGAAACGGCATACTTTATCCTAAAATTAGCAGGAAGGTGGCCAGTAAAAACAATACACACAGACAATGGTACCAATTTCACCAGTACYRCGGTTAAGGCCGCCTGYTGGTGGGCGGGGATCAAACARGAATTTGGTATTCCCTACAATCCCCAAAGTCAAGGAGTAGTAGAATCTATGAATAAAGAATTAAAGAAAATTATAGGGCAGGTAAGAGATCAGGCTGAACACCTTAAGACAGCAGTACAAATGGCAGTATTCATCCACAATTTTAAAAGAAAAGGGGGGATTGGGGGGTACAGTGCAGGGGAGAGAATAATAGACATAATAGCATCAGACATACAAACTAAAGAATTACAAAATCAAATTACAAAAATTCAAAATTTTCGGGTTTATTACAGAGACAACAGAGATCCTCTTTGGAAAGGACCAGCAAAACTTCTSTGGAAAGGTGAAGGGGCAGTAGTAATACAAGATAATAGTGAYATAAAAGTAGTGCCACGAAGAAAAGCAAAGATCATTAGGGATTATGGAAAACAGATGGCAGGTGATGATTGTGTGGCAAGTAGACAGGATGAGGAT"
+`;
+
+exports[`sequence reads > machine-readable data > consensusSequences-UnambiguousNA.fas 1`] = `
+">sample unambiguous NA only; posreads: 50
+CCTCAGATCACTCTTTGGCAGCGACCCCTCGTCACAGTAAAGATAGGGGGGCAGCTAAAGGAAGCTCTATTAGATACAGGAGCAGATGATACAGTATTAGAAGAAATGAATTTGCCAGGAAGATGGAAACCAAAAATGATAGGGGGAATTGGAGGTTTTATCAAAGTAAGACAGTATGATCAGGTACCCGTAGAAATCTGTGGACACAAAGCTATAGGTGCAGTATTAATAGGACCTACACCTGTCAACATAATTGGAAGAAATCTGTTGACCCAGATTGGTTGCACTTTAAATTTTCCCATTAGTCCTATTGAAACTGTACCAGTAAAACTAAAGCCAGGAATGGATGGCCCAAAAGTTAAACAATGGCCATTAACAGAAGAAAAAATAAAAGCATTAATAGAAATTTGTACAGAAATGGAAAAGGAAGGAAAAATTTCAAAGATTGGGCCTGAAAATCCATACAATACTCCAGTATTTGCCATAAAGAAAAAAGACAGTACTAAATGGAGAAAGTTAGTAGATTTCAGGGAGCTTAATAAGAGAACTCAAGACTTCTGGGAAGTTCAATTAGGAATACCACATCCCGCAGGGTTAAAAAAGAAAAAATCAGTAACAGTACTGGATGTGGGGGATGCATATTTTTCAGTTCCCTTAGATAAAGAGTTCAGGAAGTATACTGCATTTACCATACCAAGTACAAATAATGAAACACCAGGGATTAGATATCAGTACAATGTGCTTCCACAAGGATGGAAAGGATCACCAGCAATATTCCAATGCAGCATGACAAAAATCTTAGAGCCCTTTAGAAAACAAAATCCAGACATGGTTATCTATCAATACATGGATGACTTGTATGTAGGATCTGACTTAGAAATAGGGCAGCATAGAACAAAAATAGAGGAACTGAGACAACATCTGTTGAGGTGGGGATTTACCACACCAGACAAAAAGCATCAGAAAGAACCTCCATTTCTTTGGATGGGTTATGAACTCCATCCTGATAAATGGACAGTGCAGCCTATAGTGTTACCAGAAAAGGACAGCTGGACTGTCAATGACATACAGAAGTTAGTGGGTAAGTTGAATTGGGCAAGTCAGATTTACGCAGGGATCAAAGTAAAGCAATTATGTAAACTCCTTAGGGGAACCAAAGCACTAACAGAAGTAATACCACTAACAGAAGAAGCAGAGCTAGAACTGGCAGAAAACAGGGAGATTCTAAAAGAACCAGTACATGGAGCATATTATGACCCATCAAAAGACTTAATAGCAGAACTACAAAAGCAAGGGCAGGGCCAATGGACATACCAAATTTATCAGGAGCCATTTAAAAATCTGAAAACAGGAAAATATGCAAGAACAAGGGGGGCCCACACTAATGATGTAAAACAATTAACAGAGGCAGTGCAAAAAATAGCCACAGAAAGCATAGTGATATGGGGAAAAACTCCTAAATTTAAACTACCCATACAAAAGGAAACATGGGAAACATGGTGGACAGAGTATTGGCAAGCCACCTGGATTCCTGAGTGGGAGTTTGTCAATACCCCTCCCCTAGTGAAATTATGGTATCAGTTAGAAAAAGAACCCATAGCAGAAGCAGAAACTTTCTATGTAGATGGGGCAGCCAACAGAGACACTAGAACAGGAAAAGCTGGATATGTAACTAACAAAGGAAGACAAAAAGTTATCTCCCTAACTGACACAACAAATCAGAAGACTGAGTTAGAAGCAATCCATCTAGCTTTGAAGGATTCAGGATCAGAAGTAAACATAGTAACAGACTCACAATATGCACTAGGAATTATTCAAGCACAGCCAGATAAAAGTGAATCAGAATTAGTCAGTCAAATAATAGAGCAGTTAATAAAAAAGGAGAAGGTCTACTTGGCATGGGTACCAGCACACAAAGGAATTGGAGGAAATGAACAAGTAGATAAATTAGTCAGTGCTGGAATCAGAAAGGTACTATTTTTAGATGGAATAGACAAGGCTCAGGAGGACCATGAAAGATATCACAGTAACTGGAGAGCAATGGCCAGTGATTTTAACCTGCCCCCTATAGTAGCAAAAGAGATAGTAGCCTGCTGTGATAAATGTCAGTTAAAAGGAGAAGCCATGCATGGACAAGTAGACTGTAATCCAGGAATATGGCAACTAGATTGTACACATTTAGAAGGAAAAATTATCCTGGTAGCAGTTCATGTAGCTAGTGGATATATGGAGGCAGAAGTTATCCCAGCAGAGACAGGGCAAGAAACGGCATACTTTATCCTAAAATTAGCAGGAAGGTGGCCAGTAAAAACAATACACACAGACAATGGTACCAATTTCACCAGTACCACGGTTAAGGCCGCCTGCTGGTGGGCGGGGATCAAACAAGAATTTGGTATTCCCTACAATCCCCAAAGTCAAGGAGTAGTAGAATCTATGAATAAAGAATTAAAGAAAATTATAGGGCAGGTAAGAGATCAGGCTGAACACCTTAAGACAGCAGTACAAATGGCAGTATTCATCCACAATTTTAAAAGAAAAGGGGGGATTGGGGGGTACAGTGCAGGGGAGAGAATAATAGACATAATAGCATCAGACATACAAACTAAAGAATTACAAAATCAAATTACAAAAATTCAAAATTTTCGGGTTTATTACAGAGACAACAGAGATCCTCTTTGGAAAGGACCAGCAAAACTTCTCTGGAAAGGTGAAGGGGCAGTAGTAATACAAGATAATAGTGATATAAAAGTAGTGCCACGAAGAAAAGCAAAGATCATTAGGGATTATGGAAAACAGATGGCAGGTGATGATTGTGTGGCAAGTAGACAGGATGAGGAT"
+`;
+
+exports[`sequence reads > machine-readable data > file 1`] = `"NGS-analysis-reports.zip"`;
+
+exports[`sequence reads > machine-readable data > resistanceSummaries.csv 1`] = `
+"﻿Sequence Name,Genes,PI Major,PI Accessory,ATV/r Score,ATV/r Level,DRV/r Score,DRV/r Level,FPV/r Score,FPV/r Level,IDV/r Score,IDV/r Level,LPV/r Score,LPV/r Level,NFV Score,NFV Level,SQV/r Score,SQV/r Level,TPV/r Score,TPV/r Level,NRTI,ABC Score,ABC Level,AZT Score,AZT Level,D4T Score,D4T Level,DDI Score,DDI Level,FTC Score,FTC Level,ISL Score,ISL Level,3TC Score,3TC Level,TDF Score,TDF Level,NNRTI,DOR Score,DOR Level,DPV Score,DPV Level,EFV Score,EFV Level,ETR Score,ETR Level,NVP Score,NVP Level,RPV Score,RPV Level,INSTI Major,INSTI Accessory,BIC Score,BIC Level,CAB Score,CAB Level,DTG Score,DTG Level,EVG Score,EVG Level,RAL Score,RAL Level,Algorithm Name,Algorithm Version,Algorithm Date
+sample,"PR,RT,IN",None,None,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,None,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,V106VI,5,1,5,1,5,1,5,1,5,1,5,1,None,None,0,1,0,1,0,1,0,1,0,1,NA,NA,2026-04-26"
+`;
+
+exports[`sequence reads > machine-readable data > sequenceSummaries.csv 1`] = `
+"﻿Sequence Name,Genes,PR Start,PR End,RT Start,RT End,IN Start,IN End,Subtype (%),Median Read Depth,NA Mixture Rate (%),PI Major,PI Accessory,PR Other,NRTI,NNRTI,RT Other,INSTI Major,INSTI Accessory,IN Other,PI SDRMs,NRTI SDRMs,NNRTI SDRMs,INSTI SDRMs,PI TSMs,NRTI TSMs,NNRTI TSMs,INSTI TSMs,Num Insertions,Insertions,Num Deletions,Deletions,Num Stop Codons,Stop Codons,Num Ambiguous,Ambiguous,Num Apobec Mutations,Apobec Mutations,Num Unusual Mutations,Unusual Mutations,Permanent Link,Minimal Read Depth,NA Mixture Threshold,Mutation Detection Threshold,Applied Mutation Detection Threshold
+sample,"PR,RT,IN",1,99,1,560,1,288,B (4.19%),30329,1.30,None,None,"I13V,I62V,L63P,I64V,T74A,V77I",None,V106VI,"V35IT,T39TA,D123E,I135T,S162C,I178IM,R211RK,T286TA,A288AT,P294PS,P313PST,V317A,I329L,M357T,R358RK,A400T,V435AE,G436E,E449ED,K451R,L452T,D460N,R461K,V467I,Q480E,Q487K,L491S",None,None,"E11D,K14R,V31I,S39C,S57N,I84M,L101I,S119T,T125TA,V201I,T206S,K215N,S230N",None,None,None,None,None,None,None,None,0,None,0,None,0,None,1,RT:P313PST,0,None,0,None,http://localhost:3000/hiv/by-patterns/report/?name=sample&mutations=PR%3AI13V%2CPR%3AI62V%2CPR%3AL63P%2CPR%3AI64V%2CPR%3AT74A%2CPR%3AV77I%2CRT%3AV35IT%2CRT%3AT39TA%2CRT%3AV106VI%2CRT%3AD123E%2CRT%3AI135T%2CRT%3AS162C%2CRT%3AI178IM%2CRT%3AR211RK%2CRT%3AT286TA%2CRT%3AA288AT%2CRT%3AP294PS%2CRT%3AP313PST%2CRT%3AV317A%2CRT%3AI329L%2CRT%3AM357T%2CRT%3AR358RK%2CRT%3AA400T%2CRT%3AV435AE%2CRT%3AG436E%2CRT%3AE449ED%2CRT%3AK451R%2CRT%3AL452T%2CRT%3AD460N%2CRT%3AR461K%2CRT%3AV467I%2CRT%3AQ480E%2CRT%3AQ487K%2CRT%3AL491S%2CIN%3AE11D%2CIN%3AK14R%2CIN%3AV31I%2CIN%3AS39C%2CIN%3AS57N%2CIN%3AI84M%2CIN%3AL101I%2CIN%3AS119T%2CIN%3AT125TA%2CIN%3AV201I%2CIN%3AT206S%2CIN%3AK215N%2CIN%3AS230N,50,≤5%,≥10%,10.0%"
+`;
+
+exports[`sequence reads > machine-readable data > unsequencedRegions.csv 1`] = `
+"﻿Sequence Name,Gene,Position Start,Position End
+"
+`;
+
+exports[`sequence reads > report 1`] = `
+"CodFreq File
+1. sample
+1
+.
+sample
+Sequence summary
+SDRMs
+Consensus sequence
+Sequence includes
+PR
+:
+codons
+1
+-
+99
+Sequence includes
+RT
+:
+codons
+1
+-
+560
+Sequence includes
+IN
+:
+codons
+1
+-
+288
+Median read depth:
+30,329
+Subtype
+:
+Show subtype details
+B (4.19%)
+Minimum read depth
+:
+≥50
+Nucleotide mixture threshold (NMT)
+:
+≤5%
+Mutation detection threshold (MDT)
+:
+≥10%
+0%
+0.5%
+1%
+2%
+5%
+10%
+20%
+50%
+Nucleotide mixture threshold
+0%
+5%
+10%
+15%
+20%
+25%
+30%
+Mut detection threshold
+Applied thresholds: (NMT=
+1.3
+%,
+MDT=
+10.0
+%)
+Sequence quality assessment
+Collapse mutation maps
+Protease (PR)
+Download SVG
+51,731
+1,000
+0
+1
+5
+10
+15
+25
+30
+35
+40
+45
+50
+55
+65
+70
+75
+80
+85
+90
+99
+Protease
+I13V
+I62V
+L63P
+I64V
+T74A
+V77I
+Reverse transcriptase (RT)
+Download SVG
+51,731
+1,000
+0
+1
+20
+40
+65
+85
+110
+130
+155
+175
+200
+220
+245
+270
+290
+315
+335
+390
+560
+Reverse transcriptase
+V35IT
+T39TA
+V106VI
+D123E
+I135T
+S162C
+I178IM
+R211RK
+T286TA
+A288AT
+P294PS
+P313PST
+V317A
+I329L
+M357T
+R358RK
+A400T
+V435AE
+G436E
+E449ED
+K451R
+L452T
+D460N
+R461K
+V467I
+Q480E
+Q487K
+L491S
+Integrase (IN)
+Download SVG
+51,731
+1,000
+0
+1
+15
+30
+50
+65
+80
+100
+115
+130
+150
+165
+180
+200
+215
+230
+250
+265
+288
+Integrase
+E11D
+K14R
+V31I
+S39C
+S57N
+I84M
+L101I
+S119T
+T125TA
+V201I
+T206S
+K215N
+S230N
+There are no known sequence quality issues.
+Drug resistance interpretation: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+PI Major
+Mutations:
+None
+PI Accessory
+Mutations:
+None
+PR Other
+Mutations:
+I13V
+V
+:
+99%
+cov=
+27,677
+,
+I62V
+V
+:
+99%
+cov=
+26,457
+,
+L63P
+P
+:
+94%
+cov=
+27,197
+,
+I64V
+V
+:
+99%
+cov=
+27,958
+,
+T74A
+A
+:
+100%
+cov=
+28,956
+,
+V77I
+I
+:
+100%
+cov=
+35,047
+,
+Protease Inhibitor
+s
+atazanavir/r
+(
+ATV/r
+)
+Susceptible
+darunavir/r
+(
+DRV/r
+)
+Susceptible
+lopinavir/r
+(
+LPV/r
+)
+Susceptible
+Mutation scoring: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+No drug resistance mutations were found for
+PI
+.
+Drug resistance interpretation: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+NRTI
+Mutations:
+None
+NNRTI
+Mutations:
+V106VI
+V
+:
+82%
+I
+:
+17%
+cov=
+46,068
+,
+RT Other
+Mutations:
+V35IT
+I
+:
+70%
+T
+:
+29%
+cov=
+47,025
+,
+T39TA
+T
+:
+64%
+A
+:
+34%
+cov=
+45,782
+,
+D123E
+E
+:
+99%
+cov=
+42,285
+,
+I135T
+T
+:
+98%
+cov=
+43,629
+,
+S162C
+C
+:
+99%
+cov=
+41,053
+,
+I178IM
+M
+:
+66%
+I
+:
+34%
+cov=
+44,393
+,
+R211RK
+R
+:
+84%
+K
+:
+15%
+cov=
+42,401
+,
+T286TA
+T
+:
+52%
+A
+:
+45%
+cov=
+27,284
+,
+A288AT
+A
+:
+71%
+T
+:
+29%
+cov=
+27,268
+,
+P294PS
+P
+:
+86%
+S
+:
+14%
+cov=
+28,085
+,
+P313PST
+P
+:
+42%
+T
+:
+36%
+S
+:
+22%
+cov=
+28,652
+,
+V317A
+A
+:
+94%
+cov=
+26,638
+,
+I329L
+L
+:
+98%
+cov=
+26,330
+,
+M357T
+T
+:
+99%
+cov=
+27,667
+,
+R358RK
+R
+:
+87%
+K
+:
+12%
+cov=
+27,554
+,
+A400T
+T
+:
+100%
+cov=
+26,171
+,
+V435AE
+A
+:
+84%
+E
+:
+15%
+cov=
+26,686
+,
+G436E
+E
+:
+98%
+cov=
+26,242
+,
+E449ED
+D
+:
+85%
+E
+:
+14%
+cov=
+24,091
+,
+K451R
+R
+:
+97%
+cov=
+23,684
+,
+L452T
+T
+:
+97%
+cov=
+23,717
+,
+D460N
+N
+:
+100%
+cov=
+29,274
+,
+R461K
+K
+:
+100%
+cov=
+29,293
+,
+V467I
+I
+:
+100%
+cov=
+24,717
+,
+Q480E
+E
+:
+99%
+cov=
+29,850
+,
+Q487K
+K
+:
+97%
+cov=
+30,050
+,
+L491S
+S
+:
+99%
+cov=
+29,005
+,
+Nucleoside Reverse Transcriptase Inhibitor
+s
+abacavir
+(
+ABC
+)
+Susceptible
+zidovudine
+(
+AZT
+)
+Susceptible
+emtricitabine
+(
+FTC
+)
+Susceptible
+islatravir
+(
+ISL
+)
+Susceptible
+lamivudine
+(
+3TC
+)
+Susceptible
+tenofovir
+(
+TDF
+)
+Susceptible
+Non-nucleoside Reverse Transcriptase Inhibitor
+s
+doravirine
+(
+DOR
+)
+Susceptible
+efavirenz
+(
+EFV
+)
+Susceptible
+etravirine
+(
+ETR
+)
+Susceptible
+nevirapine
+(
+NVP
+)
+Susceptible
+rilpivirine
+(
+RPV
+)
+Susceptible
+RT
+comments
+NNRTI
+V106I
+occurs in 1% to 2% of viruses from untreated persons. It contributes to reduced NNRTI susceptibility only in combination with other NNRTI-resistance mutations. It is commonly selected in persons receiving DOR in combination with mutations at position 227.
+Mutation scoring: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+No drug resistance mutations were found for
+NRTI
+.
+Drug resistance mutation scores of
+NNRTI
+:
+Rule
+DOR
+EFV
+ETR
+NVP
+RPV
+V106VI
+5
+5
+5
+5
+5
+Copy to clipboard
+Drug resistance interpretation: IN
+HIVDB
+10.2
+(
+2026-04-26
+)
+INSTI Major
+Mutations:
+None
+INSTI Accessory
+Mutations:
+None
+IN Other
+Mutations:
+E11D
+D
+:
+95%
+cov=
+26,127
+,
+K14R
+R
+:
+99%
+cov=
+27,813
+,
+V31I
+I
+:
+100%
+cov=
+27,940
+,
+S39C
+C
+:
+97%
+cov=
+27,456
+,
+S57N
+N
+:
+99%
+cov=
+35,135
+,
+I84M
+M
+:
+99%
+cov=
+32,034
+,
+L101I
+I
+:
+97%
+cov=
+28,419
+,
+S119T
+T
+:
+99%
+cov=
+26,134
+,
+T125TA
+T
+:
+74%
+A
+:
+24%
+cov=
+31,333
+,
+V201I
+I
+:
+100%
+cov=
+29,811
+,
+T206S
+S
+:
+100%
+cov=
+27,678
+,
+K215N
+N
+:
+100%
+cov=
+27,081
+,
+S230N
+N
+:
+94%
+cov=
+33,740
+,
+Integrase Strand Transfer Inhibitor
+s
+bictegravir
+(
+BIC
+)
+Susceptible
+cabotegravir
+(
+CAB
+)
+Susceptible
+dolutegravir
+(
+DTG
+)
+Susceptible
+elvitegravir
+(
+EVG
+)
+Susceptible
+raltegravir
+(
+RAL
+)
+Susceptible
+IN
+comments
+Other
+S230N
+is a polymorphism that is not associated with reduced INSTI susceptibility.
+Mutation scoring: IN
+HIVDB
+10.2
+(
+2026-04-26
+)
+No drug resistance mutations were found for
+INSTI
+."
+`;
+
+exports[`sequences > machine-readable data > MutationList_NC598-1997_AY030412.csv 1`] = `
+"﻿Sequence Name,Gene,Position,Codon,RefAA,MutAA,Mutation,Is Unusual
+NC598-1997|AY030412,PR,10,ATC,L,I,PR:L10I,No
+NC598-1997|AY030412,PR,20,ARG,K,K,PR:K20K,No
+NC598-1997|AY030412,PR,20,ARG,K,R,PR:K20R,No
+NC598-1997|AY030412,PR,35,GAT,E,D,PR:E35D,No
+NC598-1997|AY030412,PR,36,ATA,M,I,PR:M36I,No
+NC598-1997|AY030412,PR,43,ACA,K,T,PR:K43T,No
+NC598-1997|AY030412,PR,46,ATK,M,I,PR:M46I,No
+NC598-1997|AY030412,PR,46,ATK,M,M,PR:M46M,No
+NC598-1997|AY030412,PR,48,GTG,G,V,PR:G48V,No
+NC598-1997|AY030412,PR,54,ACC,I,T,PR:I54T,No
+NC598-1997|AY030412,PR,63,CCT,L,P,PR:L63P,No
+NC598-1997|AY030412,PR,64,GTA,I,V,PR:I64V,No
+NC598-1997|AY030412,PR,82,GCC,V,A,PR:V82A,No
+NC598-1997|AY030412,RT,6,GAC,E,D,RT:E6D,No
+NC598-1997|AY030412,RT,39,GCA,T,A,RT:T39A,No
+NC598-1997|AY030412,RT,41,TTG,M,L,RT:M41L,No
+NC598-1997|AY030412,RT,43,SAG,K,E,RT:K43E,No
+NC598-1997|AY030412,RT,43,SAG,K,Q,RT:K43Q,No
+NC598-1997|AY030412,RT,44,GAC,E,D,RT:E44D,No
+NC598-1997|AY030412,RT,67,AAC,D,N,RT:D67N,No
+NC598-1997|AY030412,RT,69,GAT,T,D,RT:T69D,No
+NC598-1997|AY030412,RT,98,GGA,A,G,RT:A98G,No
+NC598-1997|AY030412,RT,103,AAC,K,N,RT:K103N,No
+NC598-1997|AY030412,RT,118,RTT,V,I,RT:V118I,No
+NC598-1997|AY030412,RT,118,RTT,V,V,RT:V118V,No
+NC598-1997|AY030412,RT,122,GAA,K,E,RT:K122E,No
+NC598-1997|AY030412,RT,142,ACT,I,T,RT:I142T,No
+NC598-1997|AY030412,RT,166,AGA,K,R,RT:K166R,No
+NC598-1997|AY030412,RT,181,TGT,Y,C,RT:Y181C,No
+NC598-1997|AY030412,RT,184,GTG,M,V,RT:M184V,No
+NC598-1997|AY030412,RT,196,GAG,G,E,RT:G196E,No
+NC598-1997|AY030412,RT,197,MAG,Q,K,RT:Q197K,No
+NC598-1997|AY030412,RT,197,MAG,Q,Q,RT:Q197Q,No
+NC598-1997|AY030412,RT,202,GTA,I,V,RT:I202V,No
+NC598-1997|AY030412,RT,210,TGG,L,W,RT:L210W,No
+NC598-1997|AY030412,RT,211,AAG,R,K,RT:R211K,No
+NC598-1997|AY030412,RT,215,TAC,T,Y,RT:T215Y,No
+NC598-1997|AY030412,RT,219,AAM,K,K,RT:K219K,No
+NC598-1997|AY030412,RT,219,AAM,K,N,RT:K219N,No"
+`;
+
+exports[`sequences > machine-readable data > MutationList_NC599-1997_AY030413.csv 1`] = `
+"﻿Sequence Name,Gene,Position,Codon,RefAA,MutAA,Mutation,Is Unusual
+NC599-1997|AY030413,PR,10,ATC,L,I,PR:L10I,No
+NC599-1997|AY030413,PR,14,AGG,K,R,PR:K14R,No
+NC599-1997|AY030413,PR,41,AAA,R,K,PR:R41K,No
+NC599-1997|AY030413,PR,54,GTC,I,V,PR:I54V,No
+NC599-1997|AY030413,PR,60,GAG,D,E,PR:D60E,No
+NC599-1997|AY030413,PR,63,CCC,L,P,PR:L63P,No
+NC599-1997|AY030413,PR,64,GTA,I,V,PR:I64V,No
+NC599-1997|AY030413,PR,71,GTT,A,V,PR:A71V,No
+NC599-1997|AY030413,PR,82,GCC,V,A,PR:V82A,No
+NC599-1997|AY030413,PR,90,ATG,L,M,PR:L90M,No
+NC599-1997|AY030413,PR,93,CTT,I,L,PR:I93L,No
+NC599-1997|AY030413,RT,32,AAT,K,N,RT:K32N,No
+NC599-1997|AY030413,RT,39,GCA,T,A,RT:T39A,No
+NC599-1997|AY030413,RT,67,AAC,D,N,RT:D67N,No
+NC599-1997|AY030413,RT,70,AGA,K,R,RT:K70R,No
+NC599-1997|AY030413,RT,98,KCA,A,A,RT:A98A,No
+NC599-1997|AY030413,RT,98,KCA,A,S,RT:A98S,No
+NC599-1997|AY030413,RT,121,TAT,D,Y,RT:D121Y,No
+NC599-1997|AY030413,RT,122,GAA,K,E,RT:K122E,No
+NC599-1997|AY030413,RT,135,AAA,I,K,RT:I135K,No
+NC599-1997|AY030413,RT,173,CAA,K,Q,RT:K173Q,No
+NC599-1997|AY030413,RT,178,CTA,I,L,RT:I178L,No
+NC599-1997|AY030413,RT,215,TTC,T,F,RT:T215F,No
+NC599-1997|AY030413,RT,219,CAA,K,Q,RT:K219Q,No
+NC599-1997|AY030413,RT,245,CAG,V,Q,RT:V245Q,No"
+`;
+
+exports[`sequences > machine-readable data > PrettyAA_IN.csv 1`] = `
+"﻿Sequence Name,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288
+Ref Sequence,F,L,D,G,I,D,K,A,Q,E,E,H,E,K,Y,H,S,N,W,R,A,M,A,S,D,F,N,L,P,P,V,V,A,K,E,I,V,A,S,C,D,K,C,Q,L,K,G,E,A,M,H,G,Q,V,D,C,S,P,G,I,W,Q,L,D,C,T,H,L,E,G,K,I,I,L,V,A,V,H,V,A,S,G,Y,I,E,A,E,V,I,P,A,E,T,G,Q,E,T,A,Y,F,L,L,K,L,A,G,R,W,P,V,K,T,I,H,T,D,N,G,S,N,F,T,S,T,T,V,K,A,A,C,W,W,A,G,I,K,Q,E,F,G,I,P,Y,N,P,Q,S,Q,G,V,V,E,S,M,N,K,E,L,K,K,I,I,G,Q,V,R,D,Q,A,E,H,L,K,T,A,V,Q,M,A,V,F,I,H,N,F,K,R,K,G,G,I,G,G,Y,S,A,G,E,R,I,V,D,I,I,A,T,D,I,Q,T,K,E,L,Q,K,Q,I,T,K,I,Q,N,F,R,V,Y,Y,R,D,S,R,D,P,L,W,K,G,P,A,K,L,L,W,K,G,E,G,A,V,V,I,Q,D,N,S,D,I,K,V,V,P,R,R,K,A,K,I,I,R,D,Y,G,K,Q,M,A,G,D,D,C,V,A,S,R,Q,D,E,D
+NC598-1997|AY030412,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.
+NC599-1997|AY030413,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,."
+`;
+
+exports[`sequences > machine-readable data > PrettyAA_PR.csv 1`] = `
+"﻿Sequence Name,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99
+Ref Sequence,P,Q,I,T,L,W,Q,R,P,L,V,T,I,K,I,G,G,Q,L,K,E,A,L,L,D,T,G,A,D,D,T,V,L,E,E,M,N,L,P,G,R,W,K,P,K,M,I,G,G,I,G,G,F,I,K,V,R,Q,Y,D,Q,I,L,I,E,I,C,G,H,K,A,I,G,T,V,L,V,G,P,T,P,V,N,I,I,G,R,N,L,L,T,Q,I,G,C,T,L,N,F
+NC598-1997|AY030412,-,-,-,-,-,-,-,-,-,I,-,-,-,-,-,-,-,-,-,KR,-,-,-,-,-,-,-,-,-,-,-,-,-,-,D,I,-,-,-,-,-,-,T,-,-,IM,-,V,-,-,-,-,-,T,-,-,-,-,-,-,-,-,P,V,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,A,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+NC599-1997|AY030413,-,-,-,-,-,-,-,-,-,I,-,-,-,R,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,K,-,-,-,-,-,-,-,-,-,-,-,-,V,-,-,-,-,-,E,-,-,P,V,-,-,-,-,-,-,V,-,-,-,-,-,-,-,-,-,-,A,-,-,-,-,-,-,-,M,-,-,L,-,-,-,-,-,-"
+`;
+
+exports[`sequences > machine-readable data > PrettyAA_RT.csv 1`] = `
+"﻿Sequence Name,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,495,496,497,498,499,500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560
+Ref Sequence,P,I,S,P,I,E,T,V,P,V,K,L,K,P,G,M,D,G,P,K,V,K,Q,W,P,L,T,E,E,K,I,K,A,L,V,E,I,C,T,E,M,E,K,E,G,K,I,S,K,I,G,P,E,N,P,Y,N,T,P,V,F,A,I,K,K,K,D,S,T,K,W,R,K,L,V,D,F,R,E,L,N,K,R,T,Q,D,F,W,E,V,Q,L,G,I,P,H,P,A,G,L,K,K,K,K,S,V,T,V,L,D,V,G,D,A,Y,F,S,V,P,L,D,K,D,F,R,K,Y,T,A,F,T,I,P,S,I,N,N,E,T,P,G,I,R,Y,Q,Y,N,V,L,P,Q,G,W,K,G,S,P,A,I,F,Q,S,S,M,T,K,I,L,E,P,F,R,K,Q,N,P,D,I,V,I,Y,Q,Y,M,D,D,L,Y,V,G,S,D,L,E,I,G,Q,H,R,T,K,I,E,E,L,R,Q,H,L,L,R,W,G,F,T,T,P,D,K,K,H,Q,K,E,P,P,F,L,W,M,G,Y,E,L,H,P,D,K,W,T,V,Q,P,I,V,L,P,E,K,D,S,W,T,V,N,D,I,Q,K,L,V,G,K,L,N,W,A,S,Q,I,Y,A,G,I,K,V,K,Q,L,C,K,L,L,R,G,T,K,A,L,T,E,V,I,P,L,T,E,E,A,E,L,E,L,A,E,N,R,E,I,L,K,E,P,V,H,G,V,Y,Y,D,P,S,K,D,L,I,A,E,I,Q,K,Q,G,Q,G,Q,W,T,Y,Q,I,Y,Q,E,P,F,K,N,L,K,T,G,K,Y,A,R,M,R,G,A,H,T,N,D,V,K,Q,L,T,E,A,V,Q,K,I,A,T,E,S,I,V,I,W,G,K,T,P,K,F,K,L,P,I,Q,K,E,T,W,E,A,W,W,T,E,Y,W,Q,A,T,W,I,P,E,W,E,F,V,N,T,P,P,L,V,K,L,W,Y,Q,L,E,K,E,P,I,V,G,A,E,T,F,Y,V,D,G,A,A,N,R,E,T,K,L,G,K,A,G,Y,V,T,D,R,G,R,Q,K,V,V,S,L,T,D,T,T,N,Q,K,T,E,L,Q,A,I,H,L,A,L,Q,D,S,G,L,E,V,N,I,V,T,D,S,Q,Y,A,L,G,I,I,Q,A,Q,P,D,K,S,E,S,E,L,V,S,Q,I,I,E,Q,L,I,K,K,E,K,V,Y,L,A,W,V,P,A,H,K,G,I,G,G,N,E,Q,V,D,K,L,V,S,A,G,I,R,K,V,L
+NC598-1997|AY030412,-,-,-,-,-,D,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,A,-,L,-,EQ,D,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,N,-,D,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,G,-,-,-,-,N,-,-,-,-,-,-,-,-,-,-,-,-,-,-,IV,-,-,-,E,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,T,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,R,-,-,-,-,-,-,-,-,-,-,-,-,-,-,C,-,-,V,-,-,-,-,-,-,-,-,-,-,-,E,KQ,-,-,-,-,V,-,-,-,-,-,-,-,W,K,-,-,-,Y,-,-,-,KN,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.
+NC599-1997|AY030413,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,N,-,-,-,-,-,-,A,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,N,-,-,R,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,AS,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,Y,E,-,-,-,-,-,-,-,-,-,-,-,-,K,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,Q,-,-,-,-,L,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,F,-,-,-,Q,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,Q,-,-,-,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,."
+`;
+
+exports[`sequences > machine-readable data > Raw_NC598-1997_AY030412.json 1`] = `
+{
+  "allGenes": [
+    "3 items",
+    "name refSequence length drugClasses __typename",
+  ],
+  "currentProgramVersion": "text publishDate __typename",
+  "currentVersion": "text publishDate __typename display family version",
+  "report": "inputSequence bestMatchingSubtype availableGenes mixtureRate mutations unusualMutations frameShifts insertions deletions stopCodons ambiguousMutations apobecMutations mutationPrevalences algorithmComparison drugResistance alignedGeneSequences __typename",
+}
+`;
+
+exports[`sequences > machine-readable data > Raw_NC599-1997_AY030413.json 1`] = `
+{
+  "allGenes": [
+    "3 items",
+    "name refSequence length drugClasses __typename",
+  ],
+  "currentProgramVersion": "text publishDate __typename",
+  "currentVersion": "text publishDate __typename display family version",
+  "report": "inputSequence bestMatchingSubtype availableGenes mixtureRate mutations unusualMutations frameShifts insertions deletions stopCodons ambiguousMutations apobecMutations mutationPrevalences algorithmComparison drugResistance alignedGeneSequences __typename",
+}
+`;
+
+exports[`sequences > machine-readable data > file 1`] = `"analysis-reports.zip"`;
+
+exports[`sequences > machine-readable data > resistanceSummaries.csv 1`] = `
+"﻿Sequence Name,Genes,PI Major,PI Accessory,ATV/r Score,ATV/r Level,DRV/r Score,DRV/r Level,FPV/r Score,FPV/r Level,IDV/r Score,IDV/r Level,LPV/r Score,LPV/r Level,NFV Score,NFV Level,SQV/r Score,SQV/r Level,TPV/r Score,TPV/r Level,NRTI,ABC Score,ABC Level,AZT Score,AZT Level,D4T Score,D4T Level,DDI Score,DDI Level,FTC Score,FTC Level,ISL Score,ISL Level,3TC Score,3TC Level,TDF Score,TDF Level,NNRTI,DOR Score,DOR Level,DPV Score,DPV Level,EFV Score,EFV Level,ETR Score,ETR Level,NVP Score,NVP Level,RPV Score,RPV Level,INSTI Major,INSTI Accessory,BIC Score,BIC Level,CAB Score,CAB Level,DTG Score,DTG Level,EVG Score,EVG Level,RAL Score,RAL Level,Algorithm Name,Algorithm Version,Algorithm Date
+NC598-1997|AY030412,"PR,RT","M46MI,G48V,I54T,V82A",K43T,90,5,0,1,55,4,85,5,85,5,140,5,120,5,35,4,"M41L,E44D,D67N,T69D,M184V,L210W,T215Y,K219KN",105,5,150,5,140,5,130,5,75,5,90,5,75,5,70,5,"A98G,K103N,Y181C",30,4,90,5,105,5,45,4,150,5,65,5,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,HIVDB,10.2,2026-04-26
+NC599-1997|AY030413,"PR,RT","I54V,V82A,L90M",None,80,5,0,1,75,5,105,5,75,5,140,5,105,5,20,3,"D67N,K70R,T215F,K219Q",35,4,135,5,100,5,55,4,10,2,25,3,10,2,35,4,None,0,1,0,1,0,1,0,1,0,1,0,1,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,HIVDB,10.2,2026-04-26"
+`;
+
+exports[`sequences > machine-readable data > sequenceSummaries.csv 1`] = `
+"﻿Sequence Name,Genes,PR Start,PR End,RT Start,RT End,IN Start,IN End,Subtype (%),NA Mixture Rate (%),PI Major,PI Accessory,PR Other,NRTI,NNRTI,RT Other,INSTI Major,INSTI Accessory,IN Other,PI SDRMs,NRTI SDRMs,NNRTI SDRMs,INSTI SDRMs,PI TSMs,NRTI TSMs,NNRTI TSMs,INSTI TSMs,Num Frame Shifts,Frame Shifts,Num Insertions,Insertions,Num Deletions,Deletions,Num Stop Codons,Stop Codons,Num Ambiguous,Ambiguous,Num Apobec Mutations,Apobec Mutations,Num Unusual Mutations,Unusual Mutations,Permanent Link
+NC598-1997|AY030412,"PR,RT",1,99,1,240,NA,NA,B (2.26%),0.98,"M46MI,G48V,I54T,V82A",K43T,"L10I,K20KR,E35D,M36I,L63P,I64V","M41L,E44D,D67N,T69D,M184V,L210W,T215Y,K219KN","A98G,K103N,Y181C","E6D,T39A,K43EQ,V118VI,K122E,I142T,K166R,G196E,Q197QK,I202V,R211K",NA,NA,NA,"M46I,G48V,I54T,V82A","M41L,D67N,T69D,M184V,L210W,T215Y,K219N","K103N,Y181C",NA,"K43T,M46I,G48V,I54T,V82A","M41L,D67N,T69D,M184V,L210W,T215Y,K219N","A98G,K103N,Y181C",NA,0,None,0,None,0,None,0,None,0,None,0,None,0,None,http://localhost:3000/hiv/by-patterns/report/?name=NC598-1997%7CAY030412&mutations=PR%3AL10I%2CPR%3AK20KR%2CPR%3AE35D%2CPR%3AM36I%2CPR%3AK43T%2CPR%3AM46MI%2CPR%3AG48V%2CPR%3AI54T%2CPR%3AL63P%2CPR%3AI64V%2CPR%3AV82A%2CRT%3AE6D%2CRT%3AT39A%2CRT%3AM41L%2CRT%3AK43EQ%2CRT%3AE44D%2CRT%3AD67N%2CRT%3AT69D%2CRT%3AA98G%2CRT%3AK103N%2CRT%3AV118VI%2CRT%3AK122E%2CRT%3AI142T%2CRT%3AK166R%2CRT%3AY181C%2CRT%3AM184V%2CRT%3AG196E%2CRT%3AQ197QK%2CRT%3AI202V%2CRT%3AL210W%2CRT%3AR211K%2CRT%3AT215Y%2CRT%3AK219KN
+NC599-1997|AY030413,"PR,RT",1,99,1,248,NA,NA,B (2.69%),0.48,"I54V,V82A,L90M",None,"L10I,K14R,R41K,D60E,L63P,I64V,A71V,I93L","D67N,K70R,T215F,K219Q",None,"K32N,T39A,A98AS,D121Y,K122E,I135K,K173Q,I178L,V245Q",NA,NA,NA,"I54V,V82A,L90M","D67N,K70R,T215F,K219Q",None,NA,"I54V,V82A,L90M","D67N,K70R,T215F,K219Q",None,NA,0,None,0,None,0,None,0,None,0,None,0,None,0,None,http://localhost:3000/hiv/by-patterns/report/?name=NC599-1997%7CAY030413&mutations=PR%3AL10I%2CPR%3AK14R%2CPR%3AR41K%2CPR%3AI54V%2CPR%3AD60E%2CPR%3AL63P%2CPR%3AI64V%2CPR%3AA71V%2CPR%3AV82A%2CPR%3AL90M%2CPR%3AI93L%2CRT%3AK32N%2CRT%3AT39A%2CRT%3AD67N%2CRT%3AK70R%2CRT%3AA98AS%2CRT%3AD121Y%2CRT%3AK122E%2CRT%3AI135K%2CRT%3AK173Q%2CRT%3AI178L%2CRT%3AT215F%2CRT%3AK219Q%2CRT%3AV245Q"
+`;
+
+exports[`sequences > machine-readable data > unsequencedRegions.csv 1`] = `
+"﻿Sequence Name,Gene,Position Start,Position End
+NC598-1997|AY030412,RT,241,560
+NC599-1997|AY030413,RT,249,560"
+`;
+
+exports[`sequences > report 1`] = `
+"1. NC598-1997|AY030412
+1
+.
+NC598-1997|AY030412
+Sequence summary
+SDRMs
+Pretty pairwise
+Sequence includes
+PR
+:
+codons
+1
+-
+99
+Sequence includes
+RT
+:
+codons
+1
+-
+240
+(missing:
+241-560
+)
+Subtype
+:
+Show genotype details
+B (2.26%)
+Sequence quality assessment
+Collapse genes
+Protease (PR)
+Download SVG
+1
+5
+10
+15
+25
+30
+35
+40
+45
+50
+55
+65
+70
+75
+80
+85
+90
+99
+Protease
+L10I
+K20KR
+E35D
+M36I
+K43T
+M46MI
+G48V
+I54T
+L63P
+I64V
+V82A
+Reverse transcriptase (RT)
+Download SVG
+1
+20
+40
+65
+85
+110
+130
+155
+175
+200
+220
+245
+270
+290
+315
+335
+390
+560
+Reverse transcriptase
+E6D
+T39A
+M41L
+K43EQ
+E44D
+D67N
+T69D
+A98G
+K103N
+V118VI
+K122E
+I142T
+K166R
+Y181C
+M184V
+G196E
+Q197QK
+I202V
+L210W
+R211K
+T215Y
+K219KN
+Integrase (IN)
+Download SVG
+1
+15
+30
+50
+65
+80
+100
+115
+130
+150
+165
+180
+200
+215
+230
+250
+265
+288
+Integrase
+Note
+:
+320 positions were not sequenced or aligned: RT 241-560. Of them, 2 are at drug-resistance positions: RT 318, 348.
+Drug resistance interpretation: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+PI Major
+Mutations:
+M46MI
+,
+G48V
+,
+I54T
+,
+V82A
+,
+PI Accessory
+Mutations:
+K43T
+,
+PR Other
+Mutations:
+L10I
+,
+K20KR
+,
+E35D
+,
+M36I
+,
+L63P
+,
+I64V
+,
+Protease Inhibitor
+s
+atazanavir/r
+(
+ATV/r
+)
+High-Level Resistance
+darunavir/r
+(
+DRV/r
+)
+Susceptible
+lopinavir/r
+(
+LPV/r
+)
+High-Level Resistance
+PR
+comments
+Major
+M46I/L
+are relatively non-polymorphic PI-selected mutations. In combination with other PI-resistance mutations, they are associated with reduced susceptibility to each of the PIs except DRV.
+G48V
+is a nonpolymorphic mutation selected by SQV and less often by IDV and LPV. It confers intermediate resistance to ATV but has little if any effect on LPV susceptibility.
+I54A/T/S
+are non-polymorphic PI-selected mutations that occur almost exclusively in viruses with multiple PI-resistance mutations.
+I54A/T/S
+are associated with reduced susceptibility to each of the PIs except DRV.
+V82A
+is a non-polymorphic mutation selected primarily by IDV and LPV. It is associated with reduced susceptibility to LPV and to a lesser extent ATV. It increases DRV susceptibility.
+Accessory
+K43T
+is a nonpolymorphic accessory mutation selected by ATV and LPV. Its phenotypic effect on currently used PIs is uncertain.
+Other
+L10I/V
+are polymorphic, PI-selected accessory mutations that increase the replication of viruses with other PI-resistance mutations.
+K20R
+is a highly polymorphic PI-selected accessory mutation that increases replication fitness in viruses with PI-resistance mutations.
+Mutation scoring: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+PI
+:
+Rule
+ATV/r
+DRV/r
+LPV/r
+M46MI
+10
+0
+10
+M46MI + V82A
+10
+0
+10
+G48V
+30
+0
+10
+I54T
+15
+0
+15
+I54T + V82A
+10
+0
+10
+V82A
+15
+0
+30
+K43T
+0
+0
+0
+Total
+90
+0
+85
+Copy to clipboard
+Drug resistance interpretation: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+NRTI
+Mutations:
+M41L
+,
+E44D
+,
+D67N
+,
+T69D
+,
+M184V
+,
+L210W
+,
+T215Y
+,
+K219KN
+,
+NNRTI
+Mutations:
+A98G
+,
+K103N
+,
+Y181C
+,
+RT Other
+Mutations:
+E6D
+,
+T39A
+,
+K43EQ
+,
+V118VI
+,
+K122E
+,
+I142T
+,
+K166R
+,
+G196E
+,
+Q197QK
+,
+I202V
+,
+R211K
+,
+Nucleoside Reverse Transcriptase Inhibitor
+s
+abacavir
+(
+ABC
+)
+High-Level Resistance
+zidovudine
+(
+AZT
+)
+High-Level Resistance
+emtricitabine
+(
+FTC
+)
+High-Level Resistance
+islatravir
+(
+ISL
+)
+High-Level Resistance
+lamivudine
+(
+3TC
+)
+High-Level Resistance
+tenofovir
+(
+TDF
+)
+High-Level Resistance
+Non-nucleoside Reverse Transcriptase Inhibitor
+s
+doravirine
+(
+DOR
+)
+Intermediate Resistance
+efavirenz
+(
+EFV
+)
+High-Level Resistance
+etravirine
+(
+ETR
+)
+Intermediate Resistance
+nevirapine
+(
+NVP
+)
+High-Level Resistance
+rilpivirine
+(
+RPV
+)
+High-Level Resistance
+RT
+comments
+NRTI
+M41L
+is a TAM that usually occurs with T215Y. In combination,
+M41L
+plus T215Y confer intermediate / high-level resistance to AZT and contribute to reduced ABC and TDF susceptibility. The presence of multiple TAMs contribute to reduced ISL susceptibility.
+E44D
+is a relatively non-polymorphic accessory mutation; E44A is a nonpolymorphic accessory mutation. Each usually occurs with multiple TAMs.
+D67N
+is a non-polymorphic TAM associated with low-level resistance to AZT.
+T69D
+is a nonpolymorphic mutation selected by early NRTIs that does not appear to reduce AZT, ABC, or TDF susceptibility.
+M184V/I
+cause high-level in vitro resistance to 3TC and FTC and low/intermediate resistance to ABC (3-fold reduced susceptibility).
+M184V/I
+are not contraindications to continued treatment with 3TC or FTC because they increase susceptibility to AZT and TDF and are associated with clinically significant reductions in HIV-1 replication.
+M184V/I
+causes a 5-fold reduction in islatravir susceptibility of uncertain clinical significance.
+L210W
+is a TAM that usually occurs in combination with M41L and T215Y. The combination of M41,
+L210W
+and T215Y causes high-level resistance to AZT and intermediate resistance to ABC and TDF. The presence of multiple TAMs contribute to reduced ISL susceptibility.
+T215Y/F
+are TAMs that causes intermediate/high-level resistance to AZT and potentially low-level resistance to ABC and TDF. The presence of ≥2 TAMs appears to reduce islatravir susceptibility but the impact of individual TAMs is not known. The presence of multiple TAMs contribute to reduced ISL susceptibility.
+K219E/Q/N/R
+are accessory TAMS that usually occur in combination with multiple other TAMs.
+NNRTI
+A98G
+is a non-polymorphic accessory mutation associated with low-level reduced susceptibility to each of the NNRTIs.
+K103N
+is a non-polymorphic mutation that confers high-level reductions in NVP and EFV susceptibility. It is the most commonly transmitted DRM.
+Y181C
+is a non-polymorphic mutation selected in persons receiving NVP, ETR and RPV. It confers high-level resistance to NVP, intermediate resistance to ETR and RPV, and low-level resistance to EFV. Alone, it does not significantly reduce DOR susceptibility.
+Other
+V118I
+is a polymorphic accessory NRTI-resistance mutation that often occurs in combination with multiple TAMs.
+Mutation scoring: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+NRTI
+:
+Rule
+ABC
+AZT
+FTC
+ISL
+3TC
+TDF
+M41L
+5
+15
+0
+5
+0
+5
+M41L + E44D + L210W + T215Y
+5
+5
+0
+0
+0
+5
+M41L + D67N + T215Y
+5
+5
+0
+5
+0
+5
+M41L + M184V + T215Y
+10
+0
+0
+10
+0
+0
+M41L + L210W
+5
+10
+0
+5
+0
+5
+M41L + L210W + T215Y
+15
+0
+15
+5
+15
+15
+M41L + T215Y
+10
+10
+0
+5
+0
+10
+D67N
+5
+15
+0
+0
+0
+5
+D67N + T215Y + K219KN
+5
+5
+0
+5
+0
+5
+M184V
+15
+-10
+60
+30
+60
+-10
+L210W
+5
+15
+0
+5
+0
+5
+L210W + T215Y
+10
+10
+0
+5
+0
+10
+T215Y
+10
+60
+0
+10
+0
+10
+K219KN
+0
+10
+0
+0
+0
+0
+T69D
+0
+0
+0
+0
+0
+0
+Total
+105
+150
+75
+90
+75
+70
+Copy to clipboard
+Drug resistance mutation scores of
+NNRTI
+:
+Rule
+DOR
+EFV
+ETR
+NVP
+RPV
+A98G
+10
+10
+10
+30
+15
+A98G + Y181C
+10
+5
+5
+0
+5
+K103N + Y181C
+5
+0
+0
+0
+0
+Y181C
+5
+30
+30
+60
+45
+K103N
+0
+60
+0
+60
+0
+Total
+30
+105
+45
+150
+65
+Copy to clipboard
+2
+.
+NC599-1997|AY030413
+Sequence summary
+SDRMs
+Pretty pairwise
+Sequence includes
+PR
+:
+codons
+1
+-
+99
+Sequence includes
+RT
+:
+codons
+1
+-
+248
+(missing:
+249-560
+)
+Subtype
+:
+Show genotype details
+B (2.69%)
+Sequence quality assessment
+Collapse genes
+Protease (PR)
+Download SVG
+1
+5
+10
+15
+25
+30
+35
+40
+45
+50
+55
+65
+70
+75
+80
+85
+90
+99
+Protease
+L10I
+K14R
+R41K
+I54V
+D60E
+L63P
+I64V
+A71V
+V82A
+L90M
+I93L
+Reverse transcriptase (RT)
+Download SVG
+1
+20
+40
+65
+85
+110
+130
+155
+175
+200
+220
+245
+270
+290
+315
+335
+390
+560
+Reverse transcriptase
+K32N
+T39A
+D67N
+K70R
+A98AS
+D121Y
+K122E
+I135K
+K173Q
+I178L
+T215F
+K219Q
+V245Q
+Integrase (IN)
+Download SVG
+1
+15
+30
+50
+65
+80
+100
+115
+130
+150
+165
+180
+200
+215
+230
+250
+265
+288
+Integrase
+Note
+:
+312 positions were not sequenced or aligned: RT 249-560. Of them, 2 are at drug-resistance positions: RT 318, 348.
+Drug resistance interpretation: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+PI Major
+Mutations:
+I54V
+,
+V82A
+,
+L90M
+,
+PI Accessory
+Mutations:
+None
+PR Other
+Mutations:
+L10I
+,
+K14R
+,
+R41K
+,
+D60E
+,
+L63P
+,
+I64V
+,
+A71V
+,
+I93L
+,
+Protease Inhibitor
+s
+atazanavir/r
+(
+ATV/r
+)
+High-Level Resistance
+darunavir/r
+(
+DRV/r
+)
+Susceptible
+lopinavir/r
+(
+LPV/r
+)
+High-Level Resistance
+PR
+comments
+Major
+I54V
+is a non-polymorphic PI-selected mutation that contributes reduced susceptibility to each of the PIs except DRV.
+V82A
+is a non-polymorphic mutation selected primarily by IDV and LPV. It is associated with reduced susceptibility to LPV and to a lesser extent ATV. It increases DRV susceptibility.
+L90M
+is a non-polymorphic PI-selected mutation that reduces susceptibility to ATV and to a lesser extent LPV.
+Other
+L10I/V
+are polymorphic, PI-selected accessory mutations that increase the replication of viruses with other PI-resistance mutations.
+A71V/T
+are polymorphic, PI-selected accessory mutations that increase the replication of viruses with other PI-resistance mutations.
+Mutation scoring: PR
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+PI
+:
+Rule
+ATV/r
+DRV/r
+LPV/r
+I54V
+15
+0
+15
+I54V + V82A
+10
+0
+10
+I54V + L90M
+10
+0
+5
+V82A
+15
+0
+30
+V82A + L90M
+10
+0
+5
+L90M
+20
+0
+10
+Total
+80
+0
+75
+Copy to clipboard
+Drug resistance interpretation: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+NRTI
+Mutations:
+D67N
+,
+K70R
+,
+T215F
+,
+K219Q
+,
+NNRTI
+Mutations:
+None
+RT Other
+Mutations:
+K32N
+,
+T39A
+,
+A98AS
+,
+D121Y
+,
+K122E
+,
+I135K
+,
+K173Q
+,
+I178L
+,
+V245Q
+,
+Nucleoside Reverse Transcriptase Inhibitor
+s
+abacavir
+(
+ABC
+)
+Intermediate Resistance
+zidovudine
+(
+AZT
+)
+High-Level Resistance
+emtricitabine
+(
+FTC
+)
+Potential Low-Level Resistance
+islatravir
+(
+ISL
+)
+Low-Level Resistance
+lamivudine
+(
+3TC
+)
+Potential Low-Level Resistance
+tenofovir
+(
+TDF
+)
+Intermediate Resistance
+Non-nucleoside Reverse Transcriptase Inhibitor
+s
+doravirine
+(
+DOR
+)
+Susceptible
+efavirenz
+(
+EFV
+)
+Susceptible
+etravirine
+(
+ETR
+)
+Susceptible
+nevirapine
+(
+NVP
+)
+Susceptible
+rilpivirine
+(
+RPV
+)
+Susceptible
+RT
+comments
+NRTI
+D67N
+is a non-polymorphic TAM associated with low-level resistance to AZT.
+K70R
+is a TAM that confers intermediate resistance to AZT and contributes to reduced ABC and TDF susceptibility in combination with other TAMs. The presence of multiple TAMs contribute to reduced ISL susceptibility.
+T215Y/F
+are TAMs that causes intermediate/high-level resistance to AZT and potentially low-level resistance to ABC and TDF. The presence of ≥2 TAMs appears to reduce islatravir susceptibility but the impact of individual TAMs is not known. The presence of multiple TAMs contribute to reduced ISL susceptibility.
+K219E/Q/N/R
+are accessory TAMS that usually occur in combination with multiple other TAMs.
+Mutation scoring: RT
+HIVDB
+10.2
+(
+2026-04-26
+)
+Drug resistance mutation scores of
+NRTI
+:
+Rule
+ABC
+AZT
+FTC
+ISL
+3TC
+TDF
+D67N
+5
+15
+0
+0
+0
+5
+D67N + K70R + K219Q
+10
+15
+10
+5
+10
+10
+D67N + T215F + K219Q
+5
+5
+0
+5
+0
+5
+K70R
+5
+30
+0
+5
+0
+5
+T215F
+10
+60
+0
+10
+0
+10
+K219Q
+0
+10
+0
+0
+0
+0
+K70R + T215F
+0
+0
+0
+0
+0
+0
+Total
+35
+135
+10
+25
+10
+35
+Copy to clipboard
+No drug resistance mutations were found for
+NNRTI
+."
+`;
