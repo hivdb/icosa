@@ -15,6 +15,8 @@ const S3 = 'https://s3.test/';
 
 /** Answers of the service by path, the last one is repeated */
 let answers: Record<string, any[]>;
+/** Stops every upload in the middle */
+let uploadError: Error | null;
 let requests: [path: string, body: any][];
 
 const nextAnswer = (path: string) => {
@@ -63,6 +65,7 @@ const log = (ecsTaskId: string, ...events: object[]) => ({
 
 beforeEach(() => {
   requests = [];
+  uploadError = null;
   answers = {
     '/create-task': [{
       taskKey: 'key', lastUpdatedAt: '2026-01-02', status: 'created'
@@ -80,6 +83,9 @@ beforeEach(() => {
       requests.push([url, Object.fromEntries(body as FormData)]);
       config!.onUploadProgress!({loaded: size / 2} as any);
       await new Promise(resolve => setTimeout(resolve, 5));
+      if (uploadError) {
+        throw uploadError;
+      }
       config!.onUploadProgress!({loaded: size} as any);
       return {};
     }
@@ -209,6 +215,12 @@ describe('fastq2codfreq', () => {
     await expect(collect(fastq2codfreq(PAIRS, RUNNERS, {})))
       .rejects.toThrow('Network Error');
   });
+
+  it('reports that an upload was interrupted', async () => {
+    uploadError = new Error('Network Error');
+    await expect(collect(fastq2codfreq(PAIRS, RUNNERS, {})))
+      .rejects.toThrow('Network Error');
+  });
 });
 
 describe('restoreTask', () => {
@@ -238,7 +250,8 @@ describe('restoreTask', () => {
             timestamp: 6, op: 'alignment', status: 'working',
             query: 'x/b.fastq', target: 'HXB2'
           },
-          {timestamp: 7, op: 'unknown'}
+          {timestamp: 7, op: 'unknown'},
+          {timestamp: 8, op: 'warning', message: 'b: trimming was skipped'}
         )
       ]}
     ];
@@ -259,8 +272,10 @@ describe('restoreTask', () => {
         '1/1',
       'align-t2-b.fastq | Aligning b.fastq with HXB2 using Minimap2, this ' +
         'may take 1-2 minutes... | 0/1',
+      'warning-b: trimming was skipped | b: trimming was skipped | 1/1',
       'finish-task | Task finished. | 1/1'
     ]);
+    expect(steps.filter(step => (step as any).isWarning)).toHaveLength(1);
     expect(requests[1]).toEqual(
       ['/fetch-runner-logs', {taskKey: 'key', startTime: '11,1'}]
     );
@@ -275,6 +290,15 @@ describe('restoreTask', () => {
       'description', 'Try fetching task results...'
     );
     expect(steps.at(-1)).toHaveProperty('codfreqs', CODFREQS);
+  });
+
+  it('shows the reason of a failed task as it is', async () => {
+    answers['/fetch-runner-logs'] = [Object.assign(new Error('400'), {
+      response: {data: {status: 'failed', error: 'Damaged FASTQ file.'}}
+    })];
+    await expect(collect(restoreTask('key'))).rejects.toThrow(
+      /^Damaged FASTQ file\.$/
+    );
   });
 
   it('reports other errors', async () => {
