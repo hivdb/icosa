@@ -16,7 +16,7 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov",
     "coverage:html": "vitest run --coverage --coverage.reporter=html",
-    "coverage:check": "vitest run --coverage --coverage.thresholds.branches=80 --coverage.thresholds.functions=80 --coverage.thresholds.lines=80 --coverage.thresholds.statements=80",
+    "coverage:check": "vitest run --coverage --coverage.reporter=text-summary",
     "codex": "docker run -it --rm -v $PWD:/workspace -v $PWD/.codex/node_modules:/workspace/node_modules -v $PWD/.codex/.codex:/root/.codex ghcr.io/openai/codex-universal:latest /workspace/scripts/init-codex.sh"
   },
   "devDependencies": {

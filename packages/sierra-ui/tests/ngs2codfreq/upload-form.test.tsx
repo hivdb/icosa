@@ -170,4 +170,37 @@ describe('NGSUploadForm component', () => {
       expect(dropzone).toHaveAttribute('data-drag-active', 'false');
     });
   });
+
+  test('takes FASTQ files and refuses others', async () => {
+    const alerted = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const onSubmit = vi.fn();
+    const {container} = render(
+      <NGSUploadForm
+       isOptionsDefault
+       showOptionsForm={false}
+       onSubmit={onSubmit} />,
+      {wrapper: Wrapper}
+    );
+    const upload = (...names: string[]) => fireEvent.change(
+      container.querySelector('input[type="file"]')!,
+      {target: {files: names.map(
+        name => new File(['@'], name, {type: 'application/gzip'})
+      )}}
+    );
+    upload('a_R1.fastq.gz', 'a_R2.fastq.gz', 'b c.fastq', 'reads.fasta.gz');
+    expect(await screen.findByText('2 files:')).toBeInTheDocument();
+    expect(screen.getByTestId('preview-files')).toHaveTextContent('1 pairs');
+    expect(alerted.mock.lastCall![0]).toMatch(/\n - b c.fastq/);
+
+    upload('a_R1.fastq.gz', 'single.fastq');
+    expect(await screen.findByText('3 files:')).toBeInTheDocument();
+    expect(alerted.mock.lastCall![0]).toMatch(/:\n - a_R1.fastq.gz$/);
+
+    fireEvent.click(screen.getByText('Start process'));
+    expect(onSubmit.mock.lastCall![0].map(({n}: FastqPair) => n))
+      .toEqual([2, 1]);
+    fireEvent.click(screen.getByText('Reset'));
+    expect(await screen.findByText('0 files:')).toBeInTheDocument();
+    alerted.mockRestore();
+  });
 });

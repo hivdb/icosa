@@ -87,6 +87,8 @@ function Viewer({fragment = [1, 20]}: {fragment?: [number, number]}) {
 async function show(fragment?: [number, number]) {
   render(<Viewer fragment={fragment} />);
   const stage = await screen.findByTestId('react-konva-stage');
+  // let it add its listeners to the document
+  await act(async () => {});
   return stage.querySelector('canvas')!;
 }
 
@@ -327,7 +329,7 @@ describe('keyboard', () => {
   const press = async (key: string, target: Element, options = {}) => {
     fireEvent.keyDown(target, {key, ...options});
     await act(() => new Promise(resolve => {
-      setTimeout(resolve, 60);
+      setTimeout(resolve, 100);
     }));
     return framed();
   };

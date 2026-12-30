@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import {createFarceRouter, createRender, makeRouteConfig, Route, resolver} from 'found';
 import {MemoryProtocol, queryMiddleware} from 'farce';
@@ -48,12 +48,15 @@ describe('RefLink', () => {
     await waitFor(() => (
       expect(screen.getByText('[2]')).toBeInTheDocument()
     ));
+    // the link is replaced once the references are loaded
+    await act(() => new Promise(resolve => setTimeout(resolve, 50)));
     const link = screen.getByText('[1]');
     expect(screen.queryByText(/reverse transcriptase/)).toBeNull();
 
     fireEvent.click(link);
-    expect(await screen.findByText(/reverse transcriptase/))
-      .toBeInTheDocument();
+    await waitFor(() => (
+      expect(screen.getByText(/reverse transcriptase/)).toBeInTheDocument()
+    ));
 
     const target = link.getAttribute('href')!;
     const item = screen.getByTestId('item');

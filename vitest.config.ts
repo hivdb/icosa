@@ -26,7 +26,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['{apps,packages}/*/src/**/*.{ts,tsx}'],
-      exclude: ['**/*.d.ts']
+      exclude: ['**/*.d.ts'],
+      thresholds: {lines: 90}
     }
   }
 });
