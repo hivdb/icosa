@@ -187,7 +187,7 @@ async function writeToFileHandle(fileHandle: any, data: Blob): Promise<void> {
  * filesystems.
  */
 function cleanFileName(name: string): string {
-  return name.replace(/[\\/:*?"<>|]/g, '../../../apps/demo/src/utils');
+  return name.replace(/[\\/:*?"<>|]/g, '.');
 }
 
 /**
