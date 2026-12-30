@@ -18,6 +18,9 @@ const SUPPORT_FORMATS = {
   'application/gzip': ['.fastq.gz']
 };
 
+/** S3 does not take larger files in one upload. */
+const MAX_FILE_SIZE = 5 * 1024 ** 3;
+
 /** Form for uploading FASTQ files and configuring options. */
 export default function NGSUploadForm({
   isOptionsDefault,
@@ -41,8 +44,9 @@ export default function NGSUploadForm({
         }
       }
       const unsupportedFiles = [];
+      const largeFiles = [];
       for (const file of Array.from(fileList)) {
-        const {name} = file;
+        const {name, size} = file;
         if (knownFiles.has(name)) {
           unsupportedFiles.push(name);
         }
@@ -50,6 +54,10 @@ export default function NGSUploadForm({
           unsupportedFiles.push(name);
         }
         else if (/\.fastq(\.gz)?$/i.test(name)) {
+          if (size > MAX_FILE_SIZE) {
+            largeFiles.push(`${name} (${(size / 1024 ** 3).toFixed(1)} GB)`);
+            continue;
+          }
           fastqFiles.push(file);
           knownFiles.add(name);
         }
@@ -61,6 +69,14 @@ export default function NGSUploadForm({
         alert(
           'Unsupported file/duplicate file/invalid file name:\n - ' +
           unsupportedFiles.join('\n - ')
+        );
+      }
+      if (largeFiles.length > 0) {
+        alert(
+          'These files are too large, the limit is 5 GB for each file:\n - ' +
+          largeFiles.join('\n - ') +
+          '\n\nIf a file ends with .fastq, compress it with gzip (.fastq.gz) ' +
+          'and try again.'
         );
       }
       setFastqPairs([

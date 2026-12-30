@@ -150,6 +150,52 @@ describe('fastq2codfreq', () => {
       .toEqual([{name: 'a', pair: ['a_1.fastq', null], n: 1}]);
   });
 
+  describe('during a long upload', () => {
+    /** Every upload takes some minutes */
+    const uploadSlowly = async (minutes: number) => {
+      let now = 0;
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const post = vi.mocked(axios.post).getMockImplementation()!;
+      vi.mocked(axios.post).mockImplementation(async (url, ...args) => {
+        now += url.startsWith(S3) ? minutes * 60000 : 0;
+        return post(url, ...args);
+      });
+      const files = ['a', 'b', 'c'].map(name => new File(['12'], name));
+      const pairs = files.map(file => ({name: file.name, pair: [file], n: 1}));
+      await collect(fastq2codfreq(pairs, RUNNERS, {}));
+      clock.mockRestore();
+      return requests.filter(([path]) => /direct-upload|s3/.test(path))
+        .map(([path, body]) => body.fileNames?.join() ?? path.replace(S3, ''));
+    };
+    const links = (...names: string[]) => ({
+      presignedPosts: names.map(name => ({url: S3 + name, fields: {}}))
+    });
+
+    it('asks for new links before they expire', async () => {
+      answers['/direct-upload'] = [
+        links('1', '2', '3'), links('new2', 'new3'), links('newer3')
+      ];
+      expect(await uploadSlowly(40)).toEqual(
+        ['a,b,c', '1', 'b,c', 'new2', 'c', 'newer3']
+      );
+    });
+
+    it('keeps links that are still new', async () => {
+      answers['/direct-upload'] = [links('1', '2', '3')];
+      expect(await uploadSlowly(10)).toEqual(['a,b,c', '1', '2', '3']);
+    });
+
+    it('goes on if the server gives links only once', async () => {
+      answers['/direct-upload'] = [
+        links('1', '2', '3'),
+        rejection('this task is no longer accept new files')
+      ];
+      expect(await uploadSlowly(40)).toEqual(
+        ['a,b,c', '1', 'b,c', '2', 'c', '3']
+      );
+    });
+  });
+
   it.each(['/create-task', '/direct-upload', '/trigger-runner'])(
     'reports that the service refused %s', async path => {
       answers[path] = [rejection('no space')];

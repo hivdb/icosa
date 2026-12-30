@@ -5,6 +5,9 @@ import {makeDownload} from '@hivdb/files/download';
 
 const API_SERVER = 'https://codfreq-api.hivdb.org';
 
+/** Upload links expire after an hour, older ones than this are replaced. */
+const MAX_LINK_AGE = 30 * 60 * 1000;
+
 /**
  * Shape of the server response when a new task is created.
  */
@@ -149,6 +152,33 @@ async function* uploadFile(
 
 
 /**
+ * Ask the server for links to upload files.
+ *
+ * @param taskKey - Identifier of the server-side task.
+ * @param fileNames - Names of the files.
+ * @returns One link per file, in the same order.
+ */
+async function createUploadLinks(
+  taskKey: string,
+  fileNames: string[]
+): Promise<PresignedPost[]> {
+  let resp: AxiosResponse<{presignedPosts: PresignedPost[]}> | undefined;
+  try {
+    resp = await axios.post<{presignedPosts: PresignedPost[]}>(
+      `${API_SERVER}/direct-upload`,
+      {taskKey, fileNames}
+    );
+  } catch (e) {
+    handleResponseError(e);
+  }
+  if (!resp) {
+    throw new Error('No response received from direct-upload endpoint');
+  }
+  return resp.data.presignedPosts;
+}
+
+
+/**
  * Upload all FASTQ files for the task, yielding progress events for each.
  *
  * @param taskKey - Identifier of the server-side task.
@@ -166,19 +196,8 @@ async function* uploadFiles(
     []
   );
   const fileNames = files.map(({name}) => name);
-  let resp: AxiosResponse<{presignedPosts: PresignedPost[]}> | undefined;
-  try {
-    resp = await axios.post<{presignedPosts: PresignedPost[]}>(
-      `${API_SERVER}/direct-upload`,
-      {taskKey, fileNames}
-    );
-  } catch (e) {
-    handleResponseError(e);
-  }
-  if (!resp) {
-    throw new Error('No response received from direct-upload endpoint');
-  }
-  const {presignedPosts} = resp.data;
+  let createdAt = Date.now();
+  const links = await createUploadLinks(taskKey, fileNames);
   yield {
     step: 'upload-credential',
     description: 'Retriving uploading credential...',
@@ -187,7 +206,19 @@ async function* uploadFiles(
   };
   for (let i = 0; i < files.length; i ++) {
     const file = files[i];
-    const {url, fields} = presignedPosts[i];
+    if (Date.now() - createdAt > MAX_LINK_AGE) {
+      const now = Date.now();
+      try {
+        links.splice(
+          i, files.length, ...await createUploadLinks(taskKey, fileNames.slice(i))
+        );
+        createdAt = now;
+      }
+      catch {
+        // an older server gives links only once, these may still be valid
+      }
+    }
+    const {url, fields} = links[i];
     for await (const progress of uploadFile(file, url, fields)) {
       yield progress;
     }
