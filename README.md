@@ -86,7 +86,8 @@ published into `packages/*/dist` and updates the `exports` in each
 ## Storybook
 
 `yarn storybook` opens a catalog of the components with live examples on
-http://localhost:6006. The examples are in `packages/*/stories`.
+http://localhost:6006. The examples are in `packages/*/stories`. CI puts the
+latest one on https://hivdb.github.io/icosa/.
 
 `node apps/storybook/check.mjs` opens every example of a built Storybook
 (`yarn build:storybook`) in a browser and fails when one has an error. It needs
