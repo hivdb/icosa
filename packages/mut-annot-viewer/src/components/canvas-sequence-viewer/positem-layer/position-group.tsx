@@ -1,6 +1,8 @@
 import React from 'react';
 import {Group, Rect, Circle, Text} from 'react-konva';
 
+import type ConfigGenerator from '../config-generator';
+
 /**
  * Display a mutation amino acid in a human readable form.
  *
@@ -14,16 +16,9 @@ export function getDisplayAA(aa: string): string {
 
 
 interface PositionGroupProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
   position: number;
   residue: string;
-}
-
-interface AnnotatedAA {
-  aminoAcid: string;
-  offsetPixel: {x: number; y: number};
-  color: string;
 }
 
 /**
@@ -60,8 +55,8 @@ export default function PositionGroup({
     () => config.isPositionAnnotated(position, 'circleInBox'),
     [config, position]
   );
-  const aaDefs: AnnotatedAA[] = React.useMemo(
-    () => config.getAnnotatedAAs(position) as AnnotatedAA[],
+  const aaDefs = React.useMemo(
+    () => config.getAnnotatedAAs(position),
     [config, position]
   );
 
@@ -112,7 +107,7 @@ export default function PositionGroup({
      height={itemSize}
      lineHeight={itemSize / refAAFontSizePixel}
      text={residue} />
-    {aaDefs.map(({aminoAcid: aa, offsetPixel: offset, color}: AnnotatedAA, idx: number) => (
+    {aaDefs.map(({aminoAcid: aa, offsetPixel: offset, color}, idx) => (
       <Text
        key={idx}
        x={offset.x}

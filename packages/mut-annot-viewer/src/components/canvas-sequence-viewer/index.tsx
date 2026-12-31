@@ -11,6 +11,7 @@ import {
   getAnnotPositions,
   calcUnderscoreAnnotLocations
 } from './funcs';
+import type {AnnotPositionLookup, UnderscoreAnnotLocations} from './funcs';
 
 import LegendContext, {type LegendContextValue} from '../legend-context';
 
@@ -33,7 +34,7 @@ function useContainer(): [React.RefObject<HTMLDivElement | null>, number | null]
   React.useEffect(() => {
     let mounted = true;
     const onWindowResize = debounce(() => {
-      const konva = containerRef.current?.querySelector('.konvajs-content') as HTMLElement | null;
+      const konva = containerRef.current?.querySelector<HTMLElement>('.konvajs-content') ;
       if (konva) {
         konva.style.display = 'none';
       }
@@ -85,14 +86,14 @@ function useConfig({
 }) {
   const config = React.useMemo(
       () => {
-        let colorBoxPositions: Record<number, unknown> = {};
-        let circleInBoxPositions: Record<number, unknown> = {};
-        let underscoreAnnotLocations: {locations: any[]; matrix: any[]} = {
+        let colorBoxPositions: AnnotPositionLookup = {};
+        let circleInBoxPositions: AnnotPositionLookup = {};
+        let underscoreAnnotLocations: UnderscoreAnnotLocations = {
           locations: [],
           matrix: []
         };
         let underscoreAnnotNames: string[] = [];
-        const aminoAcidsAnnotPositions: Record<number, unknown>[] = [];
+        const aminoAcidsAnnotPositions: AnnotPositionLookup[] = [];
         const aminoAcidsCatNames: string[] = [];
         const aminoAcidsOverrideColors: string[] = [];
       let aaAnnotIdx = 0;
@@ -162,12 +163,9 @@ function useConfig({
 
   React.useEffect(
     () => {
-      const update = config?.updateLegendContext;
-        if (update) {
-          update({onUpdate: onUpdate as any});
-        }
+      config?.updateLegendContext({onUpdate});
     },
-    [config?.updateLegendContext, onUpdate]
+    [config, onUpdate]
   );
 
   return config;

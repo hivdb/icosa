@@ -5,14 +5,15 @@ import PositionGroup from './position-group';
 import USAnnotGroup from './underscore-annot-group';
 
 import type {Position} from '../../../types';
+import type ConfigGenerator from '../config-generator';
+import type {UnderscoreAnnotAtCoord} from '../config-generator';
 
 interface HoverLayerProps {
   hoverPos?: number;
-  hoverUSAnnot: {annotName?: string; x?: number; y?: number};
+  hoverUSAnnot: UnderscoreAnnotAtCoord;
   activePos?: number;
   anchorPos?: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
   positionLookup: Record<number, Position>;
 }
 

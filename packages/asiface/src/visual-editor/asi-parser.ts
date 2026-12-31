@@ -208,7 +208,7 @@ function makeDrugLookup(doc: Document): Record<string, DrugDefinition> {
 export function parseRule(ruleText: string): RuleNode {
   const parser = new nearley.Parser(nearley.Grammar.fromCompiled(asiRules));
   parser.feed(ruleText);
-  return parser.results[0];
+  return parser.results[0] as RuleNode;
 }
 
 

@@ -1,7 +1,8 @@
 import {getColorHex} from '@hivdb/colors';
 import type {LegendContextValue} from '../legend-context';
 
-import type {SeqViewerSize} from '../../types';
+import type {AnnotStyle, SeqFragment, SeqViewerSize} from '../../types';
+import type {AnnotPositionLookup, UnderscoreAnnotLocations} from './funcs';
 
 const BASE_SIZE_PIXEL_MAP: Record<SeqViewerSize, number> = {
   large: 40,
@@ -21,31 +22,165 @@ export async function preloadFonts(): Promise<void> {
   await document.fonts.load(`16px "${FONT_FAMILY}"`);
 }
 
+/** Annotation styles which are drawn as a shape in the box of a position. */
+export type BoxAnnotStyle = Extract<AnnotStyle, 'colorBox' | 'circleInBox'>;
+
+/** A point or an offset on the canvas, in pixels. */
+export interface Coord {
+  x: number;
+  y: number;
+}
+
+/** Top left and bottom right corners of a rectangle. */
+export interface CoordPair {
+  startCoord: Coord;
+  endCoord: Coord;
+}
+
+/** The underscore annotation at a point; empty if there is none. */
+export interface UnderscoreAnnotAtCoord extends Partial<Coord> {
+  annotName?: string;
+}
+
+/** An amino acid shown below the box of a position. */
+export interface AnnotatedAA {
+  aminoAcid: string;
+  offsetPixel: Coord;
+  color: string;
+}
+
 /** Options for {@link ConfigGenerator}. */
-interface ConfigGeneratorOptions {
+export interface ConfigGeneratorOptions {
   sizeName: SeqViewerSize;
   canvasWidthPixel: number;
-  seqFragment: [number, number];
-  colorBoxPositions: Record<number, unknown>;
-  circleInBoxPositions: Record<number, unknown>;
-  underscoreAnnotLocations: any;
+  seqFragment: SeqFragment;
+  colorBoxPositions: AnnotPositionLookup;
+  circleInBoxPositions: AnnotPositionLookup;
+  underscoreAnnotLocations: UnderscoreAnnotLocations;
   underscoreAnnotNames: string[];
-  aminoAcidsAnnotPositions: Record<number, unknown>[];
+  aminoAcidsAnnotPositions: AnnotPositionLookup[];
   aminoAcidsCatNames: string[];
   aminoAcidsOverrideColors: string[];
 }
 
 /**
- * Generate rendering configuration for the sequence viewer. The class is a
- * collection of calculated values used throughout the canvas layers. Many of
- * the fields are intentionally typed as `any` while the migration progresses.
+ * Calculate the height which the annotations below the boxes need in each row.
+ *
+ * @returns Height in pixels by row: the height of the position with the most
+ *   annotations.
  */
-export default class ConfigGenerator {
+function calcAnnotsHeightPerRow({
+  seqFragment: [absPosStart],
+  numRows,
+  numCols,
+  underscoreAnnotLocations: {matrix},
+  aminoAcidsAnnotPositions,
+  underscoreAnnotOuterSize,
+  aminoAcidAnnotOuterSize
+}: Pick<
+  ConfigGeneratorOptions,
+  'seqFragment' | 'underscoreAnnotLocations' | 'aminoAcidsAnnotPositions'
+> & {
+  numRows: number;
+  numCols: number;
+  underscoreAnnotOuterSize: number;
+  aminoAcidAnnotOuterSize: number;
+}): number[] {
+  const heights: number[] = [];
+  for (let r = 0; r < numRows; r ++) {
+    const posStart = r * numCols + absPosStart;
+    const posEnd = (r + 1) * numCols + absPosStart - 1;
+    const heightPerPos = new Array<number>(numCols).fill(0);
+    for (let pos = posStart; pos <= posEnd; pos ++) {
+      const posLocs = matrix[pos - 1] ?? [];
+      heightPerPos[pos - posStart] += posLocs.length * underscoreAnnotOuterSize;
+    }
+    for (const positions of aminoAcidsAnnotPositions) {
+      for (const [pos,, aas] of Object.values(positions)) {
+        if (pos < posStart) {
+          continue;
+        }
+        else if (pos > posEnd) {
+          break;
+        }
+        heightPerPos[pos - posStart] += aas.length * aminoAcidAnnotOuterSize;
+      }
+    }
+    heights.push(Math.max(...heightPerPos));
+  }
+  return heights;
+}
 
-  fontFamily: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
+/**
+ * Generate rendering configuration for the sequence viewer. The class is a
+ * collection of calculated values used throughout the canvas layers.
+ */
+export default class ConfigGenerator implements ConfigGeneratorOptions {
 
+  readonly fontFamily = FONT_FAMILY;
+
+  // what to show
+  readonly sizeName: SeqViewerSize;
+  readonly canvasWidthPixel: number;
+  readonly seqFragment: SeqFragment;
+  readonly colorBoxPositions: AnnotPositionLookup;
+  readonly circleInBoxPositions: AnnotPositionLookup;
+  readonly underscoreAnnotLocations: UnderscoreAnnotLocations;
+  readonly underscoreAnnotNames: string[];
+  readonly aminoAcidsAnnotPositions: AnnotPositionLookup[];
+  readonly aminoAcidsCatNames: string[];
+  readonly aminoAcidsOverrideColors: string[];
+
+  // sizes
+  readonly baseSizePixel: number;
+  readonly posItemSizePixel: number;
+  readonly horizontalMarginPixel: number;
+  readonly verticalMarginPixel: number;
+  readonly underscoreAnnotHeightPixel: number;
+  readonly underscoreAnnotMarginPixel: number;
+  readonly circleInBoxRadiusPixel: number;
+  readonly strokeWidthPixel: number;
+  readonly posItemOuterWidthPixel: number;
+  readonly posItemOuterHeightPixel: number;
+  readonly refAAFontSizePixel: number;
+  readonly posNumFontSizePixel: number;
+  readonly hoverTextFontSizePixel: number;
+  readonly aminoAcidAnnotFontSizePixel: number;
+  readonly aminoAcidAnnotHeightPixel: number;
+  readonly aminoAcidAnnotMarginPixel: number;
+
+  // grid
+  readonly numCols: number;
+  readonly numRows: number;
+  readonly numPosPerPage: number;
+  readonly underscoreAnnotOffsetYPixelPerRow: number[];
+  readonly canvasHeightPixel: number;
+
+  // offsets
+  readonly posItemOffsetYPixelPerRow: number[];
+  readonly refAAOffsetPixel: Coord;
+  readonly posNumOffsetPixel: Coord;
+  readonly hoverPosNumOffsetPixel: Coord;
+  readonly hoverUnderscoreAnnotOffsetPixel: Coord;
+  readonly circleInBoxOffsetPixel: Coord;
+
+  // colors
+  readonly posNumColor = '#444';
+  readonly hoverTextColor = '#222';
+  readonly refAADarkColor = '#000';
+  readonly refAALightColor = '#fff';
+  readonly strokeDefaultColor = '#ddd';
+  readonly strokeDefaultColorHovering = '#777';
+  readonly backgroundDefaultColor = '#ddd';
+  readonly backgroundDefaultColorHovering = '#ddd';
+  readonly circleInBoxLightColor = '#fff';
+  readonly circleInBoxDarkColor = '#000';
+  readonly selectedStrokeColor = '#235fc5';
+  readonly selectedBackgroundColor = 'rgba(35, 95, 197, .4)';
+
+  /**
+   * Calculate all sizes and offsets from the options.
+   */
   constructor({
     sizeName,
     canvasWidthPixel,
@@ -58,296 +193,94 @@ export default class ConfigGenerator {
     aminoAcidsCatNames,
     aminoAcidsOverrideColors
   }: ConfigGeneratorOptions) {
-    this.fontFamily = FONT_FAMILY;
+    this.sizeName = sizeName;
+    this.canvasWidthPixel = canvasWidthPixel;
+    this.seqFragment = seqFragment;
+    this.colorBoxPositions = colorBoxPositions;
+    this.circleInBoxPositions = circleInBoxPositions;
+    this.underscoreAnnotLocations = underscoreAnnotLocations;
+    this.underscoreAnnotNames = underscoreAnnotNames;
+    this.aminoAcidsAnnotPositions = aminoAcidsAnnotPositions;
+    this.aminoAcidsCatNames = aminoAcidsCatNames;
+    this.aminoAcidsOverrideColors = aminoAcidsOverrideColors;
 
-    Object.assign(this, {
-      sizeName,
-      canvasWidthPixel,
-      seqFragment,
-      colorBoxPositions,
-      circleInBoxPositions,
-      underscoreAnnotLocations,
-      underscoreAnnotNames,
-      aminoAcidsAnnotPositions,
-      aminoAcidsCatNames,
-      aminoAcidsOverrideColors
-    });
-
+    // sizes, relative to the size of the box of a position
     const baseSizePixel = BASE_SIZE_PIXEL_MAP[sizeName];
-    this.initSizeConfig({
-      baseSizePixel
-    });
-    this.initGridConfig({
-      canvasWidthPixel,
-      seqFragment
-    });
-    this.initAnnotsConfig({
-      underscoreAnnotLocations,
-      aminoAcidsAnnotPositions
-    });
-    this.initCanvasConfig({
-      seqFragment,
-      underscoreAnnotNames
-    });
-    this.initCoordConfig({
-      baseSizePixel
-    });
-    this.initColorConfig();
-  }
+    this.baseSizePixel = baseSizePixel;
+    this.posItemSizePixel = baseSizePixel;
+    this.horizontalMarginPixel = baseSizePixel / 5;
+    this.verticalMarginPixel = baseSizePixel / 3;
+    this.underscoreAnnotHeightPixel = baseSizePixel / 8;
+    this.underscoreAnnotMarginPixel = baseSizePixel / 8;
+    this.circleInBoxRadiusPixel = baseSizePixel * 0.3;
+    this.strokeWidthPixel = baseSizePixel / 16;
+    this.posItemOuterWidthPixel = this.horizontalMarginPixel + baseSizePixel;
+    this.posItemOuterHeightPixel = this.verticalMarginPixel + baseSizePixel;
+    this.refAAFontSizePixel = baseSizePixel / 2;
+    this.posNumFontSizePixel = baseSizePixel / 3;
+    this.hoverTextFontSizePixel = baseSizePixel / 2;
+    this.aminoAcidAnnotFontSizePixel = baseSizePixel * 0.45;
+    this.aminoAcidAnnotHeightPixel = baseSizePixel * 0.45;
+    this.aminoAcidAnnotMarginPixel = baseSizePixel / 32;
 
-  getHash() {
-    const {
-      sizeName,
-      canvasWidthPixel,
-      seqFragment,
-      colorBoxPositions,
-      circleInBoxPositions,
-      underscoreAnnotLocations,
-      underscoreAnnotNames,
-      aminoAcidsAnnotPositions,
-      aminoAcidsCatNames,
-      aminoAcidsOverrideColors
-    } = this;
-    return (
-      `${sizeName}$$$${canvasWidthPixel}$$$` +
-      `${JSON.stringify(seqFragment)}$$$` +
-      `${JSON.stringify(colorBoxPositions)}$$$` +
-      `${JSON.stringify(circleInBoxPositions)}$$$` +
-      `${JSON.stringify(underscoreAnnotNames)}$$$` +
-      `${JSON.stringify(underscoreAnnotLocations)}$$$` +
-      `${JSON.stringify(aminoAcidsAnnotPositions)}$$$` +
-      `${JSON.stringify(aminoAcidsCatNames)}$$$` +
-      `${JSON.stringify(aminoAcidsOverrideColors)}$$$`
-    );
-  }
-
-  /**
-   * Establish base measurements for sequence viewer elements.
-   *
-   * @param baseSizePixel - Base pixel unit for layout sizing.
-   */
-  initSizeConfig({
-    baseSizePixel
-  }: {baseSizePixel: number}) {
-    const posItemSizePixel = baseSizePixel;
-    const horizontalMarginPixel = baseSizePixel / 5;
-    const underscoreAnnotHeightPixel = baseSizePixel / 8;
-    const underscoreAnnotMarginPixel = baseSizePixel / 8;
-    const verticalMarginPixel = baseSizePixel / 3;
-
-    Object.assign(this, {
-      baseSizePixel,
-      posItemSizePixel,
-      horizontalMarginPixel,
-      underscoreAnnotHeightPixel,
-      verticalMarginPixel,
-
-      circleInBoxRadiusPixel: baseSizePixel * 0.3,
-
-      strokeWidthPixel: baseSizePixel / 16,
-
-      posItemOuterWidthPixel: (
-        horizontalMarginPixel + baseSizePixel
-      ),
-      posItemOuterHeightPixel: (
-        verticalMarginPixel + baseSizePixel
-      ),
-
-      refAAFontSizePixel: baseSizePixel / 2,
-      posNumFontSizePixel: baseSizePixel / 3,
-      hoverTextFontSizePixel: baseSizePixel / 2,
-
-      underscoreAnnotMarginPixel,
-
-      aminoAcidAnnotFontSizePixel: baseSizePixel * 0.45,
-      aminoAcidAnnotHeightPixel: baseSizePixel * 0.45,
-      aminoAcidAnnotMarginPixel: baseSizePixel / 32
-    });
-  }
-
-  /**
-   * Initialize grid dimensions and related counts.
-   *
-   * @param canvasWidthPixel - Width of the drawing canvas in pixels.
-   * @param seqFragment - Inclusive sequence fragment [start, end].
-   */
-  initGridConfig({canvasWidthPixel, seqFragment}: {canvasWidthPixel: number; seqFragment: [number, number]}) {
-    const {
-      posItemOuterWidthPixel
-    } = this;
+    // grid: as many columns as fit into the canvas
     const [posStart, posEnd] = seqFragment;
     const seqFragmentLen = posEnd - posStart + 1;
-    const numCols = Math.floor(
-      canvasWidthPixel / posItemOuterWidthPixel
-    );
-    const numRows = Math.ceil(seqFragmentLen / numCols);
-    Object.assign(this, {
-      numCols,
-      numRows,
-      numPosPerPage: numCols * 10
-    });
-  }
+    this.numCols = Math.floor(canvasWidthPixel / this.posItemOuterWidthPixel);
+    this.numRows = Math.ceil(seqFragmentLen / this.numCols);
+    this.numPosPerPage = this.numCols * 10;
 
-  /**
-   * Calculate offsets for underscore and amino-acid annotations.
-   *
-   * @param underscoreAnnotLocations - Location matrix for underscore annotations.
-   * @param aminoAcidsAnnotPositions - Annotation positions for amino acids.
-   */
-  initAnnotsConfig({
-    underscoreAnnotLocations,
-    aminoAcidsAnnotPositions
-  }: {underscoreAnnotLocations: {matrix?: unknown[]}; aminoAcidsAnnotPositions: Record<number, unknown>[]}) {
-    const {
-      numCols,
-      numRows,
-      underscoreAnnotMarginPixel,
-      underscoreAnnotHeightPixel,
-      aminoAcidAnnotMarginPixel,
-      aminoAcidAnnotHeightPixel,
-      seqFragment: [absPosStart]
-    } = this;
-    const {matrix: usLocMatrix = []} = underscoreAnnotLocations;
-    let underscoreAnnotColorIndexOffset = 0;
-    const usOuterSize = (
-      underscoreAnnotMarginPixel + underscoreAnnotHeightPixel
-    );
-    const aaOuterSize = (
-      aminoAcidAnnotMarginPixel + aminoAcidAnnotHeightPixel
-    );
-    const underscoreAnnotOffsetYPixelPerRow = [];
-    for (let r = 0; r < numRows; r ++) {
-      const posStart = r * numCols + absPosStart;
-      const posEnd = (r + 1) * numCols + absPosStart - 1;
-      const annotHeightPerPos = new Array(numCols).fill(0);
-      for (let pos = posStart; pos <= posEnd; pos ++) {
-        const posLocs = (usLocMatrix[pos - 1] as any[]) || [];
-        if (posLocs.length > 0) {
-          annotHeightPerPos[pos - posStart] += posLocs.length * usOuterSize;
-        }
-      }
-      for (const positions of aminoAcidsAnnotPositions) {
-        for (const [pos,, aas] of Object.values(positions) as Array<[number, unknown, any[]]>) {
-          if (pos < posStart) {
-            continue;
-          }
-          else if (pos > posEnd) {
-            break;
-          }
-          if (aas && aas.length > 0) {
-            annotHeightPerPos[pos - posStart] += aas.length * aaOuterSize;
-          }
-        }
-      }
-      const maxHeight = Math.max(...annotHeightPerPos);
-      underscoreAnnotOffsetYPixelPerRow.push(maxHeight);
-    }
-    Object.assign(this, {
-      underscoreAnnotColorIndexOffset,
-      underscoreAnnotOffsetYPixelPerRow
-    });
-  }
-
-  /**
-   * Compute overall canvas dimensions.
-   *
-   * @param seqFragment - Inclusive sequence fragment [start, end].
-   * @param underscoreAnnotNames - List of underscore annotation names.
-   */
-  initCanvasConfig({seqFragment, underscoreAnnotNames}: {seqFragment: [number, number]; underscoreAnnotNames: string[]}) {
-    const {
-      numCols,
-      posItemOuterHeightPixel,
-      verticalMarginPixel,
-      underscoreAnnotMarginPixel,
-      underscoreAnnotHeightPixel,
-      underscoreAnnotOffsetYPixelPerRow
-    } = this;
+    // height of the canvas
     const underscoreAnnotOuterSize = (
-      underscoreAnnotMarginPixel + underscoreAnnotHeightPixel
+      this.underscoreAnnotMarginPixel + this.underscoreAnnotHeightPixel
     );
-    const [posStart, posEnd] = seqFragment;
-    const seqFragmentLen = posEnd - posStart + 1;
-    Object.assign(this, {
-      canvasHeightPixel: (
-        verticalMarginPixel +
-        Math.ceil(seqFragmentLen / numCols) *
-        posItemOuterHeightPixel +
-        underscoreAnnotOffsetYPixelPerRow.reduce((sum: number, px: number) => sum + px, 0) +
-        verticalMarginPixel +
-        underscoreAnnotNames.length * underscoreAnnotOuterSize
+    this.underscoreAnnotOffsetYPixelPerRow = calcAnnotsHeightPerRow({
+      seqFragment,
+      numRows: this.numRows,
+      numCols: this.numCols,
+      underscoreAnnotLocations,
+      aminoAcidsAnnotPositions,
+      underscoreAnnotOuterSize,
+      aminoAcidAnnotOuterSize: (
+        this.aminoAcidAnnotMarginPixel + this.aminoAcidAnnotHeightPixel
       )
     });
-  }
+    this.canvasHeightPixel = (
+      this.verticalMarginPixel +
+      this.numRows * this.posItemOuterHeightPixel +
+      this.underscoreAnnotOffsetYPixelPerRow.reduce((sum, px) => sum + px, 0) +
+      this.verticalMarginPixel +
+      underscoreAnnotNames.length * underscoreAnnotOuterSize
+    );
 
-  /**
-   * Establish coordinate offsets for each grid row.
-   *
-   * @param baseSizePixel - Base pixel size for layout calculations.
-   */
-  initCoordConfig({
-    baseSizePixel
-  }: {baseSizePixel: number}) {
-    const {
-      numRows,
-      verticalMarginPixel: vMargin,
-      posItemOuterHeightPixel: boxOuterHeight,
-      underscoreAnnotOffsetYPixelPerRow
-    } = this;
-    let posItemOffsetY = vMargin;
-    const posItemOffsetYPixelPerRow = [];
-    for (let r = 0; r < numRows; r ++) {
-      if (r > 0) {
-        posItemOffsetY += boxOuterHeight;
-        posItemOffsetY += underscoreAnnotOffsetYPixelPerRow[r - 1];
-      }
-      posItemOffsetYPixelPerRow.push(posItemOffsetY);
+    // offsets of the rows, and of the parts of a box
+    this.posItemOffsetYPixelPerRow = [];
+    let posItemOffsetY = this.verticalMarginPixel;
+    for (const annotsHeight of this.underscoreAnnotOffsetYPixelPerRow) {
+      this.posItemOffsetYPixelPerRow.push(posItemOffsetY);
+      posItemOffsetY += this.posItemOuterHeightPixel;
+      posItemOffsetY += annotsHeight;
     }
-    Object.assign(this, {
-      posItemOffsetYPixelPerRow,
-      refAAOffsetPixel: {
-        x: 0,
-        y: baseSizePixel / 8
-      },
-      posNumOffsetPixel: {
-        x: baseSizePixel / 12,
-        y: baseSizePixel / 20
-      },
-      hoverPosNumOffsetPixel: {
-        x: 0,
-        y: baseSizePixel * -0.2
-      },
-      hoverUnderscoreAnnotOffsetPixel: {
-        x: 0,
-        y: baseSizePixel * -0.5
-      },
-      circleInBoxOffsetPixel: {
-        x: baseSizePixel / 2,
-        y: baseSizePixel / 2 + baseSizePixel / 12
-      }
-    });
-  }
-
-  initColorConfig() {
-    Object.assign(this, {
-      posNumColor: '#444',
-      hoverTextColor: '#222',
-
-      refAADarkColor: '#000',
-      refAALightColor: '#fff',
-
-      strokeDefaultColor: '#ddd',
-      strokeDefaultColorHovering: '#777',
-
-      backgroundDefaultColor: '#ddd',
-      backgroundDefaultColorHovering: '#ddd',
-
-      circleInBoxLightColor: '#fff',
-      circleInBoxDarkColor: '#000',
-
-      selectedStrokeColor: '#235fc5',
-      selectedBackgroundColor: 'rgba(35, 95, 197, .4)'
-    });
+    this.refAAOffsetPixel = {
+      x: 0,
+      y: baseSizePixel / 8
+    };
+    this.posNumOffsetPixel = {
+      x: baseSizePixel / 12,
+      y: baseSizePixel / 20
+    };
+    this.hoverPosNumOffsetPixel = {
+      x: 0,
+      y: baseSizePixel * -0.2
+    };
+    this.hoverUnderscoreAnnotOffsetPixel = {
+      x: 0,
+      y: baseSizePixel * -0.5
+    };
+    this.circleInBoxOffsetPixel = {
+      x: baseSizePixel / 2,
+      y: baseSizePixel / 2 + baseSizePixel / 12
+    };
   }
 
   /**
@@ -358,7 +291,7 @@ export default class ConfigGenerator {
    * @param locIndex - Annotation location index.
    * @returns Array of coordinate pair objects.
    */
-  posRange2CoordPairs = (posStart: number, posEnd: number, locIndex: number) => {
+  posRange2CoordPairs = (posStart: number, posEnd: number, locIndex: number): CoordPair[] => {
     const {
       numCols,
       posItemSizePixel,
@@ -371,14 +304,14 @@ export default class ConfigGenerator {
     if (posEnd < posStart) {
       return [];
     }
-    const coordPairs = [];
+    const coordPairs: CoordPair[] = [];
     const offsetY = (
       posItemSizePixel + underscoreAnnotMarginPixel +
       locIndex * (underscoreAnnotHeightPixel + underscoreAnnotMarginPixel)
     );
     const endOffsetY = offsetY + underscoreAnnotHeightPixel;
-    let startCoord = this.pos2Coord(posStart);
-    let endCoord;
+    let startCoord = this.calcCoord(posStart);
+    let endCoord: Coord;
     for (
       let breakPos = (
         Math.ceil((posStart - absPosStart + 1) / numCols) *
@@ -387,14 +320,14 @@ export default class ConfigGenerator {
       breakPos < posEnd;
       breakPos += numCols
     ) {
-      endCoord = this.pos2Coord(breakPos);
+      endCoord = this.calcCoord(breakPos);
       endCoord.x += posItemSizePixel;
       startCoord.y += offsetY;
       endCoord.y += endOffsetY;
       coordPairs.push({startCoord, endCoord});
-      startCoord = this.pos2Coord(breakPos + 1);
+      startCoord = this.calcCoord(breakPos + 1);
     }
-    endCoord = this.pos2Coord(posEnd);
+    endCoord = this.calcCoord(posEnd);
     endCoord.x += posItemSizePixel;
     startCoord.y += offsetY;
     endCoord.y += endOffsetY;
@@ -409,7 +342,7 @@ export default class ConfigGenerator {
    * @param aaOffsetIndex - Offset index of the amino acid.
    * @returns Coordinate object.
    */
-  posAA2Coord = (pos: number, aaOffsetIndex: number) => {
+  posAA2Coord = (pos: number, aaOffsetIndex: number): Coord => {
     const {
       posItemSizePixel,
       underscoreAnnotLocations,
@@ -418,14 +351,13 @@ export default class ConfigGenerator {
       aminoAcidAnnotHeightPixel,
       aminoAcidAnnotMarginPixel
     } = this;
-    const {matrix: usLocMatrix = []} = underscoreAnnotLocations;
     const usOuterSize = (
       underscoreAnnotHeightPixel + underscoreAnnotMarginPixel
     );
     const aaOuterSize = (
       aminoAcidAnnotHeightPixel + aminoAcidAnnotMarginPixel
     );
-    const posLocs = usLocMatrix[pos - 1] || [];
+    const posLocs = underscoreAnnotLocations.matrix[pos - 1] ?? [];
     return {
       x: 0,
       y: (
@@ -437,17 +369,14 @@ export default class ConfigGenerator {
   };
 
   /**
-   * Map a sequence position to x/y coordinates.
+   * Convert a sequence position to canvas coordinates.
    *
-   * @param pos - Sequence position.
-   * @returns Coordinate object or empty object if out of range.
+   * @param pos - Sequence position; must be in the displayed fragment.
+   * @returns Coordinates of the top left corner of its box.
    */
-  pos2Coord = (pos: number): {x?: number; y?: number} => {
-    const [posStart, posEnd] = this.seqFragment;
-    if (!pos || pos < posStart || pos > posEnd) {
-      return {};
-    }
+  private calcCoord(pos: number): Coord {
     const {
+      seqFragment: [posStart],
       horizontalMarginPixel: hMargin,
       posItemSizePixel: boxSize,
       posItemOffsetYPixelPerRow: offsetYPerRow,
@@ -455,17 +384,30 @@ export default class ConfigGenerator {
     } = this;
     const colNumber0 = (pos - posStart) % numCols;
     const rowNumber0 = Math.floor((pos - posStart) / numCols);
-    const x = colNumber0 * (hMargin + boxSize) + hMargin;
-    let y = offsetYPerRow[rowNumber0];
-    return {x, y};
+    return {
+      x: colNumber0 * (hMargin + boxSize) + hMargin,
+      y: offsetYPerRow[rowNumber0]
+    };
+  }
+
+  /**
+   * Convert a sequence position to canvas coordinates.
+   *
+   * @param pos - Sequence position.
+   * @returns Coordinates of the top left corner of its box, or an empty object
+   *   if the position is not in the displayed fragment.
+   */
+  pos2Coord = (pos: number): Partial<Coord> => {
+    const [posStart, posEnd] = this.seqFragment;
+    return pos < posStart || pos > posEnd ? {} : this.calcCoord(pos);
   };
 
-  coord2UnderscoreAnnot = (x: number, y: number): {annotName?: string; x?: number; y?: number} => {
+  coord2UnderscoreAnnot = (x: number, y: number): UnderscoreAnnotAtCoord => {
     const {
       posItemSizePixel,
       underscoreAnnotHeightPixel,
       underscoreAnnotMarginPixel,
-      underscoreAnnotLocations: {matrix = []}
+      underscoreAnnotLocations: {matrix}
     } = this;
     const offsetY = posItemSizePixel + underscoreAnnotMarginPixel;
     const usHeight = underscoreAnnotHeightPixel + underscoreAnnotMarginPixel;
@@ -474,8 +416,8 @@ export default class ConfigGenerator {
     if (pos == null) {
       return {};
     }
-    const posAnnots = (matrix[pos - 1] as string[]) || [];
-    const {x: baseX, y: baseY} = this.pos2Coord(pos) as {x: number; y: number};
+    const posAnnots = matrix[pos - 1] ?? [];
+    const {x: baseX, y: baseY} = this.calcCoord(pos);
     const relY = y - baseY - offsetY;
     const locIdx = Math.floor(relY / usHeight);
     if (locIdx >= 0 && locIdx < posAnnots.length) {
@@ -536,19 +478,10 @@ export default class ConfigGenerator {
     return pos;
   };
 
-  getAnnotPosLookup(annotStyle: string): Record<number, unknown> {
-    let lookup: Record<number, unknown>;
-    switch (annotStyle) {
-      case 'colorBox':
-        lookup = this.colorBoxPositions;
-        break;
-      case 'circleInBox':
-        lookup = this.circleInBoxPositions;
-        break;
-      default:
-        return {} as Record<number, unknown>;
-    }
-    return lookup;
+  getAnnotPosLookup(annotStyle: BoxAnnotStyle): AnnotPositionLookup {
+    return annotStyle === 'colorBox' ?
+      this.colorBoxPositions :
+      this.circleInBoxPositions;
   }
 
   /**
@@ -557,12 +490,12 @@ export default class ConfigGenerator {
    * @param pos - Sequence position.
    * @returns Array of amino acid definitions with colors and offsets.
    */
-  getAnnotatedAAs = (pos: number) => {
-    const aaDefs: Array<{aminoAcid: string; offsetPixel: {x: number; y: number}; color: string}> = [];
+  getAnnotatedAAs = (pos: number): AnnotatedAA[] => {
+    const aaDefs: AnnotatedAA[] = [];
     let globalIdxOffset = 0;
     const {aminoAcidsOverrideColors} = this;
     for (const lookup of this.aminoAcidsAnnotPositions) {
-      const posDef = lookup[pos] as [number, number, string[]];
+      const posDef = lookup[pos];
       if (!posDef) {
         continue;
       }
@@ -583,30 +516,21 @@ export default class ConfigGenerator {
     return aaDefs;
   };
 
-  isPositionAnnotated = (pos: number, annotStyle: string): boolean => {
+  isPositionAnnotated = (pos: number, annotStyle: BoxAnnotStyle): boolean => {
     const lookup = this.getAnnotPosLookup(annotStyle);
     return pos in lookup;
   };
 
-  getColorIndex = (pos: number, annotStyle: string): number | undefined => {
+  getColorIndex = (pos: number, annotStyle: BoxAnnotStyle): number | undefined => {
     const lookup = this.getAnnotPosLookup(annotStyle);
-    const posDef = lookup[pos] as [unknown, number, unknown];
-    if (posDef) {
-      const [, colorIdx] = posDef;
-      return colorIdx;
-    }
+    return lookup[pos]?.[1];
   };
 
   getUnderscoreAnnotColorIndex = (annotName: string): number => {
-    const {underscoreAnnotColorIndexOffset, underscoreAnnotNames} = this;
-    const colorIdx = (
-      underscoreAnnotNames.indexOf(annotName) +
-      underscoreAnnotColorIndexOffset
-    );
-    return colorIdx;
+    return this.underscoreAnnotNames.indexOf(annotName);
   };
 
-  getStrokeColor = (pos: number, hovering: boolean, annotStyle: string): string => {
+  getStrokeColor = (pos: number, hovering: boolean, annotStyle: BoxAnnotStyle = 'colorBox'): string => {
     if (hovering) {
       return this.strokeDefaultColorHovering;
     }
@@ -641,7 +565,7 @@ export default class ConfigGenerator {
    * @param hovering - Whether the position is currently hovered.
    * @param annotStyle - Annotation style to consider.
    */
-  getBgColor = (pos: number, hovering: boolean, annotStyle: string): string => {
+  getBgColor = (pos: number, hovering: boolean, annotStyle: BoxAnnotStyle = 'colorBox'): string => {
     if (hovering) {
       return this.backgroundDefaultColorHovering;
     }
@@ -674,14 +598,12 @@ export default class ConfigGenerator {
    * Update legend context with calculated color lookups.
    * @param onUpdate - Callback to merge legend colors.
    */
-  updateLegendContext = ({onUpdate}: {onUpdate: (opts: Partial<Omit<LegendContextValue, 'onUpdate'>>) => void}): void => {
+  updateLegendContext = ({onUpdate}: Pick<LegendContextValue, 'onUpdate'>): void => {
     const {aminoAcidsOverrideColors} = this;
     const colorBoxAnnotColorIdx: Record<string, number> = {};
-      for (const [, colorIdx, val] of Object.values(
-        this.colorBoxPositions as Record<number, [number, number, string]>
-      ) as [number, number, string][]) {
-        colorBoxAnnotColorIdx[val] = colorIdx;
-      }
+    for (const [, colorIdx, val] of Object.values(this.colorBoxPositions)) {
+      colorBoxAnnotColorIdx[String(val)] = colorIdx;
+    }
     const colorBoxAnnotColorLookup: Record<string, {stroke: string; bg: string}> = {};
     for (const [val, colorIdx] of Object.entries(colorBoxAnnotColorIdx)) {
       colorBoxAnnotColorLookup[val] = {
@@ -698,7 +620,7 @@ export default class ConfigGenerator {
     onUpdate({
       colorBoxAnnotColorLookup,
       underscoreAnnotColorLookup,
-      aminoAcidsCatColorLookup: (this.aminoAcidsCatNames as string[])
+      aminoAcidsCatColorLookup: this.aminoAcidsCatNames
         .reduce<Record<string, string>>((acc, name, idx) => {
           acc[name] = (
             aminoAcidsOverrideColors[idx] ||

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import Select, {type SelectOption} from '@hivdb/ui/select';
+import Select, {type SelectHandle, type SelectOption} from '@hivdb/ui/select';
 
 import FieldLabel from './field-label';
 import FormGroup from './form-group';
@@ -102,7 +102,7 @@ export default function SelectInput<
 
   // While the user types, react-select stays at the option it was at. The first
   // one can be a new option by now, which the enter key has to select then.
-  const selectRef = React.useRef<{focusOption: (at: 'first') => void}>(null);
+  const selectRef = React.useRef<SelectHandle<Option>>(null);
   const [input, setInput] = React.useState('');
   React.useLayoutEffect(
     () => {
@@ -129,7 +129,7 @@ export default function SelectInput<
             onInputChange={setInput}
             escapeClearsValue
             value={selected}
-            onChange={option => onChange?.(option as Option | null)}
+            onChange={option => onChange?.(option)}
             onBlur={handleBlur}
             createOptionPosition="first"
             isValidNewOption={input => (

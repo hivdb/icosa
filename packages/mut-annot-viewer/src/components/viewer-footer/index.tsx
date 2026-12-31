@@ -5,13 +5,16 @@ import Markdown from '@hivdb/markdown';
 import {useNewWindow} from '@hivdb/ui/new-window';
 import ProteinViewer from '@hivdb/protein-viewer';
 import type {ProteinView} from '@hivdb/protein-viewer';
+import type {RefDataLoader} from '@hivdb/ui/references';
+
+import type {PositionComment} from '../../types';
 
 import style from './style.module.scss';
 
 
 interface UseFootnoteArgs {
   selectedPositions: number[];
-  commentLookup: Record<number, {comment: string[]}>;
+  commentLookup: Record<number, PositionComment>;
   commentReferences: string;
 }
 
@@ -71,7 +74,7 @@ export function useFootnote({
 
 interface ViewerFooterProps {
   sequence: string;
-  refDataLoader?: () => Promise<any>;
+  refDataLoader?: RefDataLoader;
   selectedPositions: number[];
   proteinViews?: ProteinView[];
   children: string;

@@ -51,14 +51,14 @@ export const Circle: React.FC<Record<string, unknown>> = props => (
 interface TextProps extends Record<string, unknown> {
   text?: string;
   fontSize?: number;
-  ref?: React.Ref<{getWidth: () => number}>;
+  ref?: React.Ref<{width: () => number}>;
 }
 
 /** Every letter is half as wide as the font size. */
 export const Text: React.FC<TextProps> = ({text = '', ref, ...rest}) => {
   const {fontSize = 0} = rest;
   React.useImperativeHandle(
-    ref, () => ({getWidth: () => text.length * fontSize / 2}), [text, fontSize]
+    ref, () => ({width: () => text.length * fontSize / 2}), [text, fontSize]
   );
   return <span data-testid="react-konva-text" {...rest}>{text}</span>;
 };

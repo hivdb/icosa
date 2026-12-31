@@ -2,19 +2,13 @@ import React from 'react';
 import {Group, Text} from 'react-konva';
 import type {Text as KonvaText} from 'konva/lib/shapes/Text';
 
+import type ConfigGenerator from '../config-generator';
+
 interface UnderscoreAnnotGroupProps {
   annotName: string;
   x: number;
   y: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: {
-    canvasWidthPixel: number;
-    posItemSizePixel: number;
-    hoverUnderscoreAnnotOffsetPixel: {x: number; y: number};
-    hoverTextFontSizePixel: number;
-    hoverTextColor: string;
-    fontFamily: string;
-  };
+  config: ConfigGenerator;
 }
 
 /**
@@ -37,7 +31,7 @@ export default function UnderscoreAnnotGroup({
   const [currentWidth, setCurrentWidth] = React.useState(posItemSizePixel);
 
   React.useEffect(
-    () => setCurrentWidth(textRef.current?.getWidth() ?? posItemSizePixel),
+    () => setCurrentWidth(textRef.current?.width() ?? posItemSizePixel),
     [posItemSizePixel]
   );
 

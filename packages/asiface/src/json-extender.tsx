@@ -16,7 +16,7 @@ interface JSONPattern {
   drug_class: string;
   /** Such as "M41L+T215Y" */
   pattern: string;
-  [column: string]: unknown;
+  [column: string]: string | number | boolean | object | null | undefined;
 }
 
 
@@ -109,7 +109,7 @@ export default function JSONExtender({config}: JSONExtenderProps) {
       }
       const json = await readFile(file);
       if (isMounted()) {
-        setPatterns(JSON.parse(json));
+        setPatterns(JSON.parse(json) as JSONPattern[]);
         setFileName(file.name);
       }
     },

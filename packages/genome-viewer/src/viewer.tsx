@@ -32,12 +32,11 @@ function GenomeViewer({options, preset}: GenomeViewerProps) {
  */
 function GenomeViewerLoader({presetLoader}: GenomeViewerLoaderProps) {
   const createPromise = React.useCallback(
-    () =>
-      (async () => {
-        const {presets, ...preset} = await presetLoader();
-        const options = presets.map(({name, label}) => ({value: name, label}));
-        return {options, preset};
-      })(),
+    async (): Promise<GenomeViewerProps> => {
+      const {presets, ...preset} = await presetLoader();
+      const options = presets.map(({name, label}) => ({value: name, label}));
+      return {options, preset};
+    },
     [presetLoader]
   );
 

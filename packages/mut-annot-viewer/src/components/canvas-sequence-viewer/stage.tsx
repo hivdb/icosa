@@ -13,6 +13,8 @@ import AnnotsLayer from './annots-layer';
 import HoverLayer from './hover-layer';
 
 import type {Position} from '../../types';
+import type ConfigGenerator from './config-generator';
+import type {UnderscoreAnnotAtCoord} from './config-generator';
 
 // Konva 10 places text lower by default. The sizes used by the layers were
 // chosen for the previous placement.
@@ -68,7 +70,7 @@ interface SelectionState {
   anchorPos: number | null;
   activePos: number | null;
   hoverPos: number | null;
-  hoverUSAnnot: Record<string, unknown>;
+  hoverUSAnnot: UnderscoreAnnotAtCoord;
   curSelecteds: number[];
   prevSelecteds: number[];
 }
@@ -90,7 +92,7 @@ function useSelectionState({
   const [anchorPos, setAnchorPos] = React.useState<number | null>(null);
   const [activePos, setActivePos] = React.useState<number | null>(null);
   const [hoverPos, setHoverPos] = React.useState<number | null>(null);
-  const [hoverUSAnnot, setHoverUSAnnot] = React.useState<Record<string, unknown>>({});
+  const [hoverUSAnnot, setHoverUSAnnot] = React.useState<UnderscoreAnnotAtCoord>({});
   const [curSelecteds, setCurSelecteds] = React.useState<number[]>(selectedPositions);
   const [prevSelecteds, setPrevSelecteds] = React.useState<number[]>([]);
 
@@ -159,8 +161,7 @@ function useKeyboard({
   setSelection
 }: {
   containerRef: React.RefObject<HTMLDivElement | null>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
   selectedPositions: number[];
   selection: SelectionState;
   setSelection: SetSelection;
@@ -369,8 +370,7 @@ function useMouse({
   selection: {mouseDown, mouseMoved, anchorPos, prevSelecteds, curSelecteds},
   setSelection
 }: {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
   selectedPositions: number[];
   noBlurSelector: string;
   selection: SelectionState;
@@ -603,8 +603,7 @@ function useAutoScroll({
   footerHeight
 }: {
   activePos: number | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
   footerHeight: number;
 }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -620,6 +619,9 @@ function useAutoScroll({
         return;
       }
       const {y: posOffsetY} = pos2Coord(position);
+      if (posOffsetY === undefined) {
+        return;
+      }
       let {pageYOffset, innerHeight: viewportHeight} = window;
       viewportHeight -= footerHeight;
       const rect = containerRef.current!.getBoundingClientRect();
@@ -646,8 +648,7 @@ function useAutoScroll({
 
 
 interface SeqViewerStageProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
   sequence: string;
   positionLookup: Record<number, Position>;
   selectedPositions: number[];

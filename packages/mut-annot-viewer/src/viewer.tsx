@@ -1,5 +1,6 @@
 import React from 'react';
 import Loader from '@hivdb/ui/loader';
+import type {RefDataLoader} from '@hivdb/ui/references';
 import type {Location, Router} from 'found';
 
 import LegendContext from './components/legend-context';
@@ -8,25 +9,16 @@ import ViewerController from './components/viewer-controller';
 import ViewerLegend from './components/viewer-legend';
 import ViewerFooter, {useFootnote} from './components/viewer-footer';
 import {usePositionLookup} from './utils';
-import type {Citation} from './types';
+import type {
+  AnnotCategory,
+  AnnotationData,
+  CurAnnotNameLookup,
+  FragmentOption,
+  MutAnnotPreset,
+  SeqViewerSize
+} from './types';
 
 import style from './style.module.scss';
-import type {SeqViewerSize} from './types';
-
-interface FragmentOption {
-  name: string;
-  seqFragment: [number, number];
-}
-
-interface AnnotationData {
-  fragmentOptions: FragmentOption[];
-  proteinViews: any[];
-  annotCategories: any[];
-  annotations: any[];
-  positions: any[];
-  citations: Record<string, Citation>;
-  comments: {data: any[]; references: string};
-}
 
 /**
  * Manage the current sequence fragment based on the region in the URL.
@@ -88,13 +80,16 @@ function useSeqFragment({
 function useCurAnnotNameLookup({
   annotCategories
 }: {
-  annotCategories: any[];
-}): [Record<string, string[]>, React.Dispatch<React.SetStateAction<Record<string, string[]>>>] {
+  annotCategories: AnnotCategory[];
+}): [
+  CurAnnotNameLookup,
+  React.Dispatch<React.SetStateAction<CurAnnotNameLookup>>
+] {
   const defaultCurAnnotNameLookup = React.useMemo(
     () =>
-      annotCategories.reduce((acc: Record<string, string[]>, cat: any) => {
+      annotCategories.reduce<CurAnnotNameLookup>((acc, cat) => {
         if (cat.multiSelect) {
-          acc[cat.name] = cat.defaultAnnots;
+          acc[cat.name] = cat.defaultAnnots ?? [];
         } else if (cat.defaultAnnot) {
           acc[cat.name] = [cat.defaultAnnot];
         }
@@ -102,7 +97,7 @@ function useCurAnnotNameLookup({
       }, {}),
     [annotCategories]
   );
-  return React.useState<Record<string, string[]>>(defaultCurAnnotNameLookup);
+  return React.useState<CurAnnotNameLookup>(defaultCurAnnotNameLookup);
 }
 
 /**
@@ -141,7 +136,7 @@ interface MutAnnotViewerInnerProps {
   router: Router;
   region?: string;
   refSeq: string;
-  refDataLoader?: () => Promise<any>;
+  refDataLoader?: RefDataLoader;
   annotationData: AnnotationData;
 }
 
@@ -257,15 +252,9 @@ function MutAnnotViewerInner({
   );
 }
 
-interface Preset {
-  name: string;
-  display: React.ReactNode;
-  annotationLoader: () => Promise<{refSequence: string} & AnnotationData>;
-}
-
 interface MutAnnotViewerProps {
-  preset: Preset;
-  refDataLoader?: () => Promise<any>;
+  preset: MutAnnotPreset;
+  refDataLoader?: RefDataLoader;
   match: {location: Location};
   router: Router;
 }
@@ -285,7 +274,7 @@ export default function MutAnnotViewer({
     display: React.ReactNode;
     refSeq: string;
     annotationData: AnnotationData;
-    refDataLoader?: () => Promise<any>;
+    refDataLoader?: RefDataLoader;
     location: Location;
     router: Router;
     region?: string;
@@ -293,17 +282,18 @@ export default function MutAnnotViewer({
 
   React.useEffect(() => {
     let mounted = true;
+    const region = location?.query?.region as string | string[] | undefined;
     annotationLoader().then(({refSequence, ...annotationData}) => {
       if (mounted) {
         setChildProps({
           name,
           display,
           refSeq: refSequence,
-          annotationData: annotationData as AnnotationData,
+          annotationData,
           refDataLoader,
           location,
           router,
-          region: Array.isArray(location?.query?.region) ? location.query.region[0] : location?.query?.region
+          region: Array.isArray(region) ? region[0] : region
         });
       }
     });

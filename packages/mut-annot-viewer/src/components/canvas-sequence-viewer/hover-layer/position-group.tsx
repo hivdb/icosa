@@ -2,19 +2,11 @@ import React from 'react';
 import {Group, Rect, Text} from 'react-konva';
 import type {Text as KonvaText} from 'konva/lib/shapes/Text';
 
+import type ConfigGenerator from '../config-generator';
+
 interface HoverPositionGroupProps {
   position: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: {
-    posItemSizePixel: number;
-    strokeWidthPixel: number;
-    hoverTextFontSizePixel: number;
-    hoverPosNumOffsetPixel: {x: number; y: number};
-    hoverTextColor: string;
-    fontFamily: string;
-    pos2Coord: (pos: number) => {x: number; y: number};
-    getStrokeColor: (pos: number, hovering: boolean) => string;
-  };
+  config: ConfigGenerator;
 }
 
 /**
@@ -39,7 +31,7 @@ export default function PositionGroup({
 
   React.useEffect(
     () => setAddOffsetX(
-      (posItemSizePixel - (posNumTextRef.current?.getWidth() ?? 0)) / 2
+      (posItemSizePixel - (posNumTextRef.current?.width() ?? 0)) / 2
     ),
     [posItemSizePixel]
   );

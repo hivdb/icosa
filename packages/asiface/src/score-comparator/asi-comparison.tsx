@@ -4,6 +4,7 @@ import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 import RadioInput from '@hivdb/ui/radio-input';
 import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
+import type {TableColumn} from '@hivdb/simple-table/types';
 
 import type {DrugComparison, PatternComparison} from './compare-asis';
 import style from './style.module.scss';
@@ -49,7 +50,11 @@ function DrugLevelCell({drug}: {drug: DrugComparison}) {
 }
 
 
-type Row = Record<string, any>;
+/** Pattern and count, and the results by name of the drug */
+type Row = Record<string, string | number | DrugComparison>;
+
+/** What is compared */
+type ComparedValue = 'score' | 'SIR' | 'level';
 
 interface ASIComparisonProps {
   /** Has to change with the results */
@@ -64,27 +69,27 @@ export default function ASIComparison({
 
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [onlyDiffs, toggleOnlyDiffs] = React.useReducer(f => !f, true);
-  const [cmpCol, setCmpCol] = React.useState('score');
+  const [cmpCol, setCmpCol] = React.useState<ComparedValue>('score');
 
   const colDefsByDrugClass = React.useMemo(
     () => {
       const colDefsByDrugClass: Record<
         string,
-        Record<string, ColumnDef<any, Row>>
+        Record<string, TableColumn<Row>>
       > = {};
       for (const {genes} of comparisonResults) {
         for (const {drugClasses} of genes) {
           for (const {drugClassName, drugs} of drugClasses) {
             if (!(drugClassName in colDefsByDrugClass)) {
               colDefsByDrugClass[drugClassName] = {
-                $pattern: new ColumnDef({name: 'pattern', label: 'Pattern'}),
-                $count: new ColumnDef({name: 'count', label: '#'})
+                $pattern: new ColumnDef<string, Row>({name: 'pattern', label: 'Pattern'}),
+                $count: new ColumnDef<number, Row>({name: 'count', label: '#'})
               };
             }
             const colDefMap = colDefsByDrugClass[drugClassName];
             for (const {drugName} of drugs) {
               if (!(`$${drugName}` in colDefMap)) {
-                colDefMap[`$${drugName}`] = new ColumnDef({
+                colDefMap[`$${drugName}`] = new ColumnDef<DrugComparison, Row>({
                   name: drugName,
                   label: drugName,
                   ...(

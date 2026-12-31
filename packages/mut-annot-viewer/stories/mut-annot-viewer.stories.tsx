@@ -2,6 +2,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {useRouter} from 'found';
 
 import MutAnnotViewer from '../src/viewer';
+import type {MutAnnotPreset} from '../src/types';
 import style from '../src/style.module.scss';
 
 const refSequence = (
@@ -24,11 +25,11 @@ const major: [number, string[]][] = [
 ];
 const activeSite = [25, 26, 27];
 
-const annotationLoader = async () => ({
+const annotationLoader: MutAnnotPreset['annotationLoader'] = async () => ({
   refSequence,
   fragmentOptions: [
-    {name: 'Protease', seqFragment: [1, 99] as [number, number]},
-    {name: 'Flap', seqFragment: [43, 58] as [number, number]}
+    {name: 'Protease', seqFragment: [1, 99]},
+    {name: 'Flap', seqFragment: [43, 58]}
   ],
   proteinViews: [],
   annotCategories: [
