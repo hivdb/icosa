@@ -110,9 +110,7 @@ export interface VirusConfig {
   /** Texts shown to the user */
   messages: Record<string, string>;
 
-  /** Gene of a mutation in the URL which has none */
-  defaultGene?: string;
-  /** Gene of a typed mutation which has none */
+  /** Gene of a mutation, typed or in the URL, which has none */
   mutationDefaultGene?: string | null;
   mutationSplitGeneInput?: boolean;
   mutationSuggestions?: MutationSuggestion[] | null;

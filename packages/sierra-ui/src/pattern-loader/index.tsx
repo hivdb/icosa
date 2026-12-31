@@ -48,7 +48,7 @@ function usePatterns(): [patterns: Pattern[], isPending: boolean] {
           .split(/\s*[,+]\s*/g)
           .filter(mut => mut);
         [mutations] = sanitizeMutations(mutations, {
-          defaultGene: config.defaultGene,
+          defaultGene: config.mutationDefaultGene,
           geneSynonyms: config.geneSynonyms,
           geneReferences: config.geneReferences,
           messages: config.messages,
