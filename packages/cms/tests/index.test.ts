@@ -1,3 +1,4 @@
+import React from 'react';
 import {renderHook, waitFor} from '@testing-library/react';
 import {createCMS, getFullLink, useCMS} from '../src';
 
@@ -130,6 +131,29 @@ describe('@hivdb/cms', () => {
       const {result} = renderHook(() => usePage('nowhere'));
       await waitFor(() => expect(result.current[2]).toBe(true));
       expect(result.current[0]).toEqual(new Error('Page not found: nowhere'));
+    });
+
+    it('returns the page or null, and throws an error', async () => {
+      const {useLoadedPage} = createCMS(STAGES);
+      fetch.mockResolvedValueOnce(respond({content: 'Hi'}));
+      const {result} = renderHook(() => useLoadedPage('home'));
+      expect(result.current).toBeNull();
+      await waitFor(() => expect(result.current).toMatchObject({content: 'Hi'}));
+
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const onUncaught = vi.fn();
+      class Boundary extends React.Component<React.PropsWithChildren> {
+        override state = {failed: false};
+        static getDerivedStateFromError = () => ({failed: true});
+        override componentDidCatch = onUncaught;
+        override render = () => this.state.failed ? null : this.props.children;
+      }
+      fetch.mockResolvedValueOnce(respond('', 404));
+      renderHook(() => useLoadedPage('nowhere'), {wrapper: Boundary});
+      await waitFor(() => expect(onUncaught).toHaveBeenCalled());
+      expect(onUncaught.mock.calls[0][0])
+        .toEqual(new Error('Page not found: nowhere'));
+      log.mockRestore();
     });
 
     it('loads a binary file', async () => {
