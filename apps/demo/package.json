@@ -12,6 +12,7 @@
     "@apollo/client": "^4.3.12",
     "@hivdb/asiface": "workspace:^",
     "@hivdb/genome-viewer": "workspace:^",
+    "@hivdb/hooks": "workspace:^",
     "@hivdb/markdown": "workspace:^",
     "@hivdb/mut-annot-viewer": "workspace:^",
     "@hivdb/ngs2codfreq": "workspace:^",

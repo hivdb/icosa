@@ -67,3 +67,6 @@ are now at:
 
 Load components with `@hivdb/ui/lazy` rather than `React.lazy`: React 19 shows the
 loader for at least 0.3 seconds otherwise.
+
+Titles of pages no longer end in the name of CoVDB. Tell the name of your website with
+[`setSiteTitle`](../packages/hooks/README.md#title-of-the-website).
