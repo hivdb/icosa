@@ -76,9 +76,9 @@ const sequence = {
   ]
 };
 
-function report(sequences: any[]) {
+function report(sequences: any[], genes: object[] = allGenes) {
   const [{payload, fileExt}] = xmlResistance({
-    allGenes, sequenceAnalysis: sequences,
+    allGenes: genes, sequenceAnalysis: sequences,
     currentVersion: {family: 'HIVDB', version: '9.8'},
     config: {geneDisplay: {PR: 'Protease'}}
   } as any);
@@ -107,13 +107,33 @@ describe('XML report of HIV', () => {
     expect(texts(doc, 'mutation > type')).toEqual([
       'mutation', 'mutation', 'mutation', 'insertion', 'deletion'
     ]);
-    expect(texts(doc, 'mutation > classification').slice(0, 2))
-      .toEqual(['OTHER', 'NRTI']);
+    expect(texts(doc, 'mutation > classification'))
+      .toEqual(['OTHER', 'NRTI', 'PI_MAJOR', 'PI_MINOR', 'OTHER']);
     expect(texts(doc, 'translatedNA')).toEqual(['M', 'M', 'M', 'M', '-']);
     expect(texts(doc, 'insertionTranslatedNA')).toEqual(['AV']);
     expect(texts(doc, 'insertionNucleicAcid')).toEqual(['GCAGTA']);
     expect(texts(doc, 'atypical')).toHaveLength(1);
     expect(texts(doc, 'mutation > GAHypermutated')).toHaveLength(1);
+  });
+
+  it.each([
+    ['INSTI', ['INI_MAJOR', 'INI_MINOR']],
+    // The schema has no types for the other drug classes
+    ['CAI', ['OTHER', 'OTHER']]
+  ])('classifies the mutations of %s', (drugClass, expected) => {
+    const other = report(
+      [{
+        ...sequence,
+        alignedGeneSequences: [{
+          ...sequence.alignedGeneSequences[0],
+          mutations: ['Major', 'Accessory'].map(
+            primaryType => ({...mutation, primaryType})
+          )
+        }]
+      }],
+      [{...allGenes[0], drugClasses: [{name: drugClass, drugs: []}]}]
+    );
+    expect(texts(other, 'mutation > classification')).toEqual(expected);
   });
 
   it('has the problems of the gene only', () => {

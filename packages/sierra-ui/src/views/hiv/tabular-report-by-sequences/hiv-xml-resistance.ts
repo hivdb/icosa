@@ -12,24 +12,33 @@ import type {
 
 /**
  * Convert modern mutation type labels into legacy XML schema labels.
+ *
+ * @param mutType - Type of the mutation
+ * @param drugClasses - Drug classes of its gene. PI and INSTI have a gene of
+ *   their own and share the types Major and Accessory.
  */
-function getOldMutType(mutType: string, drugClass?: string): string {
+function getOldMutType(
+  mutType: string, drugClasses: {name: string}[]
+): string {
+  const isFor = (drugClass: string) => (
+    drugClasses.some(({name}) => name === drugClass)
+  );
   if (mutType === 'Other') {
     return 'OTHER';
   }
   else if (mutType === 'Major') {
-    if (drugClass === 'PI') {
+    if (isFor('PI')) {
       return 'PI_MAJOR';
     }
-    else if (drugClass === 'INSTI') {
+    else if (isFor('INSTI')) {
       return 'INI_MAJOR';
     }
   }
   else if (mutType === 'Accessory') {
-    if (drugClass === 'PI') {
+    if (isFor('PI')) {
       return 'PI_MINOR';
     }
-    else if (drugClass === 'INSTI') {
+    else if (isFor('INSTI')) {
       return 'INI_MINOR';
     }
   }
@@ -150,7 +159,9 @@ export default function xmlResistance({
       // <mutation>'s
       for (const mut of geneSeq.mutations) {
         const mutElem = geneDataElem.ele('mutation');
-        mutElem.ele('classification').txt(getOldMutType(mut.primaryType));
+        mutElem.ele('classification').txt(
+          getOldMutType(mut.primaryType, geneDef!.drugClasses)
+        );
         let typeText = 'mutation';
         if (mut.isInsertion) {
           typeText = 'insertion';
