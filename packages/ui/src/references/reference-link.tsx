@@ -40,9 +40,8 @@ function RefLinkInternal({
     () => getLinkId(name, id)
   );
 
-  // `ref` is a new object each time. Two links in the list of references which
-  // have different data for the same reference would update it forever, so
-  // store the data only when it changes
+  // `ref` is a new object each time. Store the data only when it changes, so
+  // that links with different data for a reference can't take turns forever
   const refKey = React.useMemo(() => {
     const entries = Object.entries(ref).filter(([key, value]) => (
       key !== 'children' && typeof value !== 'function'
