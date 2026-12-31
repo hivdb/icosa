@@ -11,7 +11,7 @@ let mockRouter = {
   }
 };
 
-let mockConfig = [{defaultGene: 'S', geneSynonyms: {}, geneReferences: {}, messages: {}}, false];
+let mockConfig = [{mutationDefaultGene: 'S', geneSynonyms: {}, geneReferences: {}, messages: {}}, false];
 
 vi.mock('../../src/config-context', () => ({
   default: {
@@ -43,7 +43,7 @@ describe('PatternLoader', () => {
         }
       }
     };
-    mockConfig = [{defaultGene: 'S', geneSynonyms: {}, geneReferences: {}, messages: {}}, false];
+    mockConfig = [{mutationDefaultGene: 'S', geneSynonyms: {}, geneReferences: {}, messages: {}}, false];
   });
 
   it('provides patterns to children', () => {
@@ -56,7 +56,7 @@ describe('PatternLoader', () => {
   });
 
   it('passes isPending state to children', () => {
-    mockConfig = [{defaultGene: 'S', geneSynonyms: {}, geneReferences: {}, messages: {}}, true];
+    mockConfig = [{mutationDefaultGene: 'S', geneSynonyms: {}, geneReferences: {}, messages: {}}, true];
     const childFn = vi.fn(({isPending}: any) => <div>{isPending ? 'loading' : 'loaded'}</div>);
     const {getByText} = render(
       <PatternLoader lazyLoad={false} children={childFn as any} />

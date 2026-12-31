@@ -31,7 +31,7 @@ export default function getQuery(subOptions: string[]): AnalysisFragment<
 > {
   const fetchConsensus =
     subOptions.includes('Consensus sequence (FASTA)') ||
-    subOptions.includes('raw JSON report');
+    subOptions.includes('Raw JSON report');
   return gql`
     fragment TabularReportBySeqReads_Root on Root {
       ${rootLevel}
