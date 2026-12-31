@@ -9,8 +9,6 @@ export type ReferenceData = BuildRefProps;
 /** A stored reference */
 interface StoredReference extends ReferenceData {
   name: string;
-  /** How many links it has */
-  _count: number;
 }
 
 /** A reference with its position in the list */
@@ -34,6 +32,7 @@ export interface ReferenceNumber {
 export type SetReference = (
   name: string,
   reference: ReferenceData,
+  /** Counts a link which is never removed. Components use `addLink` */
   incr: boolean
 ) => ReferenceNumber;
 
@@ -56,7 +55,10 @@ export class ReferenceObject {
   // private fields
   #references: Record<string, StoredReference>;
   #refNames: string[];
-  #onUpdates: Array<() => void>;
+  /** The links to each reference, in the order in which they were added */
+  #links: Record<string, Set<string | symbol>>;
+  #onUpdates: Set<() => void>;
+  #version = 0;
 
   // public fields
   refDataLoader?: RefDataLoader;
@@ -67,7 +69,8 @@ export class ReferenceObject {
   constructor({ refDataLoader }: { refDataLoader?: RefDataLoader }) {
     this.#references = {};
     this.#refNames = [];
-    this.#onUpdates = [];
+    this.#links = {};
+    this.#onUpdates = new Set();
     this.refDataLoader = refDataLoader;
 
     // default to loaded if refDataLoader is not provided
@@ -84,12 +87,60 @@ export class ReferenceObject {
    * Register a callback that fires when references are updated.
    *
    * @param cb - Callback invoked on every update.
+   * @returns Function that removes the callback.
    */
-  listenOnUpdate = (cb: () => void): void => {
-    if (!this.#onUpdates.includes(cb)) {
-      this.#onUpdates.push(cb);
-    }
+  listenOnUpdate = (cb: () => void): (() => void) => {
+    this.#onUpdates.add(cb);
+    return () => {
+      this.#onUpdates.delete(cb);
+    };
   };
+
+  /** Changes with every update, for `React.useSyncExternalStore` */
+  getVersion = (): number => this.#version;
+
+  #notify(): void {
+    this.#version++;
+    for (const cb of this.#onUpdates) {
+      cb();
+    }
+  }
+
+  /**
+   * Count a link to a reference.
+   *
+   * @param name - Name of the reference.
+   * @param id - Identifies the link. A link is counted once.
+   * @returns Function that removes the link.
+   */
+  addLink = (name: string, id: string | symbol): (() => void) => {
+    const nameKey = name.toLocaleLowerCase();
+    const links = (this.#links[nameKey] ??= new Set());
+    links.add(id);
+    this.#notify();
+    return () => {
+      links.delete(id);
+      this.#notify();
+    };
+  };
+
+  /**
+   * Get the element id of a link.
+   *
+   * @returns `undefined` when the link was not added.
+   */
+  getLinkId = (name: string, id: string | symbol): string | undefined => {
+    const nameKey = name.toLocaleLowerCase();
+    const index = [...(this.#links[nameKey] ?? [])].indexOf(id);
+    return index < 0 ? undefined : `${this.getItemId(name)}_${index + 1}`;
+  };
+
+  /** Position of a reference in the list, from 1 */
+  getNumber = (name: string): number =>
+    this.#refNames.indexOf(name.toLocaleLowerCase()) + 1;
+
+  getItemId = (name: string): string =>
+    `${this.getNumber(name)}_${name.toLocaleLowerCase()}`;
 
   /**
    * Mark the reference data as loaded.
@@ -113,7 +164,8 @@ export class ReferenceObject {
   ensureLoaded = (
     callback: (ctx: ReferenceObject) => React.ReactNode,
     placeholder: React.ReactNode
-  ): React.ReactNode => (
+  ): React.ReactNode => this.loaded ? callback(this) : (
+    // It keeps its first result, so it can't be used after loading
     <PromiseComponent
       promise={this._loadingPromise}
       then={() => callback(this)}>
@@ -132,7 +184,7 @@ export class ReferenceObject {
   setReference: SetReference = (name, reference, incr) => {
     let isNew = true;
     let prevPayload: StoredReference | undefined;
-    let payload: StoredReference = { name, _count: 0 };
+    let payload: StoredReference = { name };
     const nameKey = name.toLocaleLowerCase();
     if (nameKey in this.#references) {
       isNew = false;
@@ -141,21 +193,18 @@ export class ReferenceObject {
       this.#refNames.push(nameKey);
     }
     payload = { ...payload, ...reference };
-    if (incr) {
-      payload._count++;
-    }
-    if (isNew || incr || !isEqual(prevPayload, payload)) {
+    if (isNew || !isEqual(prevPayload, payload)) {
       this.#references[nameKey] = payload;
-      for (const cb of this.#onUpdates) {
-        cb();
-      }
+      this.#notify();
     }
-    const refNumber = this.#refNames.indexOf(nameKey) + 1;
-    const refLinkNumber = payload._count;
+    if (incr) {
+      this.addLink(name, Symbol(name));
+    }
+    const itemId = this.getItemId(name);
     return {
-      number: refNumber,
-      itemId: `${refNumber}_${nameKey}`,
-      linkId: `${refNumber}_${nameKey}_${refLinkNumber}`
+      number: this.getNumber(name),
+      itemId,
+      linkId: `${itemId}_${this.#links[nameKey]?.size ?? 0}`
     };
   };
 
@@ -190,17 +239,15 @@ export class ReferenceObject {
    */
   getAllReferences = (): NumberedReference[] => {
     return this.#refNames.map((nameKey, rn0) => {
-      const { _count, ...ref } = this.#references[nameKey];
-      const refNumber = rn0 + 1;
-      const linkIds: string[] = [];
-      for (let rln = 1; rln <= _count; rln++) {
-        linkIds.push(`${refNumber}_${nameKey}_${rln}`);
-      }
+      const itemId = `${rn0 + 1}_${nameKey}`;
       return {
-        ...ref,
-        number: refNumber,
-        itemId: `${refNumber}_${nameKey}`,
-        linkIds
+        ...this.#references[nameKey],
+        number: rn0 + 1,
+        itemId,
+        linkIds: Array.from(
+          this.#links[nameKey] ?? [],
+          (_, index) => `${itemId}_${index + 1}`
+        )
       };
     });
   };

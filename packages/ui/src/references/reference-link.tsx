@@ -4,7 +4,7 @@ import Popup from 'reactjs-popup';
 import Children from 'react-children-utilities';
 
 import ReferenceContext from './reference-context';
-import type { ReferenceNumber, ReferenceObject } from './reference-context';
+import type { ReferenceObject } from './reference-context';
 import InlineRef from './inline-reference';
 import buildRef, { BuildRefProps } from './build-ref';
 import { focusElement } from './funcs';
@@ -20,42 +20,51 @@ interface RefLinkInternalProps extends BuildRefProps {
 function RefLinkInternal({
   group,
   name,
-  refContext: { setReference, getReference, ensureLoaded },
+  refContext: {
+    setReference,
+    getReference,
+    ensureLoaded,
+    addLink,
+    getLinkId,
+    getNumber,
+    getItemId,
+    listenOnUpdate
+  },
   ...ref
 }: RefLinkInternalProps) {
   const linkRef = React.useRef<HTMLAnchorElement>(null);
-  const [refObj, setRefObj] = React.useState<ReferenceNumber>();
+  const id = React.useId();
+  // The id changes when the links before this one are added or removed
+  const linkId = React.useSyncExternalStore(
+    listenOnUpdate,
+    () => getLinkId(name, id)
+  );
 
-  // Build a stable key for the reference metadata to avoid ref identity churn
+  // `ref` is a new object each time. Store the data only when it changes, so
+  // that links with different data for a reference can't take turns forever
   const refKey = React.useMemo(() => {
-    const entries = Object.entries(ref || {}).filter(([k, v]) => (
-      k !== 'children' && typeof v !== 'function'
+    const entries = Object.entries(ref).filter(([key, value]) => (
+      key !== 'children' && typeof value !== 'function'
     ));
     try {
       return JSON.stringify(Object.fromEntries(entries));
-    } catch (_e) {
-      // best-effort fallback
-      return entries.map(([k, v]) => `${k}:${String(v)}`).join('|');
+    }
+    catch {
+      // Elements can have circular references
+      return entries.map(([key, value]) => `${key}:${String(value)}`).join('|');
     }
   }, [ref]);
-
-  // Register the reference once per (name, refKey) change to prevent infinite loops
   React.useEffect(() => {
-    const ro = setReference(name, ref, /* incr= */ true);
-    setRefObj(ro);
-    // Only re-run when the reference identity actually changes
+    setReference(name, ref, /* incr= */ false);
   }, [name, refKey, setReference]);
 
-  let number: number | undefined;
-  let itemId: string | undefined;
-  let linkId: string | undefined;
-  let loaded = false;
-  if (refObj) {
-    number = refObj.number;
-    itemId = refObj.itemId;
-    linkId = refObj.linkId;
-    loaded = true;
-  }
+  // After the reference is stored. The cleanup keeps the count right when the
+  // link is removed, or added twice by StrictMode
+  React.useEffect(() => addLink(name, id), [name, id, addLink]);
+
+  const loaded = linkId !== undefined;
+  const number = getNumber(name);
+  const itemId = getItemId(name);
 
   const elemId = group ? `${group}__${linkId}` : linkId;
   const anchorTarget = group ? `ref__${group}__${itemId}` : `ref__${itemId}`;
