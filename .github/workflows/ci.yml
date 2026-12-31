@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  # The job release runs this for its pull request
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -12,7 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A release on main must not be stopped halfway
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -107,3 +110,54 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Releases only come from main, see RELEASING.md. With changesets, this opens or
+  # updates the pull request "Release packages". Without any, such as after its
+  # merge, it publishes each version that npm doesn't have. There is no npm token:
+  # npm trusts this workflow with the environment npm.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, browser]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn build
+      - name: Look for changes without a changeset
+        run: |
+          yarn find-unreleased "$RUNNER_TEMP/warning.md"
+          cat "$RUNNER_TEMP/warning.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$RUNNER_TEMP/warning.md" ]; then
+            echo "::warning::Packages were changed without a changeset, see the summary"
+          fi
+      - id: changesets
+        uses: changesets/action@v2
+        with:
+          version-script: yarn changeset version
+          publish-script: yarn changeset publish
+          commit-message: Release packages
+          pr-title: Release packages
+          # The changelogs are in the packages, a release for each is too much
+          create-github-releases: false
+      - name: Add the warning to the pull request, and test it
+        if: steps.changesets.outputs.pr-number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.changesets.outputs.pr-number }}
+        run: |
+          gh pr view "$PR" --json body --jq .body > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/warning.md" <(echo) "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/new.md"
+          gh pr edit "$PR" --body-file "$RUNNER_TEMP/new.md"
+          # GitHub doesn't start workflows for what a workflow pushes
+          gh workflow run ci.yml --ref changeset-release/main

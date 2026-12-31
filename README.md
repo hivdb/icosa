@@ -26,11 +26,13 @@ The common library used by the websites ([hivdb.stanford.edu](https://hivdb.stan
 | [`@hivdb/sierra-views`](packages/sierra-views) | The sequence analysis programs of HIV, HBV, HCV, EBV and SARS-CoV-2 |
 | [`@hivdb/asiface`](packages/asiface) | Editor of drug resistance algorithms in the ASI XML format, with command line tools |
 
+To use them in a website, see [Using the packages](docs/using-packages.md).
+
 Each package only imports from those above it. The path of a file in `src` is
 its import path: `packages/ui/src/button/index.tsx` is `@hivdb/ui/button`.
 
 A new package also has to be listed in `scripts/build-packages.mjs` and in the
-`paths` of `tsconfig.json`.
+`paths` of `tsconfig.json`, and [set up on npm](RELEASING.md#set-up-once).
 
 [`apps/demo`](apps/demo) shows all of them for development.
 
@@ -100,38 +102,9 @@ the setup of [e2e](e2e/README.md).
 
 ## Releases
 
-All packages have the same version. To release one:
-
-```bash
-yarn workspaces foreach -A --no-private version 0.5.1
-yarn install
-git commit -am "Release 0.5.1" && git tag v0.5.1 && git push origin HEAD v0.5.1
-```
-
-The tag starts the `Publish` workflow. A version such as `0.6.0-beta.1` is
-published as `next` in place of `latest`.
-
-The workflow has no npm token, npm trusts it instead
-([documentation](https://docs.npmjs.com/trusted-publishers)). npm only lets you
-set this up for a package that exists, so the first version of a new package is
-published by hand, from an npm account that may publish to the scope `@hivdb`: the
-user `hivdb`, or a member once `hivdb` is an organization. The account must have
-two-factor authentication. The npm website asks for it
-once, and offers to skip it for the next 5 minutes:
-
-```bash
-yarn install && yarn build
-rm -rf /tmp/hivdb && mkdir /tmp/hivdb
-yarn workspaces foreach -A --no-private pack -o /tmp/hivdb/%s-%v.tgz
-npx npm@12 login
-for file in /tmp/hivdb/*.tgz; do
-  npx npm@12 publish "$file" --access public
-done
-for name in $(ls packages); do
-  npx npm@12 trust github "@hivdb/$name" --file publish.yml --repo hivdb/icosa --env npm --allow-publish --yes
-  sleep 2
-done
-```
+Describe each change with `yarn changeset`. GitHub Actions then opens a pull request
+with the new versions, and publishes them when it is merged into `main`. See
+[RELEASING.md](RELEASING.md).
 
 ## Testing & Coverage
 

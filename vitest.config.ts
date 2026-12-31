@@ -15,7 +15,10 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    include: ['{apps,packages}/*/tests/**/*.test.{ts,tsx}'],
+    include: [
+      '{apps,packages}/*/tests/**/*.test.{ts,tsx}',
+      'scripts/tests/*.test.mjs'
+    ],
     environment: 'jsdom',
     testTimeout: 10000,
     alias: {
