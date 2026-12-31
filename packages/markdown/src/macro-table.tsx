@@ -139,12 +139,38 @@ const renderFuncs: Record<string, RendererFactory> = {
   checkMark: () => (value) => (value ? '\u2713' : '')
 };
 
+type ArticleKey = [surname: string, year: number];
+
+/** Order lists of articles by the first article which differs. */
+function compareArticles(left: ArticleKey[], right: ArticleKey[]): number {
+  for (const [idx, [surname, year]] of left.entries()) {
+    if (idx >= right.length) {
+      return 1;
+    }
+    const [otherSurname, otherYear] = right[idx];
+    if (surname !== otherSurname) {
+      return surname < otherSurname ? -1 : 1;
+    }
+    if (year !== otherYear) {
+      // Latest first
+      return otherYear - year;
+    }
+  }
+  return left.length - right.length;
+}
+
 /** Sorting helper functions referenced by string name. */
 const sortFuncs: Record<string, ColumnSort<MDRow>> = {
-  articleList: rows => sortBy(rows, row => {
-    const refs = row.references as Article[] | undefined;
-    return (refs ?? []).map(({firstAuthor, year} = {}) => [firstAuthor?.surname || '', -(year ?? 0)]);
-  }),
+  articleList: rows => rows
+    .map(row => {
+      const refs = row.references as (Article | null)[] | null | undefined;
+      const articles = (refs ?? []).map((article): ArticleKey => [
+        article?.firstAuthor?.surname || '', Number(article?.year ?? 0)
+      ]);
+      return {row, articles};
+    })
+    .sort((left, right) => compareArticles(left.articles, right.articles))
+    .map(({row}) => row),
   numeric: (rows, column) => sortBy(
     rows,
     row => {

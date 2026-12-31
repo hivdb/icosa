@@ -137,17 +137,33 @@ describe('cells with missing values', () => {
       .toBe('Drug');
   });
 
-  it('sorts by the authors', () => {
+  it('sorts by the authors, and the latest articles first', () => {
     const [column] = buildColumnDefs(
       [{name: 'references', sort: 'articleList'}], {components: {}} as any
     );
-    const refs = (surname?: string, year?: number) => (
-      {references: [{firstAuthor: surname ? {surname} : undefined, year}]}
-    );
-    const rows = [refs('B', 2020), refs('A', 2000), refs(), {}];
-    expect((column.sort as any)(rows, 'references')).toEqual([
-      {}, refs(), refs('A', 2000), refs('B', 2020)
-    ]);
+    const refs = (...articles: [surname?: string, year?: number][]) => ({
+      references: articles.map(([surname, year]) => (
+        {firstAuthor: surname ? {surname} : undefined, year}
+      ))
+    });
+    const sorted = [
+      {},
+      {references: [null]},
+      refs([]),
+      refs(['A', 2022]),
+      refs(['A', 2022], ['B', 2021]),
+      refs(['A', 2022], ['B', 2020]),
+      refs(['A', 2020]),
+      refs(['A']),
+      refs(['A-B', 2023]),
+      refs(['B', 2021])
+    ];
+    // Rows with the same key keep their order
+    const [none, unknown, blank, ...others] = sorted;
+    const rows = [unknown, ...others.reverse(), blank, none];
+    const before = [...rows];
+    expect((column.sort as any)(rows, 'references')).toEqual(sorted);
+    expect(rows).toEqual(before);
   });
 
   it('leaves out rows without a list to expand', () => {
