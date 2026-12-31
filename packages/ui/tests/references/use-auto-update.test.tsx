@@ -7,10 +7,13 @@ import useAutoUpdate from '../../src/references/use-auto-update';
 describe('useAutoUpdate', () => {
   it('registers listener and forces re-render on update', () => {
     let updateListener: (() => void) | undefined;
+    let version = 0;
     const context = {
       listenOnUpdate: (cb: () => void) => {
         updateListener = cb;
-      }
+        return () => { updateListener = undefined; };
+      },
+      getVersion: () => version
     } as any;
 
     let renderCount = 0;
@@ -20,7 +23,7 @@ describe('useAutoUpdate', () => {
       return <div>count:{renderCount}</div>;
     }
 
-    render(
+    const { unmount } = render(
       <ReferenceContext.Provider value={context}>
         <Component />
       </ReferenceContext.Provider>
@@ -28,8 +31,11 @@ describe('useAutoUpdate', () => {
 
     expect(renderCount).toBe(1);
     act(() => {
-      updateListener && updateListener();
+      version++;
+      updateListener?.();
     });
     expect(renderCount).toBe(2);
+    unmount();
+    expect(updateListener).toBeUndefined();
   });
 });
