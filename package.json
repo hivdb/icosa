@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "git config core.hooksPath .githooks || true",
     "dev": "yarn workspace @hivdb/demo dev",
     "build": "node scripts/build-packages.mjs",
     "build:demo": "yarn workspace @hivdb/demo build",
@@ -14,6 +15,8 @@
     "build:storybook": "yarn workspace @hivdb/storybook build",
     "typecheck": "tsc",
     "lint": "oxlint",
+    "find-unreleased": "node scripts/find-unreleased.mjs",
+    "setup-npm": "node scripts/setup-npm.mjs",
     "graphql-types": "node scripts/generate-graphql-types.mjs",
     "test": "vitest run",
     "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov",
@@ -23,6 +26,7 @@
   },
   "devDependencies": {
     "@apollo/client": "^4.3.12",
+    "@changesets/cli": "^3.2.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

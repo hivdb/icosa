@@ -110,10 +110,37 @@ Note: The per-test timeout is configured in `vitest.config.ts`, but that doesnâ€
 * Do **not** remove thirdâ€‘party CSS. If it breaks tests, add a **shim** under `tests/shims/` and wire it via `vitest.config.ts`.
 * Keep shims **scoped to tests** only.
 
+## Changesets and Releases
+
+- A change that users of a package can notice needs a changeset. `yarn changeset`
+  asks questions, so write the file yourself, `.changeset/<some-words>.md`:
+
+  ```md
+  ---
+  "@hivdb/ui": patch
+  ---
+
+  Fix the tooltip that stayed open after a click
+  ```
+
+  Name every package whose files you changed. While we are at 0.x, `patch` is for
+  what doesn't break users, `minor` for what does. The text goes into the
+  changelog: say what changes for the users of the package, not how it is done.
+- When you change the same work again, check whether its changeset still says all
+  of it, and update that file rather than add another.
+- A commit hook stops a commit that changes a package without a changeset. If users
+  can't notice the change, commit with `SKIP_CHANGESET=1` and say so in the PR.
+  Don't use `--no-verify`.
+- Never publish. GitHub Actions does it when a person merges the pull request
+  "Release packages": don't merge or edit that one, and don't run
+  `yarn changeset version`, `yarn changeset publish`, `yarn setup-npm` or
+  `npm publish`. See [RELEASING.md](RELEASING.md).
+
 ## PR Checklist
 
 * [ ] All new/changed code has tests; CI with `yarn test` passes.
 * [ ] `yarn build` passes.
+* [ ] The changeset names every changed package and says all of the change.
 * [ ] Added/updated docstrings (args/returns) for touched surfaces.
 * [ ] Left TODOs for any intentional test skips with context and next steps.
 
