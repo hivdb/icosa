@@ -274,3 +274,42 @@ describe('NGSResults component', () => {
     });
   });
 });
+
+describe('buttons of the results', () => {
+  const done: Record<string, ProgressPayload> = {
+    align: {step: 'align', description: 'Align', count: 2, total: 4},
+    'finish-task': {
+      step: 'finish-task', description: 'Done', count: 1, total: 1,
+      codfreqs: [{name: 'a'} as any]
+    }
+  };
+
+  test('have the class names of the page', () => {
+    const {container} = render(
+      <NGSResults
+       className="ngs" progressLookup={done} onAnalyze={vi.fn()} />
+    );
+    for (const part of [
+      'results-container', 'results', 'result-desc', 'result-progress',
+      'button-group', 'description', 'btn-primary', 'btn-default'
+    ]) {
+      expect(container.querySelector(`.ngs__${part}`)).not.toBeNull();
+    }
+  });
+
+  test('work without a task key', async () => {
+    const {downloadCodfreqs, saveAllFiles} =
+      await import('../../src/ngs2codfreq/fastq2codfreq');
+    vi.stubGlobal('showDirectoryPicker', vi.fn());
+    const onAnalyze = vi.fn();
+    render(<NGSResults progressLookup={done} onAnalyze={onAnalyze} />);
+    fireEvent.click(screen.getByText('Download'));
+    expect(downloadCodfreqs).toHaveBeenCalledWith('');
+    fireEvent.click(screen.getByText('Analyze'));
+    expect(onAnalyze).toHaveBeenCalledWith([{name: 'a'}]);
+    fireEvent.click(screen.getByText(/Download all files/));
+    await waitFor(() => expect(saveAllFiles)
+      .toHaveBeenCalledWith('', expect.anything()));
+    vi.unstubAllGlobals();
+  });
+});

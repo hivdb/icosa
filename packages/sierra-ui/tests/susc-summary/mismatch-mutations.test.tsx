@@ -36,3 +36,25 @@ describe('MismatchMutations', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe('differences from a variant', () => {
+  const mutation = (position: number) => ({
+    gene: {name: 'S'}, reference: 'A', position, isUnsequenced: false,
+    AAs: 'K', text: `A${position}K`
+  });
+
+  it.each([
+    [undefined, undefined, 'No difference observed.'],
+    [[mutation(1)], [], '1 missing mutation A1K.'],
+    [[], [mutation(5), mutation(9)], '2 additional mutations A5K + A9K.'],
+    [[mutation(1)], [mutation(5)],
+      '1 additional mutation A5K; 1 missing mutation A1K.']
+  ])('case %#', (variantExtraMutations, variantMissingMutations, text) => {
+    const row: any = {
+      variant: {name: 'Beta'}, variantExtraMutations, variantMissingMutations
+    };
+    const {container} = render(<MismatchMutations rows={[row]} />);
+    expect(container.querySelector('li')!.textContent)
+      .toBe(`Beta (match ): ${text}`);
+  });
+});

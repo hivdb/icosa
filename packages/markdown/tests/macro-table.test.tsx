@@ -110,3 +110,50 @@ describe('macro-table typing helpers', () => {
   });
 });
 
+describe('cells with missing values', () => {
+  const cell = (def: PresetColumnDef, value: unknown) => {
+    const [column] = buildColumnDefs([def], {components: {}} as any);
+    const {container} = render(
+      <>{column.render(value as any, {}, {}, {} as any)}</>
+    );
+    return container.textContent;
+  };
+
+  it('keeps a dash, which is a list in markdown', () => {
+    expect(cell({name: 'a'}, '-')).toBe('-');
+  });
+
+  it('accepts a missing list of articles, and one without an author', () => {
+    expect(cell({name: 'a', render: 'articleList'}, null)).toBe('');
+    expect(cell({name: 'a', render: 'articleList'}, [null]))
+      .toBe('  ()');
+    expect(cell({name: 'a', render: 'articleList'}, [
+      {doi: '10', year: 2020, journal: 'Nature'}
+    ])).toBe(' 2020 (Nature)');
+  });
+
+  it('shows a compound without EC50', () => {
+    expect(cell({name: 'a', render: 'compoundEC50Obj'}, [{name: 'Drug'}]))
+      .toBe('Drug');
+  });
+
+  it('sorts by the authors', () => {
+    const [column] = buildColumnDefs(
+      [{name: 'references', sort: 'articleList'}], {components: {}} as any
+    );
+    const refs = (surname?: string, year?: number) => (
+      {references: [{firstAuthor: surname ? {surname} : undefined, year}]}
+    );
+    const rows = [refs('B', 2020), refs('A', 2000), refs(), {}];
+    expect((column.sort as any)(rows, 'references')).toEqual([
+      {}, refs(), refs('A', 2000), refs('B', 2020)
+    ]);
+  });
+
+  it('leaves out rows without a list to expand', () => {
+    expect(expandMultiCells(
+      [{cells: null, a: 1}, {cells: [1], a: 2}],
+      [{name: 'cells', multiCells: true}] as any
+    )).toEqual([{cells: 1, a: 2, _spanIndex: 1}]);
+  });
+});

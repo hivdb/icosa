@@ -241,3 +241,56 @@ describe('fastq-pairs utilities', () => {
     });
   });
 });
+
+describe('less common file names', () => {
+  const file = (name: string) => new File([], name);
+  const pair = (...names: string[]) => [...identifyPairs(names.map(file))];
+
+  test.each([
+    ['more than one difference in a chunk', 'a_1x1y.fastq', 'a_2x2y.fastq'],
+    ['more than one chunk with a difference', 'a_1_1.fastq', 'a_2_2.fastq'],
+    ['another number of chunks', 'a_b_1.fastq', 'a_bc2.fastq'],
+    ['numbers with several digits', 'a_11.fastq', 'a_12.fastq'],
+    ['other letters', 'a_x.fastq', 'a_y.fastq'],
+    ['another length', 'a_1.fastq', 'a_2.fastq.gz'],
+    ['no delimiter', 'a1.fastq', 'a2.fastq']
+  ])('does not pair files with %s', (_, name1, name2) => {
+    expect(pair(name1, name2).map(({n}) => n)).toEqual([1, 1]);
+  });
+
+  test('does not use a pattern in which a file has two partners', () => {
+    // "x_1_1" would belong to "x_1_2" and to "x_2_1"
+    const pairs = pair('x_1_1.fastq', 'x_1_2.fastq', 'x_2_1.fastq');
+    const names = pairs.flatMap(({pair}) => pair.map(f => f?.name))
+      .filter(Boolean);
+    expect(names.sort())
+      .toEqual(['x_1_1.fastq', 'x_1_2.fastq', 'x_2_1.fastq']);
+  });
+
+  test('pairs what differs at the start', () => {
+    const [{name, n}] = pair('R1_sample.fastq', 'R2_sample.fastq');
+    expect([name, n]).toEqual(['sample', 2]);
+  });
+
+  test('leaves the other file when one is moved', () => {
+    const pairs = [...pair('a_1.fastq', 'a_2.fastq'), ...pair('b_1.fastq')];
+    const moved = moveFile(
+      pairs, {index: 0, fileName: 'a_2.fastq'}, {index: 1}
+    );
+    expect(moved.map(({pair}) => pair.map(f => f?.name))).toEqual([
+      ['a_1.fastq', undefined], ['a_2.fastq', 'b_1.fastq']
+    ]);
+    expect(() => moveFile(
+      moved, {index: 0, fileName: 'a_1.fastq'}, {index: 1}
+    )).toThrow('Target group is already paired.');
+  });
+
+  test('ignores a file which is not in the group', () => {
+    const pairs = [...pair('a_1.fastq'), ...pair('b_1.fastq')];
+    const [target] = moveFile(
+      pairs, {index: 1, fileName: 'c.fastq'}, {index: 0}
+    );
+    expect(target.pair.filter(Boolean).map(f => f!.name))
+      .toEqual(['a_1.fastq']);
+  });
+});

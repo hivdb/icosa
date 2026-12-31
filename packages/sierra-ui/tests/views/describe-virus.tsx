@@ -1,5 +1,5 @@
 import type {ReactElement} from 'react';
-import {fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen, waitFor} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
 
 import {
@@ -28,12 +28,43 @@ export default function describeVirus({
     screen.getByText(/Machine-readable data/)
   );
 
+  /** A printable report shows all inputs at once, without the paginator. */
+  async function checkPrintable(container: HTMLElement) {
+    await waitFor(() => {
+      const articles = [...container.querySelectorAll('article')];
+      expect(articles).not.toEqual([]);
+      expect(articles.map(({dataset}) => dataset.loaded))
+        .toEqual(articles.map(() => 'true'));
+    });
+    expect(await reportText(container)).toMatch(
+      /Report\nPrint\nGenerated at\n/
+    );
+  }
+
+  it.each([
+    [path, `${path}by-`],
+    [path.replace(/\/$/, ''), `${path}by-`],
+    [`${path}by-mutations/`, `${path}by-patterns/`]
+  ])('%s redirects to a form', async (from, to) => {
+    const {location} = openPage(routes, from);
+    await screen.findByRole('button', {name: 'Analyze'});
+    expect(location().pathname).toContain(to);
+  });
+
   describe.runIf(mutations)('mutations', () => {
     it('report', async () => {
       const {container} = openPage(routes, `${path}by-patterns/`);
       await enterMutations(mutations!);
       await analyze();
       expect(await reportText(container)).toMatchSnapshot();
+    });
+
+    it('printable report', async () => {
+      const {container} = openPage(
+        routes,
+        `${path}by-patterns/report/?output=printable&mutations=${mutations}`
+      );
+      await checkPrintable(container);
     });
   });
 
@@ -45,6 +76,14 @@ export default function describeVirus({
       await enterSequences(fasta());
       await analyze();
       expect(await reportText(container)).toMatchSnapshot();
+    });
+
+    it('printable report', async () => {
+      const {container} = openPage(routes, `${path}by-sequences/`);
+      await enterSequences(fasta());
+      fireEvent.click(screen.getByText(/Printable HTML/));
+      await analyze();
+      await checkPrintable(container);
     });
 
     it('machine-readable data', async () => {
@@ -62,6 +101,14 @@ export default function describeVirus({
       await uploadReads('sample.codfreq.txt', readData(reads!));
       await analyze();
       expect(await reportText(container)).toMatchSnapshot();
+    });
+
+    it('printable report', async () => {
+      const {container} = openPage(routes, `${path}by-reads/`);
+      await uploadReads('sample.codfreq.txt', readData(reads!));
+      fireEvent.click(screen.getByText(/Printable HTML/));
+      await analyze();
+      await checkPrintable(container);
     });
 
     it('machine-readable data', async () => {

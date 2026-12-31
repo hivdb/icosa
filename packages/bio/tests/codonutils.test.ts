@@ -34,3 +34,27 @@ describe('codonutils', () => {
   });
 });
 
+describe('ambiguous codons', () => {
+  it('translates to all possible amino acids', () => {
+    expect(translateCodon('ATR')).toBe('IM');
+    // From the cache
+    expect(translateCodon('ATR')).toBe('IM');
+    expect(translateCodon('RTG')).toBe('MV');
+    expect(translateCodon('ARG')).toBe('KR');
+    expect(translateCodon('CTN')).toBe('L');
+  });
+
+  it('translates a sequence with X or with the alternatives', () => {
+    expect(translateCodons('ATGATRCT')).toBe('MX');
+    expect(translateCodons('ATGATR', false)).toBe('M[IM]');
+  });
+
+  it('never matches a highly ambiguous codon', () => {
+    expect(compareCodon('ATG', 'ATN')).toBe(false);
+  });
+
+  it('does not match other nucleotides', () => {
+    expect(compareCodon('ATG', 'ATY')).toBe(false);
+    expect(compareCodon('ATG', 'AT-')).toBe(false);
+  });
+});

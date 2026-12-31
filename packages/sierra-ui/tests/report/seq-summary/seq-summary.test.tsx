@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import {vi} from 'vitest';
 
@@ -72,6 +72,36 @@ describe('Seq Summary components', () => {
   test('InlineGeneRange lists genes', () => {
     render(<dl><InlineGeneRange config={{allGenes:['G'], geneDisplay:{G:'GeneG'}, highlightGenes:[]}} geneSeqs={[{gene:{name:'G'}, unsequencedRegions:{size:0, regions:[]}}]} includeGenes={['G']} /></dl>);
     expect(screen.getByText('GeneG')).toBeInTheDocument();
+  });
+
+  test('InlineGeneRange tells what is missing', () => {
+    const config = {allGenes: ['G', 'H', 'I'], geneDisplay: {}, highlightGenes: ['G', 'H']};
+    const geneSeq = {gene: {name: 'G'}, unsequencedRegions: {size: 4, regions: [{posStart: 1, posEnd: 3}, {posStart: 9, posEnd: 9}]}};
+    const {container, rerender} = render(<dl><InlineGeneRange config={config} geneSeqs={[geneSeq]} /></dl>);
+    expect(container.textContent).toBe('Sequence includes following gene:G (missing: 1-3, 9)Following genes are missing:HI');
+    rerender(<dl><InlineGeneRange config={config} geneSeqs={[geneSeq, {...geneSeq, gene: {name: 'H'}}]} /></dl>);
+    expect(container.textContent).toMatch(/following genes:.*Following gene is missing:I$/);
+    rerender(<dl><InlineGeneRange config={config} geneSeqs={[]} includeGenes={['G']} /></dl>);
+    expect(container.textContent).toBe('Following gene is missing:G');
+  });
+
+  test('SDRMs are only listed for the configured genes', () => {
+    const geneSeqs = [
+      {gene: {name: 'PR'}, sdrms: [{text: 'L90M'}, {text: 'V82A'}]},
+      {gene: {name: 'RT'}, sdrms: []}
+    ];
+    const list = (displaySDRMs?: any) => render(
+      <dl><SDRMList config={{displaySDRMs}} geneSeqs={geneSeqs} /></dl>
+    ).container.textContent;
+    expect(list(true)).toBe('PR SDRMs:L90M, V82ART SDRMs:None');
+    expect(list(['PR'])).toBe('PR SDRMs:L90M, V82A');
+    expect(list()).toBe('');
+    const button = (displaySDRMs?: any) => render(
+      <SDRMButton config={{displaySDRMs}} disableSDRMs={false} showSDRMs />
+    ).container.textContent;
+    expect(button(['PR'])).toBe(' SDRMs');
+    expect(button([])).toBe('');
+    expect(button()).toBe('');
   });
 
   test('MaxMixtureRate renders dropdown', () => {
@@ -225,5 +255,143 @@ describe('Seq Summary components', () => {
       />
     );
     expect(screen.getByText('GeneG')).toBeInTheDocument();
+  });
+});
+
+describe('details of the subtypes', () => {
+  const best = {display: 'B (1.2%)', referenceAccession: 'K03455'};
+  const subtypes = [
+    {
+      displayWithoutDistance: 'B', subtype: {displayName: 'B'},
+      distancePcnt: '1.2%', referenceAccession: 'K03455',
+      referenceCountry: 'France', referenceYear: 1983
+    },
+    {
+      displayWithoutDistance: 'A + G', subtype: {displayName: 'CRF02_AG'},
+      distancePcnt: '5.0%', referenceAccession: 'EPI_ISL_1',
+      referenceCountry: 'Nigeria', referenceYear: 1999
+    }
+  ];
+
+  test.each([
+    ['subtype', <Subtype bestMatchingSubtype={best} subtypes={subtypes} />],
+    ['genotype', (
+      <Genotype
+       config={{messages: {
+         'seqsummary-header-genotype': 'Genotype of HBV',
+         'seqsummary-header-genotype-link': '/page/genotype/'
+       }}}
+       bestMatchingSubtype={best} subtypes={subtypes} />
+    )]
+  ])('%s: shows the references on demand', (name, element) => {
+    const {container} = render(<dl>{element}</dl>);
+    expect(container.querySelectorAll('li')).toHaveLength(0);
+    const toggle = container.querySelector(`a[href="#toggle-${name}-details"]`);
+    fireEvent.click(toggle!);
+    const texts = [...container.querySelectorAll('li')]
+      .map(li => li.textContent);
+    expect(texts).toEqual([
+      'K03455: France (1983); B (1.2%); best match',
+      'EPI_ISL_1: Nigeria (1999); A + G (CRF02_AG, 5.0%)'
+    ]);
+    fireEvent.click(toggle!);
+    expect(container.querySelectorAll('li')).toHaveLength(0);
+  });
+
+  test('links the references of GISAID to GISAID', () => {
+    const {container} = render(
+      <dl>
+        <Genotype
+         config={{messages: {}}} bestMatchingSubtype={best}
+         subtypes={[...subtypes, {...subtypes[0], subtype: undefined}]} />
+      </dl>
+    );
+    fireEvent.click(container.querySelector('dd a')!);
+    expect([...container.querySelectorAll('li a')]
+      .map(a => a.getAttribute('href'))).toEqual([
+      'https://www.ncbi.nlm.nih.gov/nuccore/K03455',
+      'https://www.epicov.org/epi3/',
+      'https://www.ncbi.nlm.nih.gov/nuccore/K03455'
+    ]);
+  });
+
+  test('show nothing without a match', () => {
+    const {container} = render(
+      <>
+        <Subtype bestMatchingSubtype={null} />
+        <Genotype config={{messages: {}}} bestMatchingSubtype={null} />
+      </>
+    );
+    expect(container.textContent).toBe('');
+  });
+});
+
+describe('parts of the summary', () => {
+  const config: any = {
+    messages: {}, geneDisplay: {PR: 'Protease'}, allGenes: ['PR'],
+    highlightGenes: [], displaySDRMs: true, listReadDepthByGene: [],
+    outbreakInfo: {lineages: {results: []}},
+    seqReadsDefaultParams: {
+      minPrevalence: 0.1, minCodonReads: 1, minPositionReads: 1,
+      maxMixtureRate: 0.1
+    },
+    seqReadsMinPrevalenceOptions: [], seqReadsMaxMixtureRate: [],
+    seqReadsMinCodonReadsOptions: [], seqReadsMinPositionReadsOptions: []
+  };
+  const geneSeq = {
+    gene: {name: 'PR'}, firstAA: 1, lastAA: 99,
+    mutations: [{text: 'L90M', isUnsequenced: false}],
+    sdrms: [{text: 'L90M'}],
+    unsequencedRegions: {size: 0, regions: []},
+    prettyPairwise: {
+      positionLine: [], refAALine: [], alignedNAsLine: [], mutationLine: []
+    },
+    readDepthStats: {median: 5}
+  };
+  const {
+    SDRMs, DownloadConsensus, PrettyPairwise, MultilineGeneRange,
+    InlineGeneRange, GeneMutations, PangoLineage, OutbreakInfo,
+    MedianReadDepth, MaxMixtureRate: MaxMixture, MinPrevalence: Prevalence,
+    MinCodonReads: CodonReads, MinPositionReads: PositionReads,
+    ThresholdNomogram: Nomogram, Subtype: SubtypePart, Genotype: GenotypePart
+  } = SeqSummaryWrapper;
+
+  test('shows each of them, without a value too', () => {
+    const {container} = render(
+      <SeqSummary
+       config={config} availableGenes={[{name: 'PR'}]}
+       allGeneSequenceReads={[geneSeq as any]}
+       bestMatchingSubtype={{display: 'B', referenceAccession: 'K03455'}}
+       pangolin={{asyncResultsURI: 'url'} as any}>
+        <SDRMs /><DownloadConsensus /><PrettyPairwise /><MultilineGeneRange />
+        <InlineGeneRange /><GeneMutations /><PangoLineage /><OutbreakInfo />
+        <MedianReadDepth /><MaxMixture /><Prevalence /><CodonReads />
+        <PositionReads /><Nomogram /><SubtypePart /><GenotypePart />
+        {null}
+      </SeqSummary>
+    );
+    const text = container.textContent;
+    for (const part of [
+      'Consensus sequence', 'Protease mutations', 'PANGO lineage:', 'Subtype:',
+      'Genotype:', 'Mutation occurrence threshold:'
+    ]) {
+      expect(text).toContain(part);
+    }
+    expect(screen.getByTestId('nomogram')).toBeInTheDocument();
+    expect(screen.queryByText(/PR SDRMs/)).toBeNull();
+    fireEvent.click(screen.getByText('SDRMs'));
+    expect(screen.getByText(/PR SDRMs/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Pretty pairwise'));
+    expect(screen.getByText(/Pretty pairwise of/)).toBeInTheDocument();
+  });
+
+  test('takes a single part', () => {
+    const {container} = render(
+      <SeqSummary
+       config={config} headless alignedGeneSequences={[geneSeq as any]}>
+        <GeneMutations />
+      </SeqSummary>
+    );
+    expect(container.textContent).toBe('Protease mutations:L90M');
   });
 });
