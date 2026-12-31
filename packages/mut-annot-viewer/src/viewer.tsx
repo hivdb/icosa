@@ -290,7 +290,7 @@ export default function MutAnnotViewer({
   React.useEffect(() => {
     let mounted = true;
     const region = location?.query?.region as string | string[] | undefined;
-    annotationLoader().then(({refSequence, ...annotationData}) => {
+    void annotationLoader().then(({refSequence, ...annotationData}) => {
       if (mounted) {
         setChildProps({
           name,

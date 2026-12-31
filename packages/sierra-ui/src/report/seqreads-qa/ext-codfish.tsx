@@ -174,7 +174,7 @@ function ExtCodfishDownload({
 }: ExtCodfishDownloadProps) {
   useEffect(() => {
     const timeout = setTimeout(() => {
-      makeDownload(
+      void makeDownload(
         `${name}.ext.csv`,
         'text/csv',
         prepareOutput(extCodfish)

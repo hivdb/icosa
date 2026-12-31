@@ -168,7 +168,7 @@ function SimpleTableCellTh<R extends RowRecord>({
       (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        sortByColumns(true);
+        void sortByColumns(true);
       },
       [sortByColumns]
     );

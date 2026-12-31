@@ -290,9 +290,9 @@ describe('ASIFace', () => {
     fireEvent.click(screen.getByRole('tab', {name: 'Spreadsheets'}));
     // the type which Windows gives CSV files
     const csv = 'application/vnd.ms-excel';
-    upload('rules-input', 'rules.csv', csv, 'rule,ABC Score\n70E AND,20\n');
+    upload('rules-input', 'rules.csv', csv, 'rule,ABC Score\n70E OR,20\n');
     await waitFor(() => expect(alert).toHaveBeenLastCalledWith(
-      'Unable to use rules.csv: Incomplete rule: "70E AND"'
+      'Unable to use rules.csv: Incomplete rule: "70E OR"'
     ));
     upload('rules-input', 'rules.csv', csv, 'rule,ABC Score\n');
     await waitFor(() => expect(alert).toHaveBeenLastCalledWith(

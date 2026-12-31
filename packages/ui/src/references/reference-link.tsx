@@ -61,6 +61,7 @@ function RefLinkInternal({
   }, [ref]);
   React.useEffect(() => {
     setReference(name, ref, /* incr= */ false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, refKey, setReference]);
 
   // After the reference is stored. The cleanup keeps the count right when the

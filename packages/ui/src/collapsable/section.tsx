@@ -16,7 +16,7 @@ export function SectionInner({
   level,
   children,
   match,
-  router,
+  router: _router,
   alwaysCollapsable = false,
   registerCollapsableAnchor = () => {},
   getClosestCollapsableAnchor = () => ({anchor: null, shouldCollapseOther: false}),

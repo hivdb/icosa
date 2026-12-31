@@ -80,7 +80,7 @@ function PatternLoader({
   const handleDownload = React.useCallback(
     () => {
       const csvPatterns = patternsToCSV(patterns);
-      makeDownload('patterns.csv', 'text/csv', csvPatterns);
+      void makeDownload('patterns.csv', 'text/csv', csvPatterns);
     },
     [patterns]
   );

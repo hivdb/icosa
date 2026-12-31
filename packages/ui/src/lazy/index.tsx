@@ -36,7 +36,7 @@ export default function lazy<P extends object>(
     const [, update] = React.useReducer((count: number) => count + 1, 0);
     const waiting = !Component && !error;
     if (waiting) {
-      start();
+      void start();
     }
 
     React.useEffect(() => {
@@ -44,7 +44,7 @@ export default function lazy<P extends object>(
         return;
       }
       let mounted = true;
-      start().then(() => mounted && update());
+      void start().then(() => mounted && update());
       return () => {
         mounted = false;
       };

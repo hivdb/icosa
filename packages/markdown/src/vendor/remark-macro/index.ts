@@ -75,7 +75,7 @@ function ensureHName(node: MacroNode): MacroNode {
     data.hName = `macro-${toKebab(node.type)}`;
   }
   // Expose node fields as hProperties so components receive them as props
-  const { children, type: _t, position: _p, data: _d, ...rest } = node;
+  const { children: _c, type: _t, position: _p, data: _d, ...rest } = node;
   // Use a stable hProperties object so FinalizationRegistry registration
   // targets the same reference that is ultimately attached to the node.
   const hProps = (data.hProperties ??= {});

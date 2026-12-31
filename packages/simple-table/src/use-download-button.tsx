@@ -292,7 +292,7 @@ export default function useDownloadButton<R extends RowRecord>({
     async (e: React.MouseEvent<HTMLElement> | null) => {
       e && e.preventDefault();
       const content = await readTableData();
-      navigator.clipboard.writeText(dumpTSV(content));
+      await navigator.clipboard.writeText(dumpTSV(content));
       setDefaultOpt('copy-tsv');
     },
     [readTableData, setDefaultOpt]
@@ -302,7 +302,7 @@ export default function useDownloadButton<R extends RowRecord>({
     async (e: React.MouseEvent<HTMLElement> | null) => {
       e && e.preventDefault();
       const content = await readTableData();
-      makeDownload(
+      void makeDownload(
         'datasheet.csv',
         'text/csv;charset=utf-8',
         dumpCSV(content, ',', true)
@@ -320,7 +320,7 @@ export default function useDownloadButton<R extends RowRecord>({
         content,
         sheetName
       );
-      makeDownload(
+      void makeDownload(
         /* fileName=  */ 'datasheet.xlsx',
         /* mediaType= */ null,
         /* data=      */ xlsxBlob,

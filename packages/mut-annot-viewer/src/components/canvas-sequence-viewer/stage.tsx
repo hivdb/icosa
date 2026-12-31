@@ -724,8 +724,7 @@ export default function SeqViewerStage({
          {...{config}} />
         <PosItemLayer
          sequence={sequence}
-         config={config}
-         positionLookup={positionLookup} />
+         config={config} />
         <HoverLayer
          hoverPos={selection.hoverPos ?? undefined}
          hoverUSAnnot={selection.hoverUSAnnot}

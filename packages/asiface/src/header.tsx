@@ -38,7 +38,7 @@ export default function Header({
   const handleSave = React.useCallback(
     () => {
       if (asiXml) {
-        makeDownload(asiFileName || 'asi.xml', 'application/xml', asiXml);
+        void makeDownload(asiFileName || 'asi.xml', 'application/xml', asiXml);
       }
     },
     [asiXml, asiFileName]

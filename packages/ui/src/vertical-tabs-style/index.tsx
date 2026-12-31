@@ -59,7 +59,7 @@ export function useToggleTabs(hideIfNarrowerThan = 900) {
 
   return [
     expansion,
-    <ToggleTabs {...{expansion, onToggle}} />,
+    <ToggleTabs key="toggle-tabs" {...{expansion, onToggle}} />,
     resetExpansion
   ] as [boolean, React.JSX.Element, () => void];
 }

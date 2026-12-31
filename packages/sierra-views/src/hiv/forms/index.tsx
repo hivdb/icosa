@@ -65,7 +65,7 @@ function SierraForms({
 
   const getSubmitState = useCallback(
     async () => ({
-      ...await getDrugSubmitState(),
+      ...getDrugSubmitState(),
       ...await getAlgSubmitState()
     }),
     [getDrugSubmitState, getAlgSubmitState]

@@ -141,7 +141,7 @@ export default function CommentsEditor({
   const handleDownload = React.useCallback(
     () => {
       const csvComments = commentsToCSV(sanitizedComments);
-      makeDownload(`${fileNamePrefix}-comments.csv`, 'text/csv', csvComments);
+      void makeDownload(`${fileNamePrefix}-comments.csv`, 'text/csv', csvComments);
     },
     [fileNamePrefix, sanitizedComments]
   );

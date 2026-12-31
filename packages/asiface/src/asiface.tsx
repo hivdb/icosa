@@ -73,7 +73,7 @@ export default function ASIFace({height = '100vh', config}: ASIFaceProps) {
   React.useEffect(
     () => {
       if (!autoSave || !asiXml) {
-        fetchAndSet(defaultPreload.url);
+        void fetchAndSet(defaultPreload.url);
       }
     },
     [/* eslint-disable-line react-hooks/exhaustive-deps */]
@@ -82,7 +82,7 @@ export default function ASIFace({height = '100vh', config}: ASIFaceProps) {
   const handleChange = React.useCallback(
     ({url, asiXml, asiFileName, autoSave}: AlgorithmChange) => {
       if (url) {
-        fetchAndSet(url);
+        void fetchAndSet(url);
       }
       else if (autoSave !== undefined) {
         setAutoSave(autoSave);

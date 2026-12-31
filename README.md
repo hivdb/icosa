@@ -81,8 +81,9 @@ yarn dev
 This starts the demo app on http://localhost:3009. It requires [Sierra-HIV](https://github.com/hivdb/sierra)/[Sierra-SARS2](https://github.com/hivdb/sierra-sars2) running as the backends for running/developing the HIV/SARS-CoV-2 Sequence Analysis Programs.
 
 The demo app and the tests use the source of the packages, so nothing has to
-be built. `yarn typecheck` checks the types and `yarn lint` that nothing has the
-type `any`. `yarn graphql-types` writes the types of what the queries of
+be built. `yarn typecheck` checks the types. `yarn lint` runs
+[oxlint](https://oxc.rs) with the rules in `.oxlintrc.json`, such as that nothing
+has the type `any` and that hooks list all their dependencies. `yarn graphql-types` writes the types of what the queries of
 `sierra-views` return, from the schemas in `packages/sierra-views/graphql`. `yarn
 build` builds what gets published into `packages/*/dist` and updates the
 `exports` in each `package.json`; commit those.

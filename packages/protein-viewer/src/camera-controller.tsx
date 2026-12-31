@@ -148,7 +148,7 @@ export default function CameraController({
     async () => {
       const blob = await stage.viewer.getImage(false) as Blob;
       if (mounted()) {
-        makeDownload(`${pdb}.png`, 'image/png', blob, true);
+        void makeDownload(`${pdb}.png`, 'image/png', blob, true);
       }
     },
     [pdb, mounted, stage]

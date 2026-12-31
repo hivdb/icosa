@@ -113,7 +113,7 @@ export default function NGSOptionsForm(props: NGSOptionsFormProps) {
         ivarConfig,
         primerType
       });
-      makeDownload(
+      void makeDownload(
         'ngs2codfreq.cdfjson',
         'application/json',
         payload

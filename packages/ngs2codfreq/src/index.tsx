@@ -70,7 +70,7 @@ export default function NGS2CodFreq({
       let mounted = true;
       if (taskKey) {
         setError(null);
-        (async () => {
+        void (async () => {
           try {
             for await (const progress of restoreTask(taskKey)) {
               if (!mounted) {

@@ -52,7 +52,7 @@ export default function PrevalenceMutCol({
     }
     else { // aas.length > 2 or no-cons mixture
       let display: ReactNode[] = [];
-      let aaList = new Array(...aas.replace(cons, ''));
+      const aaList = Array.from(aas.replace(cons, ''));
       const consPrefix = aas.length === aaList.length ? '' : cons;
       const firstAA = aaList.shift();
       display.push(`${cons}${posNum}${consPrefix}${firstAA}`);

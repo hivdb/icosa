@@ -35,7 +35,7 @@ export function createUnsafeRenderFromTpl<
 ): ColumnRender<T, R> {
   // Note: never allow ColumnDef from UGC data
   if (escapeHtml) {
-    /* eslint-disable-next-line no-new-func */
+    /* eslint-disable-next-line typescript/no-implied-eval */
       return new Function(
         'cellData',
         'rowData',
@@ -67,7 +67,7 @@ export function createUnsafeRenderFromTpl<
       ) as ColumnRender<T, R>;
     }
     else {
-      /* eslint-disable-next-line no-new-func */
+      /* eslint-disable-next-line typescript/no-implied-eval */
       return new Function(
         'cellData',
         'rowData',

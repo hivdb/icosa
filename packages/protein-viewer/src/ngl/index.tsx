@@ -192,7 +192,6 @@ export function StructureComponent({
         }
       }
     ).catch(error => {
-      // eslint-disable-next-line no-console
       console.error(`Unable to load ${path}`, error);
     });
     return () => {

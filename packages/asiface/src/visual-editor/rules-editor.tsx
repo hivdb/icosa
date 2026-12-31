@@ -76,7 +76,7 @@ export default function RulesEditor({
   const handleDownload = React.useCallback(
     () => {
       const csvRules = rulesToCSV(sanitizedRules);
-      makeDownload(
+      void makeDownload(
         `${fileNamePrefix}-${drugClass}-rules.csv`,
         'text/csv',
         csvRules

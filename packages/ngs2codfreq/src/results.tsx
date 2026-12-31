@@ -8,8 +8,11 @@ import Loader from '@hivdb/ui/loader';
 import TaskError from './task-error';
 // import ProgressBar from 'react-progressbar';
 
-import type {NGSResultsProps} from './types';
+import type {CodFreq, NGSResultsProps} from './types';
 import style from './style.module.scss';
+
+/** Always the same array, so that callbacks don't change with each render */
+const NO_CODFREQS: CodFreq[] = [];
 
 /**
  * Display progress and allow downloading results produced by the NGS pipeline.
@@ -35,7 +38,7 @@ export default function NGSResults({
   const warnings = Object.values(progressLookup)
     .filter(({isWarning}) => isWarning);
   const finalStep = allProgress.find(({step}) => step === 'finish-task');
-  const codfreqs = finalStep?.codfreqs ?? [];
+  const codfreqs = finalStep?.codfreqs ?? NO_CODFREQS;
   const [downloadError, setDownloadError] = React.useState<string | null>(null);
   const taskError = error || (
     finalStep && codfreqs.length === 0 ?

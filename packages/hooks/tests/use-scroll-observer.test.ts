@@ -83,10 +83,13 @@ describe('useScrollObserver', () => {
       return {result, unmount, nodes, scroll, asyncLoadNewItem, afterLoadNewItem};
     }
 
-    it('stops observing', () => {
+    it('stops observing removed elements', () => {
       const {result, unmount, nodes} = setup();
+      document.body.append(nodes.b);
+      result.current.onDisconnect({name: 'b', index: 1, node: nodes.b});
+      nodes.b.remove();
       result.current.onDisconnect({name: 'a', index: 0, node: nodes.a});
-      expect(observer.unobserve).toHaveBeenCalledWith(nodes.a);
+      expect(observer.unobserve.mock.calls).toEqual([[nodes.a]]);
       expect(observer.disconnect).not.toHaveBeenCalled();
       unmount();
       expect(observer.disconnect).toHaveBeenCalled();

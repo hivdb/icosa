@@ -44,7 +44,7 @@ export default function DownloadSVG({
         }
         document.body.appendChild(container);
         const {source} = getSource(cloned, {css});
-        makeDownload(fileName ?? 'download.svg', 'image/svg+xml', source);
+        void makeDownload(fileName ?? 'download.svg', 'image/svg+xml', source);
         setTimeout(() => document.body.removeChild(container));
       }
     },

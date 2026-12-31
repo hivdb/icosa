@@ -35,7 +35,6 @@ export default function Position({
   }, [position]);
 
   const pathData = React.useMemo(() => {
-    /* eslint-disable array-element-newline */
     const {turns = []} = position;
     const x = turns[0][0];
     const y = offsetY + labelFontSize * 1.5 - 3;

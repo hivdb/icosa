@@ -97,11 +97,12 @@ export default function TabularReportByReadsContainer({
           <SeqTabularReports
             config={config}
             match={match}
-            children={children}
             onFinish={onFinish}
             patternsTo={patternsTo}
             {...props}
-          />
+          >
+            {children}
+          </SeqTabularReports>
         )}
       </SeqReadsAnalysisLayout>
     );

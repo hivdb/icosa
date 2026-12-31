@@ -265,7 +265,11 @@ export default function useScrollObserver({
         return;
       }
       const name = node.dataset.scrollObserveName as string;
-      self.current.observer?.unobserve(node);
+      // Elements which stay on the page are only registered again. To stop
+      // observing them would report them once more, as if the page scrolled
+      if (!node.isConnected) {
+        self.current.observer?.unobserve(node);
+      }
       // Another element can have taken its place already
       if (self.current.observingNodes[name] === node) {
         delete self.current.observingNodes[name];
@@ -278,7 +282,7 @@ export default function useScrollObserver({
   React.useEffect(
     () => {
       if (!disabled) {
-        scrollTo(
+        void scrollTo(
           self.current.name,
           () => null,
           /* avoidLoading = */ true

@@ -523,7 +523,7 @@ export async function saveAllFiles(
  */
 export async function downloadCodfreqs(taskKey: string): Promise<void> {
   const resp = await fetchAPI('/fetch-codfreqs-zip', {taskKey});
-  makeDownload(
+  await makeDownload(
     'codfreqs.zip',
     'application/zip',
     await resp.blob(),

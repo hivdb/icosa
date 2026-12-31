@@ -191,8 +191,9 @@ const useReportPaginator = (({
       <ReportPaginator
        currentSelected={currentSelected}
        onSelect={onPaginatorSelect}
-       inputObjs={inputObjs}
-       children={children} />
+       inputObjs={inputObjs}>
+        {children}
+      </ReportPaginator>
     )
   };
 }) as UseReportPaginatorHook;

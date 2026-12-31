@@ -79,11 +79,11 @@ export default function TabularReportByReadsContainer({
       {props => (
         <SeqTabularReports
           config={config}
-          children={children}
           onFinish={onFinish}
           patternsTo={patternsTo}
-          {...props}
-        />
+          {...props}>
+        {children}
+      </SeqTabularReports>
       )}
     </SeqReadsAnalysisLayout>
   );

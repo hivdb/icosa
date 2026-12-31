@@ -84,13 +84,14 @@ export default function AnalyzeForms({
         switch (tab) {
           case 'patterns':
             return (
-              <PatternsInputForm to={patternsTo} {...commonProps}>
+              <PatternsInputForm key={tab} to={patternsTo} {...commonProps}>
                 {children}
               </PatternsInputForm>
             );
           case 'sequences':
             return (
               <SequenceInputForm
+               key={tab}
                to={sequencesTo}
                outputOptions={sequencesOutputOptions ?? {}}
                {...commonProps}>
@@ -100,6 +101,7 @@ export default function AnalyzeForms({
           case 'reads':
             return (
               <SequenceReadsInputForm
+               key={tab}
                /* `readsTo` is required whenever the reads tab is enabled. */
                to={readsTo!}
                outputOptions={seqReadsOutputOptions ?? {}}

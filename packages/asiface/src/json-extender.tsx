@@ -105,7 +105,7 @@ export default function JSONExtender({config}: JSONExtenderProps) {
 
   React.useEffect(
     () => {
-      handleAsiChange({url: defaultPreload.url});
+      void handleAsiChange({url: defaultPreload.url});
     },
     [defaultPreload.url, handleAsiChange]
   );
@@ -138,7 +138,7 @@ export default function JSONExtender({config}: JSONExtenderProps) {
   const handleDownload = React.useCallback(
     () => {
       if (asi && patterns) {
-        makeDownload(
+        void makeDownload(
           fileName,
           'application/json',
           JSON.stringify(extendPatterns(asi, patterns))
