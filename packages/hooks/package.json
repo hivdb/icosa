@@ -1,6 +1,6 @@
 {
   "name": "@hivdb/hooks",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "React hooks for saved settings, large data, scrolling and messages",
   "license": "MIT",
   "repository": {
