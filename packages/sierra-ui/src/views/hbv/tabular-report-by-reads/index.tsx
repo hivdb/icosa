@@ -1,6 +1,6 @@
 import React, {ReactElement} from 'react';
 import useApolloClient from '../../../use-apollo-client';
-import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import type {SequenceReads} from '@hivdb/bio/sequence-reads';
 
 import ConfigContext from '../../../config-context';
 import SeqReadsAnalysisLayout from
@@ -37,7 +37,7 @@ export default function TabularReportByReadsContainer({
   const [config, isConfigPending] = ConfigContext.use();
 
   const [allSeqReadsWithParams, isPending] = useAddParams({
-    defaultParams: config?.seqReadsDefaultParams ?? {},
+    defaultParams: config?.seqReadsDefaultParams,
     allSequenceReads,
     skip: isConfigPending
   });

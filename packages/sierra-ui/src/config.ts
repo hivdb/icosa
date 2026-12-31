@@ -1,5 +1,5 @@
 import refDataLoader from './debug-ref-data-loader';
-import type {MutStatTableColumn, SierraConfig} from './sierra-config';
+import type {CommonConfig, MutStatTableColumn} from './sierra-config';
 
 /* async function popPrevalence(dataURI) {
   const resp = await fetch(dataURI);
@@ -104,7 +104,7 @@ const genomeViewerConfig = {
 
 
 /** Settings of the tools on the demo site */
-export interface DemoConfig extends Partial<SierraConfig> {
+export interface DemoConfig extends CommonConfig {
   /** Genes in the names of mutations */
   mutationGenePattern: RegExp;
   seqReadsDefaultCutoff: number;

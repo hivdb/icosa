@@ -1,3 +1,5 @@
+import type {RegionPresets} from '../../report/mutation-viewer/types';
+
 import geneReferencesJSON from './gene-references.json';
 
 const geneReferences: Record<string, string> = geneReferencesJSON;
@@ -42,13 +44,17 @@ const variableGeneLengths: Record<string, Record<string, number>> = {
 };
 
 const strains = Object.keys(variableGeneLengths);
-const rangesByStrain = Object.fromEntries(strains.map(strain => {
+const rangesByStrain: Record<
+  string, Record<string, [posStart: number, posEnd: number]>
+> = Object.fromEntries(strains.map(strain => {
   let posStart = 1;
-  const ranges = Object.fromEntries(polyproteinGenes.map(gene => {
+  const ranges = Object.fromEntries(polyproteinGenes.map((gene): [
+    string, [number, number]
+  ] => {
     const length = variableGeneLengths[strain][gene] ||
       geneReferences[gene].length;
     const posEnd = posStart + length * 3 - 1;
-    const range = [posStart, posEnd];
+    const range: [number, number] = [posStart, posEnd];
     posStart = posEnd + 1;
     return [gene, range];
   }));
@@ -65,7 +71,7 @@ const genes = allGenes.map(gene => ({
 
 export {allGenes, highlightGenes};
 
-const regionPresets = {
+const regionPresets: RegionPresets = {
   presets: strains.flatMap(strain => allGenes.map(gene => ({
     name: gene,
     label: gene,

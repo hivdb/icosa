@@ -6,6 +6,8 @@ import { calcInitOffsetLimit } from '../cumu-query';
 import type { SequenceReads } from './types';
 import type {
   AnalysisFragment,
+  NamedResult,
+  RootFields,
   CurrentSelected,
   ExtendVariablesFn,
   SeqReadsAnalysisArgs
@@ -18,8 +20,8 @@ const SeqReadsContext = React.createContext<{ allSequenceReads?: SequenceReads[]
  * Properties for {@link SeqReadsAnalysisContainer}.
  */
 export interface SeqReadsAnalysisContainerProps<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 > {
   /** GraphQL fragment describing the analysis query. */
   query: AnalysisFragment<Result, Root>;
@@ -55,8 +57,8 @@ export interface SeqReadsAnalysisContainerProps<
  * @returns React element wrapping {@link SeqReadsAnalysisQuery}.
  */
 function SeqReadsAnalysisContainer<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 >({
   progressText = (progress, total) =>
     `Running sequence reads analysis... (${progress}/${total})`,

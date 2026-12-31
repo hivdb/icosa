@@ -4,6 +4,7 @@ import {getUniqKey} from './funcs';
 import type {
   Cursor,
   InputVariables,
+  KeyedItem,
   UseCursorAndVariablesArgs,
   CursorVariables,
   UseCursorAndVariablesResult
@@ -16,7 +17,7 @@ export type {Cursor, UseCursorAndVariablesArgs, CursorVariables, UseCursorAndVar
  */
 export default function useCursorAndVariables<
   InputName extends string,
-  TInput extends object,
+  TInput extends KeyedItem,
   TVars extends object
 >({
   initOffset,

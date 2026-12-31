@@ -7,14 +7,35 @@ import type {DocumentNode} from 'graphql';
 import type {FetchAnotherFn} from './cumu-query/types';
 import type {SequenceReads} from './seqreads-analysis-layout/types';
 
+/** Result of a sequence, with what identifies it */
+export interface SequenceResult {
+  inputSequence: {header: string};
+}
+
+/** Result of sequence reads or a mutation list, with what identifies it */
+export interface NamedResult {
+  name: string;
+}
+
+/** Fields of `Root` which the queries may select besides the results */
+export interface RootFields {
+  /** Selected by every query, with more fields in some of them */
+  currentVersion?: {display?: string} | null;
+  allGenes?: {name: string}[];
+  mutationPrevalenceSubtypes?: {name: string}[];
+  /** Date of the SARS-CoV-2 susceptibility data */
+  drdbLastUpdate?: string;
+  antibodies?: {name: string}[];
+}
+
 /**
  * GraphQL document with a fragment on the result of one input and, optionally,
  * one on `Root`, which knows the types of what they select. The types come
  * from the `*.graphql.types.ts` next to each query.
  */
 export interface AnalysisFragment<
-  Result extends object,
-  Root extends object = object
+  Result extends SequenceResult | NamedResult,
+  Root extends RootFields = RootFields
 > extends DocumentNode {
   /** Never set, only there for the type checker */
   readonly __types?: {result: Result; root: Root};
@@ -62,7 +83,7 @@ export interface AnalysisVersions {
  * Root fields for the render function of an analysis layout. They may be
  * missing until everything is loaded.
  */
-export type LoadedRoot<Root extends object> =
+export type LoadedRoot<Root extends RootFields> =
   | ({loaded: true} & AnalysisVersions & Root)
   | ({loaded: false} & Partial<AnalysisVersions & Root>);
 
@@ -90,32 +111,32 @@ export interface Pattern {
 
 /** What the sequence layout gives to its render function */
 export type SequenceAnalysisArgs<
-  Result extends object,
-  Root extends object = object
+  Result extends SequenceResult,
+  Root extends RootFields = RootFields
 > = AnalysisArgs & LoadedRoot<Root> & {
   sequences: Sequence[];
   /** Results so far, their order may differ */
-  sequenceAnalysis: (Result & {inputSequence: {header: string}})[];
+  sequenceAnalysis: Result[];
   extVariables: ExtVariables;
 };
 
 /** What the sequence reads layout gives to its render function */
 export type SeqReadsAnalysisArgs<
-  Result extends object,
-  Root extends object = object
+  Result extends NamedResult,
+  Root extends RootFields = RootFields
 > = AnalysisArgs & LoadedRoot<Root> & {
   allSequenceReads: SequenceReads[];
   /** Results so far, their order may differ */
-  sequenceReadsAnalysis: (Result & {name: string})[];
+  sequenceReadsAnalysis: Result[];
   extVariables: ExtVariables;
 };
 
 /** What the mutation pattern layout gives to its render function */
 export type PatternAnalysisArgs<
-  Result extends object,
-  Root extends object = object
+  Result extends NamedResult,
+  Root extends RootFields = RootFields
 > = AnalysisArgs & LoadedRoot<Root> & {
   patterns: Pattern[];
   /** Results so far, their order may differ */
-  patternAnalysis: (Result & {name: string})[];
+  patternAnalysis: Result[];
 };

@@ -1,10 +1,22 @@
 import {visit} from 'unist-util-visit';
-import type {PhrasingContent, Root} from 'mdast';
+import type {Node, PhrasingContent, Root} from 'mdast';
 
 /** What tells remark-rehype to make an element of a node. */
 interface RefElementData {
   hName: 'ref-link' | 'ref-definition';
   hProperties: {identifier: string};
+}
+
+/** What {@link footnoteReferencePlugin} puts in place of `[^id]` in a text */
+interface RefLinkNode extends Node {
+  type: 'refLinkNode';
+  data: RefElementData;
+}
+
+declare module 'mdast' {
+  interface PhrasingContentMap {
+    refLinkNode: RefLinkNode;
+  }
 }
 
 function refElementData(
@@ -59,12 +71,10 @@ export default function footnoteReferencePlugin() {
         if (match.index > last) {
           out.push({type: 'text', value: value.slice(last, match.index)});
         }
-        const refLink = {
+        out.push({
           type: 'refLinkNode',
           data: refElementData('ref-link', id)
-        };
-        // mdast has no type for the nodes of plugins
-        out.push(refLink as object as PhrasingContent);
+        });
         last = match.index + raw.length;
       }
       if (out.length === 0) {

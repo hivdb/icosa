@@ -4,7 +4,8 @@ import style from './style.module.scss';
 export type ValidationLevel =
   'CRITICAL' | 'SEVERE_WARNING' | 'WARNING' | 'NOTE' | 'OK';
 
-const levelHumanStrings: Partial<Record<ValidationLevel, string>> = {
+const levelHumanStrings: Record<ValidationLevel, string> = {
+  OK: 'OK',
   CRITICAL: 'Critical',
   SEVERE_WARNING: 'Severe warning',
   WARNING: 'Warning',

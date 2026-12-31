@@ -5,12 +5,16 @@ import React from 'react';
  * components of the mutation annotation viewer.
  */
 
-export interface LegendContextValue {
+/** Colors by the name of an annotation or the category of an amino acid */
+interface LegendColors {
   colorBoxAnnotColorLookup: Record<string, {stroke?: string; bg?: string}>;
   underscoreAnnotColorLookup: Record<string, string>;
   aminoAcidsCatColorLookup: Record<string, string>;
-  /** Update color lookup tables. */
-  onUpdate: (opts: Partial<Omit<LegendContextValue, 'onUpdate'>>) => void;
+}
+
+export interface LegendContextValue extends LegendColors {
+  /** Replace the colors. */
+  onUpdate: (colors: LegendColors) => void;
 }
 
 const Context = React.createContext<LegendContextValue>({
@@ -33,28 +37,22 @@ export default function LegendContext({children}: {children?: React.ReactNode}) 
   const [
     underscoreAnnotColorLookup,
     setUnderscoreAnnotColorLookup
-  ] = React.useState({});
+  ] = React.useState<Record<string, string>>({});
 
   const [
     aminoAcidsCatColorLookup,
     setAminoAcidsCatColorLookup
-  ] = React.useState({});
+  ] = React.useState<Record<string, string>>({});
 
   const handleUpdate = React.useCallback(
     ({
       colorBoxAnnotColorLookup,
       underscoreAnnotColorLookup,
       aminoAcidsCatColorLookup
-    }: Partial<Omit<LegendContextValue, 'onUpdate'>>) => {
-      if (colorBoxAnnotColorLookup) {
-        setColorBoxAnnotColorLookup(colorBoxAnnotColorLookup);
-      }
-      if (underscoreAnnotColorLookup) {
-        setUnderscoreAnnotColorLookup(underscoreAnnotColorLookup);
-      }
-      if (aminoAcidsCatColorLookup) {
-        setAminoAcidsCatColorLookup(aminoAcidsCatColorLookup);
-      }
+    }: LegendColors) => {
+      setColorBoxAnnotColorLookup(colorBoxAnnotColorLookup);
+      setUnderscoreAnnotColorLookup(underscoreAnnotColorLookup);
+      setAminoAcidsCatColorLookup(aminoAcidsCatColorLookup);
     },
     []
   );

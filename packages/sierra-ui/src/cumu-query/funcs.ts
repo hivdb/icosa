@@ -6,6 +6,7 @@
 import nestGet from 'lodash/get';
 
 import type {
+  KeyedItem,
   OffsetLimitOptions,
   OffsetLimitResult,
   InitOffsetLimitOptions,
@@ -80,6 +81,6 @@ export function calcInitOffsetLimit({
  * @param obj - The input or result
  * @param path - Path to its key, such as `inputSequence.header`
  */
-export function getUniqKey(obj: object, path: string): string {
+export function getUniqKey(obj: KeyedItem, path: string): string {
   return nestGet(obj, path) as string;
 }

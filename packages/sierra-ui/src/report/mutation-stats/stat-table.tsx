@@ -20,7 +20,7 @@ interface StatTableOwnProps {
 
 /** Props of {@link StatTable}, with the counts of each column by its name. */
 export type StatTableProps<Column extends string> =
-  StatTableOwnProps & Partial<Record<Column, SitesType>>;
+  StatTableOwnProps & Record<Column, SitesType>;
 
 /**
  * Render the mutation statistics table summarizing counts at various cutoffs.
@@ -45,7 +45,7 @@ export default function StatTable<Column extends string>({
         if (!query) {
           continue;
         }
-        const targetData = (data as Partial<Record<string, SitesType>>)[name]?.[i];
+        const targetData = (data as Record<string, SitesType | undefined>)[name]?.[i];
         if (!targetData) {
           breakFlag = true;
           break;

@@ -68,7 +68,9 @@ export type ExampleFasta = ExampleFile;
  * Data given to the renderer of an output option: the input, the state that
  * `onSubmit` returned and what to call when the output is complete.
  */
-export type OutputOptionState<Input extends object> =
+export type OutputOptionState<
+  Input extends SequenceOutputInput | SeqReadsOutputInput
+> =
   Input & Omit<FormSubmitState, keyof Input> & {onFinish(): void};
 
 /** The input of the sequence form and the indices of the selected outputs */
@@ -86,7 +88,9 @@ export interface SeqReadsOutputInput {
 /**
  * Configuration for a single output option in sequence forms.
  */
-export interface OutputOptionConfig<Input extends object> {
+export interface OutputOptionConfig<
+  Input extends SequenceOutputInput | SeqReadsOutputInput
+> {
   /** Label displayed for this option. */
   label: React.ReactNode;
   /** Optional sub-options that can be selected. */

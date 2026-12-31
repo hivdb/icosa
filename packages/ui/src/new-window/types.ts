@@ -6,7 +6,7 @@
  */
 
 import type React from 'react';
-import type {RouteObjectBase} from 'found';
+import type {RouteObjectBase, RouteRenderArgs} from 'found';
 
 /** A popup window whose component gets its props from the opener */
 export interface PopupWindow<P extends object> extends Window {
@@ -20,7 +20,7 @@ export interface PopupWindow<P extends object> extends Window {
  */
 export interface NewWindowPropsProviderProps<P extends object> {
   /** Props passed from the route */
-  routeProps?: object;
+  routeProps?: RouteRenderArgs['props'];
   /** Optional props to override route props */
   overrideProps?: Partial<P>;
   /** Component to render in the new window */

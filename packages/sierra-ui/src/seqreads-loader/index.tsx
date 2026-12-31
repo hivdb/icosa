@@ -22,7 +22,7 @@ function getSeqReadsName({name}: SequenceReads): string {
  */
 interface SeqReadsLoaderProps {
   lazyLoad: boolean;
-  defaultParams: Partial<SeqReadsParams>;
+  defaultParams: SeqReadsParams;
   children: (args: {
     allSequenceReads: SequenceReads[];
     currentSelected: CurrentSelected;

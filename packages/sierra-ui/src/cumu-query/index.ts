@@ -6,7 +6,7 @@ import useResultCache from './use-result-cache';
 import useCursorAndVariables from './use-cursor-and-variables';
 import {calcOffsetLimit, calcInitOffsetLimit} from './funcs';
 import type {
-  CumuData, UseCumuQueryArgs, UseCumuQueryResult
+  CumuData, KeyedItem, UseCumuQueryArgs, UseCumuQueryResult
 } from './types';
 
 export {calcOffsetLimit, calcInitOffsetLimit};
@@ -24,7 +24,7 @@ export default function useCumuQuery<
   OutputName extends string,
   TVars extends object,
   InputName extends string,
-  TInput extends object
+  TInput extends KeyedItem
 >(
   props: UseCumuQueryArgs<TData, OutputName, TVars, InputName, TInput>
 ): UseCumuQueryResult<TData, OutputName, TVars, InputName> {

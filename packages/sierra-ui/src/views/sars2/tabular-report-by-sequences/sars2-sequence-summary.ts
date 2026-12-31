@@ -1,3 +1,4 @@
+import type {RootFields} from '../../../analysis-types';
 import {joinCols} from '../../../tabular-report/helpers';
 import type {
   SequenceResults, TableRow, TabularReport, TabularReportArgs
@@ -8,7 +9,7 @@ import type {TabularReportBySequences} from './query.graphql.types';
 
 /** Results and settings which this report needs */
 export type SequenceSummaryArgs = Pick<
-  TabularReportArgs<object, SequenceResults<TabularReportBySequences>>,
+  TabularReportArgs<RootFields, SequenceResults<TabularReportBySequences>>,
   'sequenceAnalysis' | 'config' | 'patternsTo'
 >;
 

@@ -10,13 +10,16 @@ import Header from './header';
 import type {AlgorithmChange, ASIFaceConfig} from './types';
 import ASIJs from './vendor/asi-interpreter';
 
+type JSONValue =
+  string | number | boolean | null | JSONValue[] | {[key: string]: JSONValue};
+
 /** Mutations of one drug class, as in the JSON files of HIVDB */
 interface JSONPattern {
   gene: string;
   drug_class: string;
   /** Such as "M41L+T215Y" */
   pattern: string;
-  [column: string]: string | number | boolean | object | null | undefined;
+  [column: string]: JSONValue | undefined;
 }
 
 

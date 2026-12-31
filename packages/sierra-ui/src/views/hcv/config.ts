@@ -1,7 +1,13 @@
+import type {PackageConfig, VirusConfig} from '../../sierra-config';
 import geneReferences from './gene-references.json';
 import regionPresets, {allGenes, highlightGenes} from './region-presets';
 
-const config = {
+/** Default configuration of the HCV views. The CMS has the other settings. */
+const config: PackageConfig & Pick<
+  VirusConfig,
+  | 'allGenes' | 'highlightGenes' | 'regionPresets' | 'geneReferences'
+  | 'geneDisplay' | 'geneSynonyms'
+> = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/localhost/' +
     'pages/sierra-hcv.json'

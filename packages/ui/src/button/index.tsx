@@ -41,7 +41,7 @@ const Button: React.FC<ButtonProps> = ({
   const combinedClassName = makeClassNames(...classNames);
 
   let Component: React.ElementType = 'button';
-  let elementProps: Partial<ButtonProps> & {noDefaultStyle?: boolean};
+  let elementProps: Omit<ButtonProps, 'children'> & {noDefaultStyle?: boolean};
   if (to) {
     Component = Link;
     elementProps = {to, ...props, noDefaultStyle: true};

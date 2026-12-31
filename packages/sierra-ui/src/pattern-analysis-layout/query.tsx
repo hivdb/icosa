@@ -12,6 +12,8 @@ import {
 } from '../graphql-helper';
 import type {
   AnalysisFragment,
+  NamedResult,
+  RootFields,
   AnalysisVersions,
   CurrentSelected,
   ExtendVariablesFn,
@@ -23,7 +25,7 @@ import type {
 const MAX_PER_REQUEST = 10;
 
 /** What the query returns */
-type QueryData<Result extends object, Root extends object> =
+type QueryData<Result extends NamedResult, Root extends RootFields> =
   Pick<PatternAnalysisArgs<Result>, 'patternAnalysis'> & AnalysisVersions & Root;
 
 /** Variables of the query */
@@ -40,8 +42,8 @@ type QueryVariables = ExtVariables & {
  * @returns GraphQL {@link DocumentNode} representing the query.
  */
 function getQuery<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 >(
   fragment: AnalysisFragment<Result, Root>,
   extraParams?: string
@@ -69,8 +71,8 @@ function getQuery<
  * Properties for {@link PatternAnalysisQuery}.
  */
 export interface PatternAnalysisQueryProps<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 > {
   /** GraphQL fragment defining result selection. */
   query: AnalysisFragment<Result, Root>;
@@ -108,8 +110,8 @@ export interface PatternAnalysisQueryProps<
  * @returns React element showing loader, progress bar and results.
  */
 export default function PatternAnalysisQuery<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 >({
   renderPartialResults,
   currentSelected,

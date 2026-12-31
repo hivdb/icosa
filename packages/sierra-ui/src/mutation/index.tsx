@@ -7,9 +7,7 @@ import Markdown from '@hivdb/markdown';
 import useMessages from '@hivdb/hooks/use-messages';
 
 import style from './style.module.scss';
-import type {
-  MutationProps, AARead, DRMDrugClass as DRMDrugClassType
-} from './types';
+import type {MutationProps, AARead} from './types';
 
 export type {MutationProps, AARead};
 
@@ -51,9 +49,8 @@ export default function Mutation({
 }: MutationProps) {
   const hasTotalReads = !!(totalReads && totalReads > 0);
   const hasAAReads = !!(allAAReads && allAAReads.length > 0);
-  const {
-    name: dcName, fullName: dcFullName
-  }: Partial<DRMDrugClassType> = DRMDrugClass || {};
+  const dcName = DRMDrugClass?.name;
+  const dcFullName = DRMDrugClass?.fullName;
   const [
     msgTpl,
     msgTplIsUnusual,

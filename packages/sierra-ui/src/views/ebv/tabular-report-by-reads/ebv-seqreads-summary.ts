@@ -1,3 +1,4 @@
+import type {RootFields} from '../../../analysis-types';
 import {
   getGeneMutationsCells, getGeneMutationsHeader, getMutations,
   getPermanentLink, getThresholdCells, joinCols
@@ -10,7 +11,7 @@ import type {TabularReportBySeqReads} from './query.graphql.types';
 
 /** Results and settings which this report needs */
 export type SeqReadsSummaryArgs = Pick<
-  TabularReportArgs<object, SeqReadsResults<TabularReportBySeqReads>>,
+  TabularReportArgs<RootFields, SeqReadsResults<TabularReportBySeqReads>>,
   'sequenceReadsAnalysis' | 'config' | 'patternsTo'
 >;
 

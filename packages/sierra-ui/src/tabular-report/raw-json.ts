@@ -1,12 +1,12 @@
 import type {AnalysisVersions} from '../analysis-types';
 
 import {getFileName, getResults, getSeqName} from './helpers';
-import type {AnalysisResults, SeqResult, TabularReport} from './types';
+import type {AnalysisResults, TabularReport} from './types';
 
 export interface RawJSONParams
-  extends AnalysisVersions, AnalysisResults<SeqResult> {
+  extends AnalysisVersions, AnalysisResults {
   /** list of gene definitions included in the report */
-  allGenes: object[];
+  allGenes: {name: string}[];
 }
 
 /**

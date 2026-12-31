@@ -1,3 +1,4 @@
+import type {RootFields} from '../../../analysis-types';
 import {
   getGeneMutationsCells, getGeneMutationsHeader, getMutations,
   getPermanentLink, joinCols
@@ -12,7 +13,7 @@ import type {
 
 /** Results and settings which this report needs */
 export type SequenceSummaryArgs = Pick<
-  TabularReportArgs<object, SequenceResults<TabularReportBySequences>>,
+  TabularReportArgs<RootFields, SequenceResults<TabularReportBySequences>>,
   'sequenceAnalysis' | 'config' | 'patternsTo'
 >;
 

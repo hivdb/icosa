@@ -8,7 +8,7 @@ import type {Pattern} from './pattern-loader/types';
  * `@hivdb/hooks/big-data`) with only their key in here.
  */
 export interface SierraLocationState {
-  patterns?: (Omit<Pattern, 'uuid'> & Partial<Pattern>)[];
+  patterns?: (Omit<Pattern, 'uuid'> & {uuid?: string})[];
   /** Big data key of the sequences */
   sequences?: string;
   /** Big data key of the sequence reads */

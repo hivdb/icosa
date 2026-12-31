@@ -5,6 +5,8 @@ import PatAnalysisQuery from './query';
 import { calcInitOffsetLimit } from '../cumu-query';
 import type {
   AnalysisFragment,
+  NamedResult,
+  RootFields,
   CurrentSelected,
   ExtendVariablesFn,
   Pattern,
@@ -15,8 +17,8 @@ import type {
  * Properties for {@link PatternAnalysisContainer}.
  */
 export interface PatternAnalysisContainerProps<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 > {
   /** GraphQL fragment describing the analysis query. */
   query: AnalysisFragment<Result, Root>;
@@ -54,8 +56,8 @@ export interface PatternAnalysisContainerProps<
  * @returns React element that executes the pattern analysis query.
  */
 export default function PatternAnalysisContainer<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 >({
   progressText = (progress, total) =>
     `Running pattern analysis... (${progress}/${total})`,

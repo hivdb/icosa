@@ -1,4 +1,4 @@
-import type {SierraConfig} from '../../sierra-config';
+import type {PackageConfig} from '../../sierra-config';
 
 /**
  * Default configuration values for SARS-CoV-2 analysis views.
@@ -7,7 +7,7 @@ import type {SierraConfig} from '../../sierra-config';
  * contains static values or URLs used throughout the views. The CMS has the
  * other settings.
  */
-const config: Partial<SierraConfig> = {
+const config: PackageConfig = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/chiro-dev2/' +
     'pages/sierra-sars2.json'

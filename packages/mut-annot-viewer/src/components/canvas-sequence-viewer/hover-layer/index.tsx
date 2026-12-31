@@ -66,9 +66,9 @@ export default function HoverLayer({
     ))}
     {hoverUSAnnot.annotName ?
       <USAnnotGroup
-       annotName={hoverUSAnnot.annotName!}
-       x={hoverUSAnnot.x!}
-       y={hoverUSAnnot.y!}
+       annotName={hoverUSAnnot.annotName}
+       x={hoverUSAnnot.x}
+       y={hoverUSAnnot.y}
        config={config} /> : null}
   </Layer>;
 }

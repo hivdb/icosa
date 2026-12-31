@@ -1,15 +1,19 @@
-import type {Mutation, Reference} from '../../../../susc-summary/types';
+import type {Mutation, Reference, SuscSummary} from '../../../../susc-summary/types';
 import type {
   AnalysisResults, SeqResult
 } from '../../../../tabular-report/types';
 
 /** A kind of susceptibility data, grouped by variant or mutations */
-export interface GroupedItems<Item extends object> {
+export interface GroupedItems<Item extends SuscSummary> {
   itemsByVariantOrMutations: Item[];
 }
 
 /** What the susceptibility reports need, `Result` is the data they show */
-export type SuscSummaryArgs<Result extends object> =
+export type SuscSummaryArgs<
+  Result extends {
+    [K in `${string}SuscSummary`]: GroupedItems<SuscSummary>
+  }
+> =
   AnalysisResults<SeqResult & Result> & {
     /** Date of the susceptibility data */
     drdbLastUpdate: string;

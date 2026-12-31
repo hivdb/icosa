@@ -46,10 +46,20 @@ export type FetchAnotherFn = (
 ) => Promise<void> | undefined;
 
 /**
+ * An input or a result. What identifies it is at one of these places, which
+ * is given as the path `inputUniqKeyName` or `outputUniqKeyName`.
+ */
+export type KeyedItem =
+  | {name: string}
+  | {header: string}
+  | {inputSequence: {header: string}};
+
+/**
  * Data of a query: the list with a result for each input, under the name
  * `OutputName`, and any other fields.
  */
-export type CumuData<OutputName extends string> = Record<OutputName, object[]>;
+export type CumuData<OutputName extends string> =
+  Record<OutputName, KeyedItem[]>;
 
 /**
  * Results so far. Only the list is there from the beginning; it is empty until
@@ -61,7 +71,7 @@ export type MergedData<
 > = Pick<TData, OutputName> & Partial<Omit<TData, OutputName>>;
 
 /** Variables of a query before they are extended: only the list of inputs */
-export type InputVariables<InputName extends string, TInput extends object> =
+export type InputVariables<InputName extends string, TInput extends KeyedItem> =
   Record<InputName, TInput[]>;
 
 /** What useCumuQuery returns in any case */
@@ -120,7 +130,7 @@ export type UseCumuQueryResult<
  */
 export interface ResultCacheArgs<OutputName extends string> {
   /** Array of input objects. */
-  inputObjs: object[];
+  inputObjs: KeyedItem[];
   /** Name of the main output field. */
   mainOutputName: OutputName;
   /** Path to unique key in output objects. */
@@ -132,7 +142,7 @@ export interface ResultCacheArgs<OutputName extends string> {
  */
 export interface UseCursorAndVariablesArgs<
   InputName extends string,
-  TInput extends object,
+  TInput extends KeyedItem,
   TVars extends object
 > {
   /** Initial offset. */
@@ -163,7 +173,7 @@ export interface UseCumuQueryArgs<
   OutputName extends string,
   TVars extends object,
   InputName extends string,
-  TInput extends object
+  TInput extends KeyedItem
 > extends
     ResultCacheArgs<OutputName>,
     Omit<UseCursorAndVariablesArgs<InputName, TInput, TVars>, 'isCached'> {
@@ -187,7 +197,7 @@ export interface ResultCache<
   OutputName extends string
 > {
   /** Original input objects array. */
-  inputObjs: object[];
+  inputObjs: KeyedItem[];
   /** Lookup table mapping unique keys to output objects. */
   lookup: Record<string, TData[OutputName][number]>;
   /** Miscellaneous data from query responses. */
@@ -243,7 +253,7 @@ export interface UseCursorAndVariablesResult<TVars extends object>
  */
 export interface UseFetchAnotherArgs {
   /** Array of input objects. */
-  inputObjs: object[];
+  inputObjs: KeyedItem[];
   /** Whether data is loaded. */
   loaded: boolean;
   /** Function to check if cached. */
