@@ -21,48 +21,24 @@ import {
   formatDateTime
 } from '../format-date';
 
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import {hasCriticalProblem, useCoverages} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
-import {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
-interface CoveragesInput {
-  allReads: Array<{gene: string; position: number; totalReads: number}>;
-}
+import type {
+  ReportBySequenceReads, ReportBySequenceReadsRoot
+} from './query.graphql.types';
 
-/**
- * Compute coverage information from all reads.
- */
-function useCoverages({allReads}: CoveragesInput) {
-  return React.useMemo(
-    () => allReads.map(
-      ({gene, position, totalReads}) => (
-        {gene, position, coverage: totalReads}
-      )
-    ),
-    [allReads]
-  );
-}
-
-interface SingleSeqReadsReportProps {
-  /** Mutation comment version. */
-  cmtVersion?: string;
-  /** List of antibodies. */
-  antibodies: any[];
-  /** DRDB last update timestamp. */
-  drdbLastUpdate?: string;
-  /** Input sequence reads. */
-  inputSequenceReads: any;
-  /** Analysis result for the sequence reads. */
-  sequenceReadsResult?: any;
-  /** Output mode. */
-  output: string;
-  /** Sample name. */
+interface SingleSeqReadsReportProps extends SingleReportProps {
+  inputSequenceReads: Pick<SequenceReads, 'allReads'>;
   name: string;
-  /** Index of the sample. */
-  index: number;
-  /** Intersection observer callback. */
-  onObserve: (payload: ObservePayload) => void;
-  /** Intersection observer disconnect callback. */
-  onDisconnect: (payload: ObservePayload) => void;
+  /** Undefined while it is loading */
+  sequenceReadsResult?: ReportBySequenceReads;
+  cmtVersion?: string;
+  /** Undefined while they are loading */
+  drdbLastUpdate?: ReportBySequenceReadsRoot['drdbLastUpdate'];
+  antibodies: ReportBySequenceReadsRoot['antibodies'];
 }
 
 /**
@@ -87,16 +63,9 @@ const SingleSeqReadsReport: React.FC<SingleSeqReadsReportProps> = ({
   onDisconnect
 }: SingleSeqReadsReportProps): React.ReactElement => {
 
-  const {
-    strain: {display: strain} = {},
-    readDepthStats: {p95: coverageUpperLimit} = {},
-    allGeneSequenceReads,
-    validationResults
-  } = sequenceReadsResult || {};
+  const strain = sequenceReadsResult?.strain.display;
 
-  const isCritical = !!validationResults && validationResults.some(
-    ({level}: any) => level === 'CRITICAL'
-  );
+  const isCritical = hasCriticalProblem(sequenceReadsResult);
 
   const coverages = useCoverages(inputSequenceReads);
 
@@ -126,8 +95,8 @@ const SingleSeqReadsReport: React.FC<SingleSeqReadsReportProps> = ({
           </SeqSummary>
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
-            coverageUpperLimit: Math.min(500, Math.floor(coverageUpperLimit)),
-            allGeneSeqs: allGeneSequenceReads,
+            coverageUpperLimit: Math.min(500, Math.floor(sequenceReadsResult.readDepthStats.p95 ?? 0)),
+            allGeneSeqs: sequenceReadsResult.allGeneSequenceReads,
             coverages,
             output,
             strain
@@ -192,4 +161,3 @@ export default React.memo(
     prevResult === nextResult
   )
 );
-

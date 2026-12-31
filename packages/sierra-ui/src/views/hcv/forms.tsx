@@ -1,27 +1,21 @@
-import type {Match, Router} from 'found';
-
 import ConfigContext from '../../config-context';
-import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
+import type {SierraConfig} from '../../sierra-config';
 import AnalyzeForms from '../../analyze-forms';
+import {loadExampleFasta} from '../../analyze-forms/examples';
 import useBasePath from '../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
+import type {FormsPageProps} from '../types';
 import HCVTabularReportBySequences, {
   subOptions as sequenceSubOptions
 } from './tabular-report-by-sequences';
-
-interface FormsProps {
-  curAnalysis: string;
-  match: Match;
-  router: Router;
-}
 
 function Forms({
   config,
   curAnalysis,
   match,
   router
-}: FormsProps & {config: any}) {
+}: FormsPageProps & {config: Readonly<SierraConfig>}) {
   const basePath = useBasePath(match.location);
   const title = config.messages[`${curAnalysis}-form-title`];
   setTitle(title);
@@ -46,21 +40,17 @@ function Forms({
          label: 'Machine-readable data (CSV/JSON)',
          subOptions: sequenceSubOptions,
          defaultSubOptions: sequenceSubOptions.map((_, idx) => idx),
-         renderer: (props: any) => <HCVTabularReportBySequences
+         renderer: props => <HCVTabularReportBySequences
           patternsTo={`${basePath}/by-patterns/report/`}
           {...props} />
        }
      }}
-     exampleFasta={config.sequenceExamples.map((
-       {url, title}: {url: string; title: string}
-     ) => ({
-       url: getFullLink(url, config), title
-     }))} />
+     exampleFasta={loadExampleFasta(config.sequenceExamples, config)} />
   </>;
 }
 
 
-export default function FormsWithConfig(props: FormsProps) {
+export default function FormsWithConfig(props: FormsPageProps) {
   return <ConfigContext.Consumer>
     {config => <Forms {...props} config={config} />}
   </ConfigContext.Consumer>;

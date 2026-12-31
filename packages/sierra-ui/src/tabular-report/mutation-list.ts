@@ -1,3 +1,8 @@
+import {getFileName, getGeneSeqs, getResults, getSeqName} from './helpers';
+import type {
+  AnalysisResults, SeqResult, TableRow, TabularReport
+} from './types';
+
 const AA_DISPLAYS: Record<string, string> = {
   '-': 'del',
   '_': 'ins',
@@ -5,30 +10,36 @@ const AA_DISPLAYS: Record<string, string> = {
 };
 
 
-export interface MutationListParams {
-  /** per-sequence read analysis results */
-  sequenceReadsAnalysis?: any[];
-  /** per-sequence analysis results */
-  sequenceAnalysis?: any[];
+/** Amino acid mutation as far as this report needs it */
+interface ListedMutation {
+  reference: string;
+  AAs: string;
+  unusualAAs: string;
+  position: number;
+  triplet: string;
+  isUnsequenced: boolean;
+  totalReads: number | null;
+  allAAReads: {
+    aminoAcid: string;
+    numReads: number;
+    percent: number;
+  }[] | null;
 }
 
-export interface MutationListTable {
-  folder: string;
-  tableName: string;
-  header: string[];
-  rows: Record<string, unknown>[];
-}
+export type MutationListParams = AnalysisResults<
+  SeqResult<{gene: {name: string}; mutations: ListedMutation[]}>
+>;
 
 /**
  * Build mutation list tables for either sequence analyses or read analyses.
  *
  * @param params - {@link MutationListParams} containing analysis results.
- * @returns Array of {@link MutationListTable} objects ready for export.
+ * @returns Array of {@link TabularReport} objects ready for export.
  */
 export default function mutationList({
   sequenceReadsAnalysis,
   sequenceAnalysis
-}: MutationListParams): MutationListTable[] {
+}: MutationListParams): TabularReport[] {
   let header: string[] = [
     'Sequence Name',
     'Gene',
@@ -47,19 +58,12 @@ export default function mutationList({
       'Percent'
     ];
   }
-  const tables: MutationListTable[] = [];
-  const seqResults = (sequenceAnalysis || sequenceReadsAnalysis) as any[];
+  const tables: TabularReport[] = [];
+  const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
   for (const seqResult of seqResults) {
-    const rows = [];
-    const {
-      inputSequence: {header: seqName1} = {},
-      name: seqName2,
-      alignedGeneSequences: geneSeqs1,
-      allGeneSequenceReads: geneSeqs2
-    } = seqResult;
-    const seqName = seqName1 || seqName2;
-    const geneSeqs = geneSeqs1 || geneSeqs2;
-    for (const geneSeq of geneSeqs) {
+    const rows: TableRow[] = [];
+    const seqName = getSeqName(seqResult);
+    for (const geneSeq of getGeneSeqs(seqResult)) {
       const gene = geneSeq.gene.name.replace(/^_/, '');
       for (let {
         reference,
@@ -74,7 +78,6 @@ export default function mutationList({
         if (isUnsequenced) {
           continue;
         }
-        unusualAAs = Array.from(unusualAAs);
         const row = {
           'Sequence Name': seqName,
           'Gene': gene,
@@ -115,8 +118,7 @@ export default function mutationList({
     tables.push({
       folder: 'mutation-list',
       tableName:
-        'MutationList_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+        'MutationList_' + getFileName(seqName),
       header,
       rows
     });

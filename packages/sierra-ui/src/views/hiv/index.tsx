@@ -9,24 +9,13 @@ import defaultConfig from './config';
 import ConfigContext, {
   useConfigLoader
 } from '../../config-context';
+import type {VirusLayoutProps, VirusRoutesOptions} from '../types';
 import CustomColors from '@hivdb/ui/custom-colors';
 
 const SeqAnaForms = lazy(() => import('./forms'));
 const ReportByPatterns = lazy(() => import('./report-by-patterns'));
 const ReportBySequences = lazy(() => import('./report-by-sequences'));
 const ReportBySeqReads = lazy(() => import('./report-by-reads'));
-
-interface LayoutProps {
-  /** React children */
-  children?: React.ReactNode;
-  /** Data injected by the router */
-  data: {
-    defaultConfig: Record<string, any>;
-    config?: Record<string, any>;
-    className?: string;
-    colors?: Record<string, string>;
-  };
-}
 
 function Layout({
   children,
@@ -36,7 +25,7 @@ function Layout({
     className,
     colors
   }
-}: LayoutProps) {
+}: VirusLayoutProps) {
   const combinedConfig = React.useMemo(
     () => ({...defaultConfig, ...config}),
     [defaultConfig, config]
@@ -50,21 +39,6 @@ function Layout({
   </CustomColors>;
 }
 
-interface HIV1RoutesArgs {
-  /** Prefix appended to generated paths */
-  pathPrefix?: string;
-  /** Default form path */
-  defaultForm?: string;
-  /** Custom configuration overrides */
-  config?: Record<string, any>;
-  /** Additional properties passed to sequence analysis forms */
-  formProps?: Record<string, any>;
-  /** CSS color variables */
-  colors?: Record<string, string>;
-  /** Additional class name for root element */
-  className?: string;
-}
-
 /**
  * Generate the Found router configuration for HIV1 views.
  */
@@ -75,7 +49,7 @@ export default function hiv1Routes({
   formProps,
   colors,
   className
-}: HIV1RoutesArgs = {}): ReactElement {
+}: VirusRoutesOptions = {}): ReactElement {
   return (
     <Route
       path={pathPrefix}
@@ -84,11 +58,11 @@ export default function hiv1Routes({
     >
       <Route path="by-patterns/">
         <Route
-          render={({ props }) => (
+          render={({match, props}) => props && (
             <SeqAnaForms
-              {...props}
+              match={match}
+              router={props.router}
               {...formProps}
-              pathPrefix={pathPrefix}
               curAnalysis="pattern-analysis"
             />
           )}
@@ -97,11 +71,11 @@ export default function hiv1Routes({
       </Route>
       <Route path="by-sequences/">
         <Route
-          render={({ props }) => (
+          render={({match, props}) => props && (
             <SeqAnaForms
-              {...props}
+              match={match}
+              router={props.router}
               {...formProps}
-              pathPrefix={pathPrefix}
               curAnalysis="sequence-analysis"
             />
           )}
@@ -110,11 +84,11 @@ export default function hiv1Routes({
       </Route>
       <Route path="by-reads/">
         <Route
-          render={({ props }) => (
+          render={({match, props}) => props && (
             <SeqAnaForms
-              {...props}
+              match={match}
+              router={props.router}
               {...formProps}
-              pathPrefix={pathPrefix}
               curAnalysis="seqreads-analysis"
             />
           )}
@@ -123,11 +97,11 @@ export default function hiv1Routes({
       </Route>
       <Route
         path="ngs2codfreq/"
-        render={({ props }) => (
+        render={({match, props}) => props && (
           <SeqAnaForms
-            {...props}
+            match={match}
+            router={props.router}
             {...formProps}
-            pathPrefix={pathPrefix}
             curAnalysis="ngs2codfreq"
           />
         )}

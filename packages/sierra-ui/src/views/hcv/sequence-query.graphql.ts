@@ -1,7 +1,10 @@
 import gql from 'graphql-tag';
 import {geneSeqLevel} from './common-query.graphql';
+import type {AnalysisFragment} from '../../analysis-types';
 
-export default gql`
+import type {HCVSequenceReport} from './sequence-query.graphql.types';
+
+const query: AnalysisFragment<HCVSequenceReport> = gql`
   fragment HCVSequenceReport on SequenceAnalysis {
     inputSequence { header }
     strain { name display }
@@ -39,3 +42,5 @@ export default gql`
     }
   }
 `;
+
+export default query;

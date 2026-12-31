@@ -1,19 +1,23 @@
 import React from 'react';
-import {FaLink as FaLinkIcon} from '@react-icons/all-files/fa/FaLink';
-import {FaCheck as FaCheckIcon} from '@react-icons/all-files/fa/FaCheck';
+import {FaLink} from '@react-icons/all-files/fa/FaLink';
+import {FaCheck} from '@react-icons/all-files/fa/FaCheck';
 
 import {useReportPaginator} from '../../../report';
 import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {PatternAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {
+  ReportByPattern, ReportByPatternRoot
+} from './query.graphql.types';
 import SinglePatternReport from './single-report';
 
 const pageTitlePrefix = 'Pattern Analysis Report';
 
-function getPageTitle(patternAnalysis: any[], output: string): string {
+function getPageTitle(patternAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
     output === 'printable' ||
@@ -28,17 +32,11 @@ function getPageTitle(patternAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface PatternReportsProps {
+type PatternReportsProps = PatternAnalysisArgs<ReportByPattern, ReportByPatternRoot> & {
+  /** Version of the mutation comments */
   cmtVersion?: string;
-  drdbLastUpdate?: string;
-  antibodies?: any[];
   output: string;
-  loaded: boolean;
-  patterns: any[];
-  currentSelected?: any;
-  patternAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render pattern analysis reports with pagination.
@@ -75,10 +73,6 @@ function PatternReports({
     []
   );
 
-  // Cast icons to generic components to satisfy React 19's type expectations
-  const FaLink = FaLinkIcon as React.ComponentType<{className?: string}>;
-  const FaCheck = FaCheckIcon as React.ComponentType<{className?: string}>;
-
   const {
     onObserve,
     onDisconnect,
@@ -103,12 +97,8 @@ function PatternReports({
   const pageTitle = getPageTitle(patternAnalysis, output);
   setTitle(pageTitle);
 
-  const patResultLookup = patternAnalysis.reduce(
-    (acc: any, pr: any) => {
-      acc[pr.name] = pr;
-      return acc;
-    },
-    {}
+  const patResultLookup: Record<string, ReportByPattern> = Object.fromEntries(
+    patternAnalysis.map(result => [result.name, result])
   );
 
   return <>
@@ -122,7 +112,6 @@ function PatternReports({
           <SinglePatternReport
            key={idx}
            cmtVersion={cmtVersion}
-           currentSelected={currentSelected}
            patternResult={patResultLookup[pat.name]}
            onObserve={onObserve}
            onDisconnect={onDisconnect}
@@ -140,4 +129,3 @@ function PatternReports({
 }
 
 export default PatternReports;
-

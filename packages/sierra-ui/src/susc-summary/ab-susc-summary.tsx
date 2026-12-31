@@ -28,7 +28,7 @@ import style from './style.module.scss';
  * @returns JSX element showing the formatted fold
  */
 function renderFold(resultItem?: CumFold) {
-  if (!resultItem) {
+  if (!resultItem || resultItem.cumulativeFold.median === null) {
     return <>-</>;
   }
   const {

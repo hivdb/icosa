@@ -1,16 +1,16 @@
-import useTabularReports, {
-  UseTabularReportsProps
-} from '../../../tabular-report/reports';
+import useTabularReports from '../../../tabular-report/reports';
+import type {TabularReportsProps} from '../../../tabular-report/reports';
 import {subOptionProcessors} from './sub-options';
+import type {ReportArgs} from './sub-options';
 
 /**
  * Trigger tabular report downloads for HBV sequence analyses.
  *
- * @param props - {@link UseTabularReportsProps} forwarded to the hook.
+ * @param props - {@link TabularReportsProps} forwarded to the hook.
  * @returns A placeholder fragment.
  */
-function SequenceTabularReports(props: UseTabularReportsProps) {
-  useTabularReports({...props, subOptionProcessors});
+function SequenceTabularReports(props: TabularReportsProps<ReportArgs>) {
+  useTabularReports<ReportArgs>({...props, subOptionProcessors});
   return <>Await for PANGO lineages...</>;
 }
 

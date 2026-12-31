@@ -3,15 +3,11 @@ import RadioInput from '@hivdb/ui/radio-input';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 import SeqSummary from '../../report/seq-summary';
 
-import type {OutputOptionState} from '../types';
+import type {OutputOptionConfig, SeqReadsOutputInput} from '../types';
 import style from '../style.module.scss';
 
-export interface SeqReadsOutputOption {
-  label: React.ReactNode;
-  children?: React.ReactNode[];
-  defaultChildren?: number[];
-  renderer?: (state: OutputOptionState) => React.ReactNode;
-}
+/** An output of the reads form */
+export type SeqReadsOutputOption = OutputOptionConfig<SeqReadsOutputInput>;
 
 export interface UseOutputOptionsProps {
   outputOptions?: Record<string, SeqReadsOutputOption>;
@@ -89,7 +85,7 @@ export default function useOutputOptions({
             <div>
               {Object.entries(outputOptions)
                 .sort()
-                .map(([value, {label}]: [string, SeqReadsOutputOption], idx: number) => (
+                .map(([value, {label}], idx) => (
                   <RadioInput
                    key={idx}
                    id={`output-options-${idx}`}
@@ -106,7 +102,7 @@ export default function useOutputOptions({
                 <label className={style['input-label']} htmlFor="output-options-child">
                   Select outputs:{' '}
                 </label>
-                {outputOptions[outputOption.name].children?.map((label: React.ReactNode, idx: number) => (
+                {outputOptions[outputOption.name].children?.map((label, idx) => (
                   <CheckboxInput
                    id={`output-options-child-${idx}`}
                    name="output-option-children"

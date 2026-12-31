@@ -4,12 +4,12 @@ import classNames from 'classnames';
 import style from './style.module.scss';
 
 
-export interface NumberRangeInputProps {
-  name: string;
+export interface NumberRangeInputProps<Name extends string> {
+  name: Name;
   label: string;
   value: number;
   defaultValue?: number;
-  onChange: (name: string, value: number) => void;
+  onChange: (name: Name, value: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -18,7 +18,7 @@ export interface NumberRangeInputProps {
 }
 
 /** Combined range/number input with reset to default. */
-export default function NumberRangeInput({
+export default function NumberRangeInput<Name extends string>({
   name,
   label,
   value,
@@ -29,7 +29,7 @@ export default function NumberRangeInput({
   step = 1,
   disabled,
   children
-}: NumberRangeInputProps) {
+}: NumberRangeInputProps<Name>) {
     /** Select all text in the number input when clicked. */
     const handleSelectAll = React.useCallback(
       (event: React.MouseEvent<HTMLInputElement>) => event.currentTarget.select(),

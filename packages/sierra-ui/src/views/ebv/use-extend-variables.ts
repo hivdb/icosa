@@ -1,12 +1,11 @@
 import React from 'react';
 
+import type {ExtendVariablesFn} from '../../analysis-types';
+import type {SierraConfig} from '../../sierra-config';
+
 interface UseExtendVariablesArgs {
-  /** Optional configuration object; genes are unused but preserved for API parity. */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  config?: {allGenes: string[]};
-  /** Route match information, currently unused. */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  match?: any;
+  /** Not used, the other viruses need it. */
+  config?: Pick<SierraConfig, 'allGenes'> | null;
 }
 
 /**
@@ -18,6 +17,8 @@ interface UseExtendVariablesArgs {
  * @param _args - Configuration and routing context, ignored.
  * @returns A callback that returns its input variables unchanged.
  */
-export default function useExtendVariables({}: UseExtendVariablesArgs = {}): <T>(vars: T) => T {
-  return React.useCallback(<T,>(vars: T) => vars, []);
+export default function useExtendVariables(
+  _args?: UseExtendVariablesArgs
+): ExtendVariablesFn {
+  return React.useCallback(variables => variables, []);
 }

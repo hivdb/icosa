@@ -10,7 +10,7 @@ import style from './style.module.scss';
  */
 export interface MinCodonReadsProps {
   config: {
-    seqReadsDefaultParams: {minCodonReads: number};
+    seqReadsDefaultParams: {minCodonReads?: number};
     seqReadsMinCodonReadsOptions: Array<{label: string; value: number}>;
   };
   minCodonReads?: number | null;

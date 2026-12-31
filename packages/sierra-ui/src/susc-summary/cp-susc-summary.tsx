@@ -58,7 +58,7 @@ export function buildPayload(convPlasmaSuscSummary: CpSuscSummaryInput[]): CpSus
           resistanceLevel,
           cumulativeCount
         } of itemsByResistLevel) {
-          if (SIRLevels.includes(resistanceLevel)) {
+          if (resistanceLevel && SIRLevels.includes(resistanceLevel)) {
             total += cumulativeCount;
             row.levels[resistanceLevel] = cumulativeCount;
           }
@@ -74,7 +74,7 @@ export function buildPayload(convPlasmaSuscSummary: CpSuscSummaryInput[]): CpSus
     .filter(({displayOrder}) => displayOrder !== null);
 }
 
-function renderPcntBar(_: unknown, row: CpSuscSummaryRow) {
+function renderPcntBar(_: number, row: CpSuscSummaryRow) {
   const {
     levels: {
       susceptible: levelS = 0,
@@ -120,7 +120,7 @@ function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
         render: renderPcntBar,
         sortable: false
       }),
-      new ColumnDef<number, CpSuscSummaryRow>({
+      new ColumnDef<number | null, CpSuscSummaryRow>({
         name: 'medianFold',
         label: 'Median Fold',
         render: displayFold

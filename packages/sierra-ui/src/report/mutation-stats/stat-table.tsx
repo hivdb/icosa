@@ -1,20 +1,26 @@
 import React from 'react';
 
+import type {Match, Router} from 'found';
+
 import config from '../../config';
+import type {SitesType} from './types';
 import style from './style.module.scss';
 
-export interface StatTableProps {
+/** Props of {@link StatTable} other than the data of the columns. */
+interface StatTableOwnProps {
   /** Router used to navigate when cutoff is changed. */
-  router: { push: (loc: any) => void };
+  router: Pick<Router, 'push'>;
   /** Match object describing current location. */
-  match: { location: any };
+  match: Pick<Match, 'location'>;
   /** Currently selected cutoff value. */
   currentCutoff: number;
   /** Total number of positions considered in statistics. */
   numPositions: number;
-  /** Dynamic histogram data keyed by column name. */
-  [key: string]: any;
 }
+
+/** Props of {@link StatTable}, with the counts of each column by its name. */
+export type StatTableProps<Column extends string> =
+  StatTableOwnProps & Partial<Record<Column, SitesType>>;
 
 /**
  * Render the mutation statistics table summarizing counts at various cutoffs.
@@ -22,24 +28,24 @@ export interface StatTableProps {
  * @param props - {@link StatTableProps} describing table content.
  * @returns A table element displaying mutation statistics.
  */
-export default function StatTable({
+export default function StatTable<Column extends string>({
   router,
   match,
   currentCutoff,
   numPositions,
   ...data
-}: StatTableProps) {
+}: StatTableProps<Column>) {
   const mutationStats = React.useMemo(() => {
     const rows: Array<Record<string, number>> = [];
     let i = 0;
     let breakFlag = false;
     while (i > -1) {
       const row: Record<string, number> = {};
-      for (const {name, query} of (config as any).mutStatTableColumns) {
+      for (const {name, query} of config.mutStatTableColumns) {
         if (!query) {
           continue;
         }
-        const targetData = data[name]?.[i];
+        const targetData = (data as Partial<Record<string, SitesType>>)[name]?.[i];
         if (!targetData) {
           breakFlag = true;
           break;
@@ -59,18 +65,20 @@ export default function StatTable({
   const handleCutoffChange = (event: React.MouseEvent<HTMLTableRowElement>) => {
     const newLoc = {...match.location};
     newLoc.query = newLoc.query ? {...newLoc.query} : {};
-    newLoc.query.cutoff = parseFloat(event.currentTarget.dataset.cutoff || '0');
+    newLoc.query.cutoff = String(
+      parseFloat(event.currentTarget.dataset.cutoff || '0')
+    );
     router.push(newLoc);
   };
 
-  const {mutStatTableColumns: cols} = config as any;
+  const {mutStatTableColumns: cols} = config;
 
   return (
     <table className={style['stat-table']}>
       <thead>
         <tr>
           <th>Mutation detection threshold</th>
-          {cols.map(({label, type}: any, idx: number) =>
+          {cols.map(({label, type}, idx) =>
             type === 'dividingLine' ? (
               <th key={`th-${idx}`} className={style['dividing-line']} />
             ) : (
@@ -88,7 +96,7 @@ export default function StatTable({
             key={idx}
           >
             <td>{Number(ms.cutoff.toPrecision(1))}%</td>
-            {cols.map(({name, type, formatter = (c: number) => c}: any, cidx: number) =>
+            {cols.map(({name, type, formatter = c => c}, cidx) =>
               type === 'dividingLine' ? (
                 <td key={`td-${idx}-${cidx}`} className={style['dividing-line']} />
               ) : (

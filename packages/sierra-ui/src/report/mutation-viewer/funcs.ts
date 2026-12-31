@@ -1,13 +1,17 @@
+import keyBy from 'lodash/keyBy';
+
 import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
-import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
 
-/** A mutation, with what decides how it is shown */
-interface ViewerMutation extends MergeableMutation {
-  isDRM: boolean;
-  isUnusual: boolean;
+import type {
+  Coverages, Position, Region
+} from '@hivdb/markdown/genome-map/types';
+
+import type {Coverage, GeneDef, GeneSeq, ReadingFrame} from './types';
+
+/** A position of the map, with the gene it is in */
+export interface GenePosition extends Position {
+  gene: string;
 }
-
-export type ReadingFrame = Array<[number, number]>;
 
 /**
  * Convert an amino acid position to absolute nucleotide position.
@@ -34,6 +38,20 @@ function convertAAPosToAbsNAPos(
 }
 
 /**
+ * Finds where a gene is in the genome of a strain.
+ *
+ * @param geneDef - The gene, with one range for all strains or one for each
+ * @param strain - Name of the strain
+ * @returns First and last nucleotide position
+ */
+function getGeneRange(
+  {range, rangeByStrain}: GeneDef,
+  strain: string
+): [number, number] {
+  return range ? range : rangeByStrain![strain];
+}
+
+/**
  * Calculate vertical offset for an unsequenced region to avoid overlap.
  *
  * @param knownRegions - Existing regions on the map
@@ -42,7 +60,7 @@ function convertAAPosToAbsNAPos(
  * @returns Offset value for the region
  */
 function calcUnseqRegionOffsetY(
-  knownRegions: any[],
+  knownRegions: Region[],
   posStart: number,
   posEnd: number
 ): number {
@@ -75,9 +93,9 @@ function calcUnseqRegionOffsetY(
 
 interface GetUnseqParams {
   strain: string;
-  allGeneSeqs: any[];
-  geneDefs: any[];
-  knownRegions: any[];
+  allGeneSeqs: GeneSeq[];
+  geneDefs: GeneDef[];
+  knownRegions: Region[];
   minPos: number;
   maxPos: number;
 }
@@ -95,17 +113,19 @@ export function getUnsequencedRegions({
   knownRegions,
   minPos,
   maxPos
-}: GetUnseqParams): any[] {
-  const regions: any[] = [];
-  const commonProps = {
+}: GetUnseqParams): Region[] {
+  const regions: Region[] = [];
+  const commonProps: Pick<
+    Region, 'label' | 'fill' | 'shapeType' | 'wavyRepeats'
+  > = {
     label: null,
     fill: '#ff1100',
     shapeType: 'wavy',
     wavyRepeats: 5
   };
   for (const geneDef of geneDefs) {
-    const { gene, rangeByStrain, readingFrame } = geneDef;
-    const range = geneDef.range ? geneDef.range : rangeByStrain[strain];
+    const { gene, readingFrame } = geneDef;
+    const range = getGeneRange(geneDef, strain);
     const geneSeq = allGeneSeqs.find(({ gene: { name } }) => name === gene);
     if (typeof geneSeq === 'undefined') {
       let [posStart, posEnd] = range;
@@ -146,8 +166,8 @@ export function getUnsequencedRegions({
 
 interface GenomeMapPositionsParams {
   strain: string;
-  allGeneSeqs: any[];
-  geneDefs: any[];
+  allGeneSeqs: GeneSeq[];
+  geneDefs: GeneDef[];
   highlightGenes: string[];
   minPos: number;
   maxPos: number;
@@ -170,22 +190,19 @@ export function getGenomeMapPositions({
   maxPos,
   highlightUnusualMutation: hlUM,
   highlightDRM: hlDRM
-}: GenomeMapPositionsParams): any[] {
-  geneDefs = geneDefs.reduce((acc: any, geneDef: any) => {
-    acc[geneDef.gene] = geneDef;
-    return acc;
-  }, {});
-  const resultPositions: any[] = [];
+}: GenomeMapPositionsParams): GenePosition[] {
+  const geneDefMap = keyBy(geneDefs, 'gene');
+  const resultPositions: GenePosition[] = [];
   for (const geneSeq of allGeneSeqs) {
     const { gene: { name: geneName }, mutations, frameShifts } = geneSeq;
-    if (!(geneName in geneDefs)) {
+    if (!(geneName in geneDefMap)) {
       continue;
     }
-    const geneDef = geneDefs[geneName];
-    const { displayGene, rangeByStrain, readingFrame } = geneDef;
-    const range = geneDef.range ? geneDef.range : rangeByStrain[strain];
+    const geneDef = geneDefMap[geneName];
+    const { displayGene, readingFrame } = geneDef;
+    const range = getGeneRange(geneDef, strain);
     const highlight = highlightGenes.includes(geneName);
-    const shortMutations = shortenMutationList<ViewerMutation>(mutations);
+    const shortMutations = shortenMutationList(mutations);
 
     for (const {
       position,
@@ -240,8 +257,8 @@ export function getGenomeMapPositions({
 
 interface GetCoveragesParams {
   strain: string;
-  coverages?: Array<{ gene: string; position: number; coverage: number }>;
-  geneDefs: any[];
+  coverages?: Coverage[];
+  geneDefs: GeneDef[];
   minPos: number;
   maxPos: number;
   coverageUpperLimit?: number;
@@ -260,33 +277,27 @@ export function getCoverages({
   minPos,
   maxPos,
   coverageUpperLimit
-}: GetCoveragesParams): any {
+}: GetCoveragesParams): Coverages | undefined {
   if (!coverages) {
     return;
   }
   const posStart = Math.max(
     minPos,
-    Math.min(...geneDefs.map(({ range }: any) => range[0]))
+    Math.min(...geneDefs.map(geneDef => getGeneRange(geneDef, strain)[0]))
   );
   const posEnd = Math.min(
     maxPos,
-    Math.max(...geneDefs.map(({ range }: any) => range[1]))
+    Math.max(...geneDefs.map(geneDef => getGeneRange(geneDef, strain)[1]))
   );
-  const geneDefMap: Record<string, any> = geneDefs.reduce(
-    (acc: Record<string, any>, geneDef: any) => {
-      acc[geneDef.gene] = geneDef;
-      return acc;
-    },
-    {}
-  );
+  const geneDefMap = keyBy(geneDefs, 'gene');
   const results: Array<{ position: number; coverage: number }> = [];
   for (const { gene, position, coverage } of coverages) {
     if (!(gene in geneDefMap)) {
       continue;
     }
     const geneDef = geneDefMap[gene];
-    const { rangeByStrain, readingFrame } = geneDef;
-    const range = geneDef.range ? geneDef.range : rangeByStrain[strain];
+    const { readingFrame } = geneDef;
+    const range = getGeneRange(geneDef, strain);
     const absNAPos = convertAAPosToAbsNAPos(position, range[0], readingFrame);
     results.push({ position: absNAPos, coverage });
   }

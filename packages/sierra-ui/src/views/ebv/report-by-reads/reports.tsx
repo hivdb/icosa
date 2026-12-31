@@ -10,12 +10,13 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SeqReadsAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {ReportBySequenceReads} from './query.graphql.types';
 import SingleSeqReadsReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Reads Analysis Report';
-
 
 /**
  * Determine the page title for the reads report.
@@ -25,7 +26,7 @@ const pageTitlePrefix = 'Sequence Reads Analysis Report';
  * @returns Generated page title.
  */
 function getPageTitle(
-  sequenceReadsAnalysis: Array<{name: string}>,
+  sequenceReadsAnalysis: {name: string}[],
   output: string
 ): string {
   let pageTitle;
@@ -42,15 +43,9 @@ function getPageTitle(
   return pageTitle;
 }
 
-
-interface SeqReadsReportsProps {
+type SeqReadsReportsProps = SeqReadsAnalysisArgs<ReportBySequenceReads> & {
   output: string;
-  loaded: boolean;
-  allSequenceReads: any[];
-  currentSelected?: {index: number; name: string};
-  sequenceReadsAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render paginated sequence-read analysis reports.
@@ -79,7 +74,7 @@ function SeqReadsReports({
     inputObjs: allSequenceReads,
     loaded,
     output,
-    currentSelected: currentSelected as {index: number; name: string},
+    currentSelected,
     fetchAnother,
     children: <>
       <useReportPaginator.Button onClick={onDownload}>
@@ -92,12 +87,8 @@ function SeqReadsReports({
   const pageTitle = getPageTitle(sequenceReadsAnalysis, output);
   setTitle(pageTitle);
 
-  const seqReadsResultLookup = sequenceReadsAnalysis.reduce(
-    (acc, srr) => {
-      acc[srr.name] = srr;
-      return acc;
-    },
-    {}
+  const seqReadsResultLookup: Record<string, ReportBySequenceReads> = Object.fromEntries(
+    sequenceReadsAnalysis.map(result => [result.name, result])
   );
 
   if (process.env.NODE_ENV !== 'production') {

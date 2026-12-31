@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import gql from 'graphql-tag';
+import type {Match, Router} from 'found';
 import {FaEye} from '@react-icons/all-files/fa/FaEye';
 import {FaEyeSlash} from '@react-icons/all-files/fa/FaEyeSlash';
 import Dropdown from '@hivdb/ui/dropdown';
@@ -9,8 +10,12 @@ import {includeFragment} from '../graphql-helper';
 import Button from '@hivdb/ui/button';
 import style from './style.module.scss';
 import useDownloadCodFreqs from './download-codfreqs';
+import type {SequenceReads} from './download-codfreqs';
 import CodonReadsCoverage, {query as codonCovQuery} from './codon-coverage';
+import type {Gene} from './codon-coverage';
 import SubtypeRow from './subtype-row';
+import type {SubtypeRowProps} from './subtype-row';
+import type {SierraConfig} from '../sierra-config';
 
 const CUTOFF_OPTIONS = [
   {value: '0.002', label: '0.2%'},
@@ -53,24 +58,27 @@ export {query};
 
 export interface SeqReadsSummaryProps {
   /** Global configuration options. */
-  config: any;
+  config: Pick<
+    SierraConfig,
+    'geneDisplay' | 'sdrmButton' | 'showCodonCov' | 'showMutationsInSummary'
+  >;
   /** Match object provided by the router. */
-  match: any;
+  match: Pick<Match, 'location'>;
   /** Router instance used for navigation. */
-  router: any;
+  router: Pick<Router, 'push'>;
   /** Result data from sequence reads analysis. */
   sequenceReadsResult: {
-    bestMatchingSubtype?: any;
-    subtypes?: any;
+    bestMatchingSubtype?: SubtypeRowProps['bestMatchingSubtype'];
+    subtypes: SubtypeRowProps['subtypes'];
     minPrevalence: number;
-    allGeneSequenceReads: any[];
+    allGeneSequenceReads: GeneSequenceReads[];
     internalJsonCodonReadsCoverage: string;
     minPositionReads: number;
-    availableGenes: any[];
+    availableGenes: {name: string}[];
     readDepthStats: {median: number; iqr25?: number; iqr75?: number};
   };
   /** Genes definition passed to coverage component. */
-  genes?: any;
+  genes: Gene[];
   /** Output type such as 'printable'. */
   output?: string;
 }
@@ -119,7 +127,7 @@ export function SeqReadsSummary({
     const cutoff = parseFloat(value);
     const newLoc = {...match.location};
     newLoc.query = newLoc.query ? newLoc.query : {};
-    newLoc.query.cutoff = cutoff;
+    newLoc.query.cutoff = String(cutoff);
     router.push(newLoc);
   };
 
@@ -129,8 +137,9 @@ export function SeqReadsSummary({
    * @param value - Selected minimum read depth as a string.
    */
   const handleMinPositionReadsChange = ({value}: {value: string}) => {
-    const newLoc = {query: {}, ...match.location};
-    newLoc.query.rd = parseInt(value, 10);
+    const newLoc = {...match.location};
+    newLoc.query = newLoc.query ? newLoc.query : {};
+    newLoc.query.rd = String(parseInt(value, 10));
     router.push(newLoc);
   };
 
@@ -228,8 +237,8 @@ export function SeqReadsSummary({
                   rows.push(
                     <dd key={`dd-mut-${idx}`}>
                       {mutations
-                        .filter(({isUnsequenced}: any) => !isUnsequenced)
-                        .map(({text}: any) => text)
+                        .filter(({isUnsequenced}) => !isUnsequenced)
+                        .map(({text}) => text)
                         .join(', ') || 'None'}
                     </dd>
                   );
@@ -251,14 +260,14 @@ export function SeqReadsSummary({
             {showSDRMs
               ? allGeneSequenceReads.map(
                   (
-                    {gene: {name: gene}, sdrms}: any,
-                    idx: number
+                    {gene: {name: gene}, sdrms},
+                    idx
                   ) => (
                     <React.Fragment key={`sdrm-${gene}-${idx}`}>
                       <dt>{gene} SDRMs:</dt>
                       <dd>
                         {sdrms.length > 0
-                          ? sdrms.map((sdrm: any) => sdrm.text).join(', ')
+                          ? sdrms.map(sdrm => sdrm.text).join(', ')
                           : 'None'}
                       </dd>
                     </React.Fragment>
@@ -287,4 +296,14 @@ export function SeqReadsSummary({
     </>
   );
 }
+/** The reads of a gene, which can also be downloaded as a CodFreq file. */
+export interface GeneSequenceReads extends SequenceReads {
+  gene: {name: string};
+  numPositions: number;
+  firstAA: number;
+  lastAA: number;
+  mutations: {text: string; isUnsequenced: boolean}[];
+  sdrms: {text: string}[];
+}
+
 

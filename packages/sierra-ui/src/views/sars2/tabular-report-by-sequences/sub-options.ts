@@ -5,7 +5,18 @@ import unseqRegions from '../../../tabular-report/unseq-regions';
 import mutationList from '../../../tabular-report/mutation-list';
 import prettyAlignments from '../../../tabular-report/pretty-alignments';
 import rawJSON from '../../../tabular-report/raw-json';
-import {TabularReportProcessor} from '../../../tabular-report/reports';
+import type {
+  SequenceResults, TabularReportArgs, TabularReportProcessor
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
+
+/** What each processor receives */
+export type ReportArgs = TabularReportArgs<
+  TabularReportBySequencesRoot, SequenceResults<TabularReportBySequences>
+>;
 
 /**
  * List of available tabular report sub-options in display order.
@@ -23,14 +34,14 @@ const subOptions = [
 /**
  * Processor functions corresponding to {@link subOptions}.
  */
-const subOptionProcessors: TabularReportProcessor[] = [
-  seqSummary as TabularReportProcessor,
-  mutationList as TabularReportProcessor,
-  unseqRegions as TabularReportProcessor,
-  suscSummary as TabularReportProcessor,
-  mutComments as TabularReportProcessor,
-  prettyAlignments as TabularReportProcessor,
-  rawJSON as TabularReportProcessor
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
+  seqSummary,
+  mutationList,
+  unseqRegions,
+  suscSummary,
+  mutComments,
+  prettyAlignments,
+  rawJSON
 ];
 
 export {subOptions, subOptionProcessors};

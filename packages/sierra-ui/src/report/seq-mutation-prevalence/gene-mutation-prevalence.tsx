@@ -1,5 +1,6 @@
 import React from 'react';
 import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
+import type {TableColumn} from '@hivdb/simple-table/types';
 import '@hivdb/styles/griddle-table.scss';
 
 import ReportSection from '../report-section';
@@ -22,7 +23,7 @@ import style from './style.module.scss';
 function useColumnDefs(subtypeStats: SubtypeStat[], gene: string) {
   return React.useMemo(
     () => {
-      let colDefs: ColumnDef<any, PrevalenceRow>[] = [
+      let colDefs: TableColumn<PrevalenceRow>[] = [
         new ColumnDef<string, PrevalenceRow>({
           name: 'mutation',
           render: (mut, row) => (

@@ -128,3 +128,33 @@ export interface NGSOptions {
   saveInBrowser?: boolean;
   primerType?: 'fasta' | 'bed' | 'off';
 }
+
+/** The settings which one saves to and loads from a file */
+export type NGSConfigs = Pick<
+  NGSOptions, 'fastpConfig' | 'cutadaptConfig' | 'ivarConfig' | 'primerType'
+>;
+
+/** Groups of settings, whose settings have a dot in their names */
+type GroupName = 'fastpConfig' | 'cutadaptConfig' | 'ivarConfig';
+
+/**
+ * Name of a setting: `.` for all of them, or the path of one, such as
+ * `fastpConfig.nBaseLimit`.
+ */
+export type OptionName = '.' | 'primerType' | 'saveInBrowser' | {
+  [G in GroupName]: `${G}.${keyof Required<NGSOptions>[G] & string}`
+}[GroupName];
+
+/** What can be assigned to the setting of the given name */
+export type OptionValue<Name extends OptionName> =
+  Name extends '.' ? NGSOptions :
+  Name extends keyof NGSOptions ? Required<NGSOptions>[Name] :
+  Name extends `${infer G extends GroupName}.${infer Key}` ?
+    Key extends keyof Required<NGSOptions>[G] ?
+      Required<NGSOptions>[G][Key] : never :
+  never;
+
+/** Changes one setting */
+export type ChangeOption = <Name extends OptionName>(
+  name: Name, value: OptionValue<Name>
+) => void;

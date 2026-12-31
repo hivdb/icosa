@@ -2,6 +2,7 @@ import ConfigContext from '../../../config-context';
 import SequenceAnalysisLayout from
   '../../../sequence-analysis-layout';
 import useApolloClient from '../../../use-apollo-client';
+import type {Sequence} from '../../../analysis-types';
 import useExtendVariables from '../use-extend-variables';
 import query from './query.graphql';
 import HCVTabularReports from './reports';
@@ -11,7 +12,7 @@ export {subOptions};
 
 interface HCVTabularReportBySequencesProps {
   subOptionIndices: number[];
-  sequences: any[];
+  sequences: Sequence[];
   onFinish: () => void;
   patternsTo: string;
 }
@@ -28,11 +29,9 @@ export default function HCVTabularReportBySequences({
     skip: isConfigPending,
     payload: sequences
   });
-  const onExtendVariables = useExtendVariables({
-    config: (config ?? {}) as {allGenes: string[]}
-  });
+  const onExtendVariables = useExtendVariables({config});
 
-  if (isConfigPending) { return null; }
+  if (isConfigPending || !client) { return null; }
 
   return <SequenceAnalysisLayout
    query={query}

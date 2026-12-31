@@ -6,18 +6,14 @@ import ConfigContext from '../../../config-context';
 import SeqReadsLoader, {useWhenNoSeqReads} from '../../../seqreads-loader';
 import SeqReadsAnalysisLayout from
   '../../../seqreads-analysis-layout';
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import SeqReadsReports from './reports';
 
-interface ReportByReadsContainerProps {
-  config: Record<string, any>;
-  router: any;
-  match: any;
-  lazyLoad: boolean;
-  output?: string;
-  allSequenceReads: any[];
-  currentSelected?: any;
+interface ReportByReadsContainerProps extends ReportContainerProps {
+  allSequenceReads: SequenceReads[];
 }
 
 /**
@@ -28,7 +24,6 @@ interface ReportByReadsContainerProps {
  */
 function ReportByReadsContainer({
   config,
-  router,
   lazyLoad,
   output,
   allSequenceReads,
@@ -38,9 +33,7 @@ function ReportByReadsContainer({
     payload: allSequenceReads,
     config
   });
-  const onExtendVariables = useExtendVariables({
-    config: config as {allGenes: string[]}
-  });
+  const onExtendVariables = useExtendVariables({config});
 
   return <SeqReadsAnalysisLayout
    query={query}
@@ -55,33 +48,22 @@ function ReportByReadsContainer({
    onExtendVariables={onExtendVariables}>
     {props => (
       <SeqReadsReports
-       cmtVersion={config.cmtVersion}
        output={output}
-       router={router}
        {...props} />
     )}
   </SeqReadsAnalysisLayout>;
 
 }
 
-interface WrapperProps {
-  router: any;
-  match: any;
-}
-
 /**
  * Wrapper to load configuration and sequence reads before rendering.
  *
- * @param props - {@link WrapperProps} with routing information.
+ * @param props - {@link ReportPageProps} with routing information.
  * @returns The reads report container.
  */
-export default function ReportByReadsContainerWrapper(props: WrapperProps): ReactElement {
-  const {
-    location: {
-      pathname,
-      query: {output = 'default'} = {},
-    } = {},
-  } = props.match;
+export default function ReportByReadsContainerWrapper(props: ReportPageProps): ReactElement {
+  const {pathname, query} = props.match.location;
+  const {output = 'default'} = query ?? {};
   const lazyLoad = output !== 'printable';
 
   useWhenNoSeqReads(() => props.router.replace({
@@ -106,4 +88,3 @@ export default function ReportByReadsContainerWrapper(props: WrapperProps): Reac
     </ConfigContext.Consumer>
   );
 }
-

@@ -1,26 +1,34 @@
 import React, {useState} from 'react';
-import {useRouter} from 'found';
 
 import ConfigContext from '../../config-context';
 import {CutoffKeyPoint} from '../../seqreads-threshold-nomogram';
+import type {SierraConfig} from '../../sierra-config';
 
 import style from './style.module.scss';
 import parentStyle from '../style.module.scss';
 
-import {SDRMButton, SDRMList} from './sdrm-list';
+import {SDRMButton, SDRMList, type SDRMListProps} from './sdrm-list';
 import DownloadConsensusReal from './download-consensus';
-import {PrettyPairwiseButton, PrettyPairwiseList} from './pretty-pairwise';
-import MultilineGeneRangeReal from './multiline-gene-range';
-import InlineGeneRangeReal from './inline-gene-range';
-import GeneMutationsReal from './gene-mutations';
-import PangoLineageReal from './pango-lineage';
+import {
+  PrettyPairwiseButton, PrettyPairwiseList, type PrettyPairwiseListProps
+} from './pretty-pairwise';
+import MultilineGeneRangeReal, {
+  type MultilineGeneRangeProps
+} from './multiline-gene-range';
+import InlineGeneRangeReal, {
+  type InlineGeneRangeProps
+} from './inline-gene-range';
+import GeneMutationsReal, {type GeneMutationsProps} from './gene-mutations';
+import PangoLineageReal, {type PangoProps} from './pango-lineage';
 import OutbreakInfoReal from './outbreak-info';
-import SubtypeReal from './subtype';
+import SubtypeReal, {type SubtypeProps} from './subtype';
 import MaxMixtureRateReal from './max-mixture-rate';
 import MinPrevalenceReal from './min-prevalence';
 import MinCodonReadsReal from './min-codon-reads';
 import MinPositionReadsReal from './min-position-reads';
-import MedianReadDepthReal from './median-read-depth';
+import MedianReadDepthReal, {
+  type MedianReadDepthProps
+} from './median-read-depth';
 import ThresholdNomogramReal from './threshold-nomogram';
 import GenotypeReal from './genotype';
 
@@ -45,31 +53,42 @@ const Genotype: React.FC = () => null;
 /**
  * Properties for the {@link SeqSummary} component.
  */
+/** What the parts of the summary show of a gene */
+type GeneSeq =
+  & MultilineGeneRangeProps['geneSeq']
+  & GeneMutationsProps['geneSeq']
+  & InlineGeneRangeProps['geneSeqs'][number]
+  & MedianReadDepthProps['geneSeqs'][number]
+  & PrettyPairwiseListProps['geneSeqs'][number]
+  & NonNullable<SDRMListProps['geneSeqs']>[number];
+
+/** A gene as queried, with the fields of the parts that are shown */
+export type SeqSummaryGeneSeq = Pick<GeneSeq, 'gene'> & Partial<GeneSeq>;
+
 interface SeqSummaryProps {
-  config: any;
+  config: Readonly<SierraConfig>;
   headless?: boolean;
   titleWidth?: string;
-  match: any;
-  router: any;
   output?: string;
   name?: string;
-  cutoffKeyPoints: CutoffKeyPoint[];
+  cutoffKeyPoints?: CutoffKeyPoint[];
   maxMixtureRate?: number;
   minPrevalence?: number;
   minCodonReads?: number;
   assembledConsensus?: string;
-  bestMatchingSubtype?: any;
-  subtypes?: any[];
-  alignedGeneSequences?: any[];
-  allGeneSequenceReads?: any[];
-  availableGenes?: any[];
-  pangolin?: any;
+  bestMatchingSubtype?: SubtypeProps['bestMatchingSubtype'];
+  subtypes?: SubtypeProps['subtypes'];
+  alignedGeneSequences?: SeqSummaryGeneSeq[];
+  allGeneSequenceReads?: SeqSummaryGeneSeq[];
+  availableGenes?: {name: string}[];
+  pangolin?: PangoProps;
   /** Summary of read depth across all genes. */
-  readDepthStats?: {median: number} | null;
+  readDepthStats?: {median: number | null} | null;
   mixtureRate?: number;
   actualMinPrevalence?: number;
   minPositionReads?: number;
-  includeGenes: string[];
+  /** Genes that a sequence may have, all by default */
+  includeGenes?: string[];
   children?: React.ReactNode | React.ReactNode[];
 }
 
@@ -85,7 +104,7 @@ function SeqSummary({
   titleWidth = '18rem',
   output = 'default',
   name,
-  cutoffKeyPoints,
+  cutoffKeyPoints = [],
   maxMixtureRate,
   minPrevalence,
   minCodonReads,
@@ -109,7 +128,10 @@ function SeqSummary({
   ]
 }: SeqSummaryProps) {
 
-  const geneSeqs = alignedGeneSequences || allGeneSequenceReads || [];
+  // The query of a report has the fields of the parts which that report shows
+  const geneSeqs = (
+    alignedGeneSequences || allGeneSequenceReads || []
+  ) as GeneSeq[];
 
   const [showSDRMs, setShowSDRMs] = useState(output === 'printable');
   const [showPrettyPairwise, setShowPrettyPairwise] = useState(false);
@@ -130,7 +152,7 @@ function SeqSummary({
 
   const body = <>
     <div className={style['desc-list']}>
-        <dl style={{['--title-width' as any]: titleWidth}}>
+        <dl style={{'--title-width': titleWidth} as React.CSSProperties}>
         {geneSeqs.map((geneSeq, idx) => {
           return <React.Fragment key={idx}>
             {childArray.some(child => child.type === MultilineGeneRange) && (
@@ -166,7 +188,7 @@ function SeqSummary({
 
           else if (child.type === PangoLineage) {
             return (
-              <PangoLineageReal key={key} {...pangolin} />
+              <PangoLineageReal key={key} {...pangolin!} />
             );
           }
 
@@ -183,7 +205,7 @@ function SeqSummary({
               <OutbreakInfoReal
                key={key}
                config={config}
-               {...pangolin} />
+               {...pangolin!} />
             );
           }
 
@@ -280,26 +302,26 @@ const MemoSeqSummary = React.memo(
 );
 
 interface SeqSummaryWrapperProps
-  extends Omit<SeqSummaryProps, 'config' | 'match' | 'router'> {}
+  extends Omit<SeqSummaryProps, 'config'> {}
 
 interface SeqSummaryWrapperComponent
   extends React.FC<SeqSummaryWrapperProps> {
-  SDRMs: React.FC<any>;
-  DownloadConsensus: React.FC<any>;
-  PrettyPairwise: React.FC<any>;
-  MultilineGeneRange: React.FC<any>;
-  InlineGeneRange: React.FC<any>;
-  GeneMutations: React.FC<any>;
-  Subtype: React.FC<any>;
-  PangoLineage: React.FC<any>;
-  OutbreakInfo: React.FC<any>;
-  MedianReadDepth: React.FC<any>;
-  MaxMixtureRate: React.FC<any>;
-  MinPrevalence: React.FC<any>;
-  MinCodonReads: React.FC<any>;
-  MinPositionReads: React.FC<any>;
-  ThresholdNomogram: React.FC<any>;
-  Genotype: React.FC<any>;
+  SDRMs: React.FC;
+  DownloadConsensus: React.FC;
+  PrettyPairwise: React.FC;
+  MultilineGeneRange: React.FC;
+  InlineGeneRange: React.FC;
+  GeneMutations: React.FC;
+  Subtype: React.FC;
+  PangoLineage: React.FC;
+  OutbreakInfo: React.FC;
+  MedianReadDepth: React.FC;
+  MaxMixtureRate: React.FC;
+  MinPrevalence: React.FC;
+  MinCodonReads: React.FC;
+  MinPositionReads: React.FC;
+  ThresholdNomogram: React.FC;
+  Genotype: React.FC;
 }
 
 /**
@@ -307,14 +329,11 @@ interface SeqSummaryWrapperComponent
  * context.
  */
 const SeqSummaryWrapper: SeqSummaryWrapperComponent = (props) => {
-  const {match, router} = useRouter();
   return <ConfigContext.Consumer>
     {config => (
       <MemoSeqSummary
        {...props}
-       config={config}
-       match={match}
-       router={router} />
+       config={config} />
     )}
   </ConfigContext.Consumer>;
 };

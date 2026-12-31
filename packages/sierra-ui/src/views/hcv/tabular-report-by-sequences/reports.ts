@@ -1,8 +1,11 @@
 import useTabularReports from '../../../tabular-report/reports';
+import type {TabularReportsProps} from '../../../tabular-report/reports';
 import {subOptionProcessors} from './sub-options';
+import type {ReportArgs} from './types';
 
-function HCVTabularReports(props: any) {
-  useTabularReports({
+/** Trigger tabular report downloads for HCV sequence analyses. */
+function HCVTabularReports(props: TabularReportsProps<ReportArgs>) {
+  useTabularReports<ReportArgs>({
     ...props,
     subOptionProcessors
   });

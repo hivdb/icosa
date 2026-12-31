@@ -6,13 +6,18 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SeqReadsAnalysisArgs} from '../../../analysis-types';
+import type {SierraConfig} from '../../../sierra-config';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {
+  ReportBySequenceReads, ReportBySequenceReadsRoot
+} from './query.graphql.types';
 import SingleSeqReadsReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Reads Analysis Report';
 
-function getPageTitle(sequenceReadsAnalysis: any[], output: string): string {
+function getPageTitle(sequenceReadsAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (output === 'printable' || sequenceReadsAnalysis.length === 0) {
     pageTitle = `${pageTitlePrefix} Printable Version`;
@@ -24,19 +29,10 @@ function getPageTitle(sequenceReadsAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface SeqReadsReportsProps {
-  config: any;
+type SeqReadsReportsProps = SeqReadsAnalysisArgs<ReportBySequenceReads, ReportBySequenceReadsRoot> & {
+  config: Readonly<SierraConfig>;
   output: string;
-  match: any;
-  router: { replace: (loc: any) => void };
-  loaded: boolean;
-  allSequenceReads: any[];
-  currentSelected?: any;
-  sequenceReadsAnalysis: any[];
-  mutationPrevalenceSubtypes?: any[];
-    fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-  extVariables: { includeGenes: string[] };
-}
+};
 
 /**
  * Render reports for sequence reads analysis with pagination.
@@ -50,7 +46,7 @@ function SeqReadsReports({
   currentSelected,
   sequenceReadsAnalysis,
   fetchAnother,
-  extVariables: { includeGenes }
+  extVariables: { includeGenes = [] }
 }: SeqReadsReportsProps) {
   const numSeqs = allSequenceReads.length;
 
@@ -75,12 +71,8 @@ function SeqReadsReports({
   const pageTitle = getPageTitle(sequenceReadsAnalysis, output);
   setTitle(pageTitle);
 
-  const seqReadsResultLookup = sequenceReadsAnalysis.reduce(
-    (acc: Record<string, any>, srr: any) => {
-      acc[srr.name] = srr;
-      return acc;
-    },
-    {}
+  const seqReadsResultLookup: Record<string, ReportBySequenceReads> = Object.fromEntries(
+    sequenceReadsAnalysis.map(result => [result.name, result])
   );
 
   if (process.env.NODE_ENV !== 'production') {

@@ -1,5 +1,16 @@
-import nestedGet from 'lodash/get';
-import {getAntibodyColumns, buildPayload} from '../../../../susc-summary/ab-susc-summary';
+import {
+  getAntibodyColumns, buildPayload
+} from '../../../../susc-summary/ab-susc-summary';
+import type {
+  AbSuscSummaryInput, Antibody, CumFold
+} from '../../../../susc-summary/types';
+import {
+  getFileName, getResults, getSeqName
+} from '../../../../tabular-report/helpers';
+import type {TableRow, TabularReport} from '../../../../tabular-report/types';
+
+import type {GroupedItems, SuscSummaryArgs} from './helpers';
+import {formatFold, joinMutations, joinReferences} from './helpers';
 
 /**
  * Format fold values for display.
@@ -7,14 +18,8 @@ import {getAntibodyColumns, buildPayload} from '../../../../susc-summary/ab-susc
  * @param item - fold object from DRDB.
  * @returns Formatted fold string or `null` when missing.
  */
-function extractFold(item: any): string | null {
-  if (!item) {
-    return null;
-  }
-  const {
-    cumulativeFold: {median}
-  } = item;
-  return median >= 1000 ? '≥1000' : `${median.toFixed(1)}`;
+function extractFold(item: CumFold | undefined): string | null {
+  return item ? formatFold(item.cumulativeFold.median) : null;
 }
 
 /**
@@ -23,21 +28,24 @@ function extractFold(item: any): string | null {
  * @param item - fold object from DRDB.
  * @returns Cumulative count or `null` when unavailable.
  */
-function extractCumuCount(item: any): number | null {
+function extractCumuCount(item: CumFold | undefined): number | null {
   if (!item) {
     return null;
   }
   return item.cumulativeCount;
 }
 
-/**
- * Join mutation texts with commas.
- *
- * @param mutations - list of mutation objects.
- * @returns Joined mutation string or 'None' when empty.
- */
-function joinMutations(mutations: any[]): string {
-  return mutations.map(({text}) => text).join(', ') || 'None';
+/** Name of an antibody or a combination of antibodies */
+function getAntibodyText(antibodies: Antibody[]): string {
+  return antibodies.map(({name, abbrName}) => abbrName || name).join('+');
+}
+
+interface AbTableOptions {
+  seqName: string;
+  itemsByVariantOrMutations: AbSuscSummaryInput[];
+  drdbLastUpdate: string;
+  /** Antibodies of each column, more than one for a combination */
+  antibodyColumns: Antibody[][];
 }
 
 /**
@@ -54,8 +62,8 @@ function buildAbTable({
   itemsByVariantOrMutations,
   drdbLastUpdate,
   antibodyColumns
-}: any): any[] {
-  const rows: any[] = [];
+}: AbTableOptions): TableRow[] {
+  const rows: TableRow[] = [];
   for (const {
     mutations,
     references,
@@ -63,9 +71,9 @@ function buildAbTable({
     variantExtraMutations,
     variantMissingMutations,
     displayOrder,
-    ...abData
+    fold
   } of buildPayload(itemsByVariantOrMutations)) {
-    const row: any = {
+    const row: TableRow = {
       'Sequence Name': seqName,
       'Gene': 'Spike',
       'Mutations': joinMutations(mutations),
@@ -74,17 +82,13 @@ function buildAbTable({
         variant ? joinMutations(variantMissingMutations ?? []) : 'NA',
       'Missing Mutations':
         variant ? joinMutations(variantExtraMutations ?? []) : 'NA',
-      'References': references.map(({DOI, URL}: any) => DOI || URL).join(' ; '),
+      'References': joinReferences(references),
       'Version': drdbLastUpdate,
       'Top Match': displayOrder === 0 ? 'Yes' : 'No'
     };
     for (const abs of antibodyColumns) {
-      const abText = abs
-        .map(({name, abbrName}: any) => abbrName || name)
-        .join('+');
-      const item = nestedGet(abData, `fold.${
-        abs.map(({name}: any) => name).join('+')
-      }`);
+      const abText = getAntibodyText(abs);
+      const item = fold[abs.map(({name}) => name).join('+')];
       row[`Median Fold: ${abText}`] = extractFold(item);
       row[`# Results: ${abText}`] = extractCumuCount(item);
     }
@@ -102,12 +106,17 @@ function buildAbTable({
  * @param sequenceAnalysis - analysis results from sequences.
  * @returns Array of tabular report objects for antibodies.
  */
+/** What the antibody report needs, as in the query */
+export type AbSuscSummaryArgs = SuscSummaryArgs<{
+  antibodySuscSummary: GroupedItems<AbSuscSummaryInput>;
+}> & {antibodies: Antibody[]};
+
 export default function abSuscSummary({
   drdbLastUpdate,
   antibodies,
   sequenceReadsAnalysis,
   sequenceAnalysis
-}: any) {
+}: AbSuscSummaryArgs): TabularReport[] {
   const commonHeader = [
     'Sequence Name',
     'Gene',
@@ -121,35 +130,24 @@ export default function abSuscSummary({
     'Missing Mutations',
     'Top Match'
   ];
-  const tables: any[] = [];
-  const seqResults = sequenceAnalysis || sequenceReadsAnalysis;
+  const tables: TabularReport[] = [];
+  const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
   for (const seqResult of seqResults) {
-    const {
-      inputSequence: {header: seqName1} = {},
-      name: seqName2,
-      antibodySuscSummary
-    } = seqResult;
-    const seqName = seqName1 || seqName2;
+    const {antibodySuscSummary} = seqResult;
+    const seqName = getSeqName(seqResult);
     const itemsByVariantOrMutations = antibodySuscSummary
       .itemsByVariantOrMutations
-      .filter(({itemsByAntibody}: any) => itemsByAntibody.length > 0);
+      .filter(({itemsByAntibody}) => itemsByAntibody.length > 0);
     const antibodyColumns = getAntibodyColumns(
       antibodies,
       itemsByVariantOrMutations
     );
     const header = [
       ...commonHeader,
-      ...antibodyColumns.reduce(
-        (acc: string[], abs: any) => {
-          const abText = abs
-            .map(({name, abbrName}: any) => abbrName || name)
-            .join('+');
-          acc.push(`Median Fold: ${abText}`);
-          acc.push(`# Results: ${abText}`);
-          return acc;
-        },
-        [] as string[]
-      ),
+      ...antibodyColumns.map(getAntibodyText).flatMap(abText => [
+        `Median Fold: ${abText}`,
+        `# Results: ${abText}`
+      ]),
       ...commonHeaderEnd
     ];
     const rows = buildAbTable({
@@ -161,8 +159,7 @@ export default function abSuscSummary({
     tables.push({
       folder: 'susc-mab',
       tableName:
-        'MAbSuscSummary_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+        'MAbSuscSummary_' + getFileName(seqName),
       header,
       rows
     });

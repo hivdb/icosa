@@ -2,6 +2,7 @@ import {type ReactNode} from 'react';
 import {Route, Redirect} from 'found';
 import lazy from '@hivdb/ui/lazy';
 import ConfigContext, {useConfigLoader} from '../../config-context';
+import type {SierraConfig} from '../../sierra-config';
 import defaultConfig from './config';
 import style from './style.module.scss';
 
@@ -11,7 +12,7 @@ const SequenceReport = lazy(() => import('./report-by-sequences'));
 
 interface LayoutProps {
   children?: ReactNode;
-  data: {config: Record<string, unknown>};
+  data: {config: Partial<SierraConfig>};
 }
 
 function Layout({children, data: {config}}: LayoutProps) {
@@ -27,25 +28,29 @@ function Layout({children, data: {config}}: LayoutProps) {
 export default function hcvRoutes({
   pathPrefix = 'hcv/',
   config = {}
-}: {pathPrefix?: string; config?: Record<string, unknown>} = {}) {
+}: {pathPrefix?: string; config?: Partial<SierraConfig>} = {}) {
   return <Route
    path={pathPrefix}
    data={{config: {...defaultConfig, ...config}}}
    Component={Layout}>
     <Route path="by-patterns/">
-      <Route render={({props}: any) => <Forms {...props} curAnalysis="pattern-analysis" />} />
+      <Route render={({match, props}) => props && (
+        <Forms match={match} router={props.router} curAnalysis="pattern-analysis" />
+      )} />
       <Route path="report/" Component={PatternReport} />
     </Route>
     <Route path="by-sequences/">
-      <Route render={({props}: any) => <Forms {...props} curAnalysis="sequence-analysis" />} />
+      <Route render={({match, props}) => props && (
+        <Forms match={match} router={props.router} curAnalysis="sequence-analysis" />
+      )} />
       <Route path="report/" Component={SequenceReport} />
     </Route>
-    <Redirect to={({location: {pathname}}: any) => (
+    <Redirect to={({location: {pathname}}) => (
       `${pathname}${pathname.endsWith('/') ? '' : '/'}by-patterns/`
     )} />
     <Redirect
      from="by-mutations/"
-     to={({location: {pathname}}: any) => (
+     to={({location: {pathname}}) => (
        pathname.replace(/by-mutations\/?$/, 'by-patterns/')
      )} />
   </Route>;

@@ -9,13 +9,15 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SeqReadsAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {ReportBySequenceReads} from './query.graphql.types';
 import SingleSeqReadsReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Reads Analysis Report';
 
-function getPageTitle(sequenceReadsAnalysis: any[], output: string): string {
+function getPageTitle(sequenceReadsAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
     output === 'printable' ||
@@ -30,22 +32,15 @@ function getPageTitle(sequenceReadsAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface SeqReadsReportsProps {
+type SeqReadsReportsProps = SeqReadsAnalysisArgs<ReportBySequenceReads> & {
   output: string;
-  router: any;
-  loaded: boolean;
-  allSequenceReads: any[];
-  currentSelected?: any;
-  sequenceReadsAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render sequence reads analysis reports with pagination.
  */
 function SeqReadsReports({
   output,
-  router,
   loaded,
   allSequenceReads,
   currentSelected,
@@ -78,12 +73,8 @@ function SeqReadsReports({
   const pageTitle = getPageTitle(sequenceReadsAnalysis, output);
   setTitle(pageTitle);
 
-  const seqReadsResultLookup = sequenceReadsAnalysis.reduce(
-    (acc: any, srr: any) => {
-      acc[srr.name] = srr;
-      return acc;
-    },
-    {}
+  const seqReadsResultLookup: Record<string, ReportBySequenceReads> = Object.fromEntries(
+    sequenceReadsAnalysis.map(result => [result.name, result])
   );
 
   if (process.env.NODE_ENV !== 'production') {
@@ -107,8 +98,7 @@ function SeqReadsReports({
            onDisconnect={onDisconnect}
            output={output}
            name={inputSeqReads.name}
-           index={idx}
-           router={router} />
+           index={idx} />
           {idx + 1 < sequenceReadsAnalysis.length ?
             <PageBreak /> : null}
         </React.Fragment>
@@ -118,4 +108,3 @@ function SeqReadsReports({
 }
 
 export default SeqReadsReports;
-

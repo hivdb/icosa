@@ -37,17 +37,17 @@ import style from '../style.module.scss';
   }
 
 
-export interface PrimerLocationInputProps {
-  name: string;
+export interface PrimerLocationInputProps<Name extends string> {
+  name: Name;
   value: PrimerBed[];
-  onChange: (name: string, value: PrimerBed[]) => void;
+  onChange: (name: Name, value: PrimerBed[]) => void;
 }
 
-export default function PrimerLocationInput({
+export default function PrimerLocationInput<Name extends string>({
   name,
   value,
   onChange
-}: PrimerLocationInputProps) {
+}: PrimerLocationInputProps<Name>) {
   const [config] = ConfigContext.use();
   const isMounted = useMounted();
   const [autoIncr, setAutoIncr] = React.useState(

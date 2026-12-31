@@ -14,6 +14,7 @@
     "build:storybook": "yarn workspace @hivdb/storybook build",
     "typecheck": "tsc",
     "lint": "oxlint",
+    "graphql-types": "node scripts/generate-graphql-types.mjs",
     "test": "vitest run",
     "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov",
     "coverage:html": "vitest run --coverage --coverage.reporter=html",

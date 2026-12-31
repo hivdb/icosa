@@ -1,4 +1,6 @@
 import refDataLoader from './debug-ref-data-loader';
+import type {MutStatTableColumn, SierraConfig} from './sierra-config';
+
 /* async function popPrevalence(dataURI) {
   const resp = await fetch(dataURI);
   const data = await resp.json();
@@ -39,23 +41,36 @@ const cmsPrefix = (
  * @param name - The CMS resource name.
  * @returns A function returning parsed JSON data.
  */
-function makeCMSLoader(name: string): () => Promise<any> {
-  return async () => {
+/** Content of a file of the mutation annotation viewer on the CMS */
+interface MutAnnotPayload {
+  data: object;
+  comments?: object[];
+}
+
+/**
+ * Creates a function which downloads a JSON file of the CMS. The viewer that
+ * calls it knows what the file holds.
+ *
+ * @param name - Path of the file on the CMS, without `.json`
+ */
+function makeCMSLoader(name: string) {
+  return async <T extends object>(): Promise<T> => {
     const resp = await fetch(`${cmsPrefix}/${name}.json`);
-    return await resp.json();
+    return await resp.json() as T;
   };
 }
 
 /**
- * Create a loader for mutation annotation data.
- * @param name - The annotation resource name.
- * @returns A function returning data with comments.
+ * Creates a function which downloads the annotations of a gene, with the
+ * comments beside the data moved into it.
+ *
+ * @param name - Path of the file on the CMS, without `.json`
  */
-function makeMutAnnotLoader(name: string): () => Promise<any> {
+function makeMutAnnotLoader(name: string) {
   const cmsLoader = makeCMSLoader(name);
-  return async () => {
-    const {data, comments = []} = await cmsLoader();
-    return {...data, comments};
+  return async <T extends object>(): Promise<T> => {
+    const {data, comments = []} = await cmsLoader<MutAnnotPayload>();
+    return {...data, comments} as object as T;
   };
 }
 
@@ -88,13 +103,22 @@ const genomeViewerConfig = {
 };
 
 
-interface Config {
-  [key: string]: any;
+/** Settings of the tools on the demo site */
+export interface DemoConfig extends Partial<SierraConfig> {
+  /** Genes in the names of mutations */
+  mutationGenePattern: RegExp;
+  seqReadsDefaultCutoff: number;
+  seqReadsDefaultStrain: string;
+  mutStatTableColumns: MutStatTableColumn[];
+  seqReadsCodonCovBgColors: Record<string, string>;
+  maxProteinSize: number;
+  mutAnnotViewer: typeof mutAnnotViewerConfig;
+  genomeViewer: typeof genomeViewerConfig;
 }
 
-const config: Config = {
+const config: DemoConfig = {
   graphqlURI: (
-    (window as any).__NODE_ENV === 'production' ?
+    window.__NODE_ENV === 'production' ?
       '/graphql' :
       'http://localhost:8113/Sierra-SARS2/graphql'),
   cmsStages: {

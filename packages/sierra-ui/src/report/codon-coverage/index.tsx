@@ -2,6 +2,7 @@ import React from 'react';
 import gql from 'graphql-tag';
 
 import CodonCoverageGraph from './codon-coverage-graph';
+import type {CodonReadsCoverage as CodonReadsCoverageData} from './types';
 import style from './style.module.scss';
 
 export interface Gene {
@@ -24,12 +25,13 @@ const CodonReadsCoverage: React.FC<CodonReadsCoverageProps> = ({
   internalJsonCodonReadsCoverage,
   minPositionReads
 }) => {
-  const codonReadsCoverage = JSON.parse(internalJsonCodonReadsCoverage);
+  const codonReadsCoverage =
+    JSON.parse(internalJsonCodonReadsCoverage) as CodonReadsCoverageData;
   const width = genes.reduce((acc, { length }) => acc + length * 5, 0);
   const availableGenes: Gene[] = [];
   for (const gene of genes) {
     const { name } = gene;
-    if (codonReadsCoverage.some((cc: any) => cc.gene.name === name)) {
+    if (codonReadsCoverage.some(cc => cc.gene.name === name)) {
       availableGenes.push(gene);
     }
   }

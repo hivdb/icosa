@@ -3,10 +3,12 @@ import memoize from 'lodash/memoize';
 
 import createAsyncContext from '@hivdb/ui/async-context';
 
+import type {SierraConfig} from './sierra-config';
+
 const fetchConfig = memoize(
   async (url: string) => {
     const resp = await fetch(url);
-    return await resp.json();
+    return await resp.json() as Partial<SierraConfig>;
   }
 );
 
@@ -17,10 +19,10 @@ const fetchConfig = memoize(
  * @returns Callback that resolves to a shallowly frozen configuration object
  * merging local and remote settings.
  */
-export function useConfigLoader<T extends {configFromURL?: string}>(config: T) {
+export function useConfigLoader(config: Partial<SierraConfig>) {
   return useCallback(
-    async () => {
-      let loadedConfig: Record<string, any>;
+    async (): Promise<Readonly<SierraConfig>> => {
+      let loadedConfig: Partial<SierraConfig>;
       if (config.configFromURL) {
         const asyncConfig = await fetchConfig(config.configFromURL);
         loadedConfig = {
@@ -31,11 +33,11 @@ export function useConfigLoader<T extends {configFromURL?: string}>(config: T) {
         loadedConfig = {...config};
       }
 
-      const frozen = Object.freeze(loadedConfig);
-      return frozen as Readonly<typeof loadedConfig>;
+      // The package and the CMS together have all settings
+      return Object.freeze(loadedConfig) as Readonly<SierraConfig>;
     },
     [config]
   );
 }
 
-export default createAsyncContext<Record<string, any>>({});
+export default createAsyncContext({} as Readonly<SierraConfig>);

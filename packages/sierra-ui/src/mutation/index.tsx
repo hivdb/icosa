@@ -7,7 +7,9 @@ import Markdown from '@hivdb/markdown';
 import useMessages from '@hivdb/hooks/use-messages';
 
 import style from './style.module.scss';
-import type {MutationProps, AARead} from './types';
+import type {
+  MutationProps, AARead, DRMDrugClass as DRMDrugClassType
+} from './types';
 
 export type {MutationProps, AARead};
 
@@ -15,7 +17,9 @@ function formatPercent(percent: number) {
   return round(percent, percent >= 10 ? 0 : 1) + '%';
 }
 
-function execTemplate(template: string, options: Record<string, any>) {
+function execTemplate(
+  template: string, options: Record<string, string | undefined>
+) {
   let msg = template;
   for (const [key, val] of Object.entries(options)) {
     const pattern = new RegExp(`\\$\\{${key}\\}`, 'g');
@@ -47,7 +51,9 @@ export default function Mutation({
 }: MutationProps) {
   const hasTotalReads = !!(totalReads && totalReads > 0);
   const hasAAReads = !!(allAAReads && allAAReads.length > 0);
-  const {name: dcName, fullName: dcFullName} = DRMDrugClass || {} as any;
+  const {
+    name: dcName, fullName: dcFullName
+  }: Partial<DRMDrugClassType> = DRMDrugClass || {};
   const [
     msgTpl,
     msgTplIsUnusual,
@@ -70,7 +76,7 @@ export default function Mutation({
   const message = React.useMemo(
     () => {
       const geneText = geneDisplay[gene] || gene;
-      const msgOptions: Record<string, any> = {
+      const msgOptions: Record<string, string | undefined> = {
         mutation: text,
         uriMutation: encodeURIComponent(text),
         gene: geneText,

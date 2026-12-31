@@ -1,14 +1,20 @@
 import gql from 'graphql-tag';
-import type {DocumentNode} from 'graphql';
 import {
   geneSeqLevel
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
 
 export function getExtraParams(): string {
   return '';
 }
 
-export default function getQuery(): DocumentNode {
+export default function getQuery(): AnalysisFragment<
+  TabularReportBySequences, TabularReportBySequencesRoot
+> {
   return gql`
     fragment TabularReportBySequences_Root on Root {
       allGenes: genes(names: $includeGenes) {
@@ -55,4 +61,3 @@ export default function getQuery(): DocumentNode {
     }
   `;
 }
-

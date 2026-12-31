@@ -7,7 +7,7 @@ import parentStyle from '../style.module.scss';
 
 /** Properties for {@link SDRMButton}. */
 export interface SDRMButtonProps {
-  config: {displaySDRMs: string[] | boolean};
+  config: {displaySDRMs?: string[] | boolean};
   disableSDRMs: boolean;
   showSDRMs?: boolean;
   toggleSDRMs?: () => void;
@@ -33,7 +33,7 @@ function SDRMButton({
 
 /** Properties for {@link SDRMList}. */
 export interface SDRMListProps {
-  config: {displaySDRMs: string[] | boolean};
+  config: {displaySDRMs?: string[] | boolean};
   geneSeqs?: Array<{
     gene: {name: string};
     sdrms: Array<{text: string}>;

@@ -6,6 +6,11 @@ import {
   geneSeqLevel,
   pangolinQuery
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+} from './query.graphql.types';
 
 export function getExtraParams(subOptions: string[]) {
   const fetchMutComments = (
@@ -19,7 +24,9 @@ export function getExtraParams(subOptions: string[]) {
   return extraParams.join(', ');
 }
 
-export default function getQuery(subOptions: string[]) {
+export default function getQuery(subOptions: string[]): AnalysisFragment<
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+> {
   const fetchConsensus = (
     subOptions.includes('Consensus sequence (FASTA)') ||
     subOptions.includes('Raw JSON report')

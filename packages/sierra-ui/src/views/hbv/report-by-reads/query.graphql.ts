@@ -1,11 +1,13 @@
 import gql from 'graphql-tag';
-import type {DocumentNode} from 'graphql';
 import {
   seqLevel,
   geneSeqLevel
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
 
-const query: DocumentNode = gql`
+import type {ReportBySequenceReads} from './query.graphql.types';
+
+const query: AnalysisFragment<ReportBySequenceReads> = gql`
   fragment ReportBySequenceReads on SequenceReadsAnalysis {
     name
     strain { display }
@@ -62,4 +64,3 @@ const query: DocumentNode = gql`
 `;
 
 export default query;
-

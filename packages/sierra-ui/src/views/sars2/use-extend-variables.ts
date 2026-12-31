@@ -1,17 +1,15 @@
 import React from 'react';
+import type {Match} from 'found';
+
+import type {ExtendVariablesFn} from '../../analysis-types';
+import {getLocationState} from '../../location-state';
+import type {SierraConfig} from '../../sierra-config';
 
 interface ExtendVariableArgs {
-  /**
-   * Optional configuration object containing version information such as
-   * `drdbVersion` and `cmtVersion`.
-   */
-  config?: Record<string, any>;
+  /** Versions of the data to use, null while the settings are loading */
+  config?: Pick<SierraConfig, 'drdbVersion' | 'cmtVersion'> | null;
   /** Router match object holding the current location state. */
-  match: {
-    location: {
-      state?: {algorithm?: string};
-    };
-  };
+  match: Pick<Match, 'location'>;
 }
 
 /**
@@ -22,21 +20,16 @@ interface ExtendVariableArgs {
  * @returns Callback that augments the provided variables object.
  */
 export default function useExtendVariables({
-  config = {},
+  config,
   match
-}: ExtendVariableArgs): (vars: Record<string, any>) => Record<string, any> {
+}: ExtendVariableArgs): ExtendVariablesFn {
   return React.useCallback(
-    (vars: Record<string, any>) => {
-      const {
-        location: {
-          state: {algorithm} = {}
-        }
-      } = match;
-      vars.algorithm = algorithm;
+    variables => {
+      variables.algorithm = getLocationState(match.location).algorithm;
       // propagate version fields when available
-      vars.drdbVersion = config.drdbVersion;
-      vars.cmtVersion = config.cmtVersion;
-      return vars;
+      variables.drdbVersion = config?.drdbVersion;
+      variables.cmtVersion = config?.cmtVersion;
+      return variables;
     },
     [config, match]
   );

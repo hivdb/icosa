@@ -39,7 +39,9 @@ interface Options {
   loaded: boolean;
   disabled?: boolean;
   currentSelected: {name: string};
-  asyncLoadNewItem: (name: string, updateCurrentSelected: boolean) => Promise<void>;
+  asyncLoadNewItem: (
+    name: string, updateCurrentSelected: boolean
+  ) => Promise<void> | undefined;
   afterLoadNewItem: () => void;
 }
 

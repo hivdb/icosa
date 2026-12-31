@@ -1,6 +1,8 @@
 import React from 'react';
 import { useRouter } from 'found';
 import useApolloClient from '../../../use-apollo-client';
+import type {FormSubmitState} from '../../../analyze-forms/types';
+import type {Sequence} from '../../../analysis-types';
 
 import ConfigContext from '../../../config-context';
 import SequenceAnalysisLayout from
@@ -17,13 +19,13 @@ interface TabularReportBySequencesContainerProps {
   /** Indices of sub report options selected */
   subOptionIndices: number[];
   /** Uploaded sequences */
-  sequences: any[];
+  sequences: Sequence[];
   /** Callback when report finishes */
   onFinish: () => void;
   /** URL to build pattern links */
   patternsTo: string;
   /** Submit state getter */
-  getSubmitState: () => any;
+  getSubmitState: () => Promise<FormSubmitState>;
 }
 
 /**
@@ -43,13 +45,13 @@ export default function TabularReportBySequencesContainer({
 
   const [config, isConfigPending] = ConfigContext.use();
   const client = useApolloClient({
-    config: config as { graphqlURI: string },
+    config,
     skip: isConfigPending,
     payload: sequences
   });
 
   const [handleExtendVariables, isExtVarPending] = useExtendVariables({
-    config: config as { allGenes: string[] },
+    config,
     getSubmitState
   });
 
@@ -58,12 +60,11 @@ export default function TabularReportBySequencesContainer({
     [subOptionIndices]
   );
 
-  if (isConfigPending || isExtVarPending) {
+  if (isConfigPending || isExtVarPending || !client) {
     return null;
   }
 
-  const firstName =
-    sequences[0]?.name || sequences[0]?.inputSequence?.header || '';
+  const firstName = sequences[0]?.header ?? '';
 
   return (
     <SequenceAnalysisLayout

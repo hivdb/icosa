@@ -34,15 +34,41 @@ export interface FastqPair {
   n: number;
 }
 
+/** A task runner: how to align the reads and which genes to look for */
+export interface NGSRunner {
+  /** Name of the profile file on the server, such as `HIV1.json` */
+  profile: string;
+}
+
+/** The codons that the reads have at a position */
+export interface CodFreqPosition {
+  gene: string | null;
+  position: number | null;
+  totalReads: number;
+  allCodonReads: {codon: string; reads: number}[];
+}
+
+/** A CodFreq file, which is the result of a task */
+export interface CodFreq {
+  name: string;
+  allReads: CodFreqPosition[];
+  untranslatedRegions?: {
+    name: string;
+    refStart: number;
+    refEnd: number;
+    consensus: string;
+  }[];
+}
+
 /**
  * Arguments passed to the updateProgress function.
  */
 export interface UpdateProgressArgs {
-  progress: ProgressPayload;
+  progress: TaskProgress;
   progressLookup: Record<string, ProgressPayload>;
   forceUpdate: () => void;
   onTriggerRunner?: (taskKey: string) => boolean;
-  onLoad?: (codfreqs: unknown[]) => void;
+  onLoad?: (codfreqs: CodFreq[]) => void;
 }
 
 /**
@@ -52,13 +78,31 @@ export interface ProgressPayload {
   step: string;
   taskKey?: string;
   loaded?: boolean;
-  codfreqs?: unknown[];
+  codfreqs?: CodFreq[];
   /** The description is not a step, but something that the user should know. */
   isWarning?: boolean;
   description: string;
   count: number;
   total: number;
 }
+
+/** Progress of a step, before it is known which task it belongs to */
+export interface StepProgress {
+  step: string;
+  description: string;
+  count: number;
+  total: number;
+  isWarning?: boolean;
+  /** Number of tasks running at the same time, and which one this is about */
+  numParallels?: number;
+  parallelTaskId?: string;
+}
+
+/** Progress of a task, with its results once they are loaded */
+export type TaskProgress = StepProgress & {taskKey: string} & (
+  | {loaded: false; codfreqs?: undefined}
+  | {loaded: true; codfreqs: CodFreq[]}
+);
 
 /**
  * Props for the NGS2CodFreq main component.
@@ -67,10 +111,10 @@ export interface NGS2CodFreqProps {
   showOptionsForm?: boolean;
   taskKey?: string;
   onTriggerRunner?: (taskKey: string) => boolean;
-  onLoad?: (codfreqs: unknown[]) => void;
-  onAnalyze?: (codfreqs: unknown[]) => void;
+  onLoad?: (codfreqs: CodFreq[]) => void;
+  onAnalyze?: (codfreqs: CodFreq[]) => void;
   className?: string;
-  runners?: unknown[];
+  runners?: NGSRunner[];
 }
 
 /**
@@ -82,7 +126,7 @@ export interface NGSResultsProps {
   /** Why the task failed. */
   error?: string | null;
   className?: string;
-  onAnalyze?: (codfreqs: unknown[]) => void;
+  onAnalyze?: (codfreqs: CodFreq[]) => void;
 }
 
 /**

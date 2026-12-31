@@ -2,6 +2,8 @@ import React from 'react';
 import {useRouter} from 'found';
 
 import ConfigContext from '../config-context';
+import {getLocationState} from '../location-state';
+import useCurrentSelected from '../use-current-selected';
 
 import {
   sanitizeMutations
@@ -10,75 +12,46 @@ import {v5 as uuidv5} from 'uuid';
 
 import type {
   Pattern,
-  CurrentSelected,
-  UseCurrentSelectedProps,
   PatternLoaderProps
 } from './types';
 
 const UUID_NAMESPACE = '14ee7f0c-7b10-425e-a4b1-b9f0a03ab5a9';
 
-/**
- * Derive the currently selected pattern based on the router state.
- *
- * @param opts - Contains lazy load flag and available patterns.
- * @returns The selected pattern or an empty object when none is available.
- */
-function useCurrentSelected({
-  lazyLoad,
-  patterns
-}: UseCurrentSelectedProps): CurrentSelected | Record<string, never> {
-  const {
-    match: {location = {query: {}}}
-  } = useRouter();
-
-  return React.useMemo<CurrentSelected | Record<string, never>>(
-    () => {
-      if (!patterns || patterns.length === 0) { return {} as Record<string, never>; }
-      if (!lazyLoad) { return {index: 0, name: patterns[0].name}; }
-
-      const name = (location as any).query.name;
-      if (!name) {
-        return {index: 0, name: patterns[0].name};
-      }
-      const index = Math.max(
-        0,
-        patterns.findIndex(({name: patN}) => patN === name)
-      );
-      return {index, name: patterns[index].name};
-    },
-    [lazyLoad, patterns, (location as any).query.name]
-  );
+/** Get what identifies a pattern. */
+function getPatternName({name}: Pattern): string {
+  return name;
 }
 
-function usePatterns() {
+/**
+ * Get the mutation patterns of the URL, or else those of the input form.
+ *
+ * @returns The patterns, and whether they need to wait for the configuration
+ */
+function usePatterns(): [patterns: Pattern[], isPending: boolean] {
   const {
     match: {location: loc}
   } = useRouter();
-  const [config, isConfigPending] = ConfigContext.use() as any;
+  const [config, isConfigPending] = ConfigContext.use();
 
-  const statePatterns = JSON.stringify((loc as any).state?.patterns || []);
-  const {name: queryName, mutations: queryMuts} = (loc as any).query || {};
-
+  const statePatterns = JSON.stringify(getLocationState(loc).patterns || []);
   const {
-    defaultGene,
-    geneSynonyms,
-    geneReferences,
-    messages
-  } = config || {};
+    name: queryName,
+    mutations: queryMuts
+  }: {name?: string; mutations?: string} = loc.query || {};
 
   const patterns = React.useMemo<Pattern[]>(
     () => {
-      let patterns: Pattern[] = JSON.parse(statePatterns);
-      if (!isConfigPending && queryMuts) {
+      let patterns = JSON.parse(statePatterns) as Pattern[];
+      if (config && !isConfigPending && queryMuts) {
         let name = queryName;
         let mutations = queryMuts
           .split(/\s*[,+]\s*/g)
-          .filter((mut: string) => mut);
+          .filter(mut => mut);
         [mutations] = sanitizeMutations(mutations, {
-          defaultGene,
-          geneSynonyms,
-          geneReferences,
-          messages,
+          defaultGene: config.defaultGene,
+          geneSynonyms: config.geneSynonyms,
+          geneReferences: config.geneReferences,
+          messages: config.messages,
           removeErrors: true
         });
         if (!name) {
@@ -94,16 +67,13 @@ function usePatterns() {
     },
     [
       statePatterns,
+      config,
       isConfigPending,
       queryMuts,
-      queryName,
-      defaultGene,
-      geneSynonyms,
-      geneReferences,
-      messages
+      queryName
     ]
   );
-  return [patterns, isConfigPending] as [Pattern[], boolean];
+  return [patterns, isConfigPending];
 }
 
 /**
@@ -111,16 +81,14 @@ function usePatterns() {
  */
 function PatternLoader({
   children,
-  childProps = {},
   lazyLoad
 }: PatternLoaderProps) {
   const [patterns, isPending] = usePatterns();
-  const currentSelected = useCurrentSelected({
-    lazyLoad, patterns
-  }) as CurrentSelected;
+  const currentSelected = useCurrentSelected(
+    patterns, getPatternName, lazyLoad
+  );
 
   return children({
-    ...childProps,
     patterns,
     isPending,
     currentSelected

@@ -1,6 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import TagsInput from './tags-input';
+import type { RenderTagProps } from './tags-input';
 
 import {
   parseMutation,
@@ -104,7 +105,9 @@ export default function MutationsTagsInput({
   );
 
   const renderMutTag = React.useCallback(
-    ({ tag, key, onRemove, classNameRemove, className: tagClass }: any) => {
+    ({
+      tag, key, onRemove, classNameRemove, className: tagClass
+    }: RenderTagProps) => {
       let { text, errors } = parseAndValidateMutation(tag, {
         allowPositions,
         defaultGene: geneOnly || mutationDefaultGene,

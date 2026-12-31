@@ -3,6 +3,7 @@ import {Text} from '@visx/text';
 import {Group} from '@visx/group';
 import {AxisLeft, AxisBottom} from '@visx/axis';
 import {withTooltip, Tooltip} from '@visx/tooltip';
+import type {WithTooltipProvidedProps} from '@visx/tooltip';
 import {scaleBand, scaleLinear} from 'd3-scale';
 
 import {SitesType, Site} from './types';
@@ -52,6 +53,17 @@ function getRatioDesc(d: {unusualSites: number; usualSites: number}): string {
   return `>> 50% (${rDesc})`;
 }
 
+/** The bar of a cutoff, with the counts its tooltip shows. */
+interface ChartRow {
+  percent: string;
+  index: number;
+  usualSites: number;
+  drmSites: number;
+  unusualSites: number;
+  pcntUnusualSites: number;
+  unusualApobecSites: number;
+}
+
 export interface SequenceReadsHistogramProps {
   /** Sites considered usual. */
   usualSites: SitesType;
@@ -63,18 +75,6 @@ export interface SequenceReadsHistogramProps {
   unusualApobecSites: SitesType;
   /** Total number of positions examined. */
   numPositions: number;
-  /** Tooltip display helper. */
-  showTooltip?: (args: { tooltipData: any; tooltipTop: number; tooltipLeft: number }) => void;
-  /** Tooltip hide helper. */
-  hideTooltip?: () => void;
-  /** Whether tooltip is open. */
-  tooltipOpen?: boolean;
-  /** Tooltip payload. */
-  tooltipData?: any;
-  /** Tooltip top offset. */
-  tooltipTop?: number;
-  /** Tooltip left offset. */
-  tooltipLeft?: number;
 }
 
 /**
@@ -95,9 +95,9 @@ function SequenceReadsHistogram({
   tooltipData,
   tooltipTop = 0,
   tooltipLeft = 0
-}: SequenceReadsHistogramProps) {
+}: SequenceReadsHistogramProps & Partial<WithTooltipProvidedProps<ChartRow>>) {
   const chartData = React.useMemo(() => {
-    const result: Record<string, any> = {};
+    const result: Record<string, ChartRow> = {};
     let index = 0;
     for (const {count, ...s} of usualSites) {
       const percent = getPercent(s);
@@ -105,7 +105,8 @@ function SequenceReadsHistogram({
         percent,
         usualSites: count,
         index: index++
-      };
+        // The other lists have the same bins and fill in the rest
+      } as ChartRow;
     }
     for (const {count, ...s} of drmSites) {
       const percent = getPercent(s);
@@ -146,7 +147,7 @@ function SequenceReadsHistogram({
     .range([gapY - halfGapH, 0]);
 
 const combinedYScale = (value: number): number =>
-  (value > yCutoff ? upperYScale(value) : lowerYScale(value)) as number;
+  value > yCutoff ? upperYScale(value) : lowerYScale(value);
 
   const barWidth = xScale.bandwidth();
 
@@ -277,7 +278,7 @@ const combinedYScale = (value: number): number =>
           })}
         />
       </svg>
-      {tooltipOpen ? (
+      {tooltipOpen && tooltipData ? (
         <Tooltip
           top={tooltipTop ?? 0}
           left={tooltipLeft ?? 0}
@@ -310,4 +311,6 @@ const combinedYScale = (value: number): number =>
   );
 }
 
-export default withTooltip(SequenceReadsHistogram);
+export default withTooltip<SequenceReadsHistogramProps, ChartRow>(
+  SequenceReadsHistogram
+);

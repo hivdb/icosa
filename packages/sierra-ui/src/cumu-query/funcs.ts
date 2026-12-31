@@ -3,6 +3,8 @@
  * paginated data in a "cumulative" fashion.
  */
 
+import nestGet from 'lodash/get';
+
 import type {
   OffsetLimitOptions,
   OffsetLimitResult,
@@ -72,3 +74,12 @@ export function calcInitOffsetLimit({
   }
 }
 
+/**
+ * Get what identifies an input or result.
+ *
+ * @param obj - The input or result
+ * @param path - Path to its key, such as `inputSequence.header`
+ */
+export function getUniqKey(obj: object, path: string): string {
+  return nestGet(obj, path) as string;
+}

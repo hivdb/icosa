@@ -30,7 +30,7 @@ describe('tabular report helpers', () => {
           mutations: [{
             reference: 'A',
             AAs: 'T',
-            unusualAAs: new Set(['T']),
+            unusualAAs: 'T',
             position: 1,
             triplet: 'ACT',
             isUnsequenced: false

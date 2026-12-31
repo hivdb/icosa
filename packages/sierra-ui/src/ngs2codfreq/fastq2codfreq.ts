@@ -3,6 +3,11 @@ import sleep from 'sleep-promise';
 
 import {makeDownload} from '@hivdb/files/download';
 
+import type {NGSOptions} from './options-form/types';
+import type {
+  CodFreq, FastqPair, NGSRunner, StepProgress, TaskProgress
+} from './types';
+
 const API_SERVER = 'https://codfreq-api.hivdb.org';
 
 /** Upload links expire after an hour, older ones than this are replaced. */
@@ -28,23 +33,46 @@ interface PresignedPost {
 /**
  * Representation of a FASTQ file pair.
  */
-interface FilePair {
-  name: string;
-  pair: (File | null)[];
-  n: number;
-}
+type FilePair = Pick<FastqPair, 'name' | 'pair' | 'n'>;
 
 /**
  * Tuple used internally to track upload progress.
  */
 type UploadProgressTuple = [number, Promise<UploadProgressTuple> | null];
 
+/** The settings of the steps that the task shall run */
+type RequestOptions = Pick<
+  NGSOptions, 'fastpConfig' | 'cutadaptConfig' | 'ivarConfig'
+>;
+
+/** Why the server refused a request */
+interface ServerError {
+  error: string;
+  status?: string;
+}
+
+/** A page of the files that a task created */
+interface AllFilesResponse {
+  isTruncated: boolean;
+  nextToken?: string;
+  files: {fileName: string; url: string}[];
+}
+
+/** What a task runner reports in its log */
+type RunnerEvent = {timestamp: number} & (
+  | {op: 'preprocess'; status: string; query: string}
+  | {op: 'trim'; status: string; query: string; command: string}
+  | {op: 'alignment'; status: string; query: string; target: string}
+  | {op: 'progress'; count: number; total: number; fastqs: (string | null)[]}
+  | {op: 'warning'; message: string}
+);
+
 /**
  * A batch of log events emitted by the runner.
  */
 interface RunnerLogEntry {
   ecsTaskId: string;
-  events: {timestamp: number; [key: string]: any}[];
+  events: RunnerEvent[];
 }
 
 interface RunnerLogsResponse {
@@ -58,11 +86,12 @@ interface RunnerLogsResponse {
  * @param e - Axios error object thrown by the request.
  * @throws Error wrapping the server response.
  */
-function handleResponseError(e: any): never {
-  if (!e.response || !e.response.data) {
+function handleResponseError(e: unknown): never {
+  const {response} = e as {response?: {data?: ServerError}};
+  if (!response?.data) {
     throw e;
   }
-  const {error, status} = e.response.data;
+  const {error, status} = response.data;
   if (status === 'failed') {
     // the runner explains what is wrong with the files
     throw new Error(error);
@@ -76,7 +105,9 @@ function handleResponseError(e: any): never {
  * @param options - Task configuration to send to the server.
  * @returns The task key and initial metadata.
  */
-async function createTask(options: unknown): Promise<CreateTaskResponse> {
+async function createTask(
+  options: RequestOptions
+): Promise<CreateTaskResponse> {
   let resp: AxiosResponse<CreateTaskResponse> | undefined;
   try {
     resp = await axios.post<CreateTaskResponse>(`${API_SERVER}/create-task`, {
@@ -105,7 +136,7 @@ async function* uploadFile(
   file: File,
   url: string,
   fields: Record<string, string>
-): AsyncGenerator<{step: string; description: string; count: number; total: number}> {
+): AsyncGenerator<StepProgress> {
   const formData = new FormData();
   for (const name in fields) {
     formData.append(name, fields[name]);
@@ -192,7 +223,7 @@ async function createUploadLinks(
 async function* uploadFiles(
   taskKey: string,
   filePairs: FilePair[]
-): AsyncGenerator<{step: string; description: string; count: number; total: number}> {
+): AsyncGenerator<StepProgress> {
   const files = filePairs.reduce<File[]>(
     (acc, {pair}) => [
       ...acc,
@@ -241,7 +272,7 @@ async function* uploadFiles(
 async function triggerRunner(
   taskKey: string,
   filePairs: FilePair[],
-  runners: unknown
+  runners: NGSRunner[] | undefined
 ): Promise<void> {
   const pairInfo = filePairs.map(
     ({name, pair, n}) => ({
@@ -269,19 +300,30 @@ async function triggerRunner(
 
 
 /**
+ * Gets the name of a file without the folders it is in.
+ *
+ * @param path - Path with slashes
+ */
+function getFileName(path: string): string {
+  const parts = path.split('/');
+  return parts[parts.length - 1];
+}
+
+/**
  * Stream progress events emitted by the server while processing files.
  *
  * @param taskKey - Identifier of the task whose progress is being tracked.
  */
-async function* fetchRunnerProgress(taskKey: string) {
+async function* fetchRunnerProgress(
+  taskKey: string
+): AsyncGenerator<StepProgress> {
   let prevCounts: Record<string, number> = {};
-  for await (const event of fetchRunnerLogs(taskKey) as AsyncGenerator<any>) {
-    const {op, numTasks, ecsTaskId} = event;
-    switch (op) {
+  for await (const event of fetchRunnerLogs(taskKey)) {
+    const {numTasks, ecsTaskId} = event;
+    switch (event.op) {
       case 'preprocess': {
-        const {status, query} = event as any;
-        let qname = query.split('/');
-        qname = qname[qname.length - 1];
+        const {status, query} = event;
+        const qname = getFileName(query);
         yield {
           step: `preprocess-${ecsTaskId}-${qname}`,
           description: `Pre-processing ${qname} using fastp...`,
@@ -291,9 +333,8 @@ async function* fetchRunnerProgress(taskKey: string) {
         break;
       }
       case 'trim': {
-        const {status, command, query} = event as any;
-        let qname = query.split('/');
-        qname = qname[qname.length - 1];
+        const {status, command, query} = event;
+        const qname = getFileName(query);
         yield {
           step: `trim-${ecsTaskId}-${qname}`,
           description: `Trimming primer(s) of ${qname} using ${command}...`,
@@ -303,9 +344,8 @@ async function* fetchRunnerProgress(taskKey: string) {
         break;
       }
       case 'alignment': {
-        const {status, query, target} = event as any;
-        let qname = query.split('/');
-        qname = qname[qname.length - 1];
+        const {status, query, target} = event;
+        const qname = getFileName(query);
         yield {
           step: `align-${ecsTaskId}-${qname}`,
           description: (
@@ -318,13 +358,10 @@ async function* fetchRunnerProgress(taskKey: string) {
         break;
       }
       case 'progress': {
-        const {count, total, fastqs} = event as any;
+        const {count, total, fastqs} = event;
         const fnames = fastqs
-          .filter((fn: string | null | undefined): fn is string => Boolean(fn))
-          .map((fn: string) => {
-            const parts = fn.split('/');
-            return parts[parts.length - 1];
-          });
+          .filter((fn): fn is string => Boolean(fn))
+          .map(getFileName);
         const fnamesText = fnames.join(', ');
         if (count > (prevCounts[fnamesText] || 0)) {
           yield {
@@ -340,7 +377,7 @@ async function* fetchRunnerProgress(taskKey: string) {
         break;
       }
       case 'warning': {
-        const {message} = event as any;
+        const {message} = event;
         yield {
           // parallel tasks can have the same warning
           step: `warning-${message}`,
@@ -363,7 +400,9 @@ async function* fetchRunnerProgress(taskKey: string) {
  *
  * @param taskKey - Identifier of the task.
  */
-async function* fetchRunnerLogs(taskKey: string): AsyncGenerator<{ecsTaskId: string; numTasks: number; [key: string]: any}> {
+async function* fetchRunnerLogs(
+  taskKey: string
+): AsyncGenerator<RunnerEvent & {ecsTaskId: string; numTasks: number}> {
   let startTime: number[] | undefined;
   while (true) {
     let resp: AxiosResponse<RunnerLogsResponse> | undefined;
@@ -440,11 +479,7 @@ export async function saveAllFiles(
     if (!resp) {
       throw new Error('No response received from fetch-allfiles endpoint');
     }
-    const payload: {
-      isTruncated: boolean;
-      nextToken?: string;
-      files: {fileName: string; url: string}[];
-    } = await resp.json();
+    const payload = await resp.json() as AllFilesResponse;
     isTruncated = payload.isTruncated;
     nextToken = payload.nextToken;
     for (const {fileName, url} of payload.files) {
@@ -488,7 +523,7 @@ export async function downloadCodfreqs(taskKey: string): Promise<void> {
 }
 
 
-async function fetchCodfreqs(taskKey: string) {
+async function fetchCodfreqs(taskKey: string): Promise<CodFreq[]> {
   let resp: Response | undefined;
   try {
     resp = await fetch(`${API_SERVER}/fetch-codfreqs`, {
@@ -508,7 +543,7 @@ async function fetchCodfreqs(taskKey: string) {
   const beginMarker = '"codfreqs": [';
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
-  const codfreqs: any[] = [];
+  const codfreqs: CodFreq[] = [];
   let text = '';
   let begin = false;
   let start = 0;
@@ -555,7 +590,9 @@ async function fetchCodfreqs(taskKey: string) {
       else if (char === '}') {
         depth --;
         if (depth === 0) {
-          codfreqs.push(JSON.parse(text.slice(start, offset + 1)));
+          codfreqs.push(
+            JSON.parse(text.slice(start, offset + 1)) as CodFreq
+          );
           start = offset + 1;
         }
       }
@@ -573,8 +610,10 @@ async function fetchCodfreqs(taskKey: string) {
  *
  * @param taskKey - Unique identifier of the task.
  */
-export async function * restoreTask(taskKey: string) {
-  let loaded = false;
+export async function * restoreTask(
+  taskKey: string
+): AsyncGenerator<TaskProgress> {
+  const loaded = false;
   yield {
     loaded,
     taskKey,
@@ -602,8 +641,11 @@ export async function * restoreTask(taskKey: string) {
       };
     }
   }
-  catch (e: any) {
-    if (/this task is not triggered yet/.test(e.message)) {
+  catch (e) {
+    if (
+      e instanceof Error &&
+      /this task is not triggered yet/.test(e.message)
+    ) {
       yield {
         loaded,
         taskKey,
@@ -618,9 +660,8 @@ export async function * restoreTask(taskKey: string) {
     }
   }
   const codfreqs = await fetchCodfreqs(taskKey);
-  loaded = true;
   yield {
-    loaded,
+    loaded: true,
     taskKey,
     step: 'finish-task',
     description: 'Task finished.',
@@ -638,9 +679,13 @@ export async function * restoreTask(taskKey: string) {
  * @param runners - Runner configuration.
  * @param options - Task options sent to the API.
  */
-export default async function * fastq2codfreq(filePairs: any[], runners: any, options: any) {
+export default async function * fastq2codfreq(
+  filePairs: FilePair[],
+  runners: NGSRunner[] | undefined,
+  options: RequestOptions
+): AsyncGenerator<TaskProgress> {
   const {taskKey} = await createTask(options);
-  let loaded = false;
+  const loaded = false;
   yield {
     loaded,
     taskKey,
@@ -675,9 +720,8 @@ export default async function * fastq2codfreq(filePairs: any[], runners: any, op
     };
   }
   const codfreqs = await fetchCodfreqs(taskKey);
-  loaded = true;
   yield {
-    loaded,
+    loaded: true,
     taskKey,
     step: 'finish-task',
     description: 'Task finished.',

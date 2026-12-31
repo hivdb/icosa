@@ -4,18 +4,18 @@ import CheckboxInput from '@hivdb/ui/checkbox-input';
 import style from './style.module.scss';
 
 
-export interface AdapterInputProps {
-  name: string;
+export interface AdapterInputProps<Name extends string> {
+  name: Name;
   label: string;
   value: string;
-  onChange: (name: string, value: string) => void;
+  onChange: (name: Name, value: string) => void;
   disabled?: boolean;
   autoValue?: string;
   children?: React.ReactNode;
 }
 
 /** Input field for adapter sequences with auto-detect capability. */
-export default function AdapterInput({
+export default function AdapterInput<Name extends string>({
   name,
   label,
   value,
@@ -23,7 +23,7 @@ export default function AdapterInput({
   disabled,
   autoValue = 'auto',
   children
-}: AdapterInputProps) {
+}: AdapterInputProps<Name>) {
   const textAreaRef = React.useRef<HTMLTextAreaElement>(null);
     /** Handle text input changes for adapter sequence. */
     const handleChange = React.useCallback(

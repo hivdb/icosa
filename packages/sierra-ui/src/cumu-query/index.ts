@@ -1,25 +1,40 @@
 import {useQuery} from '@apollo/client/react';
+import omit from 'lodash/omit';
 
 import useFetchAnother from './use-fetch-another';
 import useResultCache from './use-result-cache';
 import useCursorAndVariables from './use-cursor-and-variables';
 import {calcOffsetLimit, calcInitOffsetLimit} from './funcs';
-import type {UseCumuQueryArgs, UseCumuQueryResult} from './types';
+import type {
+  CumuData, UseCumuQueryArgs, UseCumuQueryResult
+} from './types';
 
 export {calcOffsetLimit, calcInitOffsetLimit};
 export type {UseCumuQueryArgs, UseCumuQueryResult};
 
 /**
  * Hook that manages fetching data cumulatively with cursor state and cache.
+ *
+ * The types follow from the arguments: those of the data and variables from
+ * the document given as `query`, and which field and variable are the lists
+ * from `mainOutputName` and `mainInputName`.
  */
-export default function useCumuQuery(props: UseCumuQueryArgs): UseCumuQueryResult {
+export default function useCumuQuery<
+  TData extends CumuData<OutputName>,
+  OutputName extends string,
+  TVars extends object,
+  InputName extends string,
+  TInput extends object
+>(
+  props: UseCumuQueryArgs<TData, OutputName, TVars, InputName, TInput>
+): UseCumuQueryResult<TData, OutputName, TVars, InputName> {
   const {
     query,
     client,
     mainInputName
   } = props;
 
-  const {cacheResults, restoreResults, isCached} = useResultCache(props);
+  const {cacheResults, restoreResults, isCached} = useResultCache<TData, OutputName>(props);
 
   const {
     cursor,
@@ -31,10 +46,10 @@ export default function useCumuQuery(props: UseCumuQueryArgs): UseCumuQueryResul
     isCursorFulfilled
   } = useCursorAndVariables({isCached, ...props});
 
-  let {
+  const {
     loading,
     error,
-    data
+    data: maybePartialData
   } = useQuery(
     query,
     {
@@ -45,6 +60,9 @@ export default function useCumuQuery(props: UseCumuQueryArgs): UseCumuQueryResul
       returnPartialData: false
     }
   );
+
+  // Partial data are turned off, which the type does not tell
+  const data = maybePartialData as TData | undefined;
 
   if (data && !error) {
     cacheResults(data);
@@ -68,8 +86,7 @@ export default function useCumuQuery(props: UseCumuQueryArgs): UseCumuQueryResul
 
   const fetchAnother = useFetchAnother({loaded, setCursor, isCached, ...props});
 
-  const extVariables = {...variables};
-  delete extVariables[mainInputName];
+  const extVariables = omit(variables, mainInputName);
 
   if (error) {
     return {

@@ -1,32 +1,22 @@
 import {ReactElement} from 'react';
-import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import ConfigContext from '../../../config-context';
 
 import AnalyzeForms from '../../../analyze-forms';
+import {
+  loadExampleCodonReads, loadExampleFasta
+} from '../../../analyze-forms/examples';
 import useBasePath from '../../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
 import Markdown from '@hivdb/markdown';
 
 import SeqTabularReports, {subOptions as seqSubOptions} from '../tabular-report-by-sequences';
 import ReadsTabularReports, {subOptions as readsSubOptions} from '../tabular-report-by-reads';
+import type {SierraConfig} from '../../../sierra-config';
+import type {FormsPageProps} from '../../types';
 
-function loadExampleCodonReads(examples: string[], config: any): string[] {
-  return examples.map(url => getFullLink(url, config));
-}
-
-function loadExampleFasta(examples: {url: string; title: string}[], config: any): {url: string; title: string}[] {
-  return examples.map(({url, title}) => ({
-    url: getFullLink(url, config),
-    title
-  }));
-}
-
-interface SierraFormsProps {
-  config: any;
-  curAnalysis: string;
-  match: any;
-  router: any;
+interface SierraFormsProps extends FormsPageProps {
+  config: Readonly<SierraConfig>;
 }
 
 /**
@@ -77,7 +67,7 @@ function SierraForms({
      hiddenTabs={['reads']}
      patternsTo={patternsTo}
      sequencesTo={sequencesTo}
-     enableReads readsTo={readsTo}
+     readsTo={readsTo}
      exampleFasta={loadExampleFasta(config.sequenceExamples, config)}
      exampleCodonReads={loadExampleCodonReads(config.seqReadsExamples, config)}
      sequencesOutputOptions={{
@@ -88,12 +78,10 @@ function SierraForms({
          label: 'Machine-readable data (CSV/JSON)',
          subOptions: seqSubOptions,
          defaultSubOptions: seqSubOptions.map((_, idx) => idx),
-         renderer: (props: Record<string, unknown>) => (
+         renderer: props => (
            <SeqTabularReports
             patternsTo={patternsTo}
-            sequencesTo={sequencesTo}
-            readsTo={readsTo}
-            {...(props as any)} />
+            {...props} />
          )
        }
      }}
@@ -105,12 +93,10 @@ function SierraForms({
          label: 'Machine-readable data (FASTA/CSV/JSON)',
          children: readsSubOptions,
          defaultChildren: readsSubOptions.map((_, idx) => idx),
-         renderer: (props: Record<string, unknown>) => (
+         renderer: props => (
            <ReadsTabularReports
             patternsTo={patternsTo}
-            sequencesTo={sequencesTo}
-            readsTo={readsTo}
-            {...(props as any)} />
+            {...props} />
          )
        }
      }}
@@ -118,16 +104,10 @@ function SierraForms({
   </>;
 }
 
-interface SierraFormsWithConfigProps {
-  curAnalysis: string;
-  match: any;
-  router: any;
-}
-
 /**
  * Wrapper that injects configuration into {@link SierraForms}.
  */
-export default function SierraFormsWithConfig(props: SierraFormsWithConfigProps): ReactElement {
+export default function SierraFormsWithConfig(props: FormsPageProps): ReactElement {
   return <ConfigContext.Consumer>
     {config => <SierraForms {...props} config={config} />}
   </ConfigContext.Consumer>;

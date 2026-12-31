@@ -1,62 +1,76 @@
 import React from 'react';
 import {useRouter} from 'found';
 
-interface Params {
-  strain: string;
-  maxMixtureRate: number;
-  minPrevalence: number;
-  minCodonReads: number;
-  minPositionReads: number;
+import type {SeqReadsParams} from '../sierra-config';
+
+/**
+ * Get a threshold from the URL.
+ *
+ * @param text - Value in the URL, undefined if there is none
+ * @param parse - `parseFloat`, or a function for whole numbers
+ * @param defaultValue - Used if the URL has no valid number
+ */
+function getNumber(
+  text: string | undefined,
+  parse: (text: string) => number,
+  defaultValue: number | undefined
+): number | undefined {
+  const value = parse(text ?? '');
+  return isNaN(value) ? defaultValue : value;
 }
 
-export default function useAddParams({
-  allSequenceReads,
-  defaultParams: {
-    strain,
-    maxMixtureRate,
-    minPrevalence,
-    minCodonReads,
-    minPositionReads
-  },
-  skip
-}: {
-  allSequenceReads: any[];
-  defaultParams: Params;
+/** Parse a whole number */
+function parseInteger(text: string): number {
+  return parseInt(text, 10);
+}
+
+interface UseAddParamsOptions<SeqReads extends object> {
+  allSequenceReads: SeqReads[];
+  /** Thresholds of the configuration, for those which are not in the URL */
+  defaultParams: Partial<SeqReadsParams>;
+  /** True while the sequence reads or the thresholds are not known yet */
   skip: boolean;
-}) {
-  const {match} = useRouter();
-  let {
-    location: {
-      query: {
-        mixrate: mixRate,
-        cutoff,
-        cdreads,
-        posreads
-      } = {}
-    } = {}
-  } = match as any;
-  mixRate = parseFloat(mixRate);
-  if (!isNaN(mixRate)) {
-    maxMixtureRate = mixRate;
-  }
-  cutoff = parseFloat(cutoff);
-  if (!isNaN(cutoff)) {
-    minPrevalence = cutoff;
-  }
-  cdreads = parseInt(cdreads, 10);
-  if (!isNaN(cdreads)) {
-    minCodonReads = cdreads;
-  }
-  posreads = parseInt(posreads, 10);
-  if (!isNaN(posreads)) {
-    minPositionReads = posreads;
-  }
+}
+
+/**
+ * Add the strain and the thresholds to all sequence reads.
+ *
+ * @returns Copies of the sequence reads, and whether they are not ready yet
+ */
+export default function useAddParams<SeqReads extends object>({
+  allSequenceReads,
+  defaultParams,
+  skip
+}: UseAddParamsOptions<SeqReads>):
+  | [seqReads: undefined, isPending: true]
+  | [seqReads: (SeqReads & Partial<SeqReadsParams>)[], isPending: false] {
+  const {match: {location}} = useRouter();
+  const {
+    mixrate,
+    cutoff,
+    cdreads,
+    posreads
+  }: Partial<Record<string, string>> = location?.query ?? {};
+
+  const {strain} = defaultParams;
+  const maxMixtureRate = getNumber(
+    mixrate, parseFloat, defaultParams.maxMixtureRate
+  );
+  const minPrevalence = getNumber(
+    cutoff, parseFloat, defaultParams.minPrevalence
+  );
+  const minCodonReads = getNumber(
+    cdreads, parseInteger, defaultParams.minCodonReads
+  );
+  const minPositionReads = getNumber(
+    posreads, parseInteger, defaultParams.minPositionReads
+  );
 
   // useMemo to ensure the returning array uses the same ref
   return React.useMemo(
     () => {
       if (skip) {
-        return [undefined, true] as [undefined, boolean];
+        return [undefined, true];
       }
       else {
         return [
@@ -69,7 +83,7 @@ export default function useAddParams({
             minPositionReads
           })),
           false
-        ] as [any[], boolean];
+        ];
       }
     },
     [

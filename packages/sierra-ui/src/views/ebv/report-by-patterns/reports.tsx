@@ -8,12 +8,13 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {PatternAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {ReportByPattern} from './query.graphql.types';
 import SinglePatternReport from './single-report';
 
 const pageTitlePrefix = 'Pattern Analysis Report';
-
 
 /**
  * Build a page title for the pattern analysis report.
@@ -23,7 +24,7 @@ const pageTitlePrefix = 'Pattern Analysis Report';
  * @returns Generated page title.
  */
 function getPageTitle(
-  patternAnalysis: Array<{name: string}>,
+  patternAnalysis: {name: string}[],
   output: string
 ): string {
   let pageTitle;
@@ -37,15 +38,9 @@ function getPageTitle(
   return pageTitle;
 }
 
-
-interface PatternReportsProps {
+type PatternReportsProps = PatternAnalysisArgs<ReportByPattern> & {
   output: string;
-  loaded: boolean;
-  patterns: any[];
-  currentSelected?: {index: number; name: string};
-  patternAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render pattern analysis reports with pagination support.
@@ -86,7 +81,7 @@ function PatternReports({
     inputObjs: patterns,
     loaded,
     output,
-    currentSelected: currentSelected as {index: number; name: string},
+    currentSelected,
     fetchAnother,
     children: <>
       <useReportPaginator.Button onClick={onCopy}>
@@ -102,12 +97,8 @@ function PatternReports({
   const pageTitle = getPageTitle(patternAnalysis, output);
   setTitle(pageTitle);
 
-  const patResultLookup = patternAnalysis.reduce(
-    (acc, pr) => {
-      acc[pr.name] = pr;
-      return acc;
-    },
-    {}
+  const patResultLookup: Record<string, ReportByPattern> = Object.fromEntries(
+    patternAnalysis.map(result => [result.name, result])
   );
 
   return <>
@@ -117,7 +108,6 @@ function PatternReports({
         <Fragment key={idx}>
           <SinglePatternReport
            key={idx}
-           currentSelected={currentSelected}
            patternResult={patResultLookup[pat.name]}
            onObserve={onObserve}
            onDisconnect={onDisconnect}

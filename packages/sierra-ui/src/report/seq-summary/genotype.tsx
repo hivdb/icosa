@@ -20,7 +20,7 @@ export interface GenotypeProps {
   bestMatchingSubtype?: {
     display: string;
     referenceAccession: string;
-  };
+  } | null;
   subtypes?: Array<{
     displayWithoutDistance: string;
     subtype?: {displayName: string};

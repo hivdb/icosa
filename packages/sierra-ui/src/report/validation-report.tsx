@@ -1,20 +1,22 @@
 import style from './style.module.scss';
 
-const levelHumanStrings = {
+/** Severity of a result. Sierra never returns results that are `OK` */
+export type ValidationLevel =
+  'CRITICAL' | 'SEVERE_WARNING' | 'WARNING' | 'NOTE' | 'OK';
+
+const levelHumanStrings: Partial<Record<ValidationLevel, string>> = {
   CRITICAL: 'Critical',
   SEVERE_WARNING: 'Severe warning',
   WARNING: 'Warning',
   NOTE: 'Note'
-} as const;
+};
 
-const levelOrders = [
+const levelOrders: ValidationLevel[] = [
   'CRITICAL',
   'SEVERE_WARNING',
   'WARNING',
   'NOTE'
-] as const;
-
-export type ValidationLevel = typeof levelOrders[number];
+];
 
 export interface ValidationResult {
   level: ValidationLevel;

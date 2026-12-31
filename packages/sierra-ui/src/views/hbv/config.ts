@@ -1,13 +1,15 @@
+import type {SierraConfig} from '../../sierra-config';
+
 /**
  * Default configuration for HBV views.
  */
-const config = {
+const config: Partial<SierraConfig> = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/localhost/' +
     'pages/sierra-hbv.json'
   ),
   graphqlURI: (
-    (window as any).__NODE_ENV === 'production' ?
+    window.__NODE_ENV === 'production' ?
       '/hbv/graphql' :
       'http://localhost:8118/Sierra-HBV/graphql'),
   cmsStages: {

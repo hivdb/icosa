@@ -8,15 +8,12 @@ import type {MutationConfig} from '../../mutation/types';
 /**
  * Type guard to check if config has required MutationConfig fields.
  */
-function isValidConfig(config: unknown): config is MutationConfig {
+function isValidConfig(
+  config: Partial<MutationConfig> | null
+): config is MutationConfig {
   return (
-    config !== null &&
-    typeof config === 'object' &&
-    config !== undefined &&
-    'geneDisplay' in config &&
-    'messages' in config &&
-    typeof (config as MutationConfig).geneDisplay === 'object' &&
-    typeof (config as MutationConfig).messages === 'object'
+    typeof config?.geneDisplay === 'object' &&
+    typeof config.messages === 'object'
   );
 }
 

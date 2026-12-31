@@ -1,7 +1,14 @@
 import gql from 'graphql-tag';
 import {geneSeqLevel} from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
 
-export default gql`
+import type {
+  HCVTabularReport, HCVTabularReportRoot
+} from './query.graphql.types';
+
+const query: AnalysisFragment<
+  HCVTabularReport, HCVTabularReportRoot
+> = gql`
   fragment HCVTabularReportRoot on Root {
     allGenes: genes(names: $includeGenes) {
       name
@@ -43,3 +50,5 @@ export default gql`
     }
   }
 `;
+
+export default query;

@@ -4,13 +4,17 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SequenceAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {
+  ReportBySequences, ReportBySequencesRoot
+} from './query.graphql.types';
 import SingleSequenceReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Analysis Report';
 
-function getPageTitle(sequenceAnalysis: any[], output: string): string {
+function getPageTitle(sequenceAnalysis: {inputSequence: {header: string}}[], output: string): string {
   let pageTitle;
   if (
     output === 'printable' ||
@@ -25,17 +29,11 @@ function getPageTitle(sequenceAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface SequenceReportsProps {
+type SequenceReportsProps = SequenceAnalysisArgs<ReportBySequences, ReportBySequencesRoot> & {
+  /** Version of the mutation comments */
   cmtVersion?: string;
-  drdbLastUpdate?: string;
   output: string;
-  loaded: boolean;
-  sequences: any[];
-  currentSelected?: any;
-  antibodies?: any[];
-  sequenceAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render sequence analysis reports with pagination.
@@ -67,12 +65,8 @@ const SequenceReports: React.FC<SequenceReportsProps> = ({
   const pageTitle = getPageTitle(sequenceAnalysis, output);
   setTitle(pageTitle);
 
-  const seqResultLookup = sequenceAnalysis.reduce(
-    (acc: any, sr: any) => {
-      acc[sr.inputSequence.header] = sr;
-      return acc;
-    },
-    {}
+  const seqResultLookup: Record<string, ReportBySequences> = Object.fromEntries(
+    sequenceAnalysis.map(result => [result.inputSequence.header, result])
   );
 
   return <>
@@ -88,7 +82,6 @@ const SequenceReports: React.FC<SequenceReportsProps> = ({
            antibodies={antibodies}
            cmtVersion={cmtVersion}
            drdbLastUpdate={drdbLastUpdate}
-           currentSelected={currentSelected}
            sequenceResult={seqResultLookup[header]}
            onObserve={onObserve}
            onDisconnect={onDisconnect}
@@ -104,4 +97,3 @@ const SequenceReports: React.FC<SequenceReportsProps> = ({
 };
 
 export default SequenceReports;
-

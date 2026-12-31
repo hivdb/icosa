@@ -1,6 +1,8 @@
 import React from 'react';
 import { useRouter } from 'found';
 import useApolloClient from '../../../use-apollo-client';
+import type {FormSubmitState} from '../../../analyze-forms/types';
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
 
 import ConfigContext from '../../../config-context';
 import SeqReadsAnalysisLayout from
@@ -20,15 +22,15 @@ export { subOptions };
  */
 interface TabularReportByReadsContainerProps {
   /** Set of selected sub option indices */
-  children: Set<number>;
+  children: Set<number> | null;
   /** Uploaded sequence read objects */
-  allSequenceReads: any[];
+  allSequenceReads: SequenceReads[];
   /** Callback invoked when report generation finishes */
   onFinish: () => void;
   /** URL used to generate pattern links */
   patternsTo: string;
   /** Function returning submit state for extension */
-  getSubmitState: () => any;
+  getSubmitState: () => Promise<FormSubmitState>;
 }
 
 /**
@@ -48,7 +50,7 @@ export default function TabularReportByReadsContainer({
   const [config, isConfigPending] = ConfigContext.use();
 
   const [handleExtendVariables, isExtVarPending] = useExtendVariables({
-    config: config as { allGenes: string[] },
+    config,
     getSubmitState
   });
 
@@ -59,17 +61,17 @@ export default function TabularReportByReadsContainer({
   });
 
     const client = useApolloClient({
-      config: config as { graphqlURI: string },
+      config,
       skip: isConfigPending || isPending,
       payload: allSeqReadsWithParams
     });
 
   const curSubOptions = React.useMemo(
-    () => subOptions.filter((_, idx) => children.has(idx)),
+    () => subOptions.filter((_, idx) => children?.has(idx)),
     [children]
   );
 
-  if (isConfigPending || isExtVarPending || isPending) {
+  if (isConfigPending || isExtVarPending || isPending || !client) {
     return null;
   }
 
@@ -79,7 +81,7 @@ export default function TabularReportByReadsContainer({
       <SeqReadsAnalysisLayout
         query={getQuery(curSubOptions)}
         client={client}
-        allSequenceReads={allSeqReadsWithParams as any[]}
+        allSequenceReads={allSeqReadsWithParams}
         currentSelected={{ index: 0, name: firstName }}
         renderPartialResults={false}
         lazyLoad={false}

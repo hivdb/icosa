@@ -7,7 +7,10 @@ import {
   defaultFastpConfig,
   defaultCutadaptConfig,
   defaultIvarConfig,
-  type NGSOptions
+  type ChangeOption,
+  type NGSOptions,
+  type OptionName,
+  type OptionValue
 } from './options-form/types';
 
 const PERSISTED_OPTIONS_KEY = (
@@ -31,7 +34,7 @@ const usePersistedOptions = createPersistedState<NGSOptions>(
  * @returns A tuple containing the current options, a change handler and a
  * boolean indicating whether the options are still at their default values.
  */
-export default function useOptions(): [NGSOptions, (key: string, value: any) => void, boolean] {
+export default function useOptions(): [NGSOptions, ChangeOption, boolean] {
   const [persistedOptions, setPersistedOptions] = usePersistedOptions({});
   const [options, setOptions] = useState<NGSOptions>({
     fastpConfig: {...defaultFastpConfig},
@@ -43,7 +46,7 @@ export default function useOptions(): [NGSOptions, (key: string, value: any) => 
   });
 
   const onChange = useCallback(
-    (key: string, value: any) => {
+    <Name extends OptionName>(key: Name, value: OptionValue<Name>) => {
       const newOptions: NGSOptions = {...options};
       if (key === '.') {
         Object.assign(newOptions, value);

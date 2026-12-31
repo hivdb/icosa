@@ -6,27 +6,15 @@ import ConfigContext from '../../../config-context';
 import PatternLoader from '../../../pattern-loader';
 import PatternAnalysisLayout from
   '../../../pattern-analysis-layout';
+import type {Pattern} from '../../../analysis-types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import PatternReports from './reports';
 
-interface ReportByPatternsContainerProps {
-  /** Configuration object. */
-  config: Record<string, any>;
-  /** Lazy load results. */
-  lazyLoad: boolean;
-  /** Output mode. */
-  output?: string;
-  /** Route match object. */
-  match: any;
-  /** Router instance. */
-  router?: any;
-  /** Whether data is still pending. */
+interface ReportByPatternsContainerProps extends ReportContainerProps {
   isPending: boolean;
-  /** List of mutation patterns. */
-  patterns: any[];
-  /** Currently selected pattern. */
-  currentSelected?: any;
+  patterns: Pattern[];
 }
 
 /**
@@ -44,14 +32,14 @@ function ReportByPatternsContainer({
 }: ReportByPatternsContainerProps): React.ReactElement {
 
   if (!isPending && patterns.length === 0) {
-    router?.replace({
+    router.replace({
       pathname: match.location.pathname.replace(/report\/*$/, '')
     });
   }
 
   const client = useApolloClient({
     payload: patterns,
-    config: config as any
+    config
   });
   const onExtendVariables = useExtendVariables({
     config,
@@ -69,31 +57,18 @@ function ReportByPatternsContainer({
     {props => (
       <PatternReports
        output={output}
-       match={match}
-       router={router}
-       cmtVersion={config?.cmtVersion}
+       cmtVersion={config.cmtVersion}
        {...props} />
     )}
   </PatternAnalysisLayout>;
 
 }
 
-interface WrapperProps {
-  /** Route match object. */
-  match: any;
-  /** Router instance. */
-  router?: any;
-}
-
 /**
  * Wrapper component that loads configuration and patterns before rendering.
  */
-export default function ReportByPatternsContainerWrapper(props: WrapperProps): React.ReactElement {
-  const {
-    location: {
-      query: {output = 'default'} = {}
-    } = {}
-  } = props.match;
+export default function ReportByPatternsContainerWrapper(props: ReportPageProps): React.ReactElement {
+  const {output = 'default'} = props.match.location.query ?? {};
   const lazyLoad = output !== 'printable';
   return (
     <ConfigContext.Consumer>
@@ -114,4 +89,3 @@ export default function ReportByPatternsContainerWrapper(props: WrapperProps): R
     </ConfigContext.Consumer>
   );
 }
-

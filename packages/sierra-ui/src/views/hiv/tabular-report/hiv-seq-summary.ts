@@ -1,50 +1,25 @@
-/**
- * Join all array values of an object into comma separated strings.
- *
- * @param row - Object whose array properties will be joined in place.
- */
-function joinCols(row: Record<string, any>): void {
-  for (const col of Object.keys(row)) {
-    if (row[col] instanceof Array) {
-      if (row[col].length > 0) {
-        row[col] = row[col].join(',');
-      }
-      else if (col in row) {
-        row[col] = 'None';
-      }
-    }
-  }
-}
+import {
+  getPermanentLink, getResults, getSeqName, joinCols
+} from '../../../tabular-report/helpers';
+import type {MultiValueRow} from '../../../tabular-report/helpers';
+import type {TableRow, TabularReport} from '../../../tabular-report/types';
+
+import type {HIVReportArgs} from './types';
 
 /**
  * Convert objects with gene and text fields to "gene:text" strings.
  */
-function getObjectText(objects: Array<{ text: string; gene: { name: string } }>): string[] {
-  return objects.map(({ text, gene: { name } }) => `${name}:${text}`);
+function getObjectText(
+  objects: {text: string; gene: {name: string}}[]
+): string[] {
+  return objects.map(({text, gene: {name}}) => `${name}:${text}`);
 }
 
 /**
  * Extract text field from objects.
  */
-function getObjectTextNoGene(objects: Array<{ text: string }>): string[] {
-  return objects.map(({ text }) => text);
-}
-
-/**
- * Build a permanent link for sequence report with mutations encoded.
- */
-function getPermanentLink(
-  seqName: string,
-  mutations: Array<{ text: string; gene: { name: string } }>,
-  patternsTo: string
-): string {
-  const mutText = getObjectText(mutations).join(',');
-  const link = new URL(patternsTo, window.location.href);
-  const query = new URLSearchParams();
-  query.set('name', seqName);
-  query.set('mutations', mutText);
-  link.search = query.toString();
-  return link.toString();
+function getObjectTextNoGene(objects: {text: string}[]): string[] {
+  return objects.map(({text}) => text);
 }
 
 /**
@@ -53,72 +28,46 @@ function getPermanentLink(
  * @param args - Analysis results and configuration.
  * @returns Table definition for export.
  */
-async function seqSummary({
+export default function seqSummary({
   allGenes,
   sequenceReadsAnalysis,
   sequenceAnalysis,
   config,
   patternsTo
-}: any): Promise<any[]> {
-  const rows = [];
+}: Pick<
+  HIVReportArgs,
+  | 'allGenes' | 'sequenceReadsAnalysis' | 'sequenceAnalysis'
+  | 'config' | 'patternsTo'
+>): TabularReport[] {
+  const rows: TableRow[] = [];
   const {geneDisplay} = config;
-  const mutTypeHeaders = (allGenes as any[]).reduce(
-    (acc: any, {name: geneName, drugClasses}: any) => [
-      ...acc,
-        ...drugClasses.reduce(
-          (acc2: any, {name: dcName, mutationTypes}: any) => [
-          ...acc2,
-          ...mutationTypes
-            .filter((mtype: any) => mtype !== 'Other')
-            .map((mtype: any) => mtype === dcName ? mtype : `${dcName} ${mtype}`)
-        ],
-        []
-      ),
-      `${geneName} Other`
-    ],
-    []
-  );
-    const allGeneNames = (allGenes as Array<{ name: string }>).map(
-      ({ name }: { name: string }) => name
-    );
+  const mutTypeHeaders = allGenes.flatMap(({name: geneName, drugClasses}) => [
+    ...drugClasses.flatMap(({name: dcName, mutationTypes}) => (
+      mutationTypes
+        .filter(mtype => mtype !== 'Other')
+        .map(mtype => mtype === dcName ? mtype : `${dcName} ${mtype}`)
+    )),
+    `${geneName} Other`
+  ]);
+  const allGeneNames = allGenes.map(({name}) => name);
+  const allDrugClasses = allGenes.flatMap(({drugClasses}) => drugClasses);
 
   const header = [
     'Sequence Name',
     'Genes',
-    ...(allGenes as any[]).reduce(
-      (acc: any, {name}: any) => [
-        ...acc,
-        `${name} Start`,
-        `${name} End`
-      ],
-      []
-    ),
+    ...allGenes.flatMap(({name}) => [`${name} Start`, `${name} End`]),
     'Subtype (%)',
     ...(sequenceReadsAnalysis ? [
       'Median Read Depth'
     ] : []),
     'NA Mixture Rate (%)',
     ...mutTypeHeaders,
-    ...(allGenes as any[]).reduce(
-      (acc: any, {drugClasses}: any) => [
-        ...acc,
-        ...drugClasses
-          .filter(
-            ({hasSurveilDrugResistMutations: hasSDRMs}: any) => hasSDRMs
-          )
-          .map(({name}: any) => `${name} SDRMs`)
-      ],
-      []
-    ),
-    ...(allGenes as any[]).reduce(
-      (acc: any, {drugClasses}: any) => [
-        ...acc,
-        ...drugClasses
-          .filter(({hasRxSelectedMutations: hasTSMs}: any) => hasTSMs)
-          .map(({name}: any) => `${name} TSMs`)
-      ],
-      []
-    ),
+    ...allDrugClasses
+      .filter(({hasSurveilDrugResistMutations: hasSDRMs}) => hasSDRMs)
+      .map(({name}) => `${name} SDRMs`),
+    ...allDrugClasses
+      .filter(({hasRxSelectedMutations: hasTSMs}) => hasTSMs)
+      .map(({name}) => `${name} TSMs`),
     ...(sequenceAnalysis ? [
       'Num Frame Shifts',
       'Frame Shifts'
@@ -144,11 +93,11 @@ async function seqSummary({
     ] : [])
   ];
 
-  for (const seqResult of sequenceAnalysis || sequenceReadsAnalysis) {
+  for (const seqResult of getResults({
+    sequenceAnalysis, sequenceReadsAnalysis
+  })) {
     const {
-      name: seqName1,
-      inputSequence: {header: seqName2} = {},
-      readDepthStats = {},
+      readDepthStats,
       availableGenes: genes,
       bestMatchingSubtype,
       maxMixtureRate,
@@ -168,13 +117,14 @@ async function seqSummary({
       ambiguousMutations,
       apobecMutations
     } = seqResult;
-    const row: Record<string, unknown> = {
-      'Sequence Name': seqName1 || seqName2,
-        'Genes': genes
-          .filter(({ name }: { name: string }) => allGeneNames.includes(name))
-          .map(({ name }: { name: string }) => geneDisplay[name] || name),
-      'Subtype (%)': (bestMatchingSubtype || {}).display || null,
-      'Median Read Depth': readDepthStats.median,
+    const seqName = getSeqName(seqResult);
+    const row: MultiValueRow = {
+      'Sequence Name': seqName,
+      'Genes': genes
+        .filter(({name}) => allGeneNames.includes(name))
+        .map(({name}) => geneDisplay[name] || name),
+      'Subtype (%)': bestMatchingSubtype?.display || null,
+      'Median Read Depth': readDepthStats?.median,
       'NA Mixture Rate (%)': (100 * mixtureRate).toFixed(2),
       'Insertions': getObjectText(insertions),
       'Num Insertions': `${insertions.length}`,
@@ -190,26 +140,26 @@ async function seqSummary({
       'Num Unusual Mutations': `${unusualMutations.length}`,
 
       'Permanent Link': getPermanentLink(
-        seqName1 || seqName2,
-        mutations,
-        patternsTo
-      ),
-      'Minimal Read Depth': minPositionReads,
-      'NA Mixture Threshold': `≤${maxMixtureRate * 100}%`,
-      'Mutation Detection Threshold': `≥${minPrevalence * 100}%`,
-      'Applied Mutation Detection Threshold':
-      `${(actualMinPrevalence * 100).toFixed(1)}%`
+        seqName, getObjectText(mutations), patternsTo
+      )
     };
+    if (sequenceReadsAnalysis) {
+      row['Minimal Read Depth'] = minPositionReads;
+      row['NA Mixture Threshold'] = `≤${maxMixtureRate! * 100}%`;
+      row['Mutation Detection Threshold'] = `≥${minPrevalence! * 100}%`;
+      row['Applied Mutation Detection Threshold'] =
+        `${(actualMinPrevalence! * 100).toFixed(1)}%`;
+    }
     if (frameShifts) {
       row['Frame Shifts'] = getObjectText(frameShifts);
       row['Num Frame Shifts'] = `${frameShifts.length}`;
     }
-    for (const {gene: {name: geneName}, mutationsByTypes} of geneDRs as any[]) {
+    for (const {gene: {name: geneName}, mutationsByTypes} of geneDRs) {
       for (const {
         drugClass,
         mutationType,
         mutations
-      } of mutationsByTypes as any[]) {
+      } of mutationsByTypes) {
         let mutTypeHdr;
         if (drugClass) {
           if (drugClass.name === mutationType) {
@@ -231,21 +181,20 @@ async function seqSummary({
       lastAA,
       sdrms,
       tsms
-    } of (geneSeqs1 || geneSeqs2) as any[]) {
+    } of geneSeqs1 || geneSeqs2) {
       row[`${geneText} Start`] = firstAA;
       row[`${geneText} End`] = lastAA;
-      const {drugClasses} = allGenes.find(({name}: {name: string}) => geneText === name)!;
-      for (const {name: dcText} of drugClasses as Array<{name: string}>) {
+      const {drugClasses} = allGenes.find(({name}) => geneText === name)!;
+      for (const {name: dcText} of drugClasses) {
         row[`${dcText} SDRMs`] = getObjectTextNoGene(
-          sdrms.filter(({SDRMDrugClass: dc}: any) => dcText === dc?.name)
+          sdrms.filter(({SDRMDrugClass: dc}) => dcText === dc?.name)
         );
         row[`${dcText} TSMs`] = getObjectTextNoGene(
-          tsms.filter(({TSMDrugClass: dc}: any) => dcText === dc?.name)
+          tsms.filter(({TSMDrugClass: dc}) => dcText === dc?.name)
         );
       }
     }
-    joinCols(row);
-    rows.push(row);
+    rows.push(joinCols(row));
   }
   return [{
     tableName: 'sequenceSummaries',
@@ -253,5 +202,3 @@ async function seqSummary({
     rows
   }];
 }
-
-export default seqSummary;

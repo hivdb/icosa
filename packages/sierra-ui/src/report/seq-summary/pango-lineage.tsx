@@ -34,14 +34,14 @@ const fetchPangolinResult = memoize(
 export {fetchPangolinResult};
 
 interface PangoResult {
-  lineage?: string;
+  lineage?: string | null;
   probability?: number | null;
-  version?: string;
+  version?: string | null;
   loaded?: boolean;
 }
 
-interface PangoProps extends PangoResult {
-  asyncResultsURI: string;
+export interface PangoProps extends PangoResult {
+  asyncResultsURI: string | null;
 }
 
 /**
@@ -73,7 +73,8 @@ export function usePangoLineage({
   );
   return useSmartAsync({
     promiseFn: asyncFetch,
-    url: asyncResultsURI
+    // Null once the results are loaded, then it is not used
+    url: asyncResultsURI!
   });
 }
 

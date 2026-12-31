@@ -5,8 +5,15 @@ import {
   seqLevelSuscSummary,
   geneSeqLevel
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
 
-export default gql`
+import type {
+  ReportByPattern, ReportByPatternRoot
+} from './query.graphql.types';
+
+const query: AnalysisFragment<
+  ReportByPattern, ReportByPatternRoot
+> = gql`
   fragment ReportByPatternRoot on Root {
     ${rootLevel}
   }
@@ -23,3 +30,5 @@ export default gql`
     }
   }
 `;
+
+export default query;

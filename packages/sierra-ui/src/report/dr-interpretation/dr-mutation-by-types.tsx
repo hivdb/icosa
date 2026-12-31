@@ -1,24 +1,16 @@
 import React from 'react';
 
-import Mutation from '../../mutation';
+import MutationItem from '../../mutation';
+import type {Mutation} from '../mutation-list/types';
 import ConfigContext from '../../config-context';
 
 import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 
 import style from './style.module.scss';
 
-interface MutationItem {
-  text: string;
-  isUnsequenced: boolean;
-  AAs: string;
-  reference: string;
-  position: number;
-  [key: string]: any;
-}
-
-interface MutationGroup {
+export interface MutationGroup {
   mutationType: string;
-  mutations: MutationItem[];
+  mutations: Mutation[];
 }
 
 interface Gene {
@@ -47,7 +39,7 @@ export default function DRMutationByTypes({gene, mutationsByTypes}: DRMutationBy
           mutations = shortenMutationList(mutations.filter(mut => !mut.isUnsequenced));
           let muts: React.ReactNode | React.ReactNode[] = mutations.map(
             (mut, idx) => (
-              <Mutation key={idx} {...mut} gene={gene.name} config={config as any} />
+              <MutationItem key={idx} {...mut} gene={gene.name} config={config} />
             )
           );
           if ((muts as React.ReactNode[]).length === 0) {

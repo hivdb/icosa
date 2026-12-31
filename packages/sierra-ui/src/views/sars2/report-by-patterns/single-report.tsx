@@ -20,20 +20,22 @@ import {
   formatDateTime
 } from '../format-date';
 
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
-import {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
-interface SinglePatternReportProps {
+import type {
+  ReportByPattern, ReportByPatternRoot
+} from './query.graphql.types';
+
+interface SinglePatternReportProps extends SingleReportProps {
   name: string;
+  /** Undefined while it is loading */
+  patternResult?: ReportByPattern;
   cmtVersion?: string;
-  drdbLastUpdate?: string;
-  currentSelected?: any;
-  patternResult?: any;
-  output: string;
-  index: number;
-  antibodies: any[];
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect?: (payload: ObservePayload) => void;
+  /** Undefined while they are loading */
+  drdbLastUpdate?: ReportByPatternRoot['drdbLastUpdate'];
+  antibodies: ReportByPatternRoot['antibodies'];
 }
 
 /**
@@ -42,7 +44,7 @@ interface SinglePatternReportProps {
 function SinglePatternReport({
   cmtVersion,
   drdbLastUpdate,
-  antibodies = [],
+  antibodies,
   patternResult,
   output,
   name,
@@ -50,14 +52,8 @@ function SinglePatternReport({
   onObserve,
   onDisconnect
 }: SinglePatternReportProps): React.ReactElement {
-  const {
-    allGeneMutations,
-    validationResults
-  } = patternResult || {};
 
-  const isCritical = !!validationResults && validationResults.some(
-    ({level}: any) => level === 'CRITICAL'
-  );
+  const isCritical = hasCriticalProblem(patternResult);
 
   const strain = 'SARS2';
 
@@ -77,7 +73,7 @@ function SinglePatternReport({
           <MutViewer
            title="Mutation map & quality assessment"
            noUnseqRegions
-           allGeneSeqs={allGeneMutations}
+           allGeneSeqs={patternResult.allGeneMutations}
            output={output}>
             <ValidationReport {...patternResult} {...{output, strain}} />
           </MutViewer>
@@ -114,4 +110,3 @@ function SinglePatternReport({
 }
 
 export default SinglePatternReport;
-

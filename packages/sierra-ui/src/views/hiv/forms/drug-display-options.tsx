@@ -9,11 +9,15 @@ import Markdown from '@hivdb/markdown';
 import Link from '@hivdb/ui/link';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 
+import type {
+  DrugDisplayOption, SierraConfig
+} from '../../../sierra-config';
+
 import style from './style.module.scss';
 
 interface DrugDisplayOptionsProps {
   drugDisplayNames: Record<string, string>;
-  drugDisplayOptions: Array<{ drugClass: string; drugs: Array<{ name: string; disabled: boolean }> }>;
+  drugDisplayOptions: DrugDisplayOption[];
   messages: Record<string, string>;
   uncheckedDrugs: Set<string>;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -86,21 +90,21 @@ function DrugDisplayOptions({
  * @param config - Configuration including drug display options and messages.
  * @returns Tuple containing component and submit-state getter.
  */
-export default function useDrugDisplayOptions(config: any): [ReactElement | null, () => { disabledDrugs: string[] }] {
+export default function useDrugDisplayOptions(
+  config: Pick<
+    SierraConfig, 'drugDisplayOptions' | 'drugDisplayNames' | 'messages'
+  >
+): [ReactElement | null, () => { disabledDrugs: string[] }] {
   const {
     drugDisplayOptions,
-    drugDisplayNames,
+    drugDisplayNames = {},
     messages
   } = config;
   const defaultUncheckedDrugs = useMemo(
     () =>
-      Object.values(drugDisplayOptions || {}).reduce(
-        (acc: string[], { drugs }: any) => [
-          ...acc,
-          ...drugs.filter(({ disabled }: any) => !disabled).map(({ name }: any) => name)
-        ],
-        []
-      ),
+      (drugDisplayOptions || []).flatMap(({drugs}) => (
+        drugs.filter(({disabled}) => !disabled).map(({name}) => name)
+      )),
     [drugDisplayOptions]
   );
 

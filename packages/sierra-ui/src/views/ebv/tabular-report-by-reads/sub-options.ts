@@ -4,6 +4,18 @@ import mutationList from '../../../tabular-report/mutation-list';
 import assembledConsensus from '../../../tabular-report/assembled-consensus';
 import prettyAlignments from '../../../tabular-report/pretty-alignments';
 import rawJSON from '../../../tabular-report/raw-json';
+import type {
+  SeqReadsResults, TabularReportArgs, TabularReportProcessor
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+} from './query.graphql.types';
+
+/** What each processor receives */
+export type ReportArgs = TabularReportArgs<
+  TabularReportBySeqReadsRoot, SeqReadsResults<TabularReportBySeqReads>
+>;
 
 /** Available sub-options for sequence-read tabular reports. */
 const subOptions: string[] = [
@@ -16,7 +28,7 @@ const subOptions: string[] = [
 ];
 
 /** Processors corresponding to each sub-option. */
-const subOptionProcessors: Array<(arg: any) => any> = [
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
   seqReadsSummary,
   assembledConsensus,
   mutationList,

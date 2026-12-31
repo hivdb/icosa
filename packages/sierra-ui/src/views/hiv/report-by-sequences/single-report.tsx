@@ -13,24 +13,27 @@ import {
 } from '../../../report';
 
 import useDisabledDrugs from '../use-disabled-drugs';
+import type {
+  SubtypeStat
+} from '../../../report/seq-mutation-prevalence/types';
+import type {SierraConfig} from '../../../sierra-config';
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SingleSequenceReportProps {
+import type {ReportBySequences} from './query.graphql.types';
+
+interface SingleSequenceReportProps extends Omit<
+  SingleReportProps, 'onObserve' | 'onDisconnect'
+> {
+  header: string;
+  /** Undefined while it is loading */
+  sequenceResult?: ReportBySequences;
   includeGenes: string[];
-  sequenceResult?: any;
-  subtypeStats?: any[];
-  config: {
-    displaySubtype?: boolean;
-    displayDRInterpretation?: boolean;
-    displayMutationPrevalence?: boolean;
-    displayAlgComparison?: boolean;
-    displayMutationScores?: string[];
-  };
-  output: string;
-  header?: string;
-  index: number;
-  onObserve: (el: Element | null, idx: number) => void;
-  onDisconnect?: (el: Element | null) => void;
+  subtypeStats?: SubtypeStat[];
+  config: Readonly<SierraConfig>;
+  onObserve: (node: ObservePayload['node']) => void;
+  onDisconnect: (node: ObservePayload['node']) => void;
 }
 
 /**
@@ -53,15 +56,9 @@ function SingleSequenceReport({
   onObserve,
   onDisconnect
 }: SingleSequenceReportProps) {
-  const {
-    alignedGeneSequences,
-    strain: { name: strain } = {},
-    validationResults,
-    drugResistance
-  } = sequenceResult || {};
+  const strain = sequenceResult?.strain.name;
 
-  const isCritical = !!validationResults &&
-    validationResults.some(({ level }: any) => level === 'CRITICAL');
+  const isCritical = hasCriticalProblem(sequenceResult);
 
   const disabledDrugs = useDisabledDrugs();
 
@@ -69,10 +66,10 @@ function SingleSequenceReport({
     <article data-loaded={!!sequenceResult} className={style['sequence-article']}>
       <ReportHeader
         output={output}
-        name={header || ''}
+        name={header}
         index={index}
-        onObserve={({ node }: ObservePayload) => onObserve(node, index)}
-        onDisconnect={(payload: ObservePayload) => onDisconnect?.(payload.node)}
+        onObserve={({ node }) => onObserve(node)}
+        onDisconnect={({ node }) => onDisconnect(node)}
       />
       {sequenceResult ? (
         <>
@@ -85,7 +82,7 @@ function SingleSequenceReport({
           <MutViewer
             title="Sequence quality assessment"
             viewCheckboxLabel="Collapse genes"
-            allGeneSeqs={alignedGeneSequences}
+            allGeneSeqs={sequenceResult.alignedGeneSequences}
             defaultView="expansion"
             output={output}
             strain={strain}
@@ -98,7 +95,7 @@ function SingleSequenceReport({
           </MutViewer>
           {isCritical || !displayDRInterpretation
             ? null
-            : drugResistance.map((geneDR: any, idx: number) => (
+            : sequenceResult.drugResistance.map((geneDR, idx) => (
                 <React.Fragment key={idx}>
                   <DRInterpretation
                     suppressLevels={!displayMutationScores.includes(
@@ -115,7 +112,7 @@ function SingleSequenceReport({
               ))}
           {!displayMutationPrevalence ? null : (
             <SeqMutationPrevalence
-              subtypeStats={subtypeStats}
+              subtypeStats={subtypeStats ?? []}
               {...sequenceResult}
             />
           )}

@@ -33,7 +33,7 @@ const meta = {
       <MutationsInput
        {...args}
        mutations={mutations}
-       onChange={({mutations}) => setMutations(mutations as string[])} />
+       onChange={({mutations}) => setMutations(mutations)} />
     );
   }
 } satisfies Meta<typeof MutationsInput>;

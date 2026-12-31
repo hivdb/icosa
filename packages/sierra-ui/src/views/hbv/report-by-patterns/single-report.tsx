@@ -1,5 +1,4 @@
 import React, {ReactElement} from 'react';
-import type { ObservePayload } from '@hivdb/hooks/use-scroll-observer';
 
 import {
   MutationViewer as MutViewer,
@@ -9,16 +8,16 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SinglePatternReportProps {
-  name?: string;
-  currentSelected?: any;
-  patternResult?: any;
-  output: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect?: (payload: ObservePayload) => void;
+import type {ReportByPattern} from './query.graphql.types';
+
+interface SinglePatternReportProps extends SingleReportProps {
+  name: string;
+  /** Undefined while it is loading */
+  patternResult?: ReportByPattern;
 }
 
 /**
@@ -35,15 +34,8 @@ function SinglePatternReport({
   onObserve,
   onDisconnect
 }: SinglePatternReportProps): ReactElement {
-  const {
-    allGeneMutations,
-    validationResults,
-    drugResistance
-  } = patternResult || {};
 
-  const isCritical = !!validationResults && validationResults.some(
-    ({level}: any) => level === 'CRITICAL'
-  );
+  const isCritical = hasCriticalProblem(patternResult);
 
   const strain = 'HBV';
 
@@ -54,7 +46,7 @@ function SinglePatternReport({
      className={style['pattern-article']}>
       <ReportHeader
        output={output}
-       name={name || ''}
+       name={name}
        index={index}
        onObserve={onObserve}
        onDisconnect={onDisconnect} />
@@ -63,12 +55,12 @@ function SinglePatternReport({
           <MutViewer
            title="Mutation map & quality assessment"
            noUnseqRegions
-           allGeneSeqs={allGeneMutations}
+           allGeneSeqs={patternResult.allGeneMutations}
            output={output}>
             <ValidationReport {...patternResult} {...{output, strain}} />
           </MutViewer>
           {isCritical ? null :
-            drugResistance.map((geneDR: any, idx: number) => <React.Fragment key={idx}>
+            patternResult.drugResistance.map((geneDR, idx) => <React.Fragment key={idx}>
               <DRInterpretation
                suppressLevels
                {...{geneDR, output, strain}} />
@@ -80,4 +72,3 @@ function SinglePatternReport({
 }
 
 export default SinglePatternReport;
-

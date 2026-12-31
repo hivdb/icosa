@@ -53,7 +53,7 @@ export interface MutationsConfig {
   /** When true, gene input is separated from mutation input */
   mutationSplitGeneInput?: boolean;
   /** Suggested mutations grouped by gene */
-  mutationSuggestions?: MutationSuggestion[];
+  mutationSuggestions?: MutationSuggestion[] | null;
   /** Mapping of gene names to reference sequence strings */
   geneReferences: Record<string, string>;
   /** Mapping of gene names to display names */
@@ -63,13 +63,11 @@ export interface MutationsConfig {
   /** Internationalized messages used by nested components */
   messages: Record<string, string>;
   /** Optional predefined mutation sets */
-  mutationPrefills?: PrefillOption[];
+  mutationPrefills?: PrefillOption[] | null;
   /** Allow position-only inputs (without amino acid changes) */
   allowPositions?: boolean;
   /** Default gene when gene prefix is omitted */
-  mutationDefaultGene?: string;
-  /** Allow additional unknown properties */
-  [key: string]: unknown;
+  mutationDefaultGene?: string | null;
 }
 
 /** Payload passed through onChange callbacks */
@@ -78,6 +76,4 @@ export interface MutationsChangePayload {
   mutations: string[];
   /** Optional prefill name when selected */
   name?: string | null;
-  /** Allow additional properties from parent components */
-  [key: string]: unknown;
 }

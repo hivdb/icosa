@@ -26,7 +26,7 @@ interface SubtypeDetail {
 }
 
 export interface SubtypeRowProps {
-  bestMatchingSubtype?: BestMatchingSubtype;
+  bestMatchingSubtype?: BestMatchingSubtype | null;
   subtypes: SubtypeDetail[];
 }
 

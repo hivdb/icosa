@@ -1,19 +1,20 @@
-import {DocumentNode} from 'graphql';
+import {Kind} from 'graphql';
+import type {DocumentNode} from 'graphql';
 
 function getFirstFragmentName(
   fragment: DocumentNode,
   expectType: string | null = null
 ): string | undefined {
   const names: string[] = [];
-  for (const {kind, name, typeCondition} of fragment.definitions as any) {
-    if (kind !== 'FragmentDefinition') {
+  for (const definition of fragment.definitions) {
+    if (definition.kind !== Kind.FRAGMENT_DEFINITION) {
       throw new Error(
         'Unsupport query is supplied to `getFragmentNames`: ' +
-        `received \`${kind}\` but only \`FragmentDefinition\` is allowd.`
+        `received \`${definition.kind}\` but only \`FragmentDefinition\` is allowd.`
       );
     }
-    if (typeCondition && typeCondition.name &&
-        (expectType === null || typeCondition.name.value === expectType)) {
+    const {name, typeCondition} = definition;
+    if (expectType === null || typeCondition.name.value === expectType) {
       names.push(name.value);
     }
   }

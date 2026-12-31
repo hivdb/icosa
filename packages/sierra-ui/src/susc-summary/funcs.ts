@@ -31,7 +31,10 @@ export function getRowKey(row: RowKeyOptions): string {
  * @param fold - Fold change value
  * @returns Formatted display string
  */
-export function displayFold(fold: number): string {
+export function displayFold(fold: number | null): string {
+  if (fold === null) {
+    return '-';
+  }
   return fold >= 1000 ?
     '≥1,000' : `${fold.toFixed(fold > 10 ? 0 : 1)}`;
 }

@@ -10,9 +10,8 @@ import {
   defaultFastpConfig,
   defaultCutadaptConfig,
   defaultIvarConfig,
-  type FastpConfig,
-  type CutadaptConfig,
-  type IvarConfig,
+  type ChangeOption,
+  type NGSConfigs,
   type NGSOptions
 } from './types';
 
@@ -38,7 +37,7 @@ const QUALITY_FILTERING_TEXTS = ['Yes', 'No'];
 const LENGTH_FILTERING_VALUES = [false, true];
 const LENGTH_FILTERING_TEXTS = ['Yes', 'No'];
 
-const PRIMER_TYPE_VALUES = ['fasta', 'bed', 'off'];
+const PRIMER_TYPE_VALUES = ['fasta', 'bed', 'off'] as const;
 const PRIMER_TYPE_TEXTS = ['Sequence (FASTA)', 'Location (BED)', 'Off'];
 
 const NO_INDELS_VALUES = [false, true];
@@ -53,7 +52,7 @@ const INCLUDE_UNMERGED_TEXTS = ['Include', 'Exclude'];
 
 export interface NGSOptionsFormProps extends NGSOptions {
   isDefault: boolean;
-  onChange: (name: string, value: any) => void;
+  onChange: ChangeOption;
 }
 
 /** Form allowing the user to configure trimming/filtering options. */
@@ -81,15 +80,15 @@ export default function NGSOptionsForm(props: NGSOptionsFormProps) {
     disableTrimPolyG,
     disableQualityFiltering,
     disableLengthFiltering
-  } = (fastpConfig ?? defaultFastpConfig) as FastpConfig;
+  } = fastpConfig ?? defaultFastpConfig;
   const {
     primerSeqs,
     errorRate,
     noIndels,
     times,
     minOverlap
-  } = (cutadaptConfig ?? defaultCutadaptConfig) as CutadaptConfig;
-  const { primerBeds } = (ivarConfig ?? defaultIvarConfig) as IvarConfig;
+  } = cutadaptConfig ?? defaultCutadaptConfig;
+  const { primerBeds } = ivarConfig ?? defaultIvarConfig;
   const isMounted = useMounted();
   const [config] = ConfigContext.use();
   const [fastaDesc, bedDesc] = useMessages([
@@ -125,7 +124,7 @@ export default function NGSOptionsForm(props: NGSOptionsFormProps) {
       ([file]: File[]) => {
         void (async () => {
           const rawJSON = await readFile(file);
-          const payload = JSON.parse(rawJSON);
+          const payload = JSON.parse(rawJSON) as NGSConfigs;
           if (isMounted()) {
             onChange('.', payload);
           }

@@ -2,6 +2,7 @@ import React from 'react';
 import {useRouter} from 'found';
 
 import NGS2CodFreq from '@hivdb/sierra-ui/ngs2codfreq';
+import type {CodFreq} from '@hivdb/sierra-ui/ngs2codfreq/types';
 import ConfigContext, {useConfigLoader} from '@hivdb/sierra-ui/config-context';
 
 /**
@@ -36,11 +37,11 @@ export default function NGS2CodFreqDev() {
     [taskKey, router, location]
   );
 
-  const handleLoad = React.useCallback((codfreqs: unknown[]) => {
+  const handleLoad = React.useCallback((codfreqs: CodFreq[]) => {
     console.log(codfreqs);
   }, []);
 
-  const handleAnalyze = React.useCallback((codfreqs: unknown[]) => {
+  const handleAnalyze = React.useCallback((codfreqs: CodFreq[]) => {
     console.log(codfreqs);
   }, []);
 

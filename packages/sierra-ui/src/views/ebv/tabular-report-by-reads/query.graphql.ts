@@ -1,6 +1,10 @@
 import gql from 'graphql-tag';
-import type {DocumentNode} from 'graphql';
 import {geneSeqLevel} from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+} from './query.graphql.types';
 
 /** Extra parameters for sequence read queries. */
 export function getExtraParams(): string {
@@ -12,7 +16,9 @@ export function getExtraParams(): string {
  *
  * @param subOptions - Selected sub-options determining query fields.
  */
-export default function getQuery(subOptions: string[]): DocumentNode {
+export default function getQuery(subOptions: string[]): AnalysisFragment<
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+> {
   const fetchConsensus = (
     subOptions.includes('Consensus sequence (FASTA)') ||
     subOptions.includes('Raw JSON report')

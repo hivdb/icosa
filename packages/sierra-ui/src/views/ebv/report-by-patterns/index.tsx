@@ -6,19 +6,15 @@ import ConfigContext from '../../../config-context';
 import PatternLoader from '../../../pattern-loader';
 import PatternAnalysisLayout from
   '../../../pattern-analysis-layout';
+import type {Pattern} from '../../../analysis-types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import PatternReports from './reports';
 
-interface ReportByPatternsContainerProps {
-  config?: Record<string, any>;
-  router: any;
-  match: any;
-  lazyLoad: boolean;
-  output?: string;
+interface ReportByPatternsContainerProps extends ReportContainerProps {
   isPending: boolean;
-  patterns: any[];
-  currentSelected?: any;
+  patterns: Pattern[];
 }
 
 /**
@@ -48,10 +44,7 @@ function ReportByPatternsContainer({
     payload: patterns,
     config
   });
-  const onExtendVariables = useExtendVariables({
-    config: config as {allGenes: string[]},
-    match
-  });
+  const onExtendVariables = useExtendVariables({config});
   return <PatternAnalysisLayout
    query={query}
    client={client}
@@ -69,23 +62,14 @@ function ReportByPatternsContainer({
 
 }
 
-interface WrapperProps {
-  match: any;
-  router: any;
-}
-
 /**
  * Wrapper component loading configuration and patterns before rendering.
  *
- * @param props - {@link WrapperProps} containing routing information.
+ * @param props - {@link ReportPageProps} containing routing information.
  * @returns The fully configured pattern report container.
  */
-export default function ReportByPatternsContainerWrapper(props: WrapperProps): ReactElement {
-  const {
-    location: {
-      query: {output = 'default'} = {}
-    } = {}
-  } = props.match;
+export default function ReportByPatternsContainerWrapper(props: ReportPageProps): ReactElement {
+  const {output = 'default'} = props.match.location.query ?? {};
   const lazyLoad = output !== 'printable';
   return (
     <ConfigContext.Consumer>

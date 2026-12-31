@@ -1,10 +1,17 @@
 import gql from 'graphql-tag';
 import { rootLevel, seqLevel, geneSeqLevel } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  ReportBySequences, ReportBySequencesRoot
+} from './query.graphql.types';
 
 /**
  * GraphQL query for the sequence analysis report view.
  */
-export default gql`
+const query: AnalysisFragment<
+  ReportBySequences, ReportBySequencesRoot
+> = gql`
   fragment ReportBySequencesRoot on Root {
     ${rootLevel}
   }
@@ -57,3 +64,5 @@ export default gql`
     }
   }
 `;
+
+export default query;

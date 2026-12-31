@@ -5,13 +5,18 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SequenceAnalysisArgs} from '../../../analysis-types';
+import type {SierraConfig} from '../../../sierra-config';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {
+  ReportBySequences, ReportBySequencesRoot
+} from './query.graphql.types';
 import SingleSequenceReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Analysis Report';
 
-function getPageTitle(sequenceAnalysis: any[], output: string): string {
+function getPageTitle(sequenceAnalysis: {inputSequence: {header: string}}[], output: string): string {
   let pageTitle;
   if (output === 'printable' || sequenceAnalysis.length === 0) {
     pageTitle = `${pageTitlePrefix} Printable Version`;
@@ -23,18 +28,10 @@ function getPageTitle(sequenceAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface SequenceReportsProps {
-  config: any;
+type SequenceReportsProps = SequenceAnalysisArgs<ReportBySequences, ReportBySequencesRoot> & {
+  config: Readonly<SierraConfig>;
   output: string;
-  match: any;
-  loaded: boolean;
-  sequences: any[];
-  currentSelected?: any;
-  sequenceAnalysis: any[];
-  mutationPrevalenceSubtypes?: any[];
-    fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-  extVariables: { includeGenes: string[] };
-}
+};
 
 /**
  * Render a paginated list of sequence analysis reports.
@@ -48,7 +45,7 @@ function SequenceReports({
   sequenceAnalysis,
   mutationPrevalenceSubtypes,
   fetchAnother,
-  extVariables: { includeGenes }
+  extVariables: { includeGenes = [] }
 }: SequenceReportsProps) {
   const { onObserve, onDisconnect, paginator } = useReportPaginator({
     inputObjs: sequences,
@@ -61,12 +58,8 @@ function SequenceReports({
   const pageTitle = getPageTitle(sequenceAnalysis, output);
   setTitle(pageTitle);
 
-  const seqResultLookup = sequenceAnalysis.reduce(
-    (acc: Record<string, any>, sr: any) => {
-      acc[sr.inputSequence.header] = sr;
-      return acc;
-    },
-    {}
+  const seqResultLookup: Record<string, ReportBySequences> = Object.fromEntries(
+    sequenceAnalysis.map(result => [result.inputSequence.header, result])
   );
 
   return (
@@ -84,11 +77,11 @@ function SequenceReports({
                 includeGenes={includeGenes}
                 sequenceResult={seqResultLookup[header]}
                 subtypeStats={mutationPrevalenceSubtypes}
-                onObserve={(el: Element | null) =>
-                  onObserve({ node: el as HTMLElement | null, name: header, index: idx })
+                onObserve={node =>
+                  onObserve({ node, name: header, index: idx })
                 }
-                onDisconnect={(el: Element | null) =>
-                  onDisconnect({ node: el as HTMLElement | null, name: header, index: idx })
+                onDisconnect={node =>
+                  onDisconnect({ node, name: header, index: idx })
                 }
                 config={config}
                 output={output}

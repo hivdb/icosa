@@ -1,9 +1,15 @@
 import React from 'react';
-import { DocumentNode } from 'graphql';
+import type { ApolloClient } from '@apollo/client';
 
 import SeqReadsAnalysisQuery from './query';
 import { calcInitOffsetLimit } from '../cumu-query';
-import { SequenceReads } from './types';
+import type { SequenceReads } from './types';
+import type {
+  AnalysisFragment,
+  CurrentSelected,
+  ExtendVariablesFn,
+  SeqReadsAnalysisArgs
+} from '../analysis-types';
 
 /** Context providing all sequence reads to children components. */
 const SeqReadsContext = React.createContext<{ allSequenceReads?: SequenceReads[] }>({});
@@ -11,21 +17,24 @@ const SeqReadsContext = React.createContext<{ allSequenceReads?: SequenceReads[]
 /**
  * Properties for {@link SeqReadsAnalysisContainer}.
  */
-export interface SeqReadsAnalysisContainerProps {
+export interface SeqReadsAnalysisContainerProps<
+  Result extends object,
+  Root extends object
+> {
   /** GraphQL fragment describing the analysis query. */
-  query: DocumentNode;
+  query: AnalysisFragment<Result, Root>;
   /** Additional GraphQL query parameters. */
   extraParams?: string;
   /** All sequence reads to analyse. */
   allSequenceReads: SequenceReads[];
   /** Currently selected sequence information. */
-  currentSelected: { index: number; name: string };
+  currentSelected: CurrentSelected;
   /** Apollo client instance. */
-  client: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  client: ApolloClient;
   /** Text callback for progress bar. */
   progressText?: (progress: number, total: number) => string;
   /** Extend variables before query. */
-  onExtendVariables?: (vars: any) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onExtendVariables?: ExtendVariablesFn;
   /** Whether to lazy load results. */
   lazyLoad: boolean;
   /** Render partial results while loading. */
@@ -35,12 +44,7 @@ export interface SeqReadsAnalysisContainerProps {
   /** Number of items to load quickly on initial render. */
   quickLoadLimit?: number;
   /** Render prop for child elements. */
-  children: (args: any) => React.ReactNode; // eslint-disable-line @typescript-eslint/no-explicit-any
-}
-
-interface SeqReadsAnalysisContainerComponent
-  extends React.FC<SeqReadsAnalysisContainerProps> {
-  SequenceReadsConsumer: typeof SeqReadsContext.Consumer;
+  children: (args: SeqReadsAnalysisArgs<Result, Root>) => React.ReactNode;
 }
 
 /**
@@ -50,14 +54,17 @@ interface SeqReadsAnalysisContainerComponent
  * @param props - {@link SeqReadsAnalysisContainerProps} for the component.
  * @returns React element wrapping {@link SeqReadsAnalysisQuery}.
  */
-const SeqReadsAnalysisContainer: SeqReadsAnalysisContainerComponent = ({
+function SeqReadsAnalysisContainer<
+  Result extends object,
+  Root extends object
+>({
   progressText = (progress, total) =>
     `Running sequence reads analysis... (${progress}/${total})`,
   onExtendVariables = (vars) => vars,
   renderPartialResults = true,
   quickLoadLimit = 2,
   ...props
-}: SeqReadsAnalysisContainerProps) => {
+}: SeqReadsAnalysisContainerProps<Result, Root>) {
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line no-console
     console.debug('render SeqReadsAnalysisContainer', new Date().getTime());

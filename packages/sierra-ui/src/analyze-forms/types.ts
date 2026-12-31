@@ -9,19 +9,23 @@ import type React from 'react';
 import type {Match, Router} from 'found';
 import type {SequenceReads} from '@hivdb/bio/sequence-reads';
 
-/**
- * Form submission state returned by onSubmit handlers.
- */
-export interface FormSubmitState {
-  [key: string]: unknown;
+import type {Pattern, Sequence} from '../analysis-types';
+import type {SierraLocationState} from '../location-state';
+import type {NGSRunner} from '../ngs2codfreq/types';
+import type {ExampleFile} from '../sierra-config';
+
+export type {NGSRunner, Sequence};
+
+/** The mutation patterns entered in the form */
+export interface PatternPayload {
+  patterns: Omit<Pattern, 'uuid'>[];
 }
 
-/**
- * Query parameters for navigation.
- */
-export interface QueryParams {
-  [key: string]: string | number | boolean | undefined;
-}
+/** The state of the location which a submitted form goes to */
+export type FormSubmitState = SierraLocationState;
+
+/** The query of the location which a submitted form goes to */
+export type QueryParams = Record<string, string>;
 
 /**
  * Props for {@link AnalyzeBaseForm}.
@@ -57,27 +61,32 @@ export interface AnalyzeFormsContainerProps {
   children?: React.ReactNode;
 }
 
-/**
- * Example FASTA file configuration.
- */
-export interface ExampleFasta {
-  /** URL where the example file can be fetched. */
-  url: string;
-  /** Display title for the example. */
-  title: string;
-}
+/** An example FASTA file, with its display title */
+export type ExampleFasta = ExampleFile;
 
 /**
- * State passed to output option renderers.
+ * Data given to the renderer of an output option: the input, the state that
+ * `onSubmit` returned and what to call when the output is complete.
  */
-export interface OutputOptionState {
-  [key: string]: unknown;
+export type OutputOptionState<Input extends object> =
+  Input & Omit<FormSubmitState, keyof Input> & {onFinish(): void};
+
+/** The input of the sequence form and the indices of the selected outputs */
+export interface SequenceOutputInput {
+  sequences: Sequence[];
+  subOptionIndices: number[];
+}
+
+/** The input of the reads form and the indices of the selected outputs */
+export interface SeqReadsOutputInput {
+  allSequenceReads: SequenceRead[];
+  children: Set<number> | null;
 }
 
 /**
  * Configuration for a single output option in sequence forms.
  */
-export interface OutputOptionConfig {
+export interface OutputOptionConfig<Input extends object> {
   /** Label displayed for this option. */
   label: React.ReactNode;
   /** Optional sub-options that can be selected. */
@@ -85,20 +94,11 @@ export interface OutputOptionConfig {
   /** Default indices of sub-options to select. */
   defaultSubOptions?: number[];
   /** Optional renderer function for custom output. */
-  renderer?: (state: OutputOptionState) => React.ReactNode;
+  renderer?: (state: OutputOptionState<Input>) => React.ReactNode;
   /** Alternative name for subOptions (backward compatibility). */
   children?: React.ReactNode[];
   /** Alternative name for defaultSubOptions (backward compatibility). */
   defaultChildren?: number[];
-}
-
-/**
- * Parsed sequence data structure.
- */
-export interface Sequence {
-  header: string;
-  sequence: string;
-  [key: string]: unknown;
 }
 
 /**
@@ -114,7 +114,7 @@ export interface SequenceInputFormProps {
   /** Destination path after submission. */
   to?: string;
   /** Available output options. */
-  outputOptions?: Record<string, OutputOptionConfig>;
+  outputOptions?: Record<string, OutputOptionConfig<SequenceOutputInput>>;
   /** Submit handler receiving sequences. */
   onSubmit?(e: React.SyntheticEvent, sequences: Sequence[]): Promise<[boolean, FormSubmitState, QueryParams?]>;
 }
@@ -132,16 +132,9 @@ export interface SequenceRead extends SequenceReads {
 export interface SequenceReadsInputFormProps {
   children?: React.ReactNode;
   to: string;
-  outputOptions?: Record<string, OutputOptionConfig>;
+  outputOptions?: Record<string, OutputOptionConfig<SeqReadsOutputInput>>;
   onSubmit?(e: React.SyntheticEvent, seqReads: SequenceRead[]): Promise<[boolean, FormSubmitState, QueryParams?]>;
   exampleCodonReads?: string[];
-}
-
-/**
- * NGS runner configuration.
- */
-export interface NGSRunner {
-  [key: string]: unknown;
 }
 
 /**
@@ -158,7 +151,10 @@ export interface AnalyzeFormsProps {
   /** Router instance used for navigation actions. */
   router: Router;
   /** Optional submit handler invoked by individual forms. */
-  onSubmit?(...args: unknown[]): Promise<[boolean, FormSubmitState, QueryParams?]>;
+  onSubmit?(
+    e: React.SyntheticEvent,
+    input: PatternPayload | Sequence[] | SequenceRead[]
+  ): Promise<[boolean, FormSubmitState, QueryParams?]>;
   /** Tabs to display. Defaults to patterns, sequences and reads. */
   enableTabs?: AnalyzeTab[];
   /** Enabled tabs which can be opened by address but are not listed. */
@@ -172,15 +168,21 @@ export interface AnalyzeFormsProps {
   /** Destination path for sequence read submission. */
   readsTo?: string;
   /** Configuration for sequence output options. */
-  sequencesOutputOptions?: Record<string, OutputOptionConfig>;
+  sequencesOutputOptions?:
+    Record<string, OutputOptionConfig<SequenceOutputInput>>;
   /** Configuration for sequence read output options. */
-  seqReadsOutputOptions?: Record<string, OutputOptionConfig>;
+  seqReadsOutputOptions?:
+    Record<string, OutputOptionConfig<SeqReadsOutputInput>>;
   /** Available NGS runners passed to the ngs2codfreq form. */
   ngsRunners?: NGSRunner[];
   /** Optional sidebar element displayed with ngs2codfreq. */
   ngs2codfreqSide?: React.ReactNode;
   /** Children elements placed above all forms. */
   children?: React.ReactNode;
-  /** Allow additional arbitrary props. */
-  [key: string]: unknown;
+  /** Example FASTA files of the sequence form. */
+  exampleFasta?: ExampleFasta[];
+  /** Where the sequence form places the children. */
+  childrenPlacement?: SequenceInputFormProps['childrenPlacement'];
+  /** Addresses of the example files of the reads form. */
+  exampleCodonReads?: string[];
 }

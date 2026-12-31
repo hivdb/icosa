@@ -1,15 +1,43 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'found';
+import {useCallback, useEffect, useState} from 'react';
+import {useRouter} from 'found';
 import BigData from '@hivdb/hooks/big-data';
 
-const SUBMIT_STATE_ALLOWLIST = ['algorithm', 'algorithms', 'customAlgorithms'];
+import type {
+  CustomAlgorithm, ExtendVariablesFn, ExtVariables
+} from '../../analysis-types';
+import type {FormSubmitState} from '../../analyze-forms/types';
+import {getLocationState} from '../../location-state';
+import type {SierraConfig} from '../../sierra-config';
 
+/** The part of the form input which is sent with the queries */
+type AlgorithmVariables = Pick<
+  ExtVariables, 'algorithm' | 'algorithms' | 'customAlgorithms'
+>;
 
 interface UseExtendVariablesArgs {
   /** Optional function for obtaining the submit state */
-  getSubmitState?: () => Promise<Record<string, any>>;
-  /** Runtime configuration object */
-  config: { allGenes: string[] };
+  getSubmitState?: () => Promise<FormSubmitState>;
+  /** Runtime configuration object, null while it is loading */
+  config: Pick<SierraConfig, 'allGenes'> | null;
+}
+
+/** Take the algorithms from the form input, only those which it has. */
+async function loadAlgorithms(
+  state: FormSubmitState
+): Promise<AlgorithmVariables> {
+  const variables: AlgorithmVariables = {};
+  if ('algorithm' in state) {
+    variables.algorithm = state.algorithm;
+  }
+  if ('algorithms' in state) {
+    variables.algorithms = state.algorithms;
+  }
+  if (state.customAlgorithms) {
+    variables.customAlgorithms = (
+      await BigData.load<CustomAlgorithm[]>(state.customAlgorithms) || []
+    ) as CustomAlgorithm[];
+  }
+  return variables;
 }
 
 /**
@@ -22,52 +50,42 @@ interface UseExtendVariablesArgs {
 export default function useExtendVariables({
   getSubmitState,
   config
-}: UseExtendVariablesArgs): [(vars: Record<string, any>) => Record<string, any>, boolean] {
-  const {allGenes} = config;
-  const [extendVars, setExtendVars] = useState<Record<string, any> | null>(null);
-  const {match} = useRouter();
+}: UseExtendVariablesArgs): [
+  extendVariables: ExtendVariablesFn, isPending: boolean
+] {
+  const allGenes = config?.allGenes;
+  const [algorithms, setAlgorithms] =
+    useState<AlgorithmVariables | null>(null);
+  const {match: {location}} = useRouter();
+  const locationState = location?.state as FormSubmitState | undefined;
 
   useEffect(
     () => {
       let mounted = true;
-      setExtendVars(null);
+      setAlgorithms(null);
       (async () => {
-        const submitState = (
-          getSubmitState ?
-            await getSubmitState() :
-            match.location?.state
-        ) || {};
-        const {customAlgorithms} = submitState;
+        const loaded = await loadAlgorithms(
+          getSubmitState ? await getSubmitState() :
+            getLocationState({state: locationState})
+        );
         if (mounted) {
-          if (customAlgorithms) {
-            setExtendVars({
-              ...submitState,
-              customAlgorithms: (await BigData.load(customAlgorithms)) || []
-            });
-          }
-          else {
-            setExtendVars(submitState);
-          }
+          setAlgorithms(loaded);
         }
       })();
       return () => { mounted = false; };
     },
-    [match.location?.state, getSubmitState]
+    [locationState, getSubmitState]
   );
 
   return [
     useCallback(
-      (vars: Record<string, any>) => {
-        for (const key of SUBMIT_STATE_ALLOWLIST) {
-          if (extendVars && key in extendVars) {
-            vars[key] = extendVars[key];
-          }
-        }
-        vars.includeGenes = allGenes;
-        return vars;
+      variables => {
+        Object.assign(variables, algorithms);
+        variables.includeGenes = allGenes;
+        return variables;
       },
-      [extendVars, allGenes]
+      [algorithms, allGenes]
     ),
-    /* isPending = */ !extendVars
+    !algorithms
   ];
 }

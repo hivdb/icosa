@@ -1,39 +1,43 @@
 import {makeZip, makeDownload} from '@hivdb/files/download';
 import {csvStringify} from '@hivdb/csv';
-import type {CSVCell} from '@hivdb/csv';
 
-export interface TabularReport {
-  folder: string;
-  tableName: string;
-  header?: string[];
-  rows?: Record<string, CSVCell>[];
-  payload?: string;
-  fileExt?: string;
-  mimeType?: string;
-  missing?: string;
-}
+import type {TabularReport, TabularReportProcessor} from './types';
 
-export type TabularReportProcessor = (args: any) => Promise<TabularReport[]> | TabularReport[];
+export type {TabularReport, TabularReportProcessor} from './types';
 
-export interface UseTabularReportsProps {
+interface TabularReportsOptions {
   /** name of the zip file when multiple tables generated */
   zipName?: string;
-  /** processors generating tabular report content */
-  subOptionProcessors: TabularReportProcessor[];
-  /** whether processing is ready */
-  loaded: boolean;
-  /** configuration object forwarded to processors */
-  config?: Record<string, unknown>;
-  /** indices or children denoting selected processor options */
-  subOptionIndices?: number[];
+  /** indices of the selected processors */
+  subOptionIndices?: Iterable<number> | null;
   /** alternative field used by some callers */
-  children?: number[];
-  /** gene definitions */
-  allGenes?: unknown[];
+  children?: Iterable<number> | null;
   /** callback invoked after processing completes */
   onFinish?: () => void;
-  /** additional dynamic props forwarded to processors */
-  [key: string]: unknown;
+}
+
+/**
+ * What the components with tabular reports get: options, and the props which
+ * are passed on to the processors. These may be incomplete as long as
+ * `loaded` is false.
+ */
+export type TabularReportsProps<Props extends object> =
+  TabularReportsOptions & (
+    | ({loaded: true} & Props)
+    | ({loaded: false} & Partial<Props>)
+  );
+
+/** Props of the hook */
+export type UseTabularReportsProps<Props extends object> =
+  TabularReportsProps<Props> & {
+    /** processors generating tabular report content */
+    subOptionProcessors: TabularReportProcessor<Props>[];
+  };
+
+interface ReportFile extends Pick<TabularReport, 'folder'> {
+  fileName: string;
+  mimeType: string;
+  data: string;
 }
 
 /**
@@ -42,20 +46,18 @@ export interface UseTabularReportsProps {
  * @param props - {@link UseTabularReportsProps} configuring the report generation.
  * @returns Always `null` since this hook has side effects only.
  */
-export default function useTabularReports({
+export default function useTabularReports<Props extends object>({
   zipName = 'analysis-reports.zip',
   subOptionProcessors,
   loaded,
-  config,
   subOptionIndices,
   children,
-  allGenes,
   onFinish,
   ...props
-}: UseTabularReportsProps): null {
+}: UseTabularReportsProps<Props>): null {
   (async () => {
     if (loaded) {
-      const files: { folder: string; fileName: string; mimeType: string; data: string }[] = [];
+      const files: ReportFile[] = [];
       for (const idx of (subOptionIndices || children || [])) {
         const processor = subOptionProcessors[idx];
         for (
@@ -70,11 +72,8 @@ export default function useTabularReports({
               missing = 'NA'
             }
             of
-            await processor({
-              allGenes,
-              config,
-              ...props
-            })
+            // everything is there once `loaded` is true
+            await processor(props as object as Props)
           ) {
           let data = payload;
           if (!data) {

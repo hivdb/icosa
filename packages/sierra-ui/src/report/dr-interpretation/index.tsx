@@ -1,6 +1,6 @@
 import ReportSection from '../report-section';
-import DRMutationByTypes from './dr-mutation-by-types';
-import DRCommentByTypes from '../dr-comment-by-types';
+import DRMutationByTypes, {type MutationGroup} from './dr-mutation-by-types';
+import DRCommentByTypes, {type DRComments} from '../dr-comment-by-types';
 import DRLevels from './dr-levels';
 
 import style from './style.module.scss';
@@ -20,8 +20,8 @@ interface GeneDR {
   gene: Gene;
   levels: {drug: {name: string; fullName: string; displayAbbr: string}; text: string; drugClass: {name: string}}[];
   algorithm: Algorithm;
-  mutationsByTypes: any[];
-  commentsByTypes: any[];
+  mutationsByTypes: MutationGroup[];
+  commentsByTypes: DRComments['commentsByTypes'];
 }
 
 interface DRInterpretationProps {

@@ -1,16 +1,36 @@
 import React from 'react';
 import gql from 'graphql-tag';
-import { DocumentNode } from 'graphql';
+import type { ApolloClient, TypedDocumentNode } from '@apollo/client';
 
 import Loader from '@hivdb/ui/loader';
 import useCumuQuery from '../cumu-query';
+import type { InputVariables } from '../cumu-query/types';
 import SmoothProgressBar from '@hivdb/ui/smooth-progress-bar';
 import {
   includeFragment,
   includeFragmentIfExist,
 } from '../graphql-helper';
+import type {
+  AnalysisFragment,
+  AnalysisVersions,
+  CurrentSelected,
+  ExtendVariablesFn,
+  ExtVariables,
+  Pattern,
+  PatternAnalysisArgs
+} from '../analysis-types';
 
 const MAX_PER_REQUEST = 10;
+
+/** What the query returns */
+type QueryData<Result extends object, Root extends object> =
+  Pick<PatternAnalysisArgs<Result>, 'patternAnalysis'> & AnalysisVersions & Root;
+
+/** Variables of the query */
+type QueryVariables = ExtVariables & {
+  patterns: string[][];
+  patternNames: string[];
+};
 
 /**
  * Build the GraphQL query for pattern analyses.
@@ -19,7 +39,13 @@ const MAX_PER_REQUEST = 10;
  * @param extraParams - Additional GraphQL parameters to append.
  * @returns GraphQL {@link DocumentNode} representing the query.
  */
-function getQuery(fragment: DocumentNode, extraParams?: string): DocumentNode {
+function getQuery<
+  Result extends object,
+  Root extends object
+>(
+  fragment: AnalysisFragment<Result, Root>,
+  extraParams?: string
+): TypedDocumentNode<QueryData<Result, Root>, QueryVariables> {
   return gql`
     query patternAnalyses(
       $patterns: [[String!]!]!
@@ -42,31 +68,34 @@ function getQuery(fragment: DocumentNode, extraParams?: string): DocumentNode {
 /**
  * Properties for {@link PatternAnalysisQuery}.
  */
-export interface PatternAnalysisQueryProps {
+export interface PatternAnalysisQueryProps<
+  Result extends object,
+  Root extends object
+> {
   /** GraphQL fragment defining result selection. */
-  query: DocumentNode;
+  query: AnalysisFragment<Result, Root>;
   /** Additional GraphQL query parameters. */
   extraParams?: string;
   /** Patterns to analyse. */
-  patterns: Array<{ name: string; mutations: string[] }>;
+  patterns: Pattern[];
   /** Initial offset for lazy loading. */
   initOffset: number;
   /** Initial limit for lazy loading. */
   initLimit: number;
   /** Render prop called with query results. */
-  children: (args: any) => React.ReactNode; // eslint-disable-line @typescript-eslint/no-explicit-any
+  children: (args: PatternAnalysisArgs<Result, Root>) => React.ReactNode;
   /** Apollo client instance. */
-  client?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  client: ApolloClient;
   /** Text to display for the progress bar. */
   progressText: (progress: number, total: number) => string;
   /** Whether to show the progress bar. */
   showProgressBar?: boolean;
   /** Function to extend variables before request. */
-  onExtendVariables: (vars: any) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onExtendVariables: ExtendVariablesFn;
   /** Whether to render partial results. */
   renderPartialResults?: boolean;
   /** Currently selected pattern. */
-  currentSelected?: { index: number; name: string };
+  currentSelected: CurrentSelected;
   /** Whether to fetch lazily. */
   lazyLoad?: boolean;
 }
@@ -78,7 +107,10 @@ export interface PatternAnalysisQueryProps {
  * @param props - {@link PatternAnalysisQueryProps} for the component.
  * @returns React element showing loader, progress bar and results.
  */
-export default function PatternAnalysisQuery({
+export default function PatternAnalysisQuery<
+  Result extends object,
+  Root extends object
+>({
   renderPartialResults,
   currentSelected,
   query: queryFragment,
@@ -92,13 +124,15 @@ export default function PatternAnalysisQuery({
   progressText,
   showProgressBar = false,
   onExtendVariables,
-}: PatternAnalysisQueryProps): React.JSX.Element {
+}: PatternAnalysisQueryProps<Result, Root>): React.JSX.Element {
   const onPatternExtendVariables = React.useCallback(
-    (vars: any) => {
-      vars.patternNames = vars.patterns.map(({ name }: any) => name);
-      vars.patterns = vars.patterns.map(({ mutations }: any) => mutations);
-      return onExtendVariables(vars);
-    },
+    ({patterns, ...vars}: InputVariables<'patterns', Pattern>) => (
+      onExtendVariables<QueryVariables>({
+        ...vars,
+        patterns: patterns.map(({mutations}) => mutations),
+        patternNames: patterns.map(({name}) => name)
+      })
+    ),
     [onExtendVariables],
   );
 
@@ -109,7 +143,7 @@ export default function PatternAnalysisQuery({
     initOffset,
     initLimit,
     client,
-    currentSelected: currentSelected ? { index: currentSelected.index } : { index: 0 },
+    currentSelected,
     onExtendVariables: onPatternExtendVariables,
     maxPerRequest: MAX_PER_REQUEST,
     mainInputName: 'patterns',
@@ -119,7 +153,7 @@ export default function PatternAnalysisQuery({
   });
 
   if (error) {
-    return `Error! ${error.message}` as unknown as React.JSX.Element;
+    return <>{`Error! ${error.message}`}</>;
   }
 
   let progressbar: React.ReactNode = null;
@@ -131,8 +165,9 @@ export default function PatternAnalysisQuery({
       currentProgramVersion,
       patternAnalysis = [],
       ...dataMisc
-    } = data as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    } = data;
 
+    // The fields of `Root` are there once `loaded` is true
     childNode = children({
       loaded,
       patterns,
@@ -142,7 +177,7 @@ export default function PatternAnalysisQuery({
       currentProgramVersion,
       patternAnalysis,
       ...dataMisc,
-    });
+    } as PatternAnalysisArgs<Result, Root>);
   }
 
   if (showProgressBar) {

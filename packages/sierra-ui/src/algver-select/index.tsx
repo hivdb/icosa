@@ -1,6 +1,28 @@
 import React from 'react';
 import Select from '@hivdb/ui/select';
+import type {
+  SelectOption, SelectOptionGroup, SelectProps
+} from '@hivdb/ui/select';
+
+import type {SierraConfig} from '../sierra-config';
+
 import style from './style.module.scss';
+
+/** Settings with the available algorithms */
+type AlgorithmConfig = Required<Pick<SierraConfig, 'algorithmVersions'>>;
+
+/** An algorithm version in the menu */
+export interface AlgorithmOption extends SelectOption {
+  value: string;
+}
+
+/** An algorithm version with what is known about it */
+export interface LatestVersion extends AlgorithmOption {
+  family: string;
+  version: string;
+  publishDate: string;
+  species: string;
+}
 
 /**
  * Normalize the combination of algorithm family and version into an enum
@@ -38,7 +60,10 @@ function getLabel(family: string, version: string): string {
  * @param config - Configuration object containing `algorithmVersions`.
  * @returns The most recent version entry formatted for use with `<Select>`.
  */
-export function getLatestVersion(family: string, config: any) {
+export function getLatestVersion(
+  family: string,
+  config: AlgorithmConfig
+): LatestVersion {
   const {algorithmVersions: algVers} = config;
   const versions = algVers[family];
   const [
@@ -62,8 +87,8 @@ export function getLatestVersion(family: string, config: any) {
  * @param config - Configuration object containing `algorithmVersions`.
  * @returns Array of option objects representing each family's latest version.
  */
-export function getLatestVersions(config: any) {
-  const latestVers = [] as any[];
+export function getLatestVersions(config: AlgorithmConfig): LatestVersion[] {
+  const latestVers: LatestVersion[] = [];
   const {algorithmVersions: algVers} = config;
   for (const family of Object.keys(algVers)) {
     latestVers.push(getLatestVersion(family, config));
@@ -71,16 +96,18 @@ export function getLatestVersions(config: any) {
   return latestVers;
 }
 
-export interface AlgVerSelectProps {
-  config: {
-    algorithmVersions: Record<string, any[]>;
-    excludeAlgorithmVersions: string[];
-  };
+export interface AlgVerSelectProps extends Omit<
+  SelectProps<AlgorithmOption>,
+  'options' | 'onChange' | 'isClearable' | 'className' | 'classNamePrefix' |
+  'placeholder'
+> {
+  config: Required<Pick<
+    SierraConfig, 'algorithmVersions' | 'excludeAlgorithmVersions'
+  >>;
   /** Callback invoked when the selected value changes. */
-  onChange: (value: any) => void;
+  onChange: (value: AlgorithmOption) => void;
   /** Name applied to the underlying select element. */
   name: string;
-  [key: string]: any;
 }
 
 /**
@@ -105,13 +132,10 @@ export default function AlgVerSelect({
 
   const options = React.useMemo(
     () => {
-      const options: any[] = [];
+      const options: SelectOptionGroup<AlgorithmOption>[] = [];
       for (const [family, versions] of Object.entries(algVers)) {
-        const group: any = {
-          label: family,
-          options: [] as any[]
-        };
-        for (const [ver] of versions as any[]) {
+        const groupOptions: AlgorithmOption[] = [];
+        for (const [ver] of versions) {
           const value = getEnumCompatValue(family, ver);
           let skip = false;
           for (const pattern of excludePatterns) {
@@ -123,13 +147,12 @@ export default function AlgVerSelect({
           if (skip) {
             continue;
           }
-          group.options.push({
+          groupOptions.push({
             label: getLabel(family, ver),
             value
           });
         }
-        (group.options as any).reverse();
-        options.push(group);
+        options.push({label: family, options: groupOptions.reverse()});
       }
       return options;
     },
@@ -144,7 +167,7 @@ export default function AlgVerSelect({
       className={style['algver-select']}
       classNamePrefix="algver-select"
       placeholder="Select an algorithm..."
-      onChange={onChange}
+      onChange={value => value && onChange(value)}
     />
   );
 }

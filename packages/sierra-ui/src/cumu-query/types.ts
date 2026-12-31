@@ -5,7 +5,9 @@
  * pagination, caching, and lazy loading support.
  */
 
-import type {ApolloClient, DocumentNode, ErrorLike} from '@apollo/client';
+import type {
+  ApolloClient, ErrorLike, TypedDocumentNode
+} from '@apollo/client';
 
 /**
  * Cursor state for tracking current position in paginated data.
@@ -39,58 +41,138 @@ export interface ProgressObj {
  * @returns Promise that resolves when the item is loaded
  */
 export type FetchAnotherFn = (
-  curName: any,
+  curName: string,
   updateCurrentSelected?: boolean
-) => Promise<unknown> | undefined;
+) => Promise<void> | undefined;
 
 /**
- * Result returned by useCumuQuery hook.
+ * Data of a query: the list with a result for each input, under the name
+ * `OutputName`, and any other fields.
  */
-export interface UseCumuQueryResult<TData = any> {
-  /** Whether all requested data has been loaded. */
-  loaded: boolean;
-  /** GraphQL error if query failed, null otherwise. */
-  error: ErrorLike | null;
+export type CumuData<OutputName extends string> = Record<OutputName, object[]>;
+
+/**
+ * Results so far. Only the list is there from the beginning; it is empty until
+ * the first request is done.
+ */
+export type MergedData<
+  TData extends CumuData<OutputName>,
+  OutputName extends string
+> = Pick<TData, OutputName> & Partial<Omit<TData, OutputName>>;
+
+/** Variables of a query before they are extended: only the list of inputs */
+export type InputVariables<InputName extends string, TInput extends object> =
+  Record<InputName, TInput[]>;
+
+/** What useCumuQuery returns in any case */
+interface CumuQueryState<TVars extends object, InputName extends string> {
   /** Query variables excluding the main input array. */
-  extVariables: Record<string, any>;
-  /** Merged data from all fetched batches. */
-  data: TData;
-  /** Current cursor state (only present when no error). */
-  cursor?: Cursor;
+  extVariables: Omit<TVars, InputName>;
   /** Progress information for the current operation. */
   progressObj: ProgressObj;
   /** Function to fetch another item. */
   fetchAnother: FetchAnotherFn;
 }
 
+/** What useCumuQuery returns after a failed request */
+export interface CumuQueryFailure<
+  TData extends object,
+  TVars extends object,
+  InputName extends string
+> extends CumuQueryState<TVars, InputName> {
+  loaded: false;
+  error: ErrorLike;
+  /** What came with the error, if anything */
+  data?: TData;
+  cursor?: undefined;
+}
+
+/** What useCumuQuery returns while there is no error */
+export interface CumuQuerySuccess<
+  TData extends CumuData<OutputName>,
+  OutputName extends string,
+  TVars extends object,
+  InputName extends string
+> extends CumuQueryState<TVars, InputName> {
+  /** Whether all requested data has been loaded. */
+  loaded: boolean;
+  error: null;
+  /** Merged data from all fetched batches. */
+  data: MergedData<TData, OutputName>;
+  /** Current cursor state. */
+  cursor: Cursor;
+}
+
+/**
+ * Result returned by useCumuQuery hook.
+ */
+export type UseCumuQueryResult<
+  TData extends CumuData<OutputName>,
+  OutputName extends string,
+  TVars extends object,
+  InputName extends string
+> =
+  | CumuQueryFailure<TData, TVars, InputName>
+  | CumuQuerySuccess<TData, OutputName, TVars, InputName>;
+
+/**
+ * Arguments for useResultCache hook.
+ */
+export interface ResultCacheArgs<OutputName extends string> {
+  /** Array of input objects. */
+  inputObjs: object[];
+  /** Name of the main output field. */
+  mainOutputName: OutputName;
+  /** Path to unique key in output objects. */
+  outputUniqKeyName: string;
+}
+
+/**
+ * Arguments for useCursorAndVariables hook.
+ */
+export interface UseCursorAndVariablesArgs<
+  InputName extends string,
+  TInput extends object,
+  TVars extends object
+> {
+  /** Initial offset. */
+  initOffset: number;
+  /** Initial limit. */
+  initLimit: number;
+  /** Function to check if item is cached. */
+  isCached: (key: string) => boolean;
+  /** Array of input objects. */
+  inputObjs: TInput[];
+  /** Currently selected item. */
+  currentSelected: {index: number};
+  /** Path to unique key in input objects. */
+  inputUniqKeyName: string;
+  /** Name of main input variable. */
+  mainInputName: InputName;
+  /** Max items per request. */
+  maxPerRequest: number;
+  /** Function to extend query variables with additional fields. */
+  onExtendVariables: (vars: InputVariables<InputName, TInput>) => TVars;
+}
+
 /**
  * Arguments for useCumuQuery hook.
  */
-export interface UseCumuQueryArgs {
+export interface UseCumuQueryArgs<
+  TData extends CumuData<OutputName>,
+  OutputName extends string,
+  TVars extends object,
+  InputName extends string,
+  TInput extends object
+> extends
+    ResultCacheArgs<OutputName>,
+    Omit<UseCursorAndVariablesArgs<InputName, TInput, TVars>, 'isCached'> {
   /** GraphQL query document. */
-  query: DocumentNode;
+  query: TypedDocumentNode<TData, TVars>;
   /** Apollo client instance. */
   client: ApolloClient;
-  /** Name of the main input variable in the query. */
-  mainInputName: string;
   /** Array of input objects to query. */
-  inputObjs: any[];
-  /** Name of the main output field in the response. */
-  mainOutputName: string;
-  /** Path to the unique key within each output object. */
-  outputUniqKeyName: string;
-  /** Initial cursor offset. */
-  initOffset: number;
-  /** Initial cursor limit. */
-  initLimit: number;
-  /** Function to extend query variables with additional fields. */
-  onExtendVariables: (vars: Record<string, any>) => Record<string, any>;
-  /** Currently selected item. */
-  currentSelected: {index: number};
-  /** Path to unique key within each input object. */
-  inputUniqKeyName: string;
-  /** Maximum items fetched per GraphQL request. */
-  maxPerRequest: number;
+  inputObjs: TInput[];
   /** Whether to enable lazy loading (fetch on demand). */
   lazyLoad: boolean;
   /** Number of items to load quickly when lazy loading (default: 2). */
@@ -100,69 +182,39 @@ export interface UseCumuQueryArgs {
 /**
  * Cache for storing fetched results.
  */
-export interface ResultCache {
+export interface ResultCache<
+  TData extends CumuData<OutputName>,
+  OutputName extends string
+> {
   /** Original input objects array. */
-  inputObjs: any[];
+  inputObjs: object[];
   /** Lookup table mapping unique keys to output objects. */
-  lookup: Record<string, any>;
+  lookup: Record<string, TData[OutputName][number]>;
   /** Miscellaneous data from query responses. */
-  misc: Record<string, any>;
-}
-
-/**
- * Arguments for useResultCache hook.
- */
-export interface ResultCacheArgs {
-  /** Array of input objects. */
-  inputObjs: any[];
-  /** Name of the main output field. */
-  mainOutputName: string;
-  /** Path to unique key in output objects. */
-  outputUniqKeyName: string;
+  misc: Partial<Omit<TData, OutputName>>;
 }
 
 /**
  * Result from useResultCache hook.
  */
-export interface UseResultCacheResult {
+export interface UseResultCacheResult<
+  TData extends CumuData<OutputName>,
+  OutputName extends string
+> {
   /** Function to cache query results. */
-  cacheResults: (data: Record<string, any>) => ResultCache;
+  cacheResults: (data: TData) => ResultCache<TData, OutputName>;
   /** Function to restore all cached results. */
-  restoreResults: () => Record<string, any>;
+  restoreResults: () => MergedData<TData, OutputName>;
   /** Function to check if an item is cached. */
   isCached: (uniqKeyVal: string) => boolean;
 }
 
 /**
- * Arguments for useCursorAndVariables hook.
- */
-export interface UseCursorAndVariablesArgs {
-  /** Initial offset. */
-  initOffset: number;
-  /** Initial limit. */
-  initLimit: number;
-  /** Function to check if item is cached. */
-  isCached: (key: any) => boolean;
-  /** Array of input objects. */
-  inputObjs: any[];
-  /** Currently selected item. */
-  currentSelected: {index: number};
-  /** Path to unique key in input objects. */
-  inputUniqKeyName: string;
-  /** Name of main input variable. */
-  mainInputName: string;
-  /** Max items per request. */
-  maxPerRequest: number;
-  /** Function to extend variables. */
-  onExtendVariables: (vars: Record<string, any>) => Record<string, any>;
-}
-
-/**
  * Variables derived from cursor state.
  */
-export interface CursorVariables {
+export interface CursorVariables<TVars extends object> {
   /** Query variables. */
-  variables: Record<string, any>;
+  variables: TVars;
   /** Whether the query would be empty. */
   isEmptyQuery: boolean;
   /** Number of items already fetched. */
@@ -174,11 +226,12 @@ export interface CursorVariables {
 /**
  * Result from useCursorAndVariables hook.
  */
-export interface UseCursorAndVariablesResult extends CursorVariables {
+export interface UseCursorAndVariablesResult<TVars extends object>
+  extends CursorVariables<TVars> {
   /** Function to check if cursor is fulfilled. */
   isCursorFulfilled: () => boolean;
   /** Function to get variables for a cursor. */
-  getVariables: (cursor: Cursor) => CursorVariables;
+  getVariables: (cursor: Cursor) => CursorVariables<TVars>;
   /** Current cursor state. */
   cursor: Cursor;
   /** Function to update cursor. */
@@ -190,11 +243,11 @@ export interface UseCursorAndVariablesResult extends CursorVariables {
  */
 export interface UseFetchAnotherArgs {
   /** Array of input objects. */
-  inputObjs: any[];
+  inputObjs: object[];
   /** Whether data is loaded. */
   loaded: boolean;
   /** Function to check if cached. */
-  isCached: (name: any) => boolean;
+  isCached: (name: string) => boolean;
   /** Function to update cursor. */
   setCursor: (cursor: Cursor) => void;
   /** Whether lazy loading is enabled. */

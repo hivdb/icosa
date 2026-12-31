@@ -9,7 +9,7 @@ import config from '../../config';
 
 import style from './style.module.scss';
 
-const MAX_PROTEIN_SIZE = (config as any).maxProteinSize as number;
+const MAX_PROTEIN_SIZE = config.maxProteinSize;
 const margin = {top: 10, right: 10, bottom: 25, left: 10};
 
 // temporary solution: can not use _colors.scss
@@ -28,6 +28,13 @@ const problemAttributes = {
   isUnusual: 'Unusual Mutation',
   isAmbiguous: 'Ambiguous Mutation'
 };
+
+type ProblemAttribute = keyof typeof problemAttributes;
+
+const problemEntries =
+  Object.entries(problemAttributes) as [ProblemAttribute, string][];
+
+type QaGroup = 'DR' | 'Other' | 'Problem' | 'Unsequenced';
 
 const qaGroupAttributes = {
   DR: {y: 60, color: colors.qaChartDR},
@@ -131,10 +138,9 @@ export function GeneChart({
     let lAA = isNaN(lastAA) ? gene.length : Math.min(gene.length, lastAA);
     let posRight = 1;
     let posLeft = gene.length;
-    const barData: Record<string, Array<{x: number; y: number}>> = {};
-    for (const qaGroup in qaGroupAttributes) {
-      barData[qaGroup] = [];
-    }
+    const barData: Record<QaGroup, Array<{x: number; y: number}>> = {
+      DR: [], Other: [], Problem: [], Unsequenced: []
+    };
 
     frameShifts.forEach(sft => {
       const pos = sft.position;
@@ -147,12 +153,12 @@ export function GeneChart({
 
     mutations.forEach(mut => {
       const pos = mut.position;
-      let qaGroup: keyof typeof qaGroupAttributes = 'Other';
+      let qaGroup: QaGroup = 'Other';
       if (mut.isDRM) {
         qaGroup = 'DR';
       } else if (mut.isUnsequenced) {
         qaGroup = 'Unsequenced';
-      } else if (Object.keys(problemAttributes).some(attr => (mut as any)[attr])) {
+      } else if (problemEntries.some(([attr]) => mut[attr])) {
         qaGroup = 'Problem';
       }
       const {y} = qaGroupAttributes[qaGroup];
@@ -166,8 +172,10 @@ export function GeneChart({
       [posLeft, posRight] = [1, gene.length];
     }
 
-    const arr: Array<{x: number; y: number; name: string}> = [];
-    for (const [name, values] of Object.entries(barData)) {
+    const arr: Array<{x: number; y: number; name: QaGroup}> = [];
+    for (const [name, values] of (
+      Object.entries(barData) as [QaGroup, typeof barData[QaGroup]][]
+    )) {
       for (const v of values) {
         arr.push({x: v.x, y: v.y, name});
       }
@@ -227,8 +235,8 @@ export function GeneChart({
       if (mut && mut.isDRM) {
         problems.push(<div key={mut.text}>{mut.text}</div>);
       } else if (mut) {
-        for (const [attr, label] of Object.entries(problemAttributes)) {
-          if ((mut as any)[attr]) {
+        for (const [attr, label] of problemEntries) {
+          if (mut[attr]) {
             problems.push(
               <div key={mut.text}>
                 <strong className={style['tooltip-label']}>{label}: </strong>
@@ -260,8 +268,6 @@ export function GeneChart({
   );
 
   const {data} = chartProps;
-  const xfunc = (d: {x: number}) => d.x;
-  const yfunc = (d: {y: number}) => d.y;
   const width = chartProps.containerWidth;
   const height = 65;
   const yMax = height - margin.top - margin.bottom;
@@ -281,9 +287,8 @@ export function GeneChart({
   });
 
   const barwidth = xScaleband.bandwidth();
-  const compose = (scale: any, accessor: any) => (data: any) => scale(accessor(data));
-  const xPoint = compose(xScale, xfunc);
-  const yPoint = compose(yScale, yfunc);
+  const xPoint = (d: {x: number}) => xScale(d.x);
+  const yPoint = (d: {y: number}) => yScale(d.y);
 
   return (
     <section>
@@ -297,7 +302,7 @@ export function GeneChart({
                 key={`bar-${i}`}
                 x={xPoint(d)}
                 y={yMax - barHeight}
-                fill={qaGroupAttributes[d.name as keyof typeof qaGroupAttributes].color}
+                fill={qaGroupAttributes[d.name].color}
                 width={barwidth}
                 height={barHeight}
                 onMouseMove={() => {

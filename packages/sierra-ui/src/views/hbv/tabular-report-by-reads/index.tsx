@@ -1,5 +1,6 @@
 import React, {ReactElement} from 'react';
 import useApolloClient from '../../../use-apollo-client';
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
 
 import ConfigContext from '../../../config-context';
 import SeqReadsAnalysisLayout from
@@ -15,8 +16,8 @@ import {subOptions} from './sub-options';
 export {subOptions};
 
 interface TabularReportByReadsProps {
-  children: Set<number>;
-  allSequenceReads: any[];
+  children: Set<number> | null;
+  allSequenceReads: SequenceReads[];
   onFinish: () => void;
   patternsTo: string;
 }
@@ -47,18 +48,16 @@ export default function TabularReportByReadsContainer({
     payload: allSeqReadsWithParams
   });
 
-  if (isConfigPending || isPending || !config) {
-    return null;
-  }
-
-  const handleExtendVariables = useExtendVariables({
-    config: config as {allGenes: string[]}
-  });
+  const handleExtendVariables = useExtendVariables({config});
 
   const curSubOptions = React.useMemo(
-    () => subOptions.filter((_, idx) => children.has(idx)),
+    () => subOptions.filter((_, idx) => children?.has(idx)),
     [children]
   );
+
+  if (isConfigPending || isPending || !client) {
+    return null;
+  }
 
   return (
     <SeqReadsAnalysisLayout

@@ -1,17 +1,15 @@
-interface EBVConfig {
-  [key: string]: any;
-}
+import type {SierraConfig} from '../../sierra-config';
 
 /**
  * Default configuration for EBV analysis views.
  */
-const config: EBVConfig = {
+const config: Partial<SierraConfig> = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/localhost/' +
     'pages/sierra-ebv.json'
   ),
   graphqlURI: (
-    (window as any).__NODE_ENV === 'production' ?
+    window.__NODE_ENV === 'production' ?
       '/graphql' :
       'http://localhost:8111/Sierra-EBV/graphql'),
   cmsStages: {

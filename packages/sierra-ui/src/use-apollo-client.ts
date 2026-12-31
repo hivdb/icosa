@@ -2,6 +2,13 @@ import React from 'react';
 import isEqual from 'lodash/isEqual';
 import {ApolloClient, HttpLink, InMemoryCache} from '@apollo/client';
 
+import type {SierraConfig} from './sierra-config';
+
+/** Result of a sequence, with what identifies it */
+interface NamedAnalysis {
+  inputSequence: {header: string};
+}
+
 /**
  * Create a client with an empty cache. Every analysis gets its own client
  * instead of a shared one from ApolloProvider, because a cache is hard to
@@ -18,8 +25,11 @@ function buildClient(graphqlURI: string): ApolloClient {
             sequenceAnalysis: {
               keyArgs: false,
               // Merge results by sequence header to avoid duplicates
-              merge: (existing: any[] = [], incoming: any[]) => {
-                const merged: Record<string, any> = {};
+              merge: (
+                existing: NamedAnalysis[] = [],
+                incoming: NamedAnalysis[]
+              ) => {
+                const merged: Record<string, NamedAnalysis> = {};
                 for (const seq of [...existing, ...incoming]) {
                   merged[seq.inputSequence.header] = seq;
                 }
@@ -38,14 +48,27 @@ function buildClient(graphqlURI: string): ApolloClient {
 
 interface UseApolloClientOptions {
   /** Page configuration, once loaded. `graphqlURI` is the Sierra service. */
-  config?: Record<string, any> | null;
+  config?: Pick<SierraConfig, 'graphqlURI'> | null;
   /** Return null instead of a client. */
   skip?: boolean;
   /** A new client is created when this changes. */
-  payload?: unknown;
+  payload?: object;
+}
+
+/** Options for when there is a configuration for sure */
+interface UseReadyApolloClientOptions {
+  config: Pick<SierraConfig, 'graphqlURI'>;
+  skip?: undefined;
+  payload?: object;
 }
 
 /** Returns an Apollo client that is kept until `payload` changes. */
+export default function useApolloClient(
+  options: UseReadyApolloClientOptions
+): ApolloClient;
+export default function useApolloClient(
+  options: UseApolloClientOptions
+): ApolloClient | null;
 export default function useApolloClient({
   config,
   skip = false,
@@ -53,7 +76,7 @@ export default function useApolloClient({
 }: UseApolloClientOptions): ApolloClient | null {
   const {current} = React.useRef<{
     client?: ApolloClient;
-    payload?: unknown;
+    payload?: object;
   }>({});
   if (skip || !config) {
     return null;

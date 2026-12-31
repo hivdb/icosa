@@ -8,23 +8,14 @@ import SeqLoader, {
 } from '../../../sequence-loader';
 import SeqAnalysisLayout from
   '../../../sequence-analysis-layout';
+import type {Sequence} from '../../../analysis-types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import SeqReports from './reports';
 
-interface ReportBySequencesContainerProps {
-  /** Configuration object. */
-  config: Record<string, any>;
-  /** Lazy load results. */
-  lazyLoad: boolean;
-  /** Output mode. */
-  output?: string;
-  /** Route match object. */
-  match: any;
-  /** Uploaded sequences. */
-  sequences: any[];
-  /** Currently selected sequence. */
-  currentSelected?: any;
+interface ReportBySequencesContainerProps extends ReportContainerProps {
+  sequences: Sequence[];
 }
 
 /**
@@ -48,10 +39,10 @@ const ReportBySequencesContainer: React.FC<ReportBySequencesContainerProps> = ({
 
   const client = useApolloClient({
     payload: sequences,
-    config: config as any
+    config
   });
   const onExtendVariables = useExtendVariables({
-    config: config as Record<string, any>,
+    config,
     match
   });
 
@@ -68,7 +59,7 @@ const ReportBySequencesContainer: React.FC<ReportBySequencesContainerProps> = ({
     >
       {(props) => (
         <SeqReports
-          cmtVersion={config?.cmtVersion}
+          cmtVersion={config.cmtVersion}
           output={output}
           {...props}
         />
@@ -77,23 +68,12 @@ const ReportBySequencesContainer: React.FC<ReportBySequencesContainerProps> = ({
   );
 };
 
-interface WrapperProps {
-  router: any;
-  match: any;
-}
-
 /**
  * Wrapper that loads configuration and sequences before rendering reports.
  */
-export default function ReportBySequencesContainerWrapper(props: WrapperProps): React.ReactElement {
-  const {
-    location: {
-      pathname,
-      query: {
-        output = 'default'
-      } = {}
-    } = {}
-  } = props.match;
+export default function ReportBySequencesContainerWrapper(props: ReportPageProps): React.ReactElement {
+  const {pathname, query} = props.match.location;
+  const {output = 'default'} = query ?? {};
 
   useWhenNoSequence(() => props.router.replace({
     pathname: pathname.replace(/report\/*$/, '')
@@ -119,4 +99,3 @@ export default function ReportBySequencesContainerWrapper(props: WrapperProps): 
     </ConfigContext.Consumer>
   );
 }
-

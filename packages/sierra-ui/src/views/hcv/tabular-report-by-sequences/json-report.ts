@@ -1,16 +1,16 @@
 import rawJSON from '../../../tabular-report/raw-json';
-import type {
-  RawJSONParams
-} from '../../../tabular-report/raw-json';
+import type {TabularReport} from '../../../tabular-report/types';
 import {isMajorMutation} from '../drm';
-import type {HCVGeneMutations} from '../types';
 
+import type {ReportArgs} from './types';
+
+/** Build a JSON file for each sequence, with the type of each mutation. */
 export default function jsonReport(
-  props: RawJSONParams & {sequenceAnalysis: any[]}
-) {
+  props: Omit<ReportArgs, 'config' | 'patternsTo'>
+): TabularReport[] {
   const sequenceAnalysis = props.sequenceAnalysis.map(seqResult => ({
     ...seqResult,
-    alignedGeneSequences: seqResult.alignedGeneSequences.map((geneSeq: HCVGeneMutations) => ({
+    alignedGeneSequences: seqResult.alignedGeneSequences.map(geneSeq => ({
       ...geneSeq,
       mutations: geneSeq.mutations.map(mutation => ({
         ...mutation,
