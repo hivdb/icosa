@@ -159,7 +159,8 @@ jobs:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          git fetch --depth=1 origin 'refs/tags/*:refs/tags/*' --force
+          # With main, because fetching only tags fails when there are none
+          git fetch --depth=1 --tags --force origin main
           yarn changeset git-tag
           git push origin --tags
       - name: Add the warning to the pull request, and test it
