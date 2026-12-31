@@ -24,10 +24,9 @@ export type WorkerRequest =
   | {id: number; action: 'close'};
 
 /** The answer to "open" */
-export interface OpenResponse {
-  id: number;
-  ready: true;
-}
+export type OpenResponse =
+  | {id: number; ready: true; error?: undefined}
+  | {id: number; ready?: undefined; error: string};
 
 /** The answer to "exec", with one result for each statement of the query */
 export type ExecResponse =

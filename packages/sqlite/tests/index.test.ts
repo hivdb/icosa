@@ -8,7 +8,7 @@ import {loadBinary, useQuery} from '../src';
 describe('sqlite3 utilities', () => {
   it('loads binary via fetch', async () => {
     const data = new ArrayBuffer(8);
-    const spy = vi.spyOn(global, 'fetch').mockResolvedValue({status: 200, arrayBuffer: async () => data} as any);
+    const spy = vi.spyOn(global, 'fetch').mockResolvedValue({ok: true, status: 200, arrayBuffer: async () => data} as any);
     const res = await loadBinary('test');
     expect(res.payload).toBe(data);
     spy.mockRestore();

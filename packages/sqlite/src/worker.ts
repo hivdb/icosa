@@ -56,7 +56,11 @@ function handleRequest(SQL: SqlJsStatic, data: WorkerRequest): void {
   const {id} = data;
   switch (data.action) {
     case 'open':
-      createDb(data.buffer && new Uint8Array(data.buffer));
+      // sql.js makes its own copy, and an ArrayBuffer needs none for the view
+      createDb(data.buffer && (
+        data.buffer instanceof Uint8Array ?
+          data.buffer : new Uint8Array(data.buffer)
+      ));
       return respond({id, ready: true});
     case 'exec':
       if (!data.sql) {

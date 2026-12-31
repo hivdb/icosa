@@ -10,13 +10,68 @@ vi.mock('sql.js', async importOriginal => {
 type Listener = (event: {data: any}) => void;
 
 const listeners = new Set<Listener>();
-const createWorker = vi.fn(() => ({
-  addEventListener: (_: string, listener: Listener) => listeners.add(listener),
-  removeEventListener: (_: string, listener: Listener) => (
-    listeners.delete(listener)
-  ),
-  postMessage: (data: unknown) => self.onmessage!({data} as MessageEvent)
-}));
+/** The last import of worker.ts, as the workers are loaded one by one */
+let loading: Promise<unknown> = Promise.resolve();
+let lastId = 0;
+
+/** Loads its own copy of worker.ts, so that each worker has its own database */
+class FakeWorker {
+  static busy = 0;
+  static mostBusy = 0;
+
+  terminate = vi.fn();
+  #listeners: Record<string, Set<Listener>> = {
+    message: new Set(), error: new Set()
+  };
+  #handler = loading = loading.then(async () => {
+    vi.resetModules();
+    await import('../src/worker');
+    return self.onmessage as unknown as Listener;
+  });
+
+  addEventListener(type: string, listener: Listener) {
+    this.#listeners[type].add(listener);
+  }
+
+  removeEventListener(type: string, listener: Listener) {
+    this.#listeners[type].delete(listener);
+  }
+
+  emit(type: string, event: object) {
+    [...this.#listeners[type]].forEach(listener => listener(event as any));
+  }
+
+  postMessage(message: {id: number; action: string}) {
+    const data = structuredClone(message);
+    // All workers answer through the same postMessage
+    const id = data.id = --lastId;
+    const isQuery = data.action === 'exec';
+    if (isQuery) {
+      FakeWorker.busy ++;
+      FakeWorker.mostBusy = Math.max(FakeWorker.mostBusy, FakeWorker.busy);
+    }
+    const answer: Listener = event => {
+      if (event.data.id === id) {
+        listeners.delete(answer);
+        if (isQuery) {
+          FakeWorker.busy --;
+        }
+        this.emit('message', {data: {...event.data, id: message.id}});
+      }
+    };
+    listeners.add(answer);
+    this.#handler.then(async handler => {
+      if (isQuery) {
+        // all workers are ready before the first query ends, so they overlap
+        await loading;
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      (handler as Listener)({data});
+    });
+  }
+}
+
+const createWorker = vi.fn(() => new FakeWorker());
 vi.mock('../src/create-worker', () => ({default: createWorker}));
 
 const DATABASE = {dbName: 'covid-drdb', dbVersion: '1'};
@@ -45,9 +100,10 @@ async function send(message: object, answers = 1): Promise<any[]> {
 beforeEach(async () => {
   vi.resetModules();
   listeners.clear();
-  createWorker.mockClear();
+  createWorker.mockReset().mockImplementation(() => new FakeWorker());
+  FakeWorker.busy = FakeWorker.mostBusy = 0;
   // leaves two workers for the queries
-  vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(6);
+  vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(3);
   vi.stubGlobal('importScripts', () => null);
   vi.stubGlobal('postMessage', (data: unknown) => (
     [...listeners].forEach(listener => listener({data}))
@@ -106,24 +162,117 @@ describe('useQuery', () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it('shares the workers between many queries', async () => {
+  it.each([
+    {cores: 1, workers: 1},
+    {cores: 2, workers: 1},
+    {cores: 4, workers: 3},
+    {cores: 5, workers: 4},
+    {cores: 16, workers: 4}
+  ])('runs $workers queries at once with $cores cores', async (
+    {cores, workers}
+  ) => {
+    vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(cores);
     const {useQuery} = await import('../src');
-    const hooks = [1, 2, 3, 4, 5].map(number => renderHook(() => useQuery({
+    const numbers = [1, 2, 3, 4, 5, 6, 7];
+    const hooks = numbers.map(number => renderHook(() => useQuery({
       ...DATABASE, sql: `SELECT ${number} AS number`
     })));
     await waitFor(() => expect(
       hooks.map(({result}) => result.current.payload)
-    ).toEqual([1, 2, 3, 4, 5].map(number => [{number}])));
-    expect(createWorker).toHaveBeenCalledTimes(2);
+    ).toEqual(numbers.map(number => [{number}])));
+    expect(createWorker).toHaveBeenCalledTimes(workers);
+    expect(FakeWorker.mostBusy).toBe(workers);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it('logs the error of a query', async () => {
+  it('uses an idle worker again instead of starting another', async () => {
+    const {useQuery} = await import('../src');
+    const {result, rerender} = renderHook(
+      ({number}) => useQuery({
+        ...DATABASE, sql: `SELECT ${number} AS number`
+      }),
+      {initialProps: {number: 1}}
+    );
+    for (const number of [1, 2, 3]) {
+      rerender({number});
+      await waitFor(() => expect(result.current.payload).toEqual([{number}]));
+    }
+    expect(createWorker).toHaveBeenCalledOnce();
+  });
+
+  it('returns the error of a query and keeps the worker', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => null);
     const {useQuery} = await import('../src');
-    renderHook(() => useQuery({...DATABASE, sql: 'SELECT * FROM missing'}));
-    await waitFor(() => expect(log).toHaveBeenCalledWith(
+    const {result, rerender} = renderHook(
+      ({sql}) => useQuery({...DATABASE, sql}),
+      {initialProps: {sql: 'SELECT * FROM missing'}}
+    );
+    await waitFor(() => expect(result.current).toEqual({
+      isPending: false, error: new Error('no such table: missing')
+    }));
+    expect(log).toHaveBeenCalledWith(
       'SELECT * FROM missing', undefined, 'no such table: missing'
+    );
+    rerender({sql: 'SELECT 1 AS number'});
+    await waitFor(() => expect(result.current).toEqual({
+      isPending: false, payload: [{number: 1}]
+    }));
+    expect(createWorker).toHaveBeenCalledOnce();
+  });
+
+  it('downloads the database again after a failure', async () => {
+    const download = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const {useQuery} = await import('../src');
+    const options = {...DATABASE, sql: 'SELECT 1 AS number'};
+    // more queries than workers: those that wait must not get stuck
+    const failed = [1, 2, 3, 4].map(() => renderHook(() => useQuery(options)));
+    await waitFor(() => failed.forEach(({result}) => (
+      expect(result.current.error?.message).toBe('Failed to fetch')
+    )));
+
+    vi.mocked(fetch).mockImplementation(download);
+    const {result} = renderHook(() => useQuery(options));
+    await waitFor(() => (
+      expect(result.current.payload).toEqual([{number: 1}])
     ));
+  });
+
+  it('replaces a worker that cannot open the database', async () => {
+    const {useQuery} = await import('../src');
+    const broken = new FakeWorker();
+    vi.spyOn(broken, 'postMessage').mockImplementation(({id}) => {
+      broken.emit('message', {data: {id, error: 'out of memory'}});
+    });
+    createWorker.mockReturnValueOnce(broken);
+    const {result} = renderHook(() => useQuery({
+      ...DATABASE, sql: 'SELECT 1 AS number'
+    }));
+    await waitFor(() => (
+      expect(result.current.error?.message).toBe('out of memory')
+    ));
+    expect(broken.terminate).toHaveBeenCalledOnce();
+  });
+
+  it('replaces a worker that crashes', async () => {
+    vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(1);
+    const {useQuery} = await import('../src');
+    const broken = new FakeWorker();
+    vi.spyOn(broken, 'postMessage').mockImplementation(() => {
+      broken.emit('error', {message: 'crash'});
+    });
+    createWorker.mockReturnValueOnce(broken);
+    const hooks = [1, 2].map(number => renderHook(() => useQuery({
+      ...DATABASE, sql: `SELECT ${number} AS number`
+    })));
+    await waitFor(() => {
+      expect(hooks[0].result.current.error?.message)
+        .toBe('SQLite worker crashed: crash');
+      // it had to wait for the only worker
+      expect(hooks[1].result.current.payload).toEqual([{number: 2}]);
+    });
+    expect(broken.terminate).toHaveBeenCalledOnce();
+    expect(createWorker).toHaveBeenCalledTimes(2);
   });
 
   it.each(['sql', 'dbVersion', 'dbName', 'baseURI'])(
@@ -142,6 +291,10 @@ it('loadBinary fails if there is no such version', async () => {
   const {loadBinary} = await import('../src');
   await expect(loadBinary('https://test/2.db'))
     .rejects.toThrow('Resource not found: https://test/2.db');
+
+  vi.stubGlobal('fetch', async () => new Response('', {status: 500}));
+  await expect(loadBinary('https://test/2.db'))
+    .rejects.toThrow('Cannot download https://test/2.db: HTTP 500');
 });
 
 describe('worker', () => {
