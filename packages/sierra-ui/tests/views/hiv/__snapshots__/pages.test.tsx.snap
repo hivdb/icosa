@@ -59,7 +59,7 @@ exports[`XML report 1`] = `
         <translatedNA>K</translatedNA>
       </mutation>
       <mutation>
-        <classification>OTHER</classification>
+        <classification>PI_MAJOR</classification>
         <type>mutation</type>
         <mutationString>I54V</mutationString>
         <wildType>I</wildType>
@@ -104,7 +104,7 @@ exports[`XML report 1`] = `
         <translatedNA>V</translatedNA>
       </mutation>
       <mutation>
-        <classification>OTHER</classification>
+        <classification>PI_MAJOR</classification>
         <type>mutation</type>
         <mutationString>V82A</mutationString>
         <wildType>V</wildType>
@@ -113,7 +113,7 @@ exports[`XML report 1`] = `
         <translatedNA>A</translatedNA>
       </mutation>
       <mutation>
-        <classification>OTHER</classification>
+        <classification>PI_MAJOR</classification>
         <type>mutation</type>
         <mutationString>L90M</mutationString>
         <wildType>L</wildType>

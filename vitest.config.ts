@@ -27,7 +27,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['{apps,packages}/*/src/**/*.{ts,tsx}'],
       exclude: ['**/*.d.ts'],
-      thresholds: {lines: 90}
+      thresholds: {lines: 90, branches: 90}
     }
   }
 });

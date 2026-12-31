@@ -106,12 +106,14 @@ describe('codon frequency files', () => {
       // counts the deletion at the codon after it, which is 68 and 69 here
       ['RT', 70, 100, 'ACT------', 10, '', '', ''],
       // the gap ends within a codon
-      ['RT', 75, 100, '---AAG', 5, '', '', '']
+      ['RT', 75, 100, '---AAG', 5, '', '', ''],
+      ['RT', 75, 100, 'AAA', 95, '', '', '']
     ]);
     expect(allReads.map(({position, allCodonReads}) => [
       position, ...allCodonReads.map(({codon, reads}) => `${codon} ${reads}`)
     ])).toEqual([
-      [67, 'GAC 90'], [68, '--- 10'], [69, '--- 10'], [75, '--- 5']
+      [67, 'GAC 90'], [68, '--- 10'], [69, '--- 10'],
+      [75, '--- 5', 'AAA 95']
     ]);
   });
 
@@ -171,6 +173,14 @@ describe('AAVF files', () => {
         }
       ]
     });
+  });
+
+  it('does not count the reference unless it is known', () => {
+    expect(parseAAVF(
+      ['hxb2', 'RT', 1, 'P', 'S', 'PASS', 0.1, 100, 'AC=TCC,TCA;ACC=10']
+    ).allReads[0].allCodonReads).toEqual([
+      {codon: 'TCC', reads: 10}, {codon: 'TCA', reads: 0}
+    ]);
   });
 
   it('moves a deletion to the next position', () => {

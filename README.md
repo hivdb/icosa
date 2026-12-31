@@ -152,7 +152,8 @@ Generate an HTML coverage report:
 yarn coverage:html
 ```
 
-Run the tests as CI does, which fails if less than 90% of the lines are covered:
+Run the tests as CI does, which fails if less than 90% of the lines or of the
+branches are covered:
 
 ```bash
 yarn coverage:check

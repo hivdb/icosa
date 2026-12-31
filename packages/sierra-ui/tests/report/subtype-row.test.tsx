@@ -45,4 +45,24 @@ describe('SubtypeRow', () => {
     fireEvent.click(toggle);
     expect(screen.getByText(/best match/)).not.toBeNull();
   });
+
+  test('names the parent of a subtype and marks only the best match', () => {
+    render(
+      <dl>
+        <SubtypeRow bestMatchingSubtype={best} subtypes={[
+          subtypes[0],
+          {...subtypes[0], displayWithoutDistance: 'A6', subtype: {displayName: 'A'}, referenceAccession: 'V2'}
+        ]} />
+      </dl>
+    );
+    fireEvent.click(screen.getByRole('link', {name: /Show subtype details/}));
+    expect(screen.getAllByRole('listitem').map(({textContent}) => textContent)).toEqual([
+      'V1: USA (2000); B (0.1%); best match', 'V2: USA (2000); A6 (A, 0.1%)'
+    ]);
+  });
+
+  test('is empty without a subtype', () => {
+    const {container} = render(<dl><SubtypeRow bestMatchingSubtype={null} subtypes={[]} /></dl>);
+    expect(container.textContent).toBe('');
+  });
 });

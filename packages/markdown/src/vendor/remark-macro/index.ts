@@ -126,7 +126,7 @@ function processBlock(
 
   const propsHash = props ? parseProps(props) : {};
   const astNode = macro.fn(children.join('\n'), propsHash, helpers);
-  astNode ? eat(body.join('\n'))(ensureHName(astNode)) : eat(body.join('\n'));
+  eat(body.join('\n'))(astNode ? ensureHName(astNode) : undefined);
 }
 
 /**

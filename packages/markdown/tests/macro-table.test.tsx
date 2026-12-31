@@ -110,3 +110,66 @@ describe('macro-table typing helpers', () => {
   });
 });
 
+describe('cells with missing values', () => {
+  const cell = (def: PresetColumnDef, value: unknown) => {
+    const [column] = buildColumnDefs([def], {components: {}} as any);
+    const {container} = render(
+      <>{column.render(value as any, {}, {}, {} as any)}</>
+    );
+    return container.textContent;
+  };
+
+  it('keeps a dash, which is a list in markdown', () => {
+    expect(cell({name: 'a'}, '-')).toBe('-');
+  });
+
+  it('accepts a missing list of articles, and one without an author', () => {
+    expect(cell({name: 'a', render: 'articleList'}, null)).toBe('');
+    expect(cell({name: 'a', render: 'articleList'}, [null]))
+      .toBe('  ()');
+    expect(cell({name: 'a', render: 'articleList'}, [
+      {doi: '10', year: 2020, journal: 'Nature'}
+    ])).toBe(' 2020 (Nature)');
+  });
+
+  it('shows a compound without EC50', () => {
+    expect(cell({name: 'a', render: 'compoundEC50Obj'}, [{name: 'Drug'}]))
+      .toBe('Drug');
+  });
+
+  it('sorts by the authors, and the latest articles first', () => {
+    const [column] = buildColumnDefs(
+      [{name: 'references', sort: 'articleList'}], {components: {}} as any
+    );
+    const refs = (...articles: [surname?: string, year?: number][]) => ({
+      references: articles.map(([surname, year]) => (
+        {firstAuthor: surname ? {surname} : undefined, year}
+      ))
+    });
+    const sorted = [
+      {},
+      {references: [null]},
+      refs([]),
+      refs(['A', 2022]),
+      refs(['A', 2022], ['B', 2021]),
+      refs(['A', 2022], ['B', 2020]),
+      refs(['A', 2020]),
+      refs(['A']),
+      refs(['A-B', 2023]),
+      refs(['B', 2021])
+    ];
+    // Rows with the same key keep their order
+    const [none, unknown, blank, ...others] = sorted;
+    const rows = [unknown, ...others.reverse(), blank, none];
+    const before = [...rows];
+    expect((column.sort as any)(rows, 'references')).toEqual(sorted);
+    expect(rows).toEqual(before);
+  });
+
+  it('leaves out rows without a list to expand', () => {
+    expect(expandMultiCells(
+      [{cells: null, a: 1}, {cells: [1], a: 2}],
+      [{name: 'cells', multiCells: true}] as any
+    )).toEqual([{cells: 1, a: 2, _spanIndex: 1}]);
+  });
+});
