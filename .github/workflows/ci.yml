@@ -149,6 +149,19 @@ jobs:
           pr-title: Release packages
           # The changelogs are in the packages, a release for each is too much
           create-github-releases: false
+          push-git-tags: false
+      # GitHub refuses a tag on a commit whose workflows differ from those on main,
+      # such as when they were changed there in the meantime. So this also adds the
+      # tags that an earlier run could not push.
+      - name: Tag the published versions
+        if: steps.changesets.outputs.has-changesets == 'false'
+        env:
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git fetch --depth=1 origin 'refs/tags/*:refs/tags/*' --force
+          yarn changeset git-tag
+          git push origin --tags
       - name: Add the warning to the pull request, and test it
         if: steps.changesets.outputs.pr-number
         env:
