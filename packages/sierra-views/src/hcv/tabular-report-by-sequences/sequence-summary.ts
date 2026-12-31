@@ -55,10 +55,14 @@ export default function sequenceSummary({
         gene,
         geneSeq?.mutations || []
       );
+      // A gene which is not in the sequence has no number, which is not 0
+      const count = (mutations: HCVMutation[]) => (
+        geneSeq ? mutations.length : null
+      );
       row[`${gene} Major Mutations`] = mutationTexts(major.mutations);
-      row[`# ${gene} Major Mutations`] = major.mutations.length;
+      row[`# ${gene} Major Mutations`] = count(major.mutations);
       row[`${gene} Other Mutations`] = mutationTexts(other.mutations);
-      row[`# ${gene} Other Mutations`] = other.mutations.length;
+      row[`# ${gene} Other Mutations`] = count(other.mutations);
     }
     return row;
   });
