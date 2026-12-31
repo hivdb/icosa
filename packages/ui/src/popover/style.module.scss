@@ -1,0 +1,22 @@
+@use "@hivdb/styles" as *;
+
+// The pointer passes through it, so it never holds itself open
+.popover {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  max-width: min(32rem, calc(100vw - 12px));
+  padding: .35rem .6rem;
+  border: 1px solid color(name-mercury);
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  color: color(body-text);
+  font-family: $base-font-family;
+  font-size: .9rem;
+  font-weight: normal;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}

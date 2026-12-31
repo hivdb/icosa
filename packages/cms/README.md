@@ -12,7 +12,7 @@ to which host name; `*` is for all others:
 ```js
 import {createCMS} from '@hivdb/cms';
 
-export const {usePage, loadPage, loadBinary, fetchCMS, getFullLink} = createCMS({
+export const {usePage, useLoadedPage, loadPage, loadBinary, fetchCMS, getFullLink} = createCMS({
   'covdb.stanford.edu': 's3-us-west-2.amazonaws.com/cms.hivdb.org/chiro-prod',
   '*': 's3-us-west-2.amazonaws.com/cms.hivdb.org/chiro-dev'
 });
@@ -20,7 +20,9 @@ export const {usePage, loadPage, loadBinary, fetchCMS, getFullLink} = createCMS(
 
 - `usePage(name, skip)`: hook that loads `pages/<name>.json`, returns
   `[page or error, is pending, has error]`
-- `loadPage(name, props)`: the same as a promise, with `props` added
+- `useLoadedPage(name)`: the same, but returns the page or `null` and throws the
+  error
+- `loadPage(name, props)`: the page as a promise, with `props` added
 - `loadBinary(path)`: `{payload, resPath}` with an `ArrayBuffer`
 - `fetchCMS(path)`: `[response, stage]`, not cached
 - `getFullLink(path)`: the address of a file

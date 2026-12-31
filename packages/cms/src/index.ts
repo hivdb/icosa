@@ -228,11 +228,30 @@ export function createCMS(
     return payload;
   }
 
+  /**
+   * React hook to load a page that the component can't do without.
+   *
+   * @typeParam Content - The fields in the JSON file of the page. They are not
+   *   checked.
+   * @returns The page, or null until it is there.
+   * @throws If the page could not be loaded, for the nearest error boundary.
+   */
+  function useLoadedPage<Content extends object = JSONObject>(
+    pageName: string
+  ): CMSPage<Content> | null {
+    const [page] = usePage<Content>(pageName);
+    if (page instanceof Error) {
+      throw page;
+    }
+    return page;
+  }
+
   return {
     fetchCMS,
     loadBinary,
     loadPage,
     usePage,
+    useLoadedPage,
     getFullLink: (path: string) => (
       `https://${getStage(stages, serverHostname)}/${path}`
     )

@@ -123,6 +123,11 @@
     "./paginator/_variables.scss": "./dist/paginator/_variables.scss",
     "./paginator/style.module.scss": "./dist/paginator/style.module.scss",
     "./paginator/variables": "./dist/paginator/_variables.scss",
+    "./popover": {
+      "types": "./dist/popover/index.d.ts",
+      "default": "./dist/popover/index.js"
+    },
+    "./popover/style.module.scss": "./dist/popover/style.module.scss",
     "./popup": {
       "types": "./dist/popup/index.d.ts",
       "default": "./dist/popup/index.js"
