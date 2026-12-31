@@ -1,9 +1,7 @@
 import React from 'react';
 import {Link} from 'found';
 
-interface MarkdownLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
-  href: string;
-}
+type MarkdownLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement>;
 
 type LinkProps = Omit<MarkdownLinkProps, 'href'>;
 
@@ -53,6 +51,10 @@ function renderLink(href: string, props: LinkProps) {
  * Interpret special link syntaxes and render the appropriate element.
  */
 export default function MarkdownLink({href, ...props}: MarkdownLinkProps) {
+  if (href === undefined) {
+    // An anchor in the HTML of the content, which only has a name
+    return <a {...props} />;
+  }
   let type = 'link';
   if (href.startsWith('!')) {
     [type, href] = href.split(/:/);

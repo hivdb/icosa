@@ -1,4 +1,4 @@
-import React, {useState, MouseEvent} from 'react';
+import {useState, MouseEvent} from 'react';
 import {FaRegPlusSquare} from '@react-icons/all-files/fa/FaRegPlusSquare';
 import {FaRegMinusSquare} from '@react-icons/all-files/fa/FaRegMinusSquare';
 

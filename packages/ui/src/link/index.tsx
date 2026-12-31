@@ -40,7 +40,7 @@ const Link: React.FC<LinkProps> = ({
 
   if (linkStyle) {
     className = classNames(
-      noDefaultStyle ? null : (style as any)[`${linkStyle}-link`],
+      noDefaultStyle ? null : style[`${linkStyle}-link`],
       className
     );
   }

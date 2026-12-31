@@ -1,18 +1,11 @@
-import React from 'react';
 import {Group, Rect} from 'react-konva';
 
+import type ConfigGenerator from '../config-generator';
+import type {UnderscoreAnnotAtCoord} from '../config-generator';
+
 interface PosAnnotGroupProps {
-  hoverUSAnnot: {annotName?: string};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: {
-    getUnderscoreAnnotColor: (name: string) => string;
-    posRange2CoordPairs: (
-      start: number,
-      end: number,
-      idx: number
-    ) => {startCoord: {x: number; y: number}; endCoord: {x: number; y: number}}[];
-    underscoreAnnotLocations: {locations?: any[]};
-  };
+  hoverUSAnnot: UnderscoreAnnotAtCoord;
+  config: ConfigGenerator;
 }
 
 /**

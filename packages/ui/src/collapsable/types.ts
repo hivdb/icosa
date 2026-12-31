@@ -42,11 +42,12 @@ export interface CollapsableProps {
 /**
  * Props for the Section component (before withRouter injection).
  */
-export interface SectionProps {
+export interface SectionProps extends Omit<
+  React.HTMLAttributes<HTMLElement>, 'children'
+> {
   level: number;
   children?: React.ReactNode | ((args: {onLoad: () => void}) => React.ReactNode);
   alwaysCollapsable?: boolean;
-  [key: string]: unknown;
 }
 
 /**
@@ -55,8 +56,8 @@ export interface SectionProps {
 export interface SectionInnerProps extends SectionProps {
   match: Match;
   router: Router;
-  registerCollapsableAnchor: RegisterCollapsableAnchor;
-  getClosestCollapsableAnchor: GetClosestCollapsableAnchor;
+  registerCollapsableAnchor?: RegisterCollapsableAnchor;
+  getClosestCollapsableAnchor?: GetClosestCollapsableAnchor;
 }
 
 /**

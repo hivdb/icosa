@@ -4,12 +4,13 @@ import sortBy from 'lodash/sortBy';
 import nestedGet from 'lodash/get';
 import startCase from 'lodash/startCase';
 import type {
+  CellValue,
   RowRecord,
   RowContext,
   RenderConfig,
+  RowKey,
   RowSpanKeyGetter,
   ColumnSort,
-  SortKeyGetter,
   Decorator,
   ColumnRender,
   ColumnExportCell,
@@ -25,7 +26,10 @@ import type {
  * @returns A function that takes four arguments: cellData, rowData,
  *   rowContext and renderConfig and returns a string.
  */
-export function createUnsafeRenderFromTpl<T, R extends RowRecord>(
+export function createUnsafeRenderFromTpl<
+  T extends CellValue = CellValue,
+  R extends RowRecord = RowRecord
+>(
   tpl: string,
   escapeHtml = false
 ): ColumnRender<T, R> {
@@ -74,12 +78,12 @@ export function createUnsafeRenderFromTpl<T, R extends RowRecord>(
     }
   }
 
-interface CoerceRenderOptions<T, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'render' | 'decorator' | 'renderTpl' | 'none'> {}
+interface CoerceRenderOptions<T extends CellValue, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'render' | 'decorator' | 'renderTpl' | 'none'> {}
 
 /**
  * Normalize various render options into a single render function.
  */
-function coerceRender<T, R extends RowRecord>({
+function coerceRender<T extends CellValue, R extends RowRecord>({
   render,
   decorator,
   renderTpl,
@@ -118,12 +122,12 @@ function coerceRender<T, R extends RowRecord>({
   return myRender;
 }
 
-interface CoerceExportCellOptions<T, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'exportCell' | 'exportRaw' | 'decorator'> {}
+interface CoerceExportCellOptions<T extends CellValue, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'exportCell' | 'exportRaw' | 'decorator'> {}
 
 /**
  * Normalize export cell options into a consistent function.
  */
-function coerceExportCell<T, R extends RowRecord>({
+function coerceExportCell<T extends CellValue, R extends RowRecord>({
   exportCell,
   exportRaw,
   decorator
@@ -139,17 +143,17 @@ function coerceExportCell<T, R extends RowRecord>({
   return myExportCell;
 }
 
-interface CoerceSortOptions<T, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'name' | 'sort' | 'decorator'> {}
+interface CoerceSortOptions<T extends CellValue, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'name' | 'sort' | 'decorator'> {}
 
 /**
  * Normalize the sorting configuration into a sort function.
  */
-function coerceSort<T, R extends RowRecord>({
+function coerceSort<T extends CellValue, R extends RowRecord>({
   sort,
   decorator,
   name
 }: CoerceSortOptions<T, R>): ColumnSort<R> {
-  let mySort: ColumnSort<R> | undefined;
+  let mySort: ColumnSort<R>;
   if (!sort && decorator) {
     mySort = rows =>
       sortBy(rows, row => decorator(nestedGet(row, name) as T, row));
@@ -161,20 +165,25 @@ function coerceSort<T, R extends RowRecord>({
     const sortKeys = sort.map(key =>
       key instanceof Function
         ? key
-        : (row: R) => nestedGet(row, `${name}.${key}`) || ''
+        : (row: R) => (
+          nestedGet(row, `${name}.${key}`) as RowKey || ''
+        )
     );
-    mySort = (rows: R[]) => sortBy(rows, sortKeys) as R[];
+    mySort = (rows: R[]) => sortBy(rows, sortKeys);
   }
   else {
     mySort = sort;
   }
-  return mySort!;
+  return mySort;
 }
 
 /**
  * Definition for a table column used by {@link SimpleTable}.
  */
-export default class ColumnDef<T, R extends RowRecord> implements ColumnDefOptions<T, R> {
+export default class ColumnDef<
+  T extends CellValue = CellValue,
+  R extends RowRecord = RowRecord
+> implements ColumnDefOptions<T, R> {
   name: string;
   label: ReactNode;
   exportLabel?: string;
@@ -190,7 +199,7 @@ export default class ColumnDef<T, R extends RowRecord> implements ColumnDefOptio
   none: string;
   multiCells: boolean;
   rowSpanKey?: string;
-  rowSpanKeyGetter?: RowSpanKeyGetter;
+  rowSpanKeyGetter?: RowSpanKeyGetter<R>;
   headCellStyle: React.CSSProperties;
   bodyCellStyle: React.CSSProperties;
   bodyCellColSpan: number;

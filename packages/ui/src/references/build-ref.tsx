@@ -37,9 +37,15 @@ export default function buildRef({
   let content = children;
   if (content) {
     // A single paragraph is shown inline
-    const nodes = Array.isArray(content) ? content : [content];
-    if (nodes.length === 1 && nodes[0]?.type === 'p') {
-      content = nodes[0].props.children;
+    const [node, ...others] = (
+      Array.isArray(content) ? content : [content]
+    ) as ReactNode[];
+    if (
+      others.length === 0 &&
+      React.isValidElement<React.PropsWithChildren>(node) &&
+      node.type === 'p'
+    ) {
+      content = node.props.children;
     }
   }
   else {
@@ -53,6 +59,6 @@ export default function buildRef({
       </a>.
     </>;
   }
-  return content as ReactNode;
+  return content;
 }
 

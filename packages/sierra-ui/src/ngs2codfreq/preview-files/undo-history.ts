@@ -27,12 +27,14 @@ export default function useUndoHistory<T>(onChange: (payload: T) => void) {
     if (history.index > 0) {
       return history.array[--history.index];
     }
+    return undefined;
   }, [history]);
 
   const redo = React.useCallback(() => {
     if (history.index < history.array.length - 1) {
       return history.array[++history.index];
     }
+    return undefined;
   }, [history]);
 
   React.useEffect(() => {

@@ -33,11 +33,14 @@ const fetchPangolinResult = memoize(
 
 export {fetchPangolinResult};
 
-interface PangoProps {
+interface PangoResult {
   lineage?: string;
   probability?: number | null;
   version?: string;
   loaded?: boolean;
+}
+
+interface PangoProps extends PangoResult {
   asyncResultsURI: string;
 }
 
@@ -54,13 +57,8 @@ export function usePangoLineage({
   loaded,
   asyncResultsURI
 }: PangoProps) {
-  const asyncFetch = useCallback<PromiseFn<{
-    loaded: boolean;
-    version: string | undefined;
-    lineage: string | undefined;
-    probability: number | null | undefined;
-  }>>(async (props) => {
-    const {url = ''} = props as {url?: string};
+  const asyncFetch = useCallback<PromiseFn<PangoResult, {url: string}>>(
+    async ({url}) => {
       if (loaded) {
         return {
           loaded: true,
@@ -81,7 +79,6 @@ export function usePangoLineage({
 
 interface PangoLineageComponentProps extends PangoProps {
   bestMatchingSubtype?: {display: string};
-  subtypes?: unknown[];
 }
 
 /**

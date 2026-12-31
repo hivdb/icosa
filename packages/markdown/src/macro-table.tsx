@@ -5,8 +5,13 @@ import sortBy from 'lodash/sortBy';
 import ReactMarkdown from 'react-markdown';
 
 import macroPlugin from './macro-plugin';
-import SimpleTable, {ColumnDef, RowContext} from '@hivdb/simple-table';
-import type {ColumnDefOptions} from '@hivdb/simple-table/types';
+import type {MacroProps} from './vendor/remark-macro/types';
+import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
+import type {
+  CellValue,
+  ColumnRender,
+  ColumnSort
+} from '@hivdb/simple-table/types';
 import type {Article, CompoundEC50, MDRow, PresetColumnDef, MarkdownTablePreset, MarkdownRendererProps} from './types';
 import {createUnsafeRenderFromTpl} from '@hivdb/simple-table/column-def';
 import rehypeSectionize from './rehype-sectionize';
@@ -20,12 +25,12 @@ import style from './style.module.scss';
  * @param props - Additional properties defined on the macro tag.
  * @returns AST node consumed by {@link TableNodeWrapper}.
  */
-export function tableMacro(content: string, props: Record<string, unknown>) {
+export function tableMacro(content: string, props: MacroProps) {
   return {
     ...props,
     type: 'TableNode',
     tableName: content.trim()
-  } as const;
+  };
 }
 
 macroPlugin.addMacro('table', tableMacro);
@@ -36,7 +41,7 @@ macroPlugin.addMacro('table', tableMacro);
  * @param text - Input string potentially containing newlines.
  * @returns Text with single newlines converted to markdown line breaks.
  */
-function nl2brMdText(text: unknown) {
+function nl2brMdText(text: CellValue) {
   if (typeof text === 'string') {
     return text.replace(/([^\n]|^)\n(?!\n)/g, '$1  \n');
   }
@@ -52,7 +57,7 @@ function nl2brMdText(text: unknown) {
  * @returns A function converting cell values to React nodes.
  */
 function defaultRenderer(mdProps: MarkdownRendererProps, cmsPrefix?: string) {
-  return (value: unknown): React.ReactNode => {
+  return (value: CellValue): React.ReactNode => {
     if (value === '-') {
       return value;
     }
@@ -69,19 +74,16 @@ function defaultRenderer(mdProps: MarkdownRendererProps, cmsPrefix?: string) {
  * table column definitions.
  */
 type RendererFactory = (mdProps: MarkdownRendererProps, cmsPrefix?: string) => (
-  value: any,
-  row: MDRow,
-  context: RowContext,
-  config: Record<string, unknown>
-) => React.ReactNode;
+  ColumnRender<CellValue, MDRow>
+);
 
 const renderTemplate = (
   tpl: string,
   mdProps: MarkdownRendererProps,
   cmsPrefix?: string
-) => {
-  const renderTpl = createUnsafeRenderFromTpl<unknown, MDRow>(tpl, true);
-  return (value: unknown, row: MDRow, context: RowContext, config: Record<string, unknown>) =>
+): ColumnRender<CellValue, MDRow> => {
+  const renderTpl = createUnsafeRenderFromTpl<CellValue, MDRow>(tpl, true);
+  return (value, row, context, config) =>
     defaultRenderer(mdProps, cmsPrefix)(renderTpl(value, row, context, config));
 };
 
@@ -91,9 +93,11 @@ const renderFuncs: Record<string, RendererFactory> = {
   join: (mdProps, cmsPrefix) => (value, _row, _context, {joinBy = ''}) => defaultRenderer(mdProps, cmsPrefix)((Array.isArray(value) ? value : [value]).join(String(joinBy))),
   articleList: (mdProps: MarkdownRendererProps, cmsPrefix?: string) => {
     const freeTextRenderer = defaultRenderer(mdProps, cmsPrefix);
-    return (articles: Article[]) => (
+    return articles => (
       <>
-        {(Array.isArray(articles) ? articles : []).map((item, idx) => {
+        {(
+          (Array.isArray(articles) ? articles : []) as (Article | null)[]
+        ).map((item, idx) => {
           const {doi, firstAuthor, year, journal, journalShort, freeText} = item ?? {};
           const surname = firstAuthor?.surname ?? '';
           return (
@@ -112,8 +116,10 @@ const renderFuncs: Record<string, RendererFactory> = {
   },
   compoundEC50Obj: (mdProps: MarkdownRendererProps, cmsPrefix?: string) => {
     const freeTextRenderer = defaultRenderer(mdProps, cmsPrefix);
-    return (compounds: CompoundEC50[]) => {
-      const list = Array.isArray(compounds) ? compounds : [];
+    return compounds => {
+      const list = (
+        Array.isArray(compounds) ? compounds : []
+      ) as CompoundEC50[];
       const content = list.map(({name, ec50, ec50Note}) => {
         const part = [`${name}`];
         if (ec50 && ec50Note) {
@@ -134,15 +140,15 @@ const renderFuncs: Record<string, RendererFactory> = {
 };
 
 /** Sorting helper functions referenced by string name. */
-const sortFuncs: Record<string, (rows: MDRow[], column?: string) => MDRow[]> = {
-  articleList: (rows: MDRow[]) => sortBy(rows, (row: MDRow) => {
+const sortFuncs: Record<string, ColumnSort<MDRow>> = {
+  articleList: rows => sortBy(rows, row => {
     const refs = row.references as Article[] | undefined;
     return (refs ?? []).map(({firstAuthor, year} = {}) => [firstAuthor?.surname || '', -(year ?? 0)]);
   }),
-  numeric: (rows: MDRow[], column: string = '') => sortBy(
+  numeric: (rows, column) => sortBy(
     rows,
     row => {
-      const v = nestedGet(row, column);
+      const v = nestedGet(row, column) as CellValue;
       return parseInt(String(v));
     }
   )
@@ -157,12 +163,13 @@ const sortFuncs: Record<string, (rows: MDRow[], column?: string) => MDRow[]> = {
  * @returns Array of {@link ColumnDef} objects.
  */
 export function buildColumnDefs(columnDefs: PresetColumnDef[], mdProps: MarkdownRendererProps, cmsPrefix?: string) {
-  const objs: ColumnDef<unknown, MDRow>[] = [];
-  const colHeaderRenderer = (value: unknown) => defaultRenderer(mdProps, cmsPrefix)(nl2brMdText(value));
+  const objs: ColumnDef<CellValue, MDRow>[] = [];
+  const colHeaderRenderer = (value: CellValue) => defaultRenderer(mdProps, cmsPrefix)(nl2brMdText(value));
   for (const colDef of columnDefs) {
-    let {render, renderTpl, sort, label, ...props} = colDef;
-    if (typeof render === 'string') {
-      render = renderFuncs[render](mdProps, cmsPrefix);
+    const {render: renderName, renderTpl, sort, label, ...props} = colDef;
+    let render: ColumnRender<CellValue, MDRow>;
+    if (typeof renderName === 'string') {
+      render = renderFuncs[renderName](mdProps, cmsPrefix);
     }
     else if (renderTpl) {
       render = renderTemplate(renderTpl, mdProps, cmsPrefix);
@@ -170,20 +177,12 @@ export function buildColumnDefs(columnDefs: PresetColumnDef[], mdProps: Markdown
     else {
       render = renderFuncs.default(mdProps, cmsPrefix);
     }
-    if (typeof sort === 'string') {
-      sort = sortFuncs[sort];
-    }
-    if (colDef.label) {
-      label = colHeaderRenderer(label);
-    }
-    const def = {
+    objs.push(new ColumnDef({
       ...props,
-      name: colDef.name,
       render,
-      sort,
-      label
-    } as ColumnDefOptions<unknown, MDRow>;
-    objs.push(new ColumnDef(def));
+      sort: typeof sort === 'string' ? sortFuncs[sort] : sort,
+      label: label ? colHeaderRenderer(label) : label
+    }));
   }
   return objs;
 }
@@ -195,7 +194,7 @@ export function buildColumnDefs(columnDefs: PresetColumnDef[], mdProps: Markdown
  * @param columnDefs - Processed column definitions.
  * @returns Expanded data array.
  */
-export function expandMultiCells(data: MDRow[], columnDefs: ColumnDef<unknown, MDRow>[]) {
+export function expandMultiCells(data: MDRow[], columnDefs: ColumnDef<CellValue, MDRow>[]) {
   let expandTarget: string | null = null;
   for (const {name, multiCells} of columnDefs) {
     if (!multiCells) {
@@ -217,7 +216,7 @@ export function expandMultiCells(data: MDRow[], columnDefs: ColumnDef<unknown, M
   for (let i = 0; i < data.length; i ++) {
     const base = {...data[i]};
     const val = base[expandTarget];
-    const subRows = Array.isArray(val) ? val : [];
+    const subRows = (Array.isArray(val) ? val : []) as CellValue[];
     delete base[expandTarget];
     for (const subRow of subRows) {
       const newRow: MDRow = {...base, _spanIndex: i};
@@ -264,7 +263,7 @@ export function Table({
   noHeaderOverlapping,
   windowScroll,
   references,
-  mdProps: {components, rehypePlugins = [], ...mdProps},
+  mdProps: {components, rehypePlugins, ...mdProps},
   cmsPrefix,
   tableScrollStyle = {},
   tableStyle = {}
@@ -274,7 +273,9 @@ export function Table({
     p: InlineParagraph
   };
   // Remove rehypeSectionize from rehypePlugins for table rendering
-  const filteredRehypePlugins = rehypePlugins.filter((plugin: unknown) => plugin !== rehypeSectionize);
+  const filteredRehypePlugins = (rehypePlugins ?? []).filter(
+    plugin => plugin !== rehypeSectionize
+  );
 
   const processedColumnDefs = buildColumnDefs(columnDefs, {...mdProps, components, rehypePlugins: filteredRehypePlugins}, cmsPrefix);
   const processedData = expandMultiCells(data, processedColumnDefs);

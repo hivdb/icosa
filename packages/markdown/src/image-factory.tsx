@@ -1,15 +1,16 @@
 import React from 'react';
 import queryString from 'query-string';
 
+import type {ExtraProps} from 'react-markdown';
 import {getYoutubeId} from './youtube-url';
 
 interface CommonProps extends React.HTMLAttributes<HTMLImageElement> {
-  src: string | number;
+  src?: string;
   style?: React.CSSProperties;
   alt?: string;
   imagePrefix?: string;
   /** Syntax tree node passed by react-markdown */
-  node?: unknown;
+  node?: ExtraProps['node'];
 }
 
 function Youtube({src, style, alt, ...props}: CommonProps) {
@@ -39,8 +40,7 @@ export default function ImageFactory({imagePrefix}: {imagePrefix?: string}) {
     const parts = source.split(/#!(?=[^#]+$)/);
     source = parts[0];
     if (parts[1]) {
-      style = queryString.parse(parts[1]) as unknown as React.CSSProperties;
-      style = {...style};
+      style = {...queryString.parse(parts[1])} as React.CSSProperties;
     }
 
     if (getYoutubeId(source)) {

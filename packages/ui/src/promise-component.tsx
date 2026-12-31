@@ -2,39 +2,60 @@ import React from 'react';
 import Loader from './loader';
 import sleep from 'sleep-promise';
 
-/**
- * Properties for {@link PromiseComponent}.
- *
- * @template T Result type of the provided promise.
- * @template P Props type passed to `component` when supplied.
- */
-export interface PromiseComponentProps<T = unknown, P = any> {
+interface CommonProps<T> {
   /**
    * A promise-like value or plain result to resolve before rendering.
    */
   promise: Promise<T> | T;
   /**
-   * Callback transforming the resolved value before rendering.
-   *
-   * @param value - Resolved value from `promise`.
-   * @returns Renderable content or props for `component`.
-   */
-  then?: (value: T) => React.ReactNode | P;
-  /**
-   * Callback transforming an error should the promise reject.
-   *
-   * @param err - Error thrown while awaiting the promise.
-   * @returns Renderable error content or props for `component`.
-   */
-  error?: (err: unknown) => React.ReactNode | P;
-  /**
-   * Optional component to render with props returned from `then`/`error`.
-   */
-  component?: React.ComponentType<P>;
-  /**
    * Fallback content displayed while waiting for the promise to settle.
    */
   children?: React.ReactNode;
+}
+
+/**
+ * Properties for {@link PromiseComponent} without `component`.
+ *
+ * @template T Result type of the provided promise.
+ */
+export interface PromiseNodeProps<T> extends CommonProps<T> {
+  /**
+   * Get what to render from the resolved value. Default: the value itself.
+   */
+  then?: (value: T) => React.ReactNode;
+  /**
+   * Get what to render from the error if the promise rejects. Default: the
+   * error itself, which React can't render.
+   */
+  error?: (err: Error) => React.ReactNode;
+  component?: undefined;
+}
+
+/**
+ * Properties for {@link PromiseComponent} with `component`.
+ *
+ * @template T Result type of the provided promise.
+ * @template P Props of `component`.
+ */
+export interface PromiseComponentProps<T, P extends object>
+  extends CommonProps<T> {
+  /**
+   * Get the props of `component` from the resolved value. Default: the value
+   * itself.
+   */
+  then?: (value: T) => P;
+  /**
+   * Get the props of `component` from the error if the promise rejects.
+   */
+  error?: (err: Error) => P;
+  /**
+   * Component to render with props returned from `then`/`error`.
+   */
+  component: React.ComponentType<P>;
+}
+
+function isPromiseOf<T>(value: Promise<T> | T): value is Promise<T> {
+  return typeof (value as Partial<Promise<T>> | null)?.then === 'function';
 }
 
 /**
@@ -47,52 +68,45 @@ export interface PromiseComponentProps<T = unknown, P = any> {
  *
  * @returns A React element representing the resolved content.
  */
-export default function PromiseComponent<T = unknown, P = any>({
+export default function PromiseComponent<T, P extends object = object>({
   promise,
-  then = (value: T) => value as React.ReactNode,
-  error = (err: unknown) => err as React.ReactNode,
+  // Without these, the promise provides what is rendered
+  then = value => value as React.ReactNode & P,
+  error = err => err as Error & React.ReactNode & P,
   component,
   children = <Loader />
-}: PromiseComponentProps<T, P>): React.ReactElement {
+}: PromiseNodeProps<T> | PromiseComponentProps<T, P>): React.ReactElement {
   const [childProps, setChildProps] = React.useState<P | null>(null);
   const [rendered, setRendered] = React.useState<React.ReactNode>(children);
   const loadedRef = React.useRef<Promise<T> | T | false>(false);
 
   React.useEffect(() => {
-    const isPromise =
-      typeof (promise as any)?.then === 'function' &&
-      promise !== loadedRef.current;
-
-    if (isPromise) {
-      loadedRef.current = false;
-      (async () => {
-        try {
-          const result = await promise as T;
-          const processed = then(result);
-          if (component) {
-            setChildProps(processed as P);
-          } else {
-            setRendered(processed as React.ReactNode);
-          }
-          loadedRef.current = promise;
-        } catch (e) {
-          const processed = error(e);
-          if (component) {
-            setChildProps(processed as P);
-          } else {
-            setRendered(processed as React.ReactNode);
-          }
-          loadedRef.current = promise;
-        }
-      })();
-    } else if (loadedRef.current !== promise) {
-      const processed = then(promise as T);
+    const show = (processed: React.ReactNode | P) => {
       if (component) {
         setChildProps(processed as P);
-      } else {
+      }
+      else {
         setRendered(processed as React.ReactNode);
       }
       loadedRef.current = promise;
+    };
+
+    if (promise === loadedRef.current) {
+      return;
+    }
+    if (isPromiseOf(promise)) {
+      loadedRef.current = false;
+      (async () => {
+        try {
+          show(then(await promise));
+        }
+        catch (e) {
+          show(error(e as Error));
+        }
+      })();
+    }
+    else {
+      show(then(promise));
     }
   }, [promise, then, error, component]);
 

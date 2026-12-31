@@ -1,11 +1,12 @@
 import {makeZip, makeDownload} from '@hivdb/files/download';
 import {csvStringify} from '@hivdb/csv';
+import type {CSVCell} from '@hivdb/csv';
 
 export interface TabularReport {
   folder: string;
   tableName: string;
   header?: string[];
-  rows?: Record<string, unknown>[];
+  rows?: Record<string, CSVCell>[];
   payload?: string;
   fileExt?: string;
   mimeType?: string;

@@ -1,4 +1,3 @@
-import React from 'react';
 import ExtLink from '@hivdb/ui/link/external';
 
 import Loader from '@hivdb/ui/loader';

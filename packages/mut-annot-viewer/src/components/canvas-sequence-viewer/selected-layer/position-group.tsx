@@ -1,16 +1,11 @@
 import React from 'react';
 import {Group, Rect} from 'react-konva';
 
+import type ConfigGenerator from '../config-generator';
+
 interface PositionGroupProps {
   position: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: {
-    posItemSizePixel: number;
-    pos2Coord: (pos: number) => {x: number; y: number};
-    strokeWidthPixel: number;
-    selectedStrokeColor: string;
-    selectedBackgroundColor: string;
-  };
+  config: ConfigGenerator;
 }
 
 /**

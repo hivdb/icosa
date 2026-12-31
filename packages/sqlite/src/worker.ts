@@ -1,91 +1,94 @@
 /// <reference lib="WebWorker" />
 
 import initSqlJs from 'sql.js';
+import type {
+  BindParams,
+  Database,
+  ParamsCallback,
+  QueryExecResult,
+  SqlJsStatic
+} from 'sql.js';
+import type {QueryConfig, WorkerRequest, WorkerResponse} from './messages';
 
 /* eslint no-restricted-globals: ["error"] */
 
-let db: any;
+/** `@types/sql.js` lacks the last parameter of these methods */
+interface ConfigurableDatabase extends Omit<Database, 'exec' | 'each'> {
+  exec(
+    sql: string,
+    params: BindParams | undefined,
+    config: QueryConfig
+  ): QueryExecResult[];
+  each(
+    sql: string,
+    params: BindParams | undefined,
+    callback: ParamsCallback,
+    done: () => void,
+    config: QueryConfig
+  ): Database;
+}
+
+let db: ConfigurableDatabase | null;
+
+function respond(response: WorkerResponse, transfer: Transferable[] = []) {
+  self.postMessage(response, transfer);
+}
 
 /**
  * Handle messages sent to the worker by executing SQLite operations.
  *
  * @param SQL - Initialized sql.js module.
+ * @param data - The message.
  */
-function onModuleReady(this: MessageEvent, SQL: any) {
-  function createDb(data?: Uint8Array) {
-    if (db != null) db.close();
-    db = new SQL.Database(data);
+function handleRequest(SQL: SqlJsStatic, data: WorkerRequest): void {
+  function createDb(content?: Uint8Array): ConfigurableDatabase {
+    if (db !== null) {
+      db.close();
+    }
+    db = new SQL.Database(content);
     return db;
   }
 
-  let buff: ArrayBuffer | undefined; let data: any; let result: any;
-  data = (this as MessageEvent)["data"];
-  const config = data["config"] ? data["config"] : {};
-  switch (data && data["action"]) {
-    case "open":
-      buff = data["buffer"];
-      createDb(buff && new Uint8Array(buff));
-      return self.postMessage({
-        id: data["id"],
-        ready: true
+  function getDb(): ConfigurableDatabase {
+    return db ?? createDb();
+  }
+
+  const {id} = data;
+  switch (data.action) {
+    case 'open':
+      createDb(data.buffer && new Uint8Array(data.buffer));
+      return respond({id, ready: true});
+    case 'exec':
+      if (!data.sql) {
+        throw new Error('exec: Missing query string');
+      }
+      return respond({
+        id,
+        results: getDb().exec(data.sql, data.params, data.config ?? {})
       });
-    case "exec":
-      if (db === null) {
-        createDb();
-      }
-      if (!data["sql"]) {
-        throw new Error("exec: Missing query string");
-      }
-      return self.postMessage({
-        id: data["id"],
-        results: db.exec(data["sql"], data["params"], config)
-      });
-    case "each":
-      if (db === null) {
-        createDb();
-      }
-      const callback = function callback(row: any) {
-        return self.postMessage({
-          id: data["id"],
-          row,
-          finished: false
-        });
-      };
-      const done = function done() {
-        return self.postMessage({
-          id: data["id"],
-          finished: true
-        });
-      };
-      return db.each(data["sql"], data["params"], callback, done, config);
-    case "export":
-      buff = db["export"]();
-      result = {
-        id: data["id"],
-        buffer: buff
-      };
-      try {
-        return self.postMessage(result, [result.buffer as ArrayBuffer]);
-      } catch (error) {
-        return self.postMessage(result);
-      }
-    case "close":
-      if (db) {
+    case 'each':
+      getDb().each(
+        data.sql,
+        data.params,
+        row => respond({id, row, finished: false}),
+        () => respond({id, finished: true}),
+        data.config ?? {}
+      );
+      return;
+    case 'export': {
+      const buffer = getDb().export();
+      return respond({id, buffer}, [buffer.buffer]);
+    }
+    case 'close':
+      if (db !== null) {
         db.close();
       }
-      return self.postMessage({
-        id: data["id"]
-      });
+      return respond({id});
     default:
-      throw new Error("Invalid action : " + (data && data["action"]));
+      throw new Error(
+        `Invalid action : ${(data as {action?: string}).action}`
+      );
   }
-}
-
-function onError(this: MessageEvent, err: any) {
-  return self.postMessage({
-    id: (this as MessageEvent)["data"]["id"],
-    error: err["message"]
-  });
 }
 
 // Both Vite and webpack 5 copy the file because of this pattern
@@ -96,9 +99,11 @@ const sqlWASM = new URL(
 if (typeof importScripts === "function") {
   db = null;
   const sqlModuleReady = initSqlJs({locateFile: () => sqlWASM});
-  self.onmessage = function onmessage(event: MessageEvent) {
+  self.onmessage = function onmessage({data}: MessageEvent<WorkerRequest>) {
     return sqlModuleReady
-      .then(onModuleReady.bind(event))
-      .catch(onError.bind(event));
+      .then(SQL => handleRequest(SQL, data))
+      .catch((error: Error) => (
+        respond({id: data.id, error: error.message})
+      ));
   };
 }

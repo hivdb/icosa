@@ -8,15 +8,14 @@ import useRowSpanMatrix from './use-rowspan-matrix';
 import useSortState from './use-sort-state';
 import CellTh from './cell-th';
 import CellTd from './cell-td';
-import type {SortState, RowRecord, RowContext} from './types';
-import type ColumnDef from './column-def';
+import type {SortState, RowRecord, RowContext, TableColumn} from './types';
 
 export interface SimpleTableTableProps<R extends RowRecord> {
   data: R[];
   onRowClick?: (row: R, idx: number, e: React.MouseEvent<HTMLTableRowElement>) => void;
   onBeforeSort?: (state: SortState<R>) => void;
   onSort?: (state: SortState<R>) => void;
-  columnDefs: ColumnDef<any, R>[];
+  columnDefs: TableColumn<R>[];
   color?: string;
   getRowKey?: (row: R) => string | number | null;
   className?: string;

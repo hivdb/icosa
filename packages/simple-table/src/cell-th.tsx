@@ -6,8 +6,7 @@ import {FaSort} from '@react-icons/all-files/fa/FaSort';
 
 import style from './style.module.scss';
 import nestedGet from 'lodash/get';
-import type {SortState, SortColumn, RowRecord} from './types';
-import type ColumnDef from './column-def';
+import type {CellValue, SortState, SortColumn, RowRecord, TableColumn} from './types';
 
 function getNextDirection(direction: 'ascending' | 'descending' | null) {
   if (direction === null) {
@@ -25,7 +24,7 @@ function moveNullsLast<R extends RowRecord>(data: R[], name: string) {
   const nonNulls: R[] = [];
   const nulls: R[] = [];
   for (const item of data) {
-    const value = nestedGet(item, name);
+    const value = nestedGet(item, name) as CellValue;
     if (value === undefined || value === null || value === '') {
       nulls.push(item);
     }
@@ -64,9 +63,9 @@ function applySorts<R extends RowRecord>(data: R[], columns: SortColumn<R>[]) {
   return sortedData;
 }
 
-interface SimpleTableCellThProps<T, R extends RowRecord> {
+interface SimpleTableCellThProps<R extends RowRecord> {
   data: R[];
-  columnDef: ColumnDef<T, R>;
+  columnDef: TableColumn<R>;
   sortState: SortState<R>;
   onBeforeSort?: (arg: SortState<R>) => void;
   onSort?: (arg: SortState<R>) => void;
@@ -75,13 +74,13 @@ interface SimpleTableCellThProps<T, R extends RowRecord> {
 /**
  * Render a sortable table header cell.
  */
-function SimpleTableCellTh<T, R extends RowRecord>({
+function SimpleTableCellTh<R extends RowRecord>({
   data,
   columnDef,
   sortState,
   onBeforeSort,
   onSort
-}: SimpleTableCellThProps<T, R>) {
+}: SimpleTableCellThProps<R>) {
   const {
     name,
     label,

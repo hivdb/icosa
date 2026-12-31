@@ -44,8 +44,6 @@ interface SeqReadsReportsProps {
 function SeqReadsReports({
   config,
   output,
-  match,
-  router,
   loaded,
   allSequenceReads,
   mutationPrevalenceSubtypes,

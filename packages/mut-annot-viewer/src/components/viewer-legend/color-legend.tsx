@@ -285,7 +285,7 @@ function AnnotDesc({positions, annotVal, annotDesc, color}: AnnotDescProps) {
 interface ColorLegendProps {
   seqFragment: [number, number];
   positionLookup: Record<number, Position>;
-  colorBoxAnnotDef: Annotation;
+  colorBoxAnnotDef?: Annotation;
   aminoAcidsCats: AnnotCategory[];
   circleInBoxAnnotDef?: Annotation | null;
   citations: Record<string, Citation>;
@@ -304,11 +304,11 @@ export default function ColorLegend({
 }: ColorLegendProps) {
 
   const annotObjs = useMemo(
-    () => getAllAnnotations({
+    () => colorBoxAnnotDef ? getAllAnnotations({
       positionLookup,
       seqFragment,
       colorBoxAnnotDef
-    }),
+    }) : [],
     [positionLookup, seqFragment, colorBoxAnnotDef]
   );
 

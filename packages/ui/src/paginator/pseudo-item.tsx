@@ -1,4 +1,3 @@
-import React from 'react';
 import type {PseudoItemProps} from './types';
 
 export type {PseudoItemProps};

@@ -1,4 +1,3 @@
-import React from 'react';
 import type {Match, Router} from 'found';
 import useExtendVariables from '../use-extend-variables';
 import useApolloClient from '../../../use-apollo-client';

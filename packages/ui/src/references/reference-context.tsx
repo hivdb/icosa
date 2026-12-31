@@ -1,6 +1,52 @@
 import React from 'react';
 import isEqual from 'lodash/isEqual';
 import PromiseComponent from '../promise-component';
+import type {BuildRefProps} from './build-ref';
+
+/** What is known about a reference */
+export type ReferenceData = BuildRefProps;
+
+/** A stored reference */
+interface StoredReference extends ReferenceData {
+  name: string;
+  /** How many links it has */
+  _count: number;
+}
+
+/** A reference with its position in the list */
+export interface NumberedReference extends ReferenceData {
+  name: string;
+  /** Starts from 1 */
+  number: number;
+  itemId: string;
+  /** Element ids of the links to this reference */
+  linkIds: string[];
+}
+
+/** Identifies a link to a reference */
+export interface ReferenceNumber {
+  number: number;
+  itemId: string;
+  linkId: string;
+}
+
+/** See {@link ReferenceObject.setReference} */
+export type SetReference = (
+  name: string,
+  reference: ReferenceData,
+  incr: boolean
+) => ReferenceNumber;
+
+export interface RefDataLoaderProps {
+  /** To be called when all references are complete */
+  onLoad: () => void;
+  setReference: SetReference;
+  /** The references of the page */
+  references: NumberedReference[];
+}
+
+/** A component that loads the data of the references and renders nothing */
+export type RefDataLoader = React.ComponentType<RefDataLoaderProps>;
 
 /**
  * Maintains a collection of reference objects and provides helper methods
@@ -8,17 +54,17 @@ import PromiseComponent from '../promise-component';
  */
 export class ReferenceObject {
   // private fields
-  #references: Record<string, any>;
+  #references: Record<string, StoredReference>;
   #refNames: string[];
   #onUpdates: Array<() => void>;
 
   // public fields
-  refDataLoader?: React.ComponentType<any>;
+  refDataLoader?: RefDataLoader;
   loaded: boolean;
   private _loadingPromise: Promise<void>;
   private _resolveLoadingPromise!: () => void;
 
-  constructor({ refDataLoader }: { refDataLoader?: React.ComponentType<any> }) {
+  constructor({ refDataLoader }: { refDataLoader?: RefDataLoader }) {
     this.#references = {};
     this.#refNames = [];
     this.#onUpdates = [];
@@ -83,14 +129,10 @@ export class ReferenceObject {
    * @param incr - Whether to increment the citation counter.
    * @returns Identifier object for linking to the reference.
    */
-  setReference = (
-    name: string,
-    reference: Record<string, any>,
-    incr: boolean
-  ) => {
+  setReference: SetReference = (name, reference, incr) => {
     let isNew = true;
-    let prevPayload,
-      payload: any = { name, _count: 0 };
+    let prevPayload: StoredReference | undefined;
+    let payload: StoredReference = { name, _count: 0 };
     const nameKey = name.toLocaleLowerCase();
     if (nameKey in this.#references) {
       isNew = false;
@@ -137,7 +179,7 @@ export class ReferenceObject {
    * @param name - Reference name.
    * @returns Stored reference object if present.
    */
-  getReference = (name: string) => {
+  getReference = (name: string): StoredReference | undefined => {
     return this.#references[name.toLocaleLowerCase()];
   };
 
@@ -146,11 +188,11 @@ export class ReferenceObject {
    *
    * @returns Array of stored references decorated with numbering and link IDs.
    */
-  getAllReferences = () => {
+  getAllReferences = (): NumberedReference[] => {
     return this.#refNames.map((nameKey, rn0) => {
       const { _count, ...ref } = this.#references[nameKey];
       const refNumber = rn0 + 1;
-      const linkIds = [] as string[];
+      const linkIds: string[] = [];
       for (let rln = 1; rln <= _count; rln++) {
         linkIds.push(`${refNumber}_${nameKey}_${rln}`);
       }
@@ -168,7 +210,7 @@ export class ReferenceObject {
    *
    * @returns Array of references that are actually cited.
    */
-  getLinkedReferences = () => {
+  getLinkedReferences = (): NumberedReference[] => {
     return this.getAllReferences().filter(({ linkIds }) => linkIds.length > 0);
   };
 }
@@ -181,8 +223,8 @@ export class ReferenceObject {
  * @returns Memoised {@link ReferenceObject} instance.
  */
 export function useReference(
-  refDataLoader?: React.ComponentType<any>,
-  cacheKey?: unknown
+  refDataLoader?: RefDataLoader,
+  cacheKey?: React.ReactNode
 ) {
   // the purpose of cacheKey is for refreshing memoized ReferenceObject
   return React.useMemo(

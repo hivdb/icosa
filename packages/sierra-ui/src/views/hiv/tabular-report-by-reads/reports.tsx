@@ -1,5 +1,3 @@
-import React from 'react';
-
 import useTabularReports, {
   UseTabularReportsProps
 } from '../../../tabular-report/reports';

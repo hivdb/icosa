@@ -122,6 +122,4 @@ function Section(props: SectionInnerProps) {
   );
 }
 
-// Type assertion needed because Found's withRouter types don't align perfectly with our props
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default withRouter(Section as any) as React.ComponentType<SectionProps>;
+export default withRouter(Section) as React.ComponentType<SectionProps>;

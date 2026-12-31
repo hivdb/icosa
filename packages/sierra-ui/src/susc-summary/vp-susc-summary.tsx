@@ -10,7 +10,7 @@ import {
   getRowKey,
   displayFold
 } from './funcs';
-import type {VpSuscSummaryRow, VpSuscSummaryInput, ItemsByResistLevelEntry, Mutation, Reference} from './types';
+import type {VpSuscSummaryRow, VpSuscSummaryInput, Mutation, Reference} from './types';
 import CellMutations from './cell-mutations';
 import CellReferences, {LabelReferences} from './cell-references';
 import useToggleDisplay from './toggle-display';

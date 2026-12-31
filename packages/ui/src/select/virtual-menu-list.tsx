@@ -22,13 +22,15 @@ const rowStyle: React.CSSProperties = {
  * @param props - Props that react-select passes to its `MenuList`.
  * @returns The menu.
  */
-export default function VirtualMenuList(
-  props: MenuListProps<SelectOption, false>
+export default function VirtualMenuList<
+  Option extends SelectOption = SelectOption
+>(
+  props: MenuListProps<Option, false>
 ) {
   const {children, maxHeight, innerRef} = props;
   // Its type has the JSX namespace of an older React
-  const MenuList = components.MenuList as unknown as React.ComponentType<
-    MenuListProps<SelectOption, false>
+  const MenuList = components.MenuList as React.ElementType<
+    MenuListProps<Option, false>
   >;
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = React.useState(0);

@@ -12,8 +12,11 @@ const isClipPathPolygonSupported = (() => {
   }
   const elem = document.createElement('span');
   const expected = 'polygon(100% 0px, 100% 100%, 0px 100%)';
-  const elemStyle = elem.style as unknown as Record<string, string | undefined>;
-  for (const attr of ['webkitClipPath', 'clipPath']) {
+  // Not all browsers have both
+  const elemStyle: Partial<
+    Record<'webkitClipPath' | 'clipPath', string>
+  > = elem.style;
+  for (const attr of ['webkitClipPath', 'clipPath'] as const) {
     if (elemStyle[attr] === undefined) {
       continue;
     }

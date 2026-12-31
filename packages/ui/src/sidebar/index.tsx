@@ -3,10 +3,17 @@ import Link from '../link';
 
 import style from './style.module.scss';
 
+declare global {
+  interface Window {
+    /** Set by the website when it renders pages without a browser */
+    __SERVER_RENDERING?: boolean;
+  }
+}
+
 let _isPositionStickySupported: boolean | undefined;
 
 function isPositionStickySupported() {
-  if ((window as any).__SERVER_RENDERING) {
+  if (window.__SERVER_RENDERING) {
     return true;
   }
   if (typeof _isPositionStickySupported === 'undefined') {
@@ -43,7 +50,6 @@ function isPositionStickySupported() {
   onClick,
   children
   }: ItemLinkProps) {
-    const title = children as any;
     return (
     <Link
       noDefaultStyle
@@ -51,7 +57,7 @@ function isPositionStickySupported() {
       to={to}
       href={href}
       onClick={onClick}>
-      <span title={title as string}>
+      <span title={children as string}>
         {children}
       </span>
     </Link>
@@ -84,7 +90,9 @@ function isPositionStickySupported() {
 interface SidebarProps {
   title: React.ReactNode;
   currentSelected?: string;
-  children: React.ReactNode;
+  children:
+    | React.ReactElement<SidebarItemProps>
+    | React.ReactElement<SidebarItemProps>[];
 }
 
 export default function Sidebar({
@@ -102,7 +110,7 @@ export default function Sidebar({
       <nav className={style['sidebar-general']}>
         <div className={style['sidebar-title']}>{title}</div>
         <ul>
-          {items.map((item: any, idx: number) => (
+          {items.map((item, idx) => (
             <li key={idx}>
               <ItemLink
                 className={item.props.name === currentSelected ? style.current : undefined}

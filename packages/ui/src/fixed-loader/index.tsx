@@ -1,4 +1,3 @@
-import React from 'react';
 import Loader from '../loader';
 import type {FixedLoaderProps} from './types';
 

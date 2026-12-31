@@ -1,16 +1,18 @@
 import React from 'react';
 import getSource from 'svg-crowbar/dist/esm/inputProcessor';
 import Button from '../button';
+import type {ButtonProps} from '../button';
 import {makeDownload} from '@hivdb/files/download';
 import style from './style.module.scss';
 
-export interface DownloadSVGProps {
+export interface DownloadSVGProps extends Omit<
+  ButtonProps, 'name' | 'target' | 'children' | 'onClick'
+> {
   name?: string;
-  target?: Element | {current?: Element | null};
+  target?: Element | React.RefObject<Element | null> | null;
   fileName?: string;
   css?: 'internal' | 'inline' | 'none';
   children?: React.ReactNode;
-  [key: string]: any;
 }
 
 /**
@@ -30,20 +32,17 @@ export default function DownloadSVG({
   const handleClick = React.useCallback(
     async (e?: React.MouseEvent) => {
       e && e.preventDefault();
-      let tgt: any = target;
-      if (tgt?.current) {
-        tgt = tgt.current;
-      }
+      const tgt = target && 'current' in target ? target.current : target;
       if (tgt instanceof Element) {
-        const cloned = tgt.cloneNode(true);
+        const cloned = tgt.cloneNode(true) as SVGElement;
         const container = document.createElement('div');
         container.className = style['svg-download-container'];
         container.appendChild(cloned);
         for (const elem of container.querySelectorAll('*[id]')) {
-          (elem as Element).id = `sd-${(elem as Element).id}`;
+          elem.id = `sd-${elem.id}`;
         }
         document.body.appendChild(container);
-        const {source} = getSource(cloned as any, {css});
+        const {source} = getSource(cloned, {css});
         makeDownload(fileName ?? 'download.svg', 'image/svg+xml', source);
         setTimeout(() => document.body.removeChild(container));
       }

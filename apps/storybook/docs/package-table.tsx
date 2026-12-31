@@ -1,5 +1,3 @@
-import React from 'react';
-
 import style from './package-table.module.scss';
 
 interface Manifest {

@@ -1,9 +1,17 @@
-import { visit } from 'unist-util-visit';
-import type {Node, Parent} from 'unist';
+import {visit} from 'unist-util-visit';
+import type {PhrasingContent, Root} from 'mdast';
 
-type HData = {hName?: string; hProperties?: Record<string, unknown>} & Record<string, unknown>;
-type MutableNode = Node & {type?: string; data?: HData; children?: Node[]; value?: unknown; label?: string; identifier?: string};
-type MutableParent = Parent & {type?: string; children: Node[]};
+/** What tells remark-rehype to make an element of a node. */
+interface RefElementData {
+  hName: 'ref-link' | 'ref-definition';
+  hProperties: {identifier: string};
+}
+
+function refElementData(
+  hName: RefElementData['hName'], identifier: string
+): RefElementData {
+  return {hName, hProperties: {identifier}};
+}
 
 /**
  * remark plugin that transforms GFM footnote references (e.g. `[^Abe21]` or
@@ -18,61 +26,55 @@ type MutableParent = Parent & {type?: string; children: Node[]};
  * give the text of the reference to the reference list.
  */
 export default function footnoteReferencePlugin() {
-  return function transformer(tree: Node) {
+  return function transformer(tree: Root) {
+    // The nodes need a type which remark-rehype doesn't know: only for those it
+    // makes the element from `data`
+
     // Convert GFM footnoteReference nodes to our ref-link elements
-    visit(tree, 'footnoteReference', (node: Node) => {
-      const n = node as MutableNode;
-      const id: string = String(n.label || n.identifier || '');
-      n.type = 'refLinkNode';
-      n.data = n.data || {};
-      n.data.hName = 'ref-link';
-      n.data.hProperties = {
-        ...(n.data.hProperties || {}),
-        identifier: id
-      };
-      delete n.children;
+    visit(tree, 'footnoteReference', node => {
+      Object.assign(node, {
+        type: 'refLinkNode',
+        data: refElementData('ref-link', node.label || node.identifier)
+      });
     });
 
-    visit(tree, 'footnoteDefinition', (node: Node) => {
-      const n = node as MutableNode;
-      // An unknown type is needed: remark-rehype ignores footnoteDefinition
-      n.type = 'refDefinitionNode';
-      n.data = {
-        ...n.data,
-        hName: 'ref-definition',
-        hProperties: {identifier: String(n.label || n.identifier || '')}
-      };
+    visit(tree, 'footnoteDefinition', node => {
+      Object.assign(node, {
+        type: 'refDefinitionNode',
+        data: refElementData('ref-definition', node.label || node.identifier)
+      });
     });
 
     // Thorough inline transform: split text nodes across the entire tree
-    // to replace [^id] with a ref-link node, while avoiding code/link nodes.
-    visit(tree, (node: Node) => node && typeof (node as MutableNode).type === 'string', (node: Node, index: number | undefined, parent: Parent | undefined) => {
-      if (!parent || typeof index !== 'number') return;
-      const n = node as MutableNode;
-      if (n.type !== 'text') return;
-      // Skip if any ancestor is code or link-like
-      const parentType = (parent as MutableParent).type || '';
-      if (parentType === 'link' || parentType === 'inlineCode' || parentType === 'code') return;
-      const value: string = String(n.value || '');
-      if (!value || value.indexOf('[^') === -1) return;
-
-      const out: Node[] = [];
-      const re = /\[\^([^\]\s]+)\]/g;
+    // to replace [^id] with a ref-link node, while avoiding links.
+    visit(tree, 'text', (node, index, parent) => {
+      if (!parent || index === undefined || parent.type === 'link') {
+        return undefined;
+      }
+      const {value} = node;
+      const out: PhrasingContent[] = [];
       let last = 0;
-      let m: RegExpExecArray | null;
-      while ((m = re.exec(value)) !== null) {
-        const start = m.index;
-        const raw = m[0];
-        const id = m[1];
-        if (start > last) out.push({ type: 'text', value: value.slice(last, start) } as Node);
-        out.push({ type: 'refLinkNode', data: { hName: 'ref-link', hProperties: { identifier: id } } } as Node);
-        last = start + raw.length;
+      for (const match of value.matchAll(/\[\^([^\]\s]+)\]/g)) {
+        const [raw, id] = match;
+        if (match.index > last) {
+          out.push({type: 'text', value: value.slice(last, match.index)});
+        }
+        const refLink = {
+          type: 'refLinkNode',
+          data: refElementData('ref-link', id)
+        };
+        // mdast has no type for the nodes of plugins
+        out.push(refLink as object as PhrasingContent);
+        last = match.index + raw.length;
       }
-      if (out.length > 0) {
-        if (last < value.length) out.push({ type: 'text', value: value.slice(last) } as Node);
-        (parent as MutableParent).children.splice(index, 1, ...out);
-        return index + out.length;
+      if (out.length === 0) {
+        return undefined;
       }
+      if (last < value.length) {
+        out.push({type: 'text', value: value.slice(last)});
+      }
+      parent.children.splice(index, 1, ...out);
+      return index + out.length;
     });
   };
 }

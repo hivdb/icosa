@@ -2,7 +2,6 @@ import React from 'react';
 import classNames from 'classnames';
 
 import {moveFile, removeFile, splicePair} from '../fastq-pairs';
-import type {FastqPair} from '../types';
 import style from '../style.module.scss';
 import FASTQPairItem from './item';
 import useUndoHistory from './undo-history';

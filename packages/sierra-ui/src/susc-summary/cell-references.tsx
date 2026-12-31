@@ -1,5 +1,6 @@
 import React from 'react';
 import createGlobalState from '@hivdb/hooks/create-global-state';
+import type {GlobalStateHandle} from '@hivdb/hooks/create-global-state';
 import {FaEllipsisH} from '@react-icons/all-files/fa/FaEllipsisH';
 import Link from '@hivdb/ui/link';
 import ExtLink from '@hivdb/ui/link/external';
@@ -17,7 +18,7 @@ const GLOBAL_STATE_KEY = '--susc-summary-toggle-cell-references';
  * @returns Tuple containing the current expansion state and a toggle function.
  */
 function useToggleExpansion(): [boolean, () => void] {
-  const globalState = React.useRef<ReturnType<typeof createGlobalState> | null>(
+  const globalState = React.useRef<GlobalStateHandle<boolean> | null>(
     null
   );
   const [expansion, setExpansion] = React.useState(false);

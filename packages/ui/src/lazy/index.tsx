@@ -24,12 +24,12 @@ export default function lazy<P extends object>(
   {fallback = <Loader />}: LazyOptions = {}
 ): React.FunctionComponent<P> {
   let Component: React.ComponentType<P> | undefined;
-  let error: unknown;
+  let error: Error | undefined;
   let promise: Promise<void> | undefined;
 
   const start = () => promise ??= load().then(
     module => { Component = module.default; },
-    reason => { error = reason ?? new Error('Failed to load a component'); }
+    (reason?: Error) => { error = reason ?? new Error('Failed to load a component'); }
   );
 
   return function Lazy(props: P) {

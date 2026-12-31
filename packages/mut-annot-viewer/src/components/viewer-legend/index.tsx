@@ -48,7 +48,7 @@ export default function Legend({
     const catName = category.name;
     const annotName = curAnnotNameLookup[catName][0];
     return annotations.find(({name}) => name === annotName);
-  }, [curAnnotNameLookup, annotCategories, annotations])!;
+  }, [curAnnotNameLookup, annotCategories, annotations]);
 
   const circleInBoxAnnotDef = useMemo(
     () => {

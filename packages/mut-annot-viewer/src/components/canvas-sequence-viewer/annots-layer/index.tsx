@@ -3,10 +3,12 @@ import {Layer} from 'react-konva';
 
 import PosAnnotGroup from './posannot-group';
 
+import type ConfigGenerator from '../config-generator';
+import type {UnderscoreAnnotAtCoord} from '../config-generator';
+
 interface AnnotsLayerProps {
-  hoverUSAnnot: {annotName?: string};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  hoverUSAnnot: UnderscoreAnnotAtCoord;
+  config: ConfigGenerator;
 }
 
 /**

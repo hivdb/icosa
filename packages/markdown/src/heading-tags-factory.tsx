@@ -14,7 +14,14 @@ export function MdHeadingTag(disableAnchor?: boolean) {
   }
 }
 
+/** What react-markdown passes to a heading */
+export type MdHeadingProps = Partial<
+  Omit<React.ComponentProps<typeof HeadingTag>, 'level'>
+>;
+
 export default function MdHeadingTagFactory(level: 1 | 2 | 3 | 4 | 5 | 6, disableAnchor?: boolean) {
   const Component = MdHeadingTag(disableAnchor);
-  return (props: Omit<React.ComponentProps<typeof HeadingTag>, 'level'>) => <Component level={level} {...props} />;
+  return (props: MdHeadingProps) => (
+    <Component level={level} {...props}>{props.children}</Component>
+  );
 }

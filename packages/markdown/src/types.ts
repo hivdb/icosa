@@ -1,22 +1,24 @@
 import type React from 'react';
-import type {Pluggable} from 'unified';
-import type {ColumnRender} from '@hivdb/simple-table/types';
+import type {Components, Options} from 'react-markdown';
+import type {
+  CellValue,
+  ColumnDefOptions,
+  ColumnRender
+} from '@hivdb/simple-table/types';
 
 /** Generic row shape for Markdown-driven tables. */
 export interface MDRow {
-  [key: string]: any;
+  [key: string]: CellValue;
 }
 
 /** Column definition passed by CMS/preset for macro-table. */
-export interface PresetColumnDef {
-  name: string;
-  label?: React.ReactNode;
-  render?: string | ColumnRender<unknown, MDRow>;
-  renderTpl?: string;
+export interface PresetColumnDef extends Omit<
+  ColumnDefOptions<CellValue, MDRow>, 'render' | 'sort'
+> {
+  /** A function, or the name of one that this package has */
+  render?: string | ColumnRender<CellValue, MDRow>;
+  /** A function, or the name of one that this package has */
   sort?: string | ((rows: MDRow[], column?: string) => MDRow[]);
-  multiCells?: boolean;
-  textAlign?: 'left' | 'right' | 'center' | 'justify';
-  [key: string]: unknown;
 }
 
 /** Table preset structure rendered by macro-table. */
@@ -28,20 +30,19 @@ export interface MarkdownTablePreset {
 /**
  * Minimal props passed to ReactMarkdown renderer from macro-table/Table.
  */
-export interface MarkdownRendererProps {
+export interface MarkdownRendererProps extends Omit<
+  Options, 'children' | 'components'
+> {
   components?: MarkdownComponentsMap;
-  remarkPlugins?: Pluggable[];
-  rehypePlugins?: Pluggable[];
-  urlTransform?: (url: string) => string;
-  [key: string]: unknown;
 }
 
 /**
- * Components map for react-markdown with support for our custom macro elements.
+ * Components map for react-markdown with support for our custom macro elements,
+ * whose names have a hyphen, like those of all custom elements of HTML.
  */
-export interface MarkdownComponentsMap {
-  [key: string]: React.ComponentType<any>;
-}
+export type MarkdownComponentsMap = Components & {
+  [tagName: `${string}-${string}`]: React.ElementType;
+};
 
 export interface Article {
   doi?: string;

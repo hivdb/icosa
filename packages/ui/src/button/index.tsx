@@ -41,20 +41,17 @@ const Button: React.FC<ButtonProps> = ({
   const combinedClassName = makeClassNames(...classNames);
 
   let Component: React.ElementType = 'button';
-  const componentProps: Record<string, unknown> = { ...props };
-
-  // Ensure style-related props are not forwarded to the DOM to avoid React warnings
-  delete componentProps.btnStyle;
-  delete componentProps.btnSize;
-  delete componentProps.btnHeight;
-
-  let componentSpecificProps: Record<string, unknown> = {};
-  if (href || to) {
-    Component = to ? Link : ExtLink;
-    componentSpecificProps = to ? {to} : {href};
-    componentProps.noDefaultStyle = true;
-  } else {
-    componentProps.type = type;
+  let elementProps: Partial<ButtonProps> & {noDefaultStyle?: boolean};
+  if (to) {
+    Component = Link;
+    elementProps = {to, ...props, noDefaultStyle: true};
+  }
+  else if (href) {
+    Component = ExtLink;
+    elementProps = {href, ...props, noDefaultStyle: true};
+  }
+  else {
+    elementProps = {...props, type};
   }
 
   return (
@@ -62,8 +59,7 @@ const Button: React.FC<ButtonProps> = ({
       className={combinedClassName}
       disabled={disabled}
       role="button"
-      {...componentSpecificProps}
-      {...componentProps}
+      {...elementProps}
     >
       <span>{children}</span>
     </Component>

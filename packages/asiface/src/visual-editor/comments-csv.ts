@@ -12,7 +12,7 @@ export function commentsToCSV(comments: AlgorithmComment[]) {
     'conditionType',
     'condition',
     'date'
-  ];
+  ] as const;
   return [
     csvStringify(header),
     ...comments.map(

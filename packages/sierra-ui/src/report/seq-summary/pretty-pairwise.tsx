@@ -1,4 +1,3 @@
-import React from 'react';
 import {FaEye} from '@react-icons/all-files/fa/FaEye';
 import {FaEyeSlash} from '@react-icons/all-files/fa/FaEyeSlash';
 

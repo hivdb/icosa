@@ -1,6 +1,7 @@
 import React from 'react';
 
 import macroPlugin from './macro-plugin';
+import type {MacroProps} from './vendor/remark-macro/types';
 import GenomeMap from './genome-map';
 import type {Preset} from './genome-map/types';
 
@@ -11,7 +12,7 @@ import type {Preset} from './genome-map/types';
  * @param props - Additional properties to pass to the GenomeMap component.
  * @returns Node descriptor consumed by the macro plugin.
  */
-export function genomemapMacro(content: string, props: Record<string, unknown>) {
+export function genomemapMacro(content: string, props: MacroProps) {
   return {
     type: 'GenomeMapNode',
     mapName: content.trim(),
@@ -23,14 +24,14 @@ macroPlugin.addMacro('genomemap', genomemapMacro);
 
 interface GenomeMapNodeWrapperProps {
   /** Mapping of genome map name to preset configuration. */
-  genomeMaps: Record<string, unknown>;
+  genomeMaps: Record<string, Preset>;
 }
 
 interface GenomeMapNodeProps {
   /** Name of the genome map preset. */
   mapName: string;
   /** Arbitrary props passed from the markdown macro. */
-  props: Record<string, unknown>;
+  props: Omit<React.ComponentProps<typeof GenomeMap>, 'preset'>;
 }
 
 /**
@@ -41,7 +42,7 @@ interface GenomeMapNodeProps {
 export default function GenomeMapNodeWrapper({genomeMaps}: GenomeMapNodeWrapperProps) {
   return ({mapName, props}: GenomeMapNodeProps) => {
     if (mapName in genomeMaps) {
-      const preset = genomeMaps[mapName] as Preset;
+      const preset = genomeMaps[mapName];
       return <GenomeMap {...props} preset={preset} />;
     }
     return <div>

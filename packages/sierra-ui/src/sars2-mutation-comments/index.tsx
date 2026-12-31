@@ -1,6 +1,7 @@
 import React from 'react';
 import Markdown from '@hivdb/markdown';
 import shortenMutList from '@hivdb/bio/shorten-mutation-list';
+import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
 import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
 import ConfigContext from '../config-context';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
@@ -11,9 +12,8 @@ const useDisplayRefLink = createPersistedReducer<boolean, unknown>(
   '--sierra-report-display-reflink-opt'
 );
 
-interface TriggeredMutation {
+interface TriggeredMutation extends MergeableMutation {
   gene: {name: string};
-  text: string;
 }
 
 interface MutationCommentProps {
@@ -27,7 +27,7 @@ interface MutationCommentProps {
 function MutationComment({triggeredMutations, comment}: MutationCommentProps) {
   const [config, loading] = ConfigContext.use() as any;
   const geneDisplay = loading ? {} : config.geneDisplay;
-    const muts = shortenMutList(triggeredMutations as any).map(({
+    const muts = shortenMutList(triggeredMutations).map(({
       gene: {name: geneName},
       text
     }) => (

@@ -1,5 +1,11 @@
-import GMRegion from '@hivdb/markdown/genome-map/region';
 import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
+import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
+
+/** A mutation, with what decides how it is shown */
+interface ViewerMutation extends MergeableMutation {
+  isDRM: boolean;
+  isUnusual: boolean;
+}
 
 export type ReadingFrame = Array<[number, number]>;
 
@@ -179,7 +185,7 @@ export function getGenomeMapPositions({
     const { displayGene, rangeByStrain, readingFrame } = geneDef;
     const range = geneDef.range ? geneDef.range : rangeByStrain[strain];
     const highlight = highlightGenes.includes(geneName);
-    const shortMutations = shortenMutationList(mutations);
+    const shortMutations = shortenMutationList<ViewerMutation>(mutations);
 
     for (const {
       position,

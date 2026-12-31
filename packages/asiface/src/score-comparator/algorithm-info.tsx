@@ -1,5 +1,3 @@
-import React from 'react';
-
 import type {AlgorithmName} from '../vendor/asi-interpreter';
 import style from '../style.module.scss';
 

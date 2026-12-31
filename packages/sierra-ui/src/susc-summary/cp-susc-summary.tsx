@@ -13,7 +13,7 @@ import {
 import CellMutations from './cell-mutations';
 import CellReferences, {LabelReferences} from './cell-references';
 import useToggleDisplay from './toggle-display';
-import type {CpSuscSummaryRow, CpSuscSummaryInput, ItemsByResistLevelEntry, Mutation, Variant, Reference} from './types';
+import type {CpSuscSummaryRow, CpSuscSummaryInput, Mutation, Reference} from './types';
 import style from './style.module.scss';
 
 const SIRLevels = [

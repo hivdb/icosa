@@ -1,4 +1,4 @@
-import React, {ReactElement} from 'react';
+import {ReactElement} from 'react';
 import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import ConfigContext from '../../../config-context';

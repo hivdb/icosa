@@ -3,27 +3,26 @@ import nestedGet from 'lodash/get';
 import classNames from 'classnames';
 
 import style from './style.module.scss';
-import type {RowRecord, RowContext} from './types';
-import type ColumnDef from './column-def';
+import type {CellValue, RowRecord, RowContext, TableColumn} from './types';
 
-interface SimpleTableCellTdProps<T, R extends RowRecord> {
+interface SimpleTableCellTdProps<R extends RowRecord> {
   row: R;
   rowSpan: number;
   rowContext: RowContext;
-  columnDef: ColumnDef<T, R>;
+  columnDef: TableColumn<R>;
   enableRowSpan?: boolean;
 }
 
 /**
  * Render a table cell with optional row span handling.
  */
-function SimpleTableCellTd<T, R extends RowRecord>({
+function SimpleTableCellTd<R extends RowRecord>({
   row,
   rowSpan,
   rowContext,
   columnDef,
   enableRowSpan = true
-}: SimpleTableCellTdProps<T, R>) {
+}: SimpleTableCellTdProps<R>) {
 
   return React.useMemo(() => {
     const {
@@ -36,7 +35,7 @@ function SimpleTableCellTd<T, R extends RowRecord>({
     } = columnDef;
 
     const jsx = render(
-      nestedGet(row, name) as T,
+      nestedGet(row, name) as CellValue,
       row,
       rowContext,
       renderConfig

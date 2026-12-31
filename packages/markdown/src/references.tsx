@@ -10,6 +10,7 @@ import References, {
 } from '@hivdb/ui/references';
 
 import macroPlugin from './macro-plugin';
+import type {MacroProps} from './vendor/remark-macro/types';
 
 /**
  * Build an AST node descriptor for the `refs` macro allowing static lists.
@@ -18,7 +19,7 @@ import macroPlugin from './macro-plugin';
  * @param props - Additional properties to mix into the node.
  * @returns Node descriptor consumed by the macro plugin.
  */
-export function refsMacro(content: string, props: Record<string, unknown>) {
+export function refsMacro(content: string, props: MacroProps) {
   const val = {
     type: 'StaticRefsNode',
     names: content

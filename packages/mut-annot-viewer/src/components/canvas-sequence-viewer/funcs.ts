@@ -3,6 +3,39 @@ import uniq from 'lodash/uniq';
 import type {Annotation, Position} from '../../types';
 
 /**
+ * What to show for a position: `[position, index of the color, value]`. The
+ * value is the text of a position annotation, or the list of amino acids.
+ */
+export type AnnotPosition = [
+  position: number,
+  colorIndex: number,
+  value: string | string[]
+];
+
+/** Annotated positions; the others are missing. */
+export type AnnotPositionLookup = Record<number, AnnotPosition>;
+
+/** Where to draw the line of an underscore annotation. */
+export interface UnderscoreAnnotLocation {
+  posStart: number;
+  posEnd: number;
+  /** Number of the line below the boxes, from 0. */
+  locIndex: number;
+  annotName: string;
+  annotLevel: Annotation['level'];
+}
+
+/** Layout of all underscore annotations. */
+export interface UnderscoreAnnotLocations {
+  locations: UnderscoreAnnotLocation[];
+  /**
+   * Names of the annotations by position (from 0), then by line. Positions and
+   * lines without an annotation are missing.
+   */
+  matrix: ((string | undefined)[] | undefined)[];
+}
+
+/**
  * Convert a list of integers into an array of inclusive ranges.
  *
  * @param numbers - Integers to be grouped.
@@ -163,13 +196,13 @@ export function getAnnotPositions(
   curAnnots: Annotation[],
   positionLookup: Record<number, Position>,
   aaColorIdx = 0
-): Record<number, [number, number, string | string[]]> {
+): Record<number, AnnotPosition> {
   if (curAnnots.length === 0) {
     return {};
   }
-  const positions: Record<number, [number, number, string | string[]]> = {};
+  const positions: Record<number, AnnotPosition> = {};
   for (const curAnnot of curAnnots) {
-    const {level, colorRules = []} = curAnnot as Annotation & {colorRules?: string[]};
+    const {level, colorRules = []} = curAnnot;
     const colorRulePatterns = colorRules.map(r => new RegExp(r));
     const colorRulePlains: string[] = [];
     if (level === 'position') {
@@ -200,7 +233,7 @@ export function getAnnotPositions(
           continue;
         }
         if (curPos in positions) {
-          const cur = positions[curPos][2] as string[];
+          const cur = positions[curPos][2];
           positions[curPos][2] = uniq([...cur, ...aas]).sort();
         }
         else {
@@ -224,10 +257,10 @@ export function calcUnderscoreAnnotLocations(
   positionLookup: Record<number, Position>,
   underscoreAnnots: Annotation[],
   seqLength: number
-): {locations: any[]; matrix: any[]} {
+): UnderscoreAnnotLocations {
   const posByAnnot = getPositionsByAnnot(positionLookup, underscoreAnnots);
-  const matrix: any[] = new Array(seqLength);
-  const locations: any[] = [];
+  const matrix: (string | undefined)[][] = new Array<string[]>(seqLength);
+  const locations: UnderscoreAnnotLocation[] = [];
   for (const {annot, positions} of posByAnnot) {
     const {name: annotName, level: annotLevel} = annot;
     if (annotLevel === 'position') {

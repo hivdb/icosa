@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import Select from '@hivdb/ui/select';
 import AlgVerSelect from '@hivdb/sierra-ui/algver-select';
 import MutationSuggestOptions from '@hivdb/sierra-ui/mutations-input/mutation-suggest-options';

@@ -35,7 +35,6 @@ interface ReportByReadsContainerProps {
  */
 function ReportByReadsContainer({
   config,
-  router,
   match,
   lazyLoad,
   output,

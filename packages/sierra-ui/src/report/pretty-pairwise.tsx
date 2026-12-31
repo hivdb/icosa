@@ -1,4 +1,3 @@
-import React from 'react';
 import {FaAngleDoubleRight} from '@react-icons/all-files/fa/FaAngleDoubleRight';
 
 import style from './style.module.scss';

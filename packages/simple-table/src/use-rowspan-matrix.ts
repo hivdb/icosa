@@ -1,14 +1,17 @@
 import React from 'react';
 import nestGet from 'lodash/get';
-import type {RowRecord, RowSpanKeyGetter} from './types';
+import type {CellValue, RowRecord, RowSpanKeyGetter} from './types';
 
 
 /**
  * Count how many groups exist based on the given key getter.
  */
-function countGroups(rows: RowRecord[], rowSpanKeyGetter: RowSpanKeyGetter) {
+function countGroups<R extends RowRecord>(
+  rows: R[],
+  rowSpanKeyGetter: RowSpanKeyGetter<R>
+) {
   let numGroups = 0;
-  let prevRow: RowRecord | undefined;
+  let prevRow: R | undefined;
   let prevName;
   for (const row of rows) {
     let curName;
@@ -25,9 +28,9 @@ function countGroups(rows: RowRecord[], rowSpanKeyGetter: RowSpanKeyGetter) {
   return numGroups;
 }
 
-interface RowSpanColumn {
+interface RowSpanColumn<R extends RowRecord> {
   name: string;
-  rowSpanKeyGetter: RowSpanKeyGetter;
+  rowSpanKeyGetter: RowSpanKeyGetter<R>;
   idx: number;
   allNumRows?: number[];
   subGroups?: RowSpanGroup[];
@@ -41,17 +44,17 @@ interface RowSpanGroup {
   subGroups?: RowSpanGroup[];
 }
 
-function groupByColumns(
-  rows: RowRecord[],
-  columns: RowSpanColumn[],
+function groupByColumns<R extends RowRecord>(
+  rows: R[],
+  columns: RowSpanColumn<R>[],
   rowIdxOffset = 0
 ): RowSpanGroup {
   const {name, rowSpanKeyGetter, idx} = columns.shift()!;
-  const groups: RowRecord[][] = [];
-  let prevRow: RowRecord | undefined;
-  let prevGroup: RowRecord[] | undefined;
+  const groups: R[][] = [];
+  let prevRow: R | undefined;
+  let prevGroup: R[] | undefined;
   for (const row of rows) {
-    let curGroup: RowRecord[];
+    let curGroup: R[];
     if (
       prevRow &&
       rowSpanKeyGetter(prevRow) === rowSpanKeyGetter(row)
@@ -97,14 +100,14 @@ function groupByColumns(
   }
 }
 
-interface UseRowSpanMatrixArgs {
+interface UseRowSpanMatrixArgs<R extends RowRecord> {
   columnDefs: Array<{
     name: string;
     rowSpanKey?: string;
-    rowSpanKeyGetter?: RowSpanKeyGetter;
+    rowSpanKeyGetter?(row: R): CellValue;
     multiCells?: boolean;
   }>;
-  data: RowRecord[];
+  data: R[];
 }
 
 /**
@@ -115,14 +118,15 @@ interface UseRowSpanMatrixArgs {
  * @param data - Table row data.
  * @returns Matrix of rowspan values matching the table shape.
  */
-export default function useRowSpanMatrix({
+export default function useRowSpanMatrix<R extends RowRecord>({
   columnDefs,
   data
-}: UseRowSpanMatrixArgs) {
+}: UseRowSpanMatrixArgs<R>) {
   return React.useMemo<number[][]>(
     () => {
-      const matrix = new Array(data.length).fill(1)
-        .map(() => new Array(columnDefs.length).fill(1));
+      const matrix = data.map(
+        () => new Array<number>(columnDefs.length).fill(1)
+      );
 
       const rowSpanColumns = columnDefs
         .map(({
@@ -131,10 +135,8 @@ export default function useRowSpanMatrix({
           rowSpanKeyGetter,
           multiCells
         }, idx) => {
-          const getter: RowSpanKeyGetter = rowSpanKeyGetter ? rowSpanKeyGetter : (
-            rowSpanKey ?
-              (row: RowRecord) => nestGet(row, rowSpanKey) :
-              (row: RowRecord) => nestGet(row, name)
+          const getter: RowSpanKeyGetter<R> = rowSpanKeyGetter ?? (
+            row => nestGet(row, rowSpanKey || name) as CellValue
           );
           return {
             name,

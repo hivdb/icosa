@@ -75,8 +75,7 @@ function MinCodonReads({
        onChange={handleChange}
        isClearable={false}
        isSearchable={false}
-       menuShouldScrollIntoView={false}
-       testId="min-codon-reads-select" />
+       menuShouldScrollIntoView={false} />
     </dd>
   </>;
 

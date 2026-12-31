@@ -59,7 +59,7 @@ export function AutoTOC({children, className}: AutoTOCProps) {
 
   function tocArrayToDom(array: [string, HTMLElement][]): React.ReactNode {
     if (array.length === 0) {
-      return;
+      return undefined;
     }
     let [curLevel, curElem] = array.shift()!;
     const domList: React.ReactNode[] = [];
@@ -76,9 +76,7 @@ export function AutoTOC({children, className}: AutoTOCProps) {
       }
     }
     tocDom(curElem, subtocArray, domList);
-    if (domList.length > 0) {
-      return <ul>{domList}</ul>;
-    }
+    return domList.length > 0 ? <ul>{domList}</ul> : undefined;
   }
 
   return (

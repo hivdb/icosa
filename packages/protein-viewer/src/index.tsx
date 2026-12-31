@@ -1,6 +1,7 @@
 import React from 'react';
 import {Stage, StructureComponent} from './ngl';
 import {ColormakerRegistry} from 'ngl';
+import type {Colormaker} from 'ngl';
 
 import {getColorInt} from '@hivdb/colors';
 
@@ -92,10 +93,10 @@ export default function ProteinViewer({
         {}
       );
     const schemeId = ColormakerRegistry.addScheme(
-      function(this: any) {
-        this.atomColor = (atom: any) => {
+      function(this: Colormaker) {
+        this.atomColor = atom => {
           if (atom.resno in hlAtom) {
-            return hlAtom[atom.resno];
+            return Number(hlAtom[atom.resno]);
           }
           else {
             return getColorInt(atom.chainIndex, 'pale');
@@ -120,7 +121,7 @@ export default function ProteinViewer({
           params: {
             sele: `(${Object.keys(hlAtom).join(' OR ')}) AND .CA ${seleSuffix}`,
             radius: 1.8,
-            color: schemeId as unknown as string
+            color: schemeId
           }
         });
       }

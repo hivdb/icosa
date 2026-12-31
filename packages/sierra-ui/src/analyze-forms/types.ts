@@ -7,6 +7,7 @@
 
 import type React from 'react';
 import type {Match, Router} from 'found';
+import type {SequenceReads} from '@hivdb/bio/sequence-reads';
 
 /**
  * Form submission state returned by onSubmit handlers.
@@ -121,10 +122,8 @@ export interface SequenceInputFormProps {
 /**
  * Sequence read data structure.
  */
-export interface SequenceRead {
-  name: string;
+export interface SequenceRead extends SequenceReads {
   gene?: string;
-  [key: string]: unknown;
 }
 
 /**

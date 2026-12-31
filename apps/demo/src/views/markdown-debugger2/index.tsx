@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import Markdown from '@hivdb/markdown';
+import type {Preset} from '@hivdb/markdown/genome-map/types';
+import type {RefDataLoaderProps} from '@hivdb/ui/references';
 import genomeMaps from './genome-maps.json';
 import tableData from './table-data.json';
 
@@ -13,15 +15,6 @@ const markdownFiles = Object.values(
 ) as string[];
 
 const testMd = markdownFiles[0];
-
-interface RefDataLoaderProps {
-  /** Callback invoked when references have been registered. */
-  onLoad: () => void;
-  /** Register a reference. */
-  setReference: (name: string, ref: any, incr?: boolean) => void;
-  /** Available references. */
-  references: Array<{name: string}>;
-}
 
 /**
  * Injects reference data after a short delay to mimic async behaviour.
@@ -59,7 +52,7 @@ export default function MarkdownDebugger2() {
         escapeHtml={false}
         tables={tableData}
         refDataLoader={RefDataLoader}
-        genomeMaps={genomeMaps}
+        genomeMaps={genomeMaps as Record<string, object> as Record<string, Preset>}
       >
         {testMd}
       </Markdown>

@@ -1,10 +1,12 @@
 import React from 'react';
 import {Route} from 'found';
+import type {RouteRenderArgs} from 'found';
 import makeClassNames from 'classnames';
 import lazy from '@hivdb/ui/lazy';
-import type {FragmentOption} from './types';
+import type {MutAnnotViewerRoutesOptions} from './types';
 
 import CustomColors from '@hivdb/ui/custom-colors';
+import type {CustomColorsProps} from '@hivdb/ui/custom-colors';
 import {NewWindowRoute} from '@hivdb/ui/new-window';
 
 import style from './style.module.scss';
@@ -12,31 +14,6 @@ import style from './style.module.scss';
 const PresetSelection = lazy(() => import('./preset-selection'));
 const MutAnnotViewer = lazy(() => import('./viewer'));
 const ViewerFooter = lazy(() => import('./components/viewer-footer'));
-
-interface PresetConfig {
-  name: string;
-  display: React.ReactNode;
-  annotationLoader: () => Promise<{refSequence: string} & AnnotationData>;
-  [key: string]: any;
-}
-
-interface RoutesOptions {
-  pathPrefix?: string;
-  presets?: PresetConfig[];
-  colors?: Record<string, string>;
-  className?: string;
-  refDataLoader?: () => Promise<any>;
-}
-
-interface AnnotationData {
-  fragmentOptions: FragmentOption[];
-  proteinViews: any[];
-  annotCategories: any[];
-  annotations: any[];
-  positions: any[];
-  citations: Record<string, any>;
-  comments: {data: any[]; references: string};
-}
 
 /**
  * Generate the route configuration for mutation annotation viewer.
@@ -50,7 +27,7 @@ export default function mutAnnotViewerRoutes({
   colors,
   className,
   refDataLoader
-}: RoutesOptions = {}): React.ReactElement {
+}: MutAnnotViewerRoutesOptions = {}): React.ReactElement {
   const wrapperClassName = makeClassNames(style['mut-annot-viewer'], className);
 
   const presetOptions = presets.map(({name, display}) => ({
@@ -60,18 +37,23 @@ export default function mutAnnotViewerRoutes({
 
   return (
     <Route path={pathPrefix} Component={wrapper}>
-      <Route render={({props}) => <PresetSelection {...(props as any)} options={presetOptions} />} />
+      <Route
+        render={({props, match}: RouteRenderArgs) => props ? (
+          <PresetSelection {...props} match={match} options={presetOptions} />
+        ) : null}
+      />
       {presets.map(({name, ...preset}, idx) => (
         <Route
           key={idx}
           path={`${name}/`}
-          render={({props}) => (
+          render={({props, match}: RouteRenderArgs) => props ? (
             <MutAnnotViewer
-              {...(props as any)}
-              preset={{name, ...preset} as any}
+              {...props}
+              match={match}
+              preset={{name, ...preset}}
               refDataLoader={refDataLoader}
             />
-          )}
+          ) : null}
         />
       ))}
       {presets.map(({name}, idx) => (
@@ -89,7 +71,7 @@ export default function mutAnnotViewerRoutes({
    * Top-level wrapper applied to all routes ensuring required context providers
    * are in place while data is lazily loaded.
    */
-  function wrapper(props: any): React.ReactElement {
+  function wrapper(props: CustomColorsProps): React.ReactElement {
     return (
       <CustomColors {...props} className={wrapperClassName} colors={colors} />
     );

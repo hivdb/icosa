@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Region from './region';
 import Position from './position';
 import type {MultiScale, PositionGroup as PositionGroupType, Regions} from './types';

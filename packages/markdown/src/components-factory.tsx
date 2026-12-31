@@ -12,6 +12,7 @@ import MdHeadingTagFactory from './heading-tags-factory';
 import ImageFactory from './image-factory';
 import { withMacroRawProps } from './vendor/remark-macro';
 
+import type {Preset} from './genome-map/types';
 import type {MarkdownTablePreset, MarkdownRendererProps, MarkdownComponentsMap} from './types';
 
 export interface BuildComponentsOptions {
@@ -23,7 +24,7 @@ export interface BuildComponentsOptions {
   tables: Record<string, MarkdownTablePreset>;
   mdProps: MarkdownRendererProps;
   cmsPrefix?: string;
-  genomeMaps?: Record<string, unknown>;
+  genomeMaps?: Record<string, Preset>;
   addComponents?: Partial<MarkdownComponentsMap>;
 }
 
@@ -47,7 +48,7 @@ export function buildMarkdownComponents({
 }: BuildComponentsOptions): MarkdownComponentsMap {
   // Table cells are Markdown too, with the same components
   const cellProps: MarkdownRendererProps = {...mdProps};
-  const generalComponents = {
+  const generalComponents: MarkdownComponentsMap = {
     a: MarkdownLink,
     img: ImageFactory({ imagePrefix }),
     'macro-bad-macro-node': withMacroRawProps(BadMacroNode),
@@ -71,7 +72,7 @@ export function buildMarkdownComponents({
           h6: MdHeadingTagFactory(6, disableHeadingTagAnchor)
         }),
     ...addComponents
-  } as MarkdownComponentsMap;
+  };
   cellProps.components = generalComponents;
 
   return {
@@ -82,7 +83,7 @@ export function buildMarkdownComponents({
       <Collapsable.Section level={level}>{children}</Collapsable.Section>
     ),
     ...(inline ? { p: ({ children }: {children?: React.ReactNode}) => <>{children}</> } : null)
-  } as MarkdownComponentsMap;
+  };
 }
 
 export default buildMarkdownComponents;

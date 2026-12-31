@@ -1,3 +1,6 @@
+import type {ProteinView} from '@hivdb/protein-viewer';
+import type {RefDataLoader} from '@hivdb/ui/references';
+
 /** Annotation definition describing a selectable annotation option. */
 export interface Annotation {
   /** Unique annotation name */
@@ -66,11 +69,13 @@ export interface AnnotCategory {
 /** Version identifier for data payload. */
 export type Version = '20200924115632';
 
+/** Inclusive `[start, end]` positions of a part of the sequence. */
+export type SeqFragment = [start: number, end: number];
+
 /** Fragment option representing a selectable region. */
 export interface FragmentOption {
   name: string;
-  /** Tuple representing inclusive [start, end] positions */
-  seqFragment: [number, number];
+  seqFragment: SeqFragment;
 }
 
 /** Array of annotation names used for a category. */
@@ -79,3 +84,45 @@ export type CurAnnotNamesArray = string[];
 /** Lookup mapping category name to selected annotation names. */
 export type CurAnnotNameLookup = Record<string, string[]>;
 
+
+/** Comments shown in the footnote for a position. */
+export interface PositionComment {
+  position: number;
+  /** Comments in Markdown. */
+  comment: string[];
+}
+
+/** Everything the viewer shows for a gene, apart from the sequence. */
+export interface AnnotationData {
+  fragmentOptions: FragmentOption[];
+  proteinViews: ProteinView[];
+  annotCategories: AnnotCategory[];
+  annotations: Annotation[];
+  positions: Position[];
+  /** Citations by `<citationId>.<sectionId>`. */
+  citations: Record<string, Citation>;
+  comments: {
+    data: PositionComment[];
+    /** Reference definitions, in Markdown, used by the comments. */
+    references: string;
+  };
+}
+
+/** A gene which can be selected in the viewer. */
+export interface MutAnnotPreset {
+  /** Used in the address of the page. */
+  name: string;
+  /** Name shown in the list of genes. */
+  display: React.ReactNode;
+  annotationLoader: () => Promise<{refSequence: string} & AnnotationData>;
+}
+
+/** Options of the `mutAnnotViewerRoutes` function. */
+export interface MutAnnotViewerRoutesOptions {
+  pathPrefix?: string;
+  presets?: MutAnnotPreset[];
+  /** CSS variables which override the default colors. */
+  colors?: Record<string, string>;
+  className?: string;
+  refDataLoader?: RefDataLoader;
+}

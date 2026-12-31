@@ -8,7 +8,12 @@ import VirtualMenuList from './virtual-menu-list';
 import type {SelectProps, SelectOption} from './types';
 
 // Re-export types for external use
-export type {SelectOption, SelectProps} from './types';
+export type {
+  SelectHandle,
+  SelectOption,
+  SelectOptionGroup,
+  SelectProps
+} from './types';
 
 // Menus with more options only render the visible ones
 const MAX_RENDERED_OPTIONS = 100;
@@ -31,16 +36,18 @@ function formatCreateLabel(inputValue: string, labelName?: string): string {
  * @param optionLabel - What the menu shows, made by `formatCreateLabel`
  * @returns A new SelectOption object
  */
-function getNewOptionData(
+function getNewOptionData<Option extends SelectOption>(
   inputValue: string, optionLabel: React.ReactNode
-): SelectOption & {__isNew__: boolean} {
-  return {
+): Option {
+  const option: SelectOption & {__isNew__: boolean} = {
     label: String(optionLabel),
     value: inputValue,
     // The default filter of react-select keeps these options
     __isNew__: true,
     className: 'Select-create-option-placeholder'
   };
+  // More data is only in options which have been created
+  return option as SelectOption as Option;
 }
 
 /**
@@ -60,7 +67,7 @@ function isNotBlank(inputValue: string): boolean {
  * @param props - Component props
  * @returns A configured ReactSelect component
  */
-export default function Select({
+export default function Select<Option extends SelectOption = SelectOption>({
   options,
   allowCreate,
   loadOptions,
@@ -73,9 +80,9 @@ export default function Select({
   isValidNewOption = isNotBlank,
   components,
   ...props
-}: SelectProps) {
+}: SelectProps<Option>) {
   const handleChange = React.useCallback(
-    (newValue: SelectOption | null) => {
+    (newValue: Option | null) => {
       onChange(newValue);
     },
     [onChange]
@@ -106,12 +113,12 @@ export default function Select({
 
   const isLong = (
     !!options && options.length > MAX_RENDERED_OPTIONS &&
-    options.every(option => !option.options)
+    options.every(option => !('options' in option && option.options))
   );
   const allComponents = React.useMemo(
     () => (isLong ?
-      {MenuList: VirtualMenuList, ...components as object} :
-      components as object | undefined),
+      {MenuList: VirtualMenuList<Option>, ...components} :
+      components),
     [isLong, components]
   );
 
@@ -128,7 +135,7 @@ export default function Select({
   // Props specific to creatable variants (react-select v5 API)
   const creatableProps = allowCreate ? {
     formatCreateLabel: formatCreateLabelCallback,
-    getNewOptionData,
+    getNewOptionData: getNewOptionData<Option>,
     isValidNewOption,
     onCreateOption: handleCreateOption
   } : {};

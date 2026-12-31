@@ -18,7 +18,7 @@ import CellMutations from './cell-mutations';
 import CellReferences, {LabelReferences} from './cell-references';
 import MismatchMutations from './mismatch-mutations';
 import useToggleDisplay from './toggle-display';
-import type {Antibody, AbSuscSummaryRow, Mutation, CumFold, Reference, AbSuscSummaryInput, AbSummaryByAntibodyEntry} from './types';
+import type {Antibody, AbSuscSummaryRow, Mutation, CumFold, Reference, AbSuscSummaryInput} from './types';
 import style from './style.module.scss';
 
 /**

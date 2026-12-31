@@ -2,8 +2,9 @@ import React from 'react';
 import { useRouter } from 'found';
 
 import ReferenceContext, { useReference } from './reference-context';
+import type { NumberedReference } from './reference-context';
 import RefDefinition from './reference-definition';
-import buildRef, { BuildRefProps } from './build-ref';
+import buildRef from './build-ref';
 import style from './style.module.scss';
 import LoadExternalRefData from './load-references';
 import InlineRef from './inline-reference';
@@ -21,13 +22,18 @@ export {
   LoadExternalRefData
 };
 
+export type {
+  NumberedReference,
+  ReferenceData,
+  ReferenceNumber,
+  RefDataLoader,
+  RefDataLoaderProps,
+  SetReference
+} from './reference-context';
+
 export { default as RefLink } from './reference-link';
 
-interface RefItemProps extends BuildRefProps {
-  number: number;
-  itemId: string;
-  linkIds: string[];
-}
+type RefItemProps = Omit<NumberedReference, 'name'>;
 
 /**
  * Renders an individual reference list item including back links to the
@@ -52,7 +58,7 @@ function RefItem({ number, itemId, linkIds, ...rest }: RefItemProps) {
     });
   });
 
-  const { match: { location }, router } = useRouter<any>();
+  const { match: { location }, router } = useRouter<never>();
 
   const handleClick = React.useCallback(
     (evt: React.MouseEvent<HTMLAnchorElement>) => {
@@ -116,8 +122,8 @@ export default function References({
   return (
     <ol className={style.references}>
       {ensureLoaded ? ensureLoaded(
-        ({ getLinkedReferences }: any) =>
-          getLinkedReferences().map((refProps: any) => (
+        ({ getLinkedReferences }) =>
+          getLinkedReferences().map(refProps => (
             <RefItem {...refProps} key={refProps.itemId} />
           )),
         placeholder

@@ -1,4 +1,3 @@
-import React from 'react';
 import {useRouter} from 'found';
 
 import BigData, {isBigData} from '@hivdb/hooks/big-data';

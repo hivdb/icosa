@@ -312,6 +312,7 @@ const CodonCoverageGraph: React.FC<CodonCoverageProps> = ({
                   return `${gene}:${relPos}`;
                 }
               }
+              return undefined;
             }}
             tickLabelProps={(val) => ({
               fontSize: 11,

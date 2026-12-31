@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import classNames from 'classnames';
 
 import macroPlugin from './macro-plugin';
+import type {MacroProps} from './vendor/remark-macro/types';
 import BasicTOC from '@hivdb/ui/toc';
 
 /**
@@ -10,13 +11,11 @@ import BasicTOC from '@hivdb/ui/toc';
  *
  * @param content - Inner markdown content of the TOC block.
  * @param props - Additional properties for the TOC component.
- * @param helpers - Reserved (legacy); ignored in the modern path.
  * @returns Node descriptor consumed by the macro plugin carrying a `markdown` field.
  */
 export function tocMacro(
   content: string,
-  props: Record<string, unknown>,
-  _helpers: { parseBlock?: (md: string) => string[] }
+  props: MacroProps
 ) {
   // Pass raw markdown through as a prop; we’ll render it at component time
   return {
@@ -34,10 +33,7 @@ interface TOCNodeWrapperProps {
 
 interface TOCNodeProps {
   markdown?: string;
-  props: {
-    className?: string;
-    [key: string]: unknown;
-  };
+  props: Omit<React.ComponentProps<typeof BasicTOC>, 'children'>;
   children?: React.ReactNode;
 }
 

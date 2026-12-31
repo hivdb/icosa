@@ -6,7 +6,7 @@ export interface RadioInputProps {
   id: string;
   className?: string;
   name: string;
-  value: any;
+  value: string | number;
   title?: string;
   children: React.ReactNode;
   onChange: React.ChangeEventHandler<HTMLInputElement>;

@@ -1,6 +1,7 @@
 import React from 'react';
+import type {Match, Router} from 'found';
 
-interface CustomColorsProps extends React.HTMLAttributes<HTMLElement> {
+export interface CustomColorsProps extends React.HTMLAttributes<HTMLElement> {
   /** Mapping of CSS variable names to color values. */
   colors?: Record<string, string>;
   /** HTML tag or component to render as. */
@@ -9,6 +10,10 @@ interface CustomColorsProps extends React.HTMLAttributes<HTMLElement> {
   style?: React.CSSProperties;
   /** Optional element children. */
   children?: React.ReactNode;
+  /** Passed by `found` to the component of a route, and not used */
+  match?: Match;
+  /** Passed by `found` to the component of a route, and not used */
+  router?: Router;
 }
 
 /**
@@ -31,8 +36,8 @@ export default function CustomColors({
         colors[name];
     }
   }
-  delete (props as any).match;
-  delete (props as any).router;
+  delete props.match;
+  delete props.router;
 
   return React.createElement(As, {
     ...props,

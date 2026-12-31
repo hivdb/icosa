@@ -3,6 +3,30 @@ import memoize from 'lodash/memoize';
 import camelCase from 'lodash/camelCase';
 
 import createWorker from './create-worker';
+import type {
+  BindParams,
+  ExecResponse,
+  OpenResponse,
+  QueryExecResult,
+  SqlValue,
+  WorkerRequest
+} from './messages';
+
+export type {BindParams, SqlValue};
+
+/** Rows of a query by column name */
+export type QueryRow = Record<string, SqlValue>;
+
+declare global {
+  interface Navigator {
+    /** Memory in GiB. Only Chromium has it. */
+    readonly deviceMemory?: number;
+  }
+}
+
+function postRequest(worker: Worker, request: WorkerRequest): void {
+  worker.postMessage(request);
+}
 
 const BASE_URI = 's3-us-west-2.amazonaws.com/cms.hivdb.org';
 
@@ -36,7 +60,7 @@ const MAX_WORKERS = (() => {
   if (workers < 1) {
     workers = 1;
   }
-  const ram = (window.navigator as any).deviceMemory;
+  const ram = window.navigator.deviceMemory;
   if (ram) {
     workers = Math.min(workers, Math.ceil(ram / 0.5));
   }
@@ -45,7 +69,17 @@ const MAX_WORKERS = (() => {
 
 // eslint-disable-next-line no-console
 console.debug(`SQLite pool: ${MAX_WORKERS} threads allowed`);
-const WORKER_POOL: Record<string, {pool: (Worker|null)[]; totalWorkers: number; locks: Promise<number>[]}> = {};
+
+interface WorkerPool {
+  /** The free workers. Those in use are null. */
+  pool: (Worker | null)[];
+  totalWorkers: number;
+  /** Resolved with the index of a worker when it is free */
+  locks: (Promise<number> | null)[];
+}
+
+/** Pools by the address of the database */
+const WORKER_POOL: Record<string, WorkerPool> = {};
 
 async function createClient(
   dbVersion: string,
@@ -59,7 +93,7 @@ async function createClient(
   WORKER_POOL[dbURI] = WORKER_POOL[dbURI] || {
     pool: new Array<Worker|null>(MAX_WORKERS).fill(null),
     totalWorkers: 0,
-    locks: new Array(MAX_WORKERS).fill(null) as any
+    locks: new Array<Promise<number> | null>(MAX_WORKERS).fill(null)
   };
   const {pool, totalWorkers, locks} = WORKER_POOL[dbURI];
   while (!worker) {
@@ -91,7 +125,7 @@ async function createClient(
         const promise = new Promise<Worker>(resolve => {
           newWorker.addEventListener('message', handleMessage);
 
-          function handleMessage({ data }: { data: any }) {
+          function handleMessage({data}: MessageEvent<OpenResponse>) {
             if (data.id === 1 && data.ready) {
               newWorker.removeEventListener('message', handleMessage);
               resolve(newWorker);
@@ -99,7 +133,7 @@ async function createClient(
           }
         });
 
-      newWorker.postMessage({
+      postRequest(newWorker, {
         id: 1,
         action: 'open',
         buffer: new Uint8Array(payload)
@@ -109,7 +143,7 @@ async function createClient(
     else {
       // eslint-disable-next-line no-console
       console.debug('SQLite pool: Await for free SQLite worker...');
-      curIdx = await Promise.any(locks);
+      curIdx = await Promise.any(locks as Promise<number>[]);
       if (pool[curIdx] === null) {
         // eslint-disable-next-line no-console
         console.debug(
@@ -149,8 +183,19 @@ async function createClient(
 }
 
 
+interface ExecSQLArgs {
+  sql: string;
+  params?: BindParams;
+  dbVersion: string;
+  dbName: string;
+  baseURI?: string;
+}
+
+
 const execSQL = memoize(
-  async function execSQL({sql, params, dbVersion, dbName, baseURI}: any) {
+  async function execSQL(
+    {sql, params, dbVersion, dbName, baseURI}: ExecSQLArgs
+  ) {
     const start = new Date().getTime();
     const [
       worker,
@@ -160,10 +205,12 @@ const execSQL = memoize(
     const myId =
       Math.floor(Math.random() * (Number.MAX_SAFE_INTEGER - 1)) + 1;
 
-    const promise = new Promise<any[]>(resolve => {
+    const promise = new Promise<QueryExecResult[] | undefined>(resolve => {
       worker.addEventListener('message', handleMessage);
 
-      function handleMessage({ data: { id, results, error } }: { data: any }) {
+      function handleMessage(
+        {data: {id, results, error}}: MessageEvent<ExecResponse>
+      ) {
         if (id === myId) {
           if (error) {
             console.error(sql, params, error);
@@ -187,7 +234,7 @@ const execSQL = memoize(
       }
     });
 
-    worker.postMessage({
+    postRequest(worker, {
       id: myId,
       action: 'exec',
       sql,
@@ -202,7 +249,7 @@ const execSQL = memoize(
 
 interface UseQueryArgs {
   sql?: string;
-  params?: any;
+  params?: BindParams;
   dbVersion?: string;
   dbName?: string;
   baseURI?: string;
@@ -210,13 +257,21 @@ interface UseQueryArgs {
   camel?: boolean;
 }
 
+export interface QueryState<Row> {
+  /** The rows. Not available while pending, skipped or after an error. */
+  payload?: Row[];
+  isPending: boolean;
+}
+
 /**
  * React hook to execute a SQLite query via a web worker pool.
  *
+ * @typeParam Row - What a row looks like. The names of its columns are in
+ *   camel case unless `camel` is false. This is not checked.
  * @param args - Query string and connection options.
  * @returns Query result payload and pending flag.
  */
-export function useQuery({
+export function useQuery<Row extends object = QueryRow>({
   sql,
   params,
   dbVersion,
@@ -224,7 +279,7 @@ export function useQuery({
   baseURI = BASE_URI,
   skip = false,
   camel = true
-}: UseQueryArgs) {
+}: UseQueryArgs): QueryState<Row> {
   if (!skip && !sql) {
     throw new Error('Required parameter "sql" is empty');
   }
@@ -237,10 +292,9 @@ export function useQuery({
   if (!skip && !baseURI) {
     throw new Error('Required parameter "baseURI" is empty');
   }
-  const [[resQueryString, res], setRes] = React.useState<[string | null, any]>([
-    null,
-    null
-  ]);
+  const [[resQueryString, res], setRes] = React.useState<
+    [string | null, QueryExecResult[] | null | undefined]
+  >([null, null]);
   const queryString = React.useMemo(
     () => JSON.stringify({sql, params, dbVersion, dbName, baseURI}),
     [sql, params, dbVersion, dbName, baseURI]
@@ -253,7 +307,7 @@ export function useQuery({
       }
       let mounted = true;
       setRes([null, null]);
-        execSQL(JSON.parse(queryString)).then(res => {
+        execSQL(JSON.parse(queryString) as ExecSQLArgs).then(res => {
           if (mounted) {
             setRes([queryString, res]);
           }
@@ -283,21 +337,18 @@ export function useQuery({
             isPending: false
           };
         }
-        let [{ columns, values }] = res as any;
-        if (camel) {
-          columns = (columns as string[]).map(col => camelCase(col));
-        }
+        const [{columns: origColumns, values}] = res;
+        const columns = camel ?
+          origColumns.map(col => camelCase(col)) : origColumns;
 
         return {
-          payload: (values as any[]).map((record: any[]) =>
-            (columns as string[]).reduce<Record<string, any>>(
-              (acc: Record<string, any>, col: string, idx: number) => {
-                acc[col] = record[idx];
-                return acc;
-              },
-              {}
-            )
-          ),
+          payload: values.map(record => {
+            const row: QueryRow = {};
+            columns.forEach((col, idx) => {
+              row[col] = record[idx];
+            });
+            return row as Row;
+          }),
           isPending: false
         };
       }

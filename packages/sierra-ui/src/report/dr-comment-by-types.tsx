@@ -1,4 +1,3 @@
-import React from 'react';
 import reEscape from 'escape-string-regexp';
 
 import Markdown from '@hivdb/markdown';

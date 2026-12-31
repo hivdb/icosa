@@ -5,7 +5,6 @@ import {
   MutationViewer as MutViewer,
   ValidationReport,
   ReportHeader,
-  ReportSection,
   DRInterpretation,
   RefContextWrapper
 } from '../../../report';

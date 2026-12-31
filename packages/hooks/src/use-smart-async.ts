@@ -2,22 +2,34 @@ import React from 'react';
 import isEqual from 'lodash/isEqual';
 
 /** Loads data for `props`. The signal is aborted when it is not needed. */
-export type PromiseFn<T> = (props: any, signal: AbortSignal) => Promise<T>;
+export type PromiseFn<T, P extends object> = (
+  props: P,
+  signal: AbortSignal
+) => Promise<T>;
 
-interface Request<T> {
-  promiseFn: PromiseFn<T>;
-  props: Record<string, unknown>;
+interface Request<T, P extends object> {
+  promiseFn: PromiseFn<T, P>;
+  props: P;
 }
 
-interface Result<T> {
-  request: Request<T>;
+interface Result<T, P extends object> {
+  request: Request<T, P>;
   data?: T;
-  error?: unknown;
+  error?: Error;
 }
+
+export type SmartAsyncOptions<T, P extends object> = P & {
+  promiseFn: PromiseFn<T, P>;
+};
 
 export interface SmartAsyncState<T> {
   data: T | undefined;
   isPending: boolean;
+}
+
+/** Promises may also be rejected with something that is not an error */
+function toError(reason: Error | string): Error {
+  return reason instanceof Error ? reason : new Error(String(reason));
 }
 
 /**
@@ -27,11 +39,15 @@ export interface SmartAsyncState<T> {
  * @returns The data once it is loaded. An error is thrown while rendering, for
  *   the closest error boundary.
  */
-export default function useSmartAsync<T>(
-  {promiseFn, ...props}: {promiseFn: PromiseFn<T>; [key: string]: unknown}
+export default function useSmartAsync<T, P extends object>(
+  {promiseFn, ...rest}: SmartAsyncOptions<T, P>
 ): SmartAsyncState<T> {
-  const [request, setRequest] = React.useState<Request<T>>({promiseFn, props});
-  const [result, setResult] = React.useState<Result<T>>();
+  // TypeScript can't tell that P is what is left without `promiseFn`
+  const props = rest as object as P;
+  const [request, setRequest] = React.useState<Request<T, P>>(
+    {promiseFn, props}
+  );
+  const [result, setResult] = React.useState<Result<T, P>>();
 
   if (request.promiseFn !== promiseFn || !isEqual(request.props, props)) {
     setRequest({promiseFn, props});
@@ -39,14 +55,16 @@ export default function useSmartAsync<T>(
 
   React.useEffect(() => {
     const controller = new AbortController();
-    const finish = (outcome: Omit<Result<T>, 'request'>) => {
+    const finish = (outcome: Omit<Result<T, P>, 'request'>) => {
       if (!controller.signal.aborted) {
         setResult({request, ...outcome});
       }
     };
     request.promiseFn(request.props, controller.signal).then(
       data => finish({data}),
-      error => finish({error: error ?? new Error('Unable to load data')})
+      (error: Error | string | null | undefined) => finish({
+        error: toError(error ?? 'Unable to load data')
+      })
     );
     return () => controller.abort();
   }, [request]);
@@ -55,8 +73,7 @@ export default function useSmartAsync<T>(
     return {data: undefined, isPending: true};
   }
   if (result.error) {
-    throw result.error instanceof Error ?
-      result.error : new Error(String(result.error));
+    throw result.error;
   }
   return {data: result.data, isPending: false};
 }

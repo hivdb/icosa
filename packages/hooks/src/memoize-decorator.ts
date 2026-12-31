@@ -1,5 +1,21 @@
 import memoizeFn from 'fast-memoize';
 
+/** An object whose methods can be memoized */
+interface Hashable {
+  /** Has to be different for objects with different results */
+  __hash__(): string;
+}
+
+/** A value that JSON can represent, which the arguments are compared by */
+type Serializable =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | readonly Serializable[]
+  | {readonly [key: string]: Serializable};
+
 /**
  * Memoize decorator for functions or class methods.
  *
@@ -7,20 +23,23 @@ import memoizeFn from 'fast-memoize';
  * @returns A memoized wrapper around {@link method}.
  */
 export default function memoize<
-  T extends (...args: any[]) => any
->(method: T): (...args: Parameters<T>) => ReturnType<T> {
+  Self extends Hashable | undefined | void,
+  Args extends Serializable[],
+  Result
+>(
+  method: (this: Self, ...args: Args) => Result
+): (this: Self, ...args: Args) => Result {
   const cachedMethod = memoizeFn(
-    (self: unknown, args: Parameters<T>) => method.apply(self, args),
+    ([self, args]: [Self, Args]) => method.apply(self, args),
     {
-      serializer: (([self, args]: [any, Parameters<T>]) => {
-        if (self === undefined) {
-          return 'undefined';
-        }
-        return JSON.stringify([self.__hash__(), args]);
-      }) as any
+      serializer: request => {
+        const [self, args] = request as [Self, Args];
+        return self === undefined ?
+          'undefined' : JSON.stringify([self.__hash__(), args]);
+      }
     }
   );
-  return function memoized(this: unknown, ...args: Parameters<T>): ReturnType<T> {
-    return cachedMethod(this, args);
+  return function memoized(this: Self, ...args: Args): Result {
+    return cachedMethod([this, args]);
   };
 }

@@ -1,4 +1,3 @@
-import React from 'react';
 import ProteinViewer from '@hivdb/protein-viewer';
 import type {PositionAnnot, View} from '@hivdb/protein-viewer/types';
 

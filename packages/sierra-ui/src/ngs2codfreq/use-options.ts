@@ -1,4 +1,3 @@
-import React from 'react';
 import set from 'lodash/set';
 import isEqual from 'lodash/isEqual';
 import {useState, useCallback, useMemo} from 'react';

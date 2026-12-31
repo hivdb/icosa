@@ -4,12 +4,12 @@ import {Layer} from 'react-konva';
 import PositionGroup from './position-group';
 
 import type {Position} from '../../../types';
+import type ConfigGenerator from '../config-generator';
 
 interface PosItemLayerProps {
   sequence: string;
   positionLookup: Record<number, Position>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config: any;
+  config: ConfigGenerator;
 }
 
 /**

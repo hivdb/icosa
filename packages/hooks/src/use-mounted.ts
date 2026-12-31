@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useRef} from 'react';
+import type React from 'react';
 
 /**
  * Create a callback that will be executed only when the component is mounted.
@@ -7,13 +8,13 @@ import {useCallback, useEffect, useRef} from 'react';
  * @param deps - Dependency list for the callback memoization.
  * @returns A wrapped callback returning `null` when the component is unmounted.
  */
-export function useMountedCallback<T extends (...args: any[]) => any>(
-  callback: T,
-  deps: any[]
-): (...args: Parameters<T>) => ReturnType<T> | null {
+export function useMountedCallback<Args extends readonly object[], Result>(
+  callback: (...args: Args) => Result,
+  deps: React.DependencyList
+): (...args: Args) => Result | null {
   const mountedRef = useRef(false);
   const mountedCallback = useCallback(
-    (...args: Parameters<T>) => (mountedRef.current ? callback(...args) : null),
+    (...args: Args) => (mountedRef.current ? callback(...args) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [callback, ...deps]
   );

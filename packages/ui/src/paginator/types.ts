@@ -12,8 +12,6 @@ export interface PaginatorChildItem {
   href?: string;
   /** Content to display */
   children?: React.ReactNode;
-  /** Allow additional properties */
-  [key: string]: unknown;
 }
 
 /**
@@ -59,7 +57,7 @@ export interface PaginatorItemProps {
   /** Optional click handler */
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   /** Content to display */
-  children: React.ReactNode;
+  children?: React.ReactNode;
   /** Whether this item is currently selected */
   isSelected: boolean;
   /** Whether this item is currently being hovered */
@@ -125,7 +123,7 @@ export interface UseScrollOffsetProps {
  */
 export interface UseWheelEventProps {
   /** Array of child items */
-  childItems: unknown[];
+  childItems: PaginatorChildItem[];
   /** Number of items to display at once */
   displayNums: number;
   /** Function to reset scroll offset */

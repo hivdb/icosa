@@ -4,14 +4,14 @@ import {Shape} from 'ngl';
 import type {ShapeComponent} from 'ngl';
 
 /** Context carrying the NGL Shape used for temporary buffers */
-const BufferShapeContext = React.createContext<any>(undefined);
+const BufferShapeContext = React.createContext<Shape | undefined>(undefined);
 
 /**
  * Access the shared NGL {@link Shape} for buffer drawings.
  *
  * @returns NGL Shape used for buffer representations or undefined when not mounted.
  */
-export function useBufferShape(): any {
+export function useBufferShape(): Shape | undefined {
   return useContext(BufferShapeContext);
 }
 

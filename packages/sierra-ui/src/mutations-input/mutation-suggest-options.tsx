@@ -39,7 +39,7 @@ export default function MutationSuggestOptions({
   onChange
 }: MutationSuggestOptionsProps): React.JSX.Element {
   const handleChange = React.useCallback(
-    (pos: number) => (newValue: SelectOption | null) => {
+    (newValue: SelectOption | null) => {
       if (newValue && newValue.value && newValue.label) {
         onChange({ value: newValue.value, label: newValue.label });
       }
@@ -72,7 +72,7 @@ export default function MutationSuggestOptions({
         options={options}
         value={null}
         placeholder="---"
-        onChange={handleChange(pos)}
+        onChange={handleChange}
         isClearable={false}
         isSearchable={false}
       />

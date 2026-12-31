@@ -83,8 +83,6 @@ function SeqSummary({
   config,
   headless = false,
   titleWidth = '18rem',
-  match,
-  router,
   output = 'default',
   name,
   cutoffKeyPoints,

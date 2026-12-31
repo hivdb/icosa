@@ -1,7 +1,7 @@
-import React, {useEffect} from 'react';
+import {useEffect} from 'react';
 import {useComponent, useStage} from '../ngl';
 import {Color, Selection, TextBuffer, Shape} from 'ngl';
-import type {ShapeComponent} from 'ngl';
+import type {ShapeComponent, Structure} from 'ngl';
 
 import type {ResidueAnnot} from '../types';
 import style from '../style.module.scss';
@@ -26,7 +26,7 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
   const stage = useStage();
   const component = useComponent();
 
-  const {children, onHover, tooltipRef} = useHoverResidues(sele, residues);
+  const {children, onHover, tooltipRef} = useHoverResidues(residues);
 
   useEffect(
     () => {
@@ -44,16 +44,17 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
         sphereDetail: 4,
         radialSegments: 100
       });
-      for (const idx of component.object.getAtomIndices(
+      const structure = component.object as Structure;
+      for (const idx of structure.getAtomIndices(
         new Selection(`(${posSele}) AND .CA ${seleSuffix}`)
-      )) {
-        const atom = component.object.getAtomProxy(idx);
+      )!) {
+        const atom = structure.getAtomProxy(idx);
         const {label, color} = hlAtom[atom.resno] || {};
         if (label) {
           const textBuffer = new TextBuffer({
             position: new Float32Array([atom.x, atom.y, atom.z]),
             size: new Float32Array([3]),
-            color: new Float32Array(new Color(color as any).toArray()),
+            color: new Float32Array(new Color(color).toArray()),
             text: [label]
           }, {
             attachment: 'middle-center',
@@ -74,11 +75,11 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
 
   useEffect(
     () => {
-      if (onHover) {
-        stage.mouseControls.remove('hoverPick');
-        stage.signals.hovered.add(onHover);
-        return () => stage.signals.hovered.remove(onHover);
-      }
+      stage.mouseControls.remove('hoverPick');
+      stage.signals.hovered.add(onHover);
+      return () => {
+        stage.signals.hovered.remove(onHover);
+      };
     },
     [stage, onHover]
   );

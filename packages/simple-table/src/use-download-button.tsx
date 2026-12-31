@@ -4,8 +4,7 @@ import startCase from 'lodash/startCase';
 import {FaCaretUp} from '@react-icons/all-files/fa/FaCaretUp';
 import {FaCaretDown} from '@react-icons/all-files/fa/FaCaretDown';
 
-import type {RowRecord} from './types';
-import type ColumnDef from './column-def';
+import type {CellValue, ExportRecord, RowRecord, TableColumn} from './types';
 
 import {dumpCSV, dumpTSV, dumpExcelSimple} from '@hivdb/sheet';
 import {makeDownload} from '@hivdb/files/download';
@@ -148,13 +147,13 @@ function useOptMenu() {
 }
 
 
-type CSVRowRecord = Record<string, unknown>;
+type CSVRowRecord = Record<string, CellValue>;
 
 
 interface UseDownloadButtonArgs<R extends RowRecord> {
-  columnDefs: ColumnDef<unknown, R>[];
+  columnDefs: TableColumn<R>[];
   sheetName: string;
-  tableRef: React.RefObject<HTMLElement> | React.MutableRefObject<HTMLElement | null>;
+  tableRef: React.RefObject<HTMLElement | null>;
 }
 
 /**
@@ -210,13 +209,13 @@ export default function useDownloadButton<R extends RowRecord>({
               // columnDef can supply an "exportCell" method
               const payload = JSON.parse(row.dataset.payload || '{}') as R;
               const cellData = colDef.exportCell(
-                payload[colDef.name as keyof R],
+                payload[colDef.name as keyof R] as CellValue,
                 payload
               );
               if (cellData instanceof Array) {
                 for (const one of cellData) {
                   if (one && typeof one === 'object' && !Array.isArray(one)) {
-                    const obj = one as Record<string, unknown>;
+                    const obj = one as ExportRecord;
                     for (const key in obj) {
                       const val = obj[key];
                       if (key) {
@@ -230,7 +229,7 @@ export default function useDownloadButton<R extends RowRecord>({
                 }
               }
               else if (cellData && typeof cellData === 'object') {
-                const obj = cellData as Record<string, unknown>;
+                const obj = cellData as ExportRecord;
                 for (const key in obj) {
                   const val = obj[key];
                   if (key) {
