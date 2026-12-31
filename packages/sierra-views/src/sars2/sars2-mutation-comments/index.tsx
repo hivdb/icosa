@@ -3,7 +3,7 @@ import Markdown from '@hivdb/markdown';
 import shortenMutList from '@hivdb/bio/shorten-mutation-list';
 import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
 import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
-import ConfigContext from '../config-context';
+import ConfigContext from '@hivdb/sierra-ui/config-context';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 
 import style from './style.module.scss';

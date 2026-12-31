@@ -1,6 +1,6 @@
 import lazy from '@hivdb/ui/lazy';
 import {HoverPopup} from '@hivdb/ui/popup';
-import {ConfigContext} from '../report';
+import {ConfigContext} from '@hivdb/sierra-ui/report';
 
 // Lazily load Markdown to avoid pulling heavy dependencies when the
 // description message is absent. This also simplifies testing as the

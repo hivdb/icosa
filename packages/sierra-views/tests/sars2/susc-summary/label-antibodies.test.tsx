@@ -8,13 +8,13 @@ vi.mock('@hivdb/markdown', () => ({
   default: ({children}: any) => <>{children}</>
 }));
 
-vi.mock('../../src/report', () => ({
+vi.mock('@hivdb/sierra-ui/report', () => ({
   ConfigContext: {
     use: () => [{} as any, false]
   }
 }));
 
-import LabelAntibodies from '../../src/susc-summary/label-antibodies';
+import LabelAntibodies from '../../../src/sars2/susc-summary/label-antibodies';
 
 describe('LabelAntibodies', () => {
   it('renders antibody abbreviations joined by plus sign', () => {

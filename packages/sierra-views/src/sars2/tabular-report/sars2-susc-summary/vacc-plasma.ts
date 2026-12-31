@@ -1,7 +1,7 @@
 import {
   buildPayload
-} from '@hivdb/sierra-ui/susc-summary/vp-susc-summary';
-import type {VpSuscSummaryInput} from '@hivdb/sierra-ui/susc-summary/types';
+} from '../../susc-summary/vp-susc-summary';
+import type {VpSuscSummaryInput} from '../../susc-summary/types';
 import {
   getFileName, getResults, getSeqName
 } from '@hivdb/sierra-ui/tabular-report/helpers';

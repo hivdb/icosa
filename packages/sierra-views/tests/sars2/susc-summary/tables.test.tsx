@@ -10,22 +10,22 @@ vi.mock('found', () => ({
   withRouter: (component: any) => component,
   useRouter: () => ({match: {location: {query: {}}}, router: {}})
 }));
-vi.mock('../../src/config-context', () => ({
+vi.mock('@hivdb/sierra-ui/config-context', () => ({
   default: {
     use: () => [context.loading ? null : context.config, context.loading],
     Consumer: ({children}: any) => children(context.config)
   }
 }));
 // Shows the bars as text
-vi.mock('../../src/sir-pcnt-bar', () => ({
+vi.mock('../../../src/sars2/sir-pcnt-bar', () => ({
   default: ({levelPcnts}: any) => (
     <>{levelPcnts.map(({pcnt}: any) => pcnt.toFixed(2)).join('/')}</>
   )
 }));
 
-import AbSummary from '../../src/susc-summary/ab-susc-summary';
-import CpSummary from '../../src/susc-summary/cp-susc-summary';
-import VpSummary from '../../src/susc-summary/vp-susc-summary';
+import AbSummary from '../../../src/sars2/susc-summary/ab-susc-summary';
+import CpSummary from '../../../src/sars2/susc-summary/cp-susc-summary';
+import VpSummary from '../../../src/sars2/susc-summary/vp-susc-summary';
 
 const row = {
   variant: null, displayOrder: 0, references: [],

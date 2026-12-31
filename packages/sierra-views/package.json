@@ -135,7 +135,22 @@
       "types": "./dist/sars2/report-by-sequences/index.d.ts",
       "default": "./dist/sars2/report-by-sequences/index.js"
     },
+    "./sars2/sars2-mutation-comments": {
+      "types": "./dist/sars2/sars2-mutation-comments/index.d.ts",
+      "default": "./dist/sars2/sars2-mutation-comments/index.js"
+    },
+    "./sars2/sars2-mutation-comments/style.module.scss": "./dist/sars2/sars2-mutation-comments/style.module.scss",
+    "./sars2/sir-pcnt-bar": {
+      "types": "./dist/sars2/sir-pcnt-bar/index.d.ts",
+      "default": "./dist/sars2/sir-pcnt-bar/index.js"
+    },
+    "./sars2/sir-pcnt-bar/style.module.scss": "./dist/sars2/sir-pcnt-bar/style.module.scss",
     "./sars2/style.module.scss": "./dist/sars2/style.module.scss",
+    "./sars2/susc-summary": {
+      "types": "./dist/sars2/susc-summary/index.d.ts",
+      "default": "./dist/sars2/susc-summary/index.js"
+    },
+    "./sars2/susc-summary/style.module.scss": "./dist/sars2/susc-summary/style.module.scss",
     "./sars2/tabular-report-by-reads": {
       "types": "./dist/sars2/tabular-report-by-reads/index.d.ts",
       "default": "./dist/sars2/tabular-report-by-reads/index.js"
@@ -160,6 +175,7 @@
     "@hivdb/hooks": "workspace:^",
     "@hivdb/markdown": "workspace:^",
     "@hivdb/sierra-ui": "workspace:^",
+    "@hivdb/simple-table": "workspace:^",
     "@hivdb/styles": "workspace:^",
     "@hivdb/ui": "workspace:^",
     "@react-icons/all-files": "^4.1.0",
@@ -167,6 +183,7 @@
     "flexbox-grid-mixins": "0.3.4",
     "graphql-tag": "^2.13.0",
     "lodash": "^4.18.1",
+    "pluralize": "^8.0.0",
     "xmlbuilder2": "^5.1.5"
   },
   "peerDependencies": {

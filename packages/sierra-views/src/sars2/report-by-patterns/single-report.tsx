@@ -9,12 +9,12 @@ import {
   RefContextWrapper
 } from '@hivdb/sierra-ui/report';
 
-import SARS2MutComments from '@hivdb/sierra-ui/sars2-mutation-comments';
+import SARS2MutComments from '../sars2-mutation-comments';
 import {
   AbSuscSummary/*,
   CPSuscSummary,
   VPSuscSummary*/
-} from '@hivdb/sierra-ui/susc-summary';
+} from '../susc-summary';
 import {
   formatDate,
   formatDateTime

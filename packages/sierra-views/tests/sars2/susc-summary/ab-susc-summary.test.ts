@@ -1,13 +1,13 @@
 import {describe, it, expect, vi} from 'vitest';
 vi.mock('@hivdb/markdown', () => ({default: () => null}));
 vi.mock('@hivdb/simple-table', () => ({default: () => null, ColumnDef: class {constructor(public opts:any) {}}}));
-vi.mock('../../src/susc-summary/cell-mutations', () => ({}));
-vi.mock('../../src/susc-summary/cell-references', () => ({default: () => null, LabelReferences: () => null}));
-vi.mock('../../src/susc-summary/label-antibodies', () => ({default: () => null}));
-vi.mock('../../src/susc-summary/mismatch-mutations', () => ({default: () => null}));
-vi.mock('../../src/susc-summary/toggle-display', () => ({default: (rows:any) => ({rows, button:null, expanded:false})}));
-import {buildPayload, getAntibodyColumns} from '../../src/susc-summary/ab-susc-summary';
-import type {Antibody} from '../../src/susc-summary/types';
+vi.mock('../../../src/sars2/susc-summary/cell-mutations', () => ({}));
+vi.mock('../../../src/sars2/susc-summary/cell-references', () => ({default: () => null, LabelReferences: () => null}));
+vi.mock('../../../src/sars2/susc-summary/label-antibodies', () => ({default: () => null}));
+vi.mock('../../../src/sars2/susc-summary/mismatch-mutations', () => ({default: () => null}));
+vi.mock('../../../src/sars2/susc-summary/toggle-display', () => ({default: (rows:any) => ({rows, button:null, expanded:false})}));
+import {buildPayload, getAntibodyColumns} from '../../../src/sars2/susc-summary/ab-susc-summary';
+import type {Antibody} from '../../../src/sars2/susc-summary/types';
 
 describe('ab-susc-summary helpers', () => {
   it('builds payload with fold data', () => {

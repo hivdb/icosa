@@ -20,6 +20,7 @@ const config: StorybookConfig = {
       'mut-annot-viewer',
       'ngs2codfreq',
       'sierra-ui',
+      'sierra-views',
       'asiface'
     ]
   }],

@@ -3,9 +3,9 @@ import {describe, it, expect, vi} from 'vitest';
 import '@testing-library/jest-dom';
 vi.mock('@hivdb/markdown', () => ({default: ({children}: any) => <div>{children}</div>}));
 vi.mock('@hivdb/ui/checkbox-input', () => ({default: ({children}: any) => <div>{children}</div>}));
-vi.mock('../../src/config-context', () => ({default: {use: () => [{geneDisplay: {}}, false]}}));
+vi.mock('@hivdb/sierra-ui/config-context', () => ({default: {use: () => [{geneDisplay: {}}, false]}}));
 
-import SARS2MutationComments from '../../src/sars2-mutation-comments';
+import SARS2MutationComments from '../../../src/sars2/sars2-mutation-comments';
 
 describe('SARS2MutationComments', () => {
   it('renders mutation comments', () => {

@@ -1,9 +1,9 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 
-import SIRPcntBar from '../src/sir-pcnt-bar';
+import SIRPcntBar from '../src/sars2/sir-pcnt-bar';
 
 const meta = {
-  title: 'sierra-ui/SIRPcntBar',
+  title: 'sierra-views/SIRPcntBar',
   component: SIRPcntBar,
   args: {
     levelPcnts: [

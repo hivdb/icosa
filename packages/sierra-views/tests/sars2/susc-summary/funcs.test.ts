@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest';
-import {getRowKey, displayFold} from '../../src/susc-summary/funcs';
+import {getRowKey, displayFold} from '../../../src/sars2/susc-summary/funcs';
 
 describe('susc-summary funcs', () => {
   it('builds key from variant', () => {

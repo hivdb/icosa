@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react';
 import {describe, it, expect} from 'vitest';
 import '@testing-library/jest-dom';
 
-import CellMutations from '../../src/susc-summary/cell-mutations';
+import CellMutations from '../../../src/sars2/susc-summary/cell-mutations';
 
 describe('CellMutations', () => {
   const mutation = {

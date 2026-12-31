@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react';
 import {describe, it, expect} from 'vitest';
 import '@testing-library/jest-dom';
 
-import SIRPcntBar from '../../src/sir-pcnt-bar';
+import SIRPcntBar from '../../../src/sars2/sir-pcnt-bar';
 
 describe('SIRPcntBar', () => {
   it('renders N/A when all percentages are zero', () => {

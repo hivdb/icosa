@@ -1,10 +1,10 @@
 import {describe, it, expect, vi} from 'vitest';
 vi.mock('@hivdb/markdown', () => ({default: () => null}));
 vi.mock('@hivdb/simple-table', () => ({default: () => null, ColumnDef: class {constructor(public opts:any){}}}));
-vi.mock('../../src/susc-summary/cell-mutations', () => ({}));
-vi.mock('../../src/susc-summary/cell-references', () => ({default: () => null, LabelReferences: () => null}));
-vi.mock('../../src/susc-summary/toggle-display', () => ({default: (rows:any) => ({rows, button:null, expanded:false})}));
-import {buildPayload} from '../../src/susc-summary/vp-susc-summary';
+vi.mock('../../../src/sars2/susc-summary/cell-mutations', () => ({}));
+vi.mock('../../../src/sars2/susc-summary/cell-references', () => ({default: () => null, LabelReferences: () => null}));
+vi.mock('../../../src/sars2/susc-summary/toggle-display', () => ({default: (rows:any) => ({rows, button:null, expanded:false})}));
+import {buildPayload} from '../../../src/sars2/susc-summary/vp-susc-summary';
 
 describe('vp-susc-summary buildPayload', () => {
   it('expands vaccine rows and computes levels', () => {

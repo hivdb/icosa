@@ -15,6 +15,7 @@
     "@hivdb/ngs2codfreq": "workspace:^",
     "@hivdb/protein-viewer": "workspace:^",
     "@hivdb/sierra-ui": "workspace:^",
+    "@hivdb/sierra-views": "workspace:^",
     "@hivdb/simple-table": "workspace:^",
     "@hivdb/styles": "workspace:^",
     "@hivdb/ui": "workspace:^",

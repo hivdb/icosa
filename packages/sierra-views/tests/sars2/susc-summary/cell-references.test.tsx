@@ -2,7 +2,7 @@ import {render, screen, fireEvent} from '@testing-library/react';
 import {describe, it, expect, vi} from 'vitest';
 import '@testing-library/jest-dom';
 
-import CellReferences, {LabelReferences} from '../../src/susc-summary/cell-references';
+import CellReferences, {LabelReferences} from '../../../src/sars2/susc-summary/cell-references';
 
 // Stub RefLink to avoid router dependency in tests.
 vi.mock('@hivdb/ui/references', () => ({

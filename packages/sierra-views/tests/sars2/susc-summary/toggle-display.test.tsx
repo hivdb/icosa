@@ -2,7 +2,7 @@ import {render, screen, fireEvent} from '@testing-library/react';
 import {describe, it, expect} from 'vitest';
 import '@testing-library/jest-dom';
 
-import useToggleDisplay, {ToggleDisplayButton} from '../../src/susc-summary/toggle-display';
+import useToggleDisplay, {ToggleDisplayButton} from '../../../src/sars2/susc-summary/toggle-display';
 
 function TestComponent({rows}: {rows: Array<{id: number; displayOrder: number}>}) {
   const {rows: displayRows, button} = useToggleDisplay(rows);

@@ -1,4 +1,4 @@
-import type {Mutation, Reference, SuscSummary} from '@hivdb/sierra-ui/susc-summary/types';
+import type {Mutation, Reference, SuscSummary} from '../../susc-summary/types';
 import type {
   AnalysisResults, SeqResult
 } from '@hivdb/sierra-ui/tabular-report/types';

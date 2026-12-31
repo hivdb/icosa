@@ -4,7 +4,7 @@ import Markdown from '@hivdb/markdown';
 import SIRPcntBar from '../sir-pcnt-bar';
 import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
 
-import ConfigContext from '../config-context';
+import ConfigContext from '@hivdb/sierra-ui/config-context';
 
 import {
   getRowKey,

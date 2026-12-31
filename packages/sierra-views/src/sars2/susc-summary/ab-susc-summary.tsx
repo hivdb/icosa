@@ -7,7 +7,7 @@ import uniqWith from 'lodash/uniqWith';
 import Markdown from '@hivdb/markdown';
 import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
 
-import ConfigContext from '../config-context';
+import ConfigContext from '@hivdb/sierra-ui/config-context';
 
 import {
   getRowKey,

@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react';
 import {describe, it, expect} from 'vitest';
 import '@testing-library/jest-dom';
 
-import MismatchMutations from '../../src/susc-summary/mismatch-mutations';
+import MismatchMutations from '../../../src/sars2/susc-summary/mismatch-mutations';
 
 describe('MismatchMutations', () => {
   const mutation = {
