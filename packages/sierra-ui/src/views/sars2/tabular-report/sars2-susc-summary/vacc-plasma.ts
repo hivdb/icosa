@@ -1,22 +1,29 @@
-import nestedGet from 'lodash/get';
 import {
   buildPayload
 } from '../../../../susc-summary/vp-susc-summary';
+import type {VpSuscSummaryInput} from '../../../../susc-summary/types';
+import {
+  getFileName, getResults, getSeqName
+} from '../../../../tabular-report/helpers';
+import type {TableRow, TabularReport} from '../../../../tabular-report/types';
 
-function formatFold(fold: number) {
-  return fold >= 1000 ? '≥1000' : `${fold.toFixed(1)}`;
-}
+import type {GroupedItems, SuscSummaryArgs} from './helpers';
+import {
+  formatFold, formatPercent, joinMutations, joinReferences
+} from './helpers';
 
-function joinMutations(mutations: any[]) {
-  return mutations.map(({text}) => text).join(', ') || 'None';
+interface VPTableOptions {
+  seqName: string;
+  itemsByVariantOrMutations: VpSuscSummaryInput[];
+  drdbLastUpdate: string;
 }
 
 function buildVPTable({
   seqName,
   itemsByVariantOrMutations,
   drdbLastUpdate
-}: any) {
-  const rows: any[] = [];
+}: VPTableOptions): TableRow[] {
+  const rows: TableRow[] = [];
   for (const {
     mutations,
     vaccineName,
@@ -25,12 +32,9 @@ function buildVPTable({
     medianFold,
     references,
     variant,
-    ...vpData
+    levels
   } of buildPayload(itemsByVariantOrMutations)) {
-    const level1 = nestedGet(vpData, 'levels.susceptible');
-    const level2 = nestedGet(vpData, 'levels.partial-resistance');
-    const level3 = nestedGet(vpData, 'levels.resistant');
-    const row: any = {
+    const row: TableRow = {
       'Sequence Name': seqName,
       'Gene': 'Spike',
       'Mutations': joinMutations(mutations),
@@ -38,17 +42,11 @@ function buildVPTable({
       'Vaccine': vaccineName,
       '# Studies': numRefs,
       '# Samples': numSamples,
-      '<3-Fold': (
-        isNaN(level1) ? null : `${(level1 as number) * 100}%`
-      ),
-      '3-9-Fold': (
-        isNaN(level2) ? null : `${(level2 as number) * 100}%`
-      ),
-      '≥10-Fold': (
-        isNaN(level3) ? null : `${(level3 as number) * 100}%`
-      ),
+      '<3-Fold': formatPercent(levels.susceptible),
+      '3-9-Fold': formatPercent(levels['partial-resistance']),
+      '≥10-Fold': formatPercent(levels.resistant),
       'Median Fold': formatFold(medianFold),
-      'References': references.map(({DOI, URL}: any) => DOI || URL).join(' ; '),
+      'References': joinReferences(references),
       'Version': drdbLastUpdate
     };
     rows.push(row);
@@ -60,7 +58,9 @@ export default function vpSuscSummary({
   drdbLastUpdate,
   sequenceReadsAnalysis,
   sequenceAnalysis
-}: any) {
+}: SuscSummaryArgs<{
+  vaccPlasmaSuscSummary: GroupedItems<VpSuscSummaryInput>;
+}>): TabularReport[] {
   const header = [
     'Sequence Name',
     'Gene',
@@ -76,18 +76,14 @@ export default function vpSuscSummary({
     'References',
     'Version'
   ];
-  const tables: any[] = [];
-  const seqResults = sequenceAnalysis || sequenceReadsAnalysis;
+  const tables: TabularReport[] = [];
+  const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
   for (const seqResult of seqResults) {
-    const {
-      inputSequence: {header: seqName1} = {},
-      name: seqName2,
-      vaccPlasmaSuscSummary
-    } = seqResult;
-    const seqName = seqName1 || seqName2;
+    const {vaccPlasmaSuscSummary} = seqResult;
+    const seqName = getSeqName(seqResult);
     const itemsByVariantOrMutations = vaccPlasmaSuscSummary
       .itemsByVariantOrMutations
-      .filter(({itemsByVaccine}: any) => itemsByVaccine.length > 0);
+      .filter(({itemsByVaccine}) => itemsByVaccine.length > 0);
     const rows = buildVPTable({
       seqName,
       itemsByVariantOrMutations,
@@ -96,8 +92,7 @@ export default function vpSuscSummary({
     tables.push({
       folder: 'susc-vacc-plasma',
       tableName:
-        'VPSuscSummary_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+        'VPSuscSummary_' + getFileName(seqName),
       header,
       rows
     });

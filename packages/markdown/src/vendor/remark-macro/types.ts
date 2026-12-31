@@ -17,7 +17,7 @@ export interface MacroTreeNode extends Node {
 /** What tells remark-rehype to make an element from a node */
 export interface MacroNodeData {
   hName?: string;
-  hProperties?: object;
+  hProperties?: Record<string, string | undefined>;
   hChildren?: Array<{ type: string; value: string }>;
 }
 

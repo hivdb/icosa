@@ -1,5 +1,4 @@
 import React from 'react';
-import type { ObservePayload } from '@hivdb/hooks/use-scroll-observer';
 
 import {
   ReportHeader,
@@ -12,23 +11,22 @@ import {
 } from '../../../report';
 
 import useDisabledDrugs from '../use-disabled-drugs';
+import type {
+  SubtypeStat
+} from '../../../report/seq-mutation-prevalence/types';
+import type {SierraConfig} from '../../../sierra-config';
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SinglePatternReportProps {
-  name?: string;
-  currentSelected?: any;
-  patternResult?: any;
-  subtypeStats?: any[];
-  output: string;
-  index: number;
-  config: {
-    displayDRInterpretation?: boolean;
-    displayMutationPrevalence?: boolean;
-    displayAlgComparison?: boolean;
-    displayMutationScores?: string[];
-  };
-    onObserve: (payload: ObservePayload) => void;
-    onDisconnect?: (payload: ObservePayload) => void;
+import type {ReportByPattern} from './query.graphql.types';
+
+interface SinglePatternReportProps extends SingleReportProps {
+  name: string;
+  /** Undefined while it is loading */
+  patternResult?: ReportByPattern;
+  subtypeStats?: SubtypeStat[];
+  config: Readonly<SierraConfig>;
 }
 
 /**
@@ -49,16 +47,8 @@ function SinglePatternReport({
   onObserve,
   onDisconnect
 }: SinglePatternReportProps) {
-  const {
-    strain: {name: strain} = {},
-    allGeneMutations,
-    validationResults,
-    drugResistance
-  } = patternResult || {};
 
-    const isCritical =
-      !!validationResults &&
-      validationResults.some(({ level }: { level: string }) => level === 'CRITICAL');
+  const isCritical = hasCriticalProblem(patternResult);
 
   const disabledDrugs = useDisabledDrugs();
 
@@ -69,7 +59,7 @@ function SinglePatternReport({
      className={style['pattern-article']}>
         <ReportHeader
          output={output}
-         name={name || ''}
+         name={name}
          index={index}
          onObserve={onObserve}
          onDisconnect={onDisconnect} />
@@ -78,26 +68,25 @@ function SinglePatternReport({
          title="Mutation quality assessment"
          viewCheckboxLabel="Collapse genes"
          noUnseqRegions
-         allGeneSeqs={allGeneMutations}
-         strain={strain}
+         allGeneSeqs={patternResult.allGeneMutations}
          defaultView="expansion"
          output={output}>
           <ValidationReport
            placeholder="There are no known mutation quality issues."
            {...patternResult}
-           {...{output, strain}} />
+           {...{output}} />
         </MutViewer>
           {isCritical || !displayDRInterpretation ? null :
-            drugResistance.map((geneDR: any, idx: number) => <React.Fragment key={idx}>
+            patternResult.drugResistance.map((geneDR, idx) => <React.Fragment key={idx}>
               <DRInterpretation
-               {...{geneDR, output, disabledDrugs, strain}} />
+               {...{geneDR, output, disabledDrugs}} />
               {displayMutationScores.includes(geneDR.gene.name) ?
                 <DRMutationScores
-                 {...{geneDR, output, disabledDrugs, strain}} /> : null}
+                 {...{geneDR, output, disabledDrugs}} /> : null}
             </React.Fragment>)}
         {!displayMutationPrevalence ? null :
         <SeqMutationPrevalence
-         subtypeStats={subtypeStats}
+         subtypeStats={subtypeStats ?? []}
          {...patternResult} />}
         {!displayAlgComparison ? null :
         <AlgComparison {...patternResult} />}

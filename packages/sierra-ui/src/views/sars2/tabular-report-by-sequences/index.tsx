@@ -1,6 +1,7 @@
 import React from 'react';
 import {useRouter} from 'found';
 import useApolloClient from '../../../use-apollo-client';
+import type {Sequence} from '../../../analysis-types';
 
 import ConfigContext from '../../../config-context';
 import SequenceAnalysisLayout from
@@ -17,7 +18,7 @@ interface TabularReportBySequencesContainerProps {
   /** indices of selected report sub-options */
   subOptionIndices: number[];
   /** sequences to be analysed */
-  sequences: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  sequences: Sequence[];
   /** callback triggered when report generation finishes */
   onFinish: () => void;
   /** prefix used when linking patterns in the report */
@@ -44,13 +45,13 @@ export default function TabularReportBySequencesContainer({
   const {match} = useRouter();
   const [config, isConfigPending] = ConfigContext.use();
   const client = useApolloClient({
-    config: config as any,
+    config,
     skip: isConfigPending,
     payload: sequences
   });
 
   const handleExtendVariables = useExtendVariables({
-    config: config as Record<string, any>,
+    config,
     match
   });
 
@@ -59,14 +60,11 @@ export default function TabularReportBySequencesContainer({
     [subOptionIndices]
   );
 
-  if (isConfigPending || !config) {
+  if (isConfigPending || !client) {
     return null;
   }
 
-  const firstSeqName =
-    sequences[0]?.name ||
-    sequences[0]?.inputSequence?.header ||
-    'Sequence 1';
+  const firstSeqName = sequences[0]?.header ?? 'Sequence 1';
 
   return (
     <SequenceAnalysisLayout

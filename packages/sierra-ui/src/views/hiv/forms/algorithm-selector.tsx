@@ -14,6 +14,11 @@ import FileInput from '@hivdb/ui/file-input';
 import AlgVerSelect, {
   getLatestVersions
 } from '../../../algver-select';
+import type {
+  AlgorithmOption, AlgVerSelectProps
+} from '../../../algver-select';
+import type {FormSubmitState} from '../../../analyze-forms/types';
+import type {SierraConfig} from '../../../sierra-config';
 
 import style from './style.module.scss';
 
@@ -66,16 +71,19 @@ function isCustomAlg(value: string): boolean {
   return value.startsWith('CUSTOM-ALG-');
 }
 
-interface AlgorithmSelectorConfig {
-  messages: Record<string, string>;
-  algorithmVersions: Record<string, any[]>;
-  excludeAlgorithmVersions: string[];
+/** A selected algorithm, with its content if it comes from a file */
+interface SelectedAlgorithmOption {
+  value: string;
+  label: string;
+  xml?: string;
 }
 
+type SelectedAlgorithms = Record<string, SelectedAlgorithmOption>;
+
 interface AlgorithmSelectorProps {
-  config: AlgorithmSelectorConfig;
-  algorithms: Record<string, { value: string; label: ReactNode; xml?: string }>;
-  onChange: (algs: Record<string, any>) => void;
+  config: Pick<SierraConfig, 'messages'> & AlgVerSelectProps['config'];
+  algorithms: SelectedAlgorithms;
+  onChange: (algs: SelectedAlgorithms) => void;
 }
 
 /**
@@ -111,7 +119,7 @@ function AlgorithmSelector({
   );
 
   const handleAdd = useCallback(
-    ({ value, label }: { value: string; label: ReactNode }) => {
+    ({ value, label }: AlgorithmOption) => {
       onChange({ ...algorithms, [value]: { value, label } });
     },
     [algorithms, onChange]
@@ -132,19 +140,18 @@ function AlgorithmSelector({
   );
 
   const handleUpload = useCallback(
-    async (fileList: FileList | File[]) => {
-      fileList = [...(fileList as any)];
+    async (fileList: File[]) => {
       if (fileList.length === 0) {
         return;
       }
       const myAlgorithms = { ...algorithms };
-      for (const file of fileList as any[]) {
-        const fileName = (file as File).name;
+      for (const file of fileList) {
+        const fileName = file.name;
         const value = getCustomAlgValue(fileName);
         myAlgorithms[value] = {
           label: getCustomAlgLabel(fileName),
           value,
-          xml: await readFile(file as File)
+          xml: await readFile(file)
         };
       }
       if (isMounted()) {
@@ -206,57 +213,57 @@ function AlgorithmSelector({
 }
 
 
+/** Settings which the hook needs, HIV-2 has no algorithms to choose */
+type AlgorithmSelectorConfig = Pick<
+  SierraConfig, 'messages' | 'algorithmVersions' | 'excludeAlgorithmVersions'
+>;
+
+/** What the forms submit */
+type AlgorithmSubmitState = Required<Pick<
+  FormSubmitState, 'algorithms' | 'customAlgorithms'
+>>;
+
 /**
  * Hook managing algorithm selection with optional custom algorithm uploads.
  *
  * @param config - Configuration including available algorithm versions.
  * @returns Tuple of rendered selector component and submit-state fetcher.
  */
-export default function useAlgorithmSelector(config: any): [ReactElement | null, () => Promise<{ algorithms: string[]; customAlgorithms: any }>] {
+export default function useAlgorithmSelector(
+  config: AlgorithmSelectorConfig
+): [ReactElement | null, () => Promise<AlgorithmSubmitState>] {
   const {
+    messages,
     algorithmVersions,
-    excludeAlgorithmVersions
+    excludeAlgorithmVersions = []
   } = config;
 
   const defaultAlgorithms = useMemo(
-    () => algorithmVersions ? getLatestVersions({
-      algorithmVersions,
-      excludeAlgorithmVersions
-    }).reduce((acc, {value, label}) => {
-      acc[value] = {value, label};
-      return acc;
-    }, {}) : {},
-    [algorithmVersions, excludeAlgorithmVersions]
+    (): SelectedAlgorithms => algorithmVersions ? Object.fromEntries(
+      getLatestVersions({algorithmVersions})
+        .map(({value, label}) => [value, {value, label}])
+    ) : {},
+    [algorithmVersions]
   );
 
-  const [algorithms, setAlgorithms] = useState<Record<string, any>>(defaultAlgorithms);
-
-  const getAlgorithms = useCallback(() => {
-    const publicAlgorithms = Object.keys(algorithms).filter(alg => !isCustomAlg(alg));
-    const customAlgorithms = Object.keys(algorithms)
-      .filter(alg => isCustomAlg(alg))
-      .reduce((list: any[], alg) => {
-        const { label, xml } = algorithms[alg];
-        list.push({ name: label, xml });
-        return list;
-      }, []);
-    return [publicAlgorithms, customAlgorithms];
-  }, [algorithms]);
+  const [algorithms, setAlgorithms] = useState(defaultAlgorithms);
 
   const getSubmitState = useCallback(async () => {
-    const [algorithmsList, customAlgorithms] = getAlgorithms();
-    const customAlgKey = await BigData.save(customAlgorithms);
-    return { algorithms: algorithmsList, customAlgorithms: customAlgKey };
-  }, [getAlgorithms]);
+    const customAlgorithms = Object.values(algorithms)
+      .filter(({value}) => isCustomAlg(value))
+      .map(({label, xml}) => ({name: label, xml}));
+    return {
+      algorithms: Object.keys(algorithms).filter(alg => !isCustomAlg(alg)),
+      customAlgorithms: await BigData.save(customAlgorithms)
+    };
+  }, [algorithms]);
 
   return [
     algorithmVersions ? (
       <AlgorithmSelector
-        {...{
-          config,
-          algorithms,
-          onChange: setAlgorithms
-        }}
+        config={{messages, algorithmVersions, excludeAlgorithmVersions}}
+        algorithms={algorithms}
+        onChange={setAlgorithms}
       />
     ) : null,
     getSubmitState

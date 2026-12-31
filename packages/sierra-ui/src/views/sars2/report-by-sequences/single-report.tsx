@@ -9,7 +9,6 @@ import {
   RefsSection,
   RefContextWrapper
 } from '../../../report';
-import {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 import SARS2MutComments from '../../../sars2-mutation-comments';
 import {
@@ -22,19 +21,22 @@ import {
   formatDateTime
 } from '../format-date';
 
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SingleSequenceReportProps {
+import type {
+  ReportBySequences, ReportBySequencesRoot
+} from './query.graphql.types';
+
+interface SingleSequenceReportProps extends SingleReportProps {
   header: string;
+  /** Undefined while it is loading */
+  sequenceResult?: ReportBySequences;
   cmtVersion?: string;
-  drdbLastUpdate?: string;
-  currentSelected?: any;
-  antibodies: any[];
-  sequenceResult?: any;
-  output: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect?: (payload: ObservePayload) => void;
+  /** Undefined while they are loading */
+  drdbLastUpdate?: ReportBySequencesRoot['drdbLastUpdate'];
+  antibodies: ReportBySequencesRoot['antibodies'];
 }
 
 /**
@@ -55,15 +57,9 @@ const SingleSequenceReport: React.FC<SingleSequenceReportProps> = ({
   onDisconnect
 }: SingleSequenceReportProps): React.ReactElement => {
 
-  const {
-    alignedGeneSequences,
-    strain: {name: strain} = {},
-    validationResults
-  } = sequenceResult || {};
+  const strain = sequenceResult?.strain.name;
 
-  const isCritical = !!validationResults && validationResults.some(
-    ({level}: any) => level === 'CRITICAL'
-  );
+  const isCritical = hasCriticalProblem(sequenceResult);
 
   return (
     <article
@@ -86,7 +82,7 @@ const SingleSequenceReport: React.FC<SingleSequenceReportProps> = ({
           </SeqSummary>
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
-            allGeneSeqs: alignedGeneSequences,
+            allGeneSeqs: sequenceResult.alignedGeneSequences,
             output,
             strain
           }}>
@@ -150,4 +146,3 @@ export default React.memo(
     prevResult === nextResult
   )
 );
-

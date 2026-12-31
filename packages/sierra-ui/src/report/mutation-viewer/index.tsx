@@ -23,7 +23,9 @@ import {
 } from './funcs';
 import style from './style.module.scss';
 
-const useViewReducer = createPersistedReducer(
+const useViewReducer = createPersistedReducer<
+  NonNullable<MutationViewerProps['defaultView']>, React.ChangeEvent
+>(
   '--sierra-report-genome-map-view-opt'
 );
 

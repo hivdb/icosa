@@ -7,8 +7,13 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {PatternAnalysisArgs} from '../../../analysis-types';
+import type {SierraConfig} from '../../../sierra-config';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {
+  ReportByPattern, ReportByPatternRoot
+} from './query.graphql.types';
 import SinglePatternReport from './single-report';
 
 const pageTitlePrefix = 'Pattern Analysis Report';
@@ -16,7 +21,7 @@ const pageTitlePrefix = 'Pattern Analysis Report';
 /**
  * Derive the page title based on available pattern analysis data.
  */
-function getPageTitle(patternAnalysis: any[], output: string): string {
+function getPageTitle(patternAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
     output === 'printable' ||
@@ -31,17 +36,10 @@ function getPageTitle(patternAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-
-interface PatternReportsProps {
-  config: any;
+type PatternReportsProps = PatternAnalysisArgs<ReportByPattern, ReportByPatternRoot> & {
+  config: Readonly<SierraConfig>;
   output: string;
-  loaded: boolean;
-  patterns: any[];
-  mutationPrevalenceSubtypes?: any[];
-  currentSelected?: any;
-  patternAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Component rendering a list of pattern reports.
@@ -94,12 +92,8 @@ function PatternReports({
   const pageTitle = getPageTitle(patternAnalysis, output);
   setTitle(pageTitle);
 
-  const patResultLookup = patternAnalysis.reduce(
-    (acc, pr) => {
-      acc[pr.name] = pr;
-      return acc;
-    },
-    {}
+  const patResultLookup: Record<string, ReportByPattern> = Object.fromEntries(
+    patternAnalysis.map(result => [result.name, result])
   );
 
   return <>
@@ -113,7 +107,6 @@ function PatternReports({
             <SinglePatternReport
              key={idx}
              config={config}
-             currentSelected={currentSelected}
              patternResult={patResultLookup[pat.name]}
              subtypeStats={mutationPrevalenceSubtypes}
              onObserve={onObserve}

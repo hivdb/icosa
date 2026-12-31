@@ -1,6 +1,7 @@
 import React from 'react';
 import {useRouter} from 'found';
 import useApolloClient from '../../../use-apollo-client';
+import type {SequenceReads} from '@hivdb/bio/sequence-reads';
 
 import ConfigContext from '../../../config-context';
 import SeqReadsAnalysisLayout from
@@ -17,9 +18,9 @@ export {subOptions};
 
 interface TabularReportByReadsContainerProps {
   /** Set of child option indices indicating selected reports. */
-  children: Set<number>;
+  children: Set<number> | null;
   /** All sequence reads to analyze. */
-  allSequenceReads: any[];
+  allSequenceReads: SequenceReads[];
   /** Callback when analysis finishes. */
   onFinish: () => void;
   /** URL path to pattern report. */
@@ -40,28 +41,28 @@ export default function TabularReportByReadsContainer({
   const [config, isConfigPending] = ConfigContext.use();
 
   const handleExtendVariables = useExtendVariables({
-    config: config as Record<string, any>,
+    config,
     match
   });
 
   const [allSeqReadsWithParams, isPending] = useAddParams({
-    defaultParams: config ? config.seqReadsDefaultParams : {},
+    defaultParams: config?.seqReadsDefaultParams,
     allSequenceReads,
     skip: isConfigPending
   });
 
   const client = useApolloClient({
-    config: config as any,
+    config,
     skip: isConfigPending || isPending || !config || !allSeqReadsWithParams,
     payload: allSeqReadsWithParams
   });
 
   const curSubOptions = React.useMemo(
-    () => subOptions.filter((_, idx) => children.has(idx)),
+    () => subOptions.filter((_, idx) => children?.has(idx)),
     [children]
   );
 
-  if (isConfigPending || isPending || !config || !allSeqReadsWithParams) {
+  if (isConfigPending || isPending || !allSeqReadsWithParams || !client) {
     return null;
   }
 
@@ -72,7 +73,7 @@ export default function TabularReportByReadsContainer({
     <SeqReadsAnalysisLayout
       query={getQuery(curSubOptions)}
       client={client}
-      allSequenceReads={allSeqReadsWithParams as any[]}
+      allSequenceReads={allSeqReadsWithParams}
       currentSelected={{index: 0, name: firstReadsName}}
       renderPartialResults={false}
       lazyLoad={false}

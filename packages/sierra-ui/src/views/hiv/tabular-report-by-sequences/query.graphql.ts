@@ -1,6 +1,10 @@
 import gql from 'graphql-tag';
-import { DocumentNode } from 'graphql';
 import { rootLevel, seqLevel, geneSeqLevel } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
 
 /**
  * Build extra GraphQL parameters for tabular reports.
@@ -8,7 +12,7 @@ import { rootLevel, seqLevel, geneSeqLevel } from '../common-query.graphql';
  * @param _subOptions - Unused sub-option list.
  * @returns GraphQL variable definitions.
  */
-export function getExtraParams(_subOptions?: unknown): string {
+export function getExtraParams(_subOptions?: string[]): string {
   return `
     $includeGenes: [EnumGene!]!,
     $algorithms: [ASIAlgorithm!],
@@ -22,7 +26,9 @@ export function getExtraParams(_subOptions?: unknown): string {
  * @param _subOptions - Unused sub-option list.
  * @returns Parsed GraphQL document.
  */
-export default function getQuery(_subOptions?: unknown): DocumentNode {
+export default function getQuery(_subOptions?: string[]): AnalysisFragment<
+  TabularReportBySequences, TabularReportBySequencesRoot
+> {
   return gql`
     fragment TabularReportBySequences_Root on Root {
       ${rootLevel}

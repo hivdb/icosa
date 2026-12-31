@@ -1,17 +1,11 @@
-export interface Reference {
-  name: string;
-  [key: string]: any;
-}
+import type {RefDataLoaderProps} from '@hivdb/ui/references';
 
-export interface DebugRefDataLoaderProps {
-  references: Reference[];
-  setReference: (name: string, ref: any, flag: boolean) => void;
-  onLoad?: () => void;
-}
+/** Props of {@link DebugRefDataLoader}, like those of any `RefDataLoader` */
+export type DebugRefDataLoaderProps =
+  Omit<RefDataLoaderProps, 'onLoad'> & {
+    onLoad?: RefDataLoaderProps['onLoad'];
+  };
 
-/**
- * Loader used in development mode to quickly populate reference data.
- */
 export default function DebugRefDataLoader({
   references,
   setReference,

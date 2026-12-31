@@ -52,10 +52,10 @@ export default function SequenceReadsInputForm({
   children,
   exampleCodonReads = [],
   to,
-  ...rest
-}: SequenceReadsInputFormProps & Record<string, unknown>): React.JSX.Element {
+  outputOptions: origOutputOptions
+}: SequenceReadsInputFormProps): React.JSX.Element {
   const {outputOption, outputOptions, outputOptionElement} = useOutputOptions(
-    rest
+    {outputOptions: origOutputOptions}
   );
   const {match: {location}} = useRouter();
 
@@ -98,16 +98,19 @@ export default function SequenceReadsInputForm({
         } else {
           validated = false;
           setSubmitting(true);
-          state.allSequenceReads = allSequenceReads;
-          state.children = outputOption.children;
-          state.onFinish = () =>
-            setTimeout(() => {
-              setSubmitting(false);
-              setOptionResult(null);
-            });
           const renderer = outputOptions[outputOption.name]?.renderer;
           if (renderer) {
-            setOptionResult(renderer(state));
+            setOptionResult(renderer({
+              ...state,
+              allSequenceReads,
+              children: outputOption.children,
+              onFinish: () => {
+                setTimeout(() => {
+                  setSubmitting(false);
+                  setOptionResult(null);
+                });
+              }
+            }));
           }
         }
       }

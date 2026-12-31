@@ -8,12 +8,13 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SequenceAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {ReportBySequences} from './query.graphql.types';
 import SingleSequenceReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Analysis Report';
-
 
 /**
  * Determine the page title for the sequence report.
@@ -23,7 +24,7 @@ const pageTitlePrefix = 'Sequence Analysis Report';
  * @returns Page title string.
  */
 function getPageTitle(
-  sequenceAnalysis: Array<{inputSequence: {header: string}}>,
+  sequenceAnalysis: {inputSequence: {header: string}}[],
   output: string
 ): string {
   let pageTitle;
@@ -37,14 +38,9 @@ function getPageTitle(
   return pageTitle;
 }
 
-interface SequenceReportsProps {
+type SequenceReportsProps = SequenceAnalysisArgs<ReportBySequences> & {
   output: string;
-  loaded: boolean;
-  sequences: any[];
-  currentSelected?: {index: number; name: string};
-  sequenceAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render sequence analysis reports with pagination.
@@ -69,19 +65,15 @@ function SequenceReports({
     inputObjs: sequences,
     loaded,
     output,
-    currentSelected: currentSelected as {index: number; name: string},
+    currentSelected,
     fetchAnother
   });
 
   const pageTitle = getPageTitle(sequenceAnalysis, output);
   setTitle(pageTitle);
 
-  const seqResultLookup = sequenceAnalysis.reduce(
-    (acc, sr) => {
-      acc[sr.inputSequence.header] = sr;
-      return acc;
-    },
-    {}
+  const seqResultLookup: Record<string, ReportBySequences> = Object.fromEntries(
+    sequenceAnalysis.map(result => [result.inputSequence.header, result])
   );
 
   return <>
@@ -94,7 +86,6 @@ function SequenceReports({
         <Fragment key={idx}>
           <SingleSequenceReport
            key={idx}
-           currentSelected={currentSelected}
            sequenceResult={seqResultLookup[header]}
            onObserve={onObserve}
            onDisconnect={onDisconnect}

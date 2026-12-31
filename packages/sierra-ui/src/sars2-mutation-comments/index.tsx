@@ -8,7 +8,7 @@ import CheckboxInput from '@hivdb/ui/checkbox-input';
 
 import style from './style.module.scss';
 
-const useDisplayRefLink = createPersistedReducer<boolean, unknown>(
+const useDisplayRefLink = createPersistedReducer<boolean, React.ChangeEvent>(
   '--sierra-report-display-reflink-opt'
 );
 
@@ -25,8 +25,8 @@ interface MutationCommentProps {
  * Render a single mutation comment item.
  */
 function MutationComment({triggeredMutations, comment}: MutationCommentProps) {
-  const [config, loading] = ConfigContext.use() as any;
-  const geneDisplay = loading ? {} : config.geneDisplay;
+  const [config] = ConfigContext.use();
+  const geneDisplay: Record<string, string> = config?.geneDisplay ?? {};
     const muts = shortenMutList(triggeredMutations).map(({
       gene: {name: geneName},
       text
@@ -59,7 +59,7 @@ function SARS2MutationComments({mutationComments}: SARS2MutationCommentsProps) {
   const [
     displayRefLink,
     toggleDisplayRefLink
-    ] = useDisplayRefLink((state: boolean, _action: unknown) => !state, true);
+    ] = useDisplayRefLink(state => !state, true);
   if (mutationComments.length > 0) {
     return <div className={style['mutation-comments-container']}>
       <ul

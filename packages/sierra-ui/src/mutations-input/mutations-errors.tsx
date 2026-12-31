@@ -88,7 +88,7 @@ export function MutationsErrors({
 export interface UseMutationErrorsOptions {
   geneOnly?: string;
   allowPositions?: boolean;
-  defaultGene?: string;
+  defaultGene?: string | null;
   geneSynonyms?: Record<string, string>;
   geneReferences?: Record<string, string>;
   messages: Record<string, string>;

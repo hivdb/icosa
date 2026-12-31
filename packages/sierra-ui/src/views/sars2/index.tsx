@@ -1,5 +1,5 @@
 import React from 'react';
-import {Route as FoundRoute, Redirect as FoundRedirect} from 'found';
+import {Route, Redirect} from 'found';
 import makeClassNames from 'classnames';
 import lazy from '@hivdb/ui/lazy';
 
@@ -9,38 +9,17 @@ import defaultConfig from './config';
 import ConfigContext, {
   useConfigLoader
 } from '../../config-context';
+import type {VirusLayoutProps, VirusRoutesOptions} from '../types';
 import CustomColors from '@hivdb/ui/custom-colors';
 
 // The `found` package ships with outdated React type definitions; cast
 // Redirect to a generic component to satisfy React 19 typings.
-const Route: any = FoundRoute;
-const Redirect = FoundRedirect as React.ComponentType<any>;
 
-const SeqAnaForms = lazy(() => import('./forms') as any) as React.ComponentType<any>;
-const ReportByPatterns = lazy(() => import('./report-by-patterns') as any) as React.ComponentType<any>;
-const ReportBySequences = lazy(() => import('./report-by-sequences') as any) as React.ComponentType<any>;
-const ReportBySeqReads = lazy(() => import('./report-by-reads') as any) as React.ComponentType<any>;
+const SeqAnaForms = lazy(() => import('./forms'));
+const ReportByPatterns = lazy(() => import('./report-by-patterns'));
+const ReportBySequences = lazy(() => import('./report-by-sequences'));
+const ReportBySeqReads = lazy(() => import('./report-by-reads'));
 
-
-interface LayoutProps {
-  /**
-   * Nested React nodes to render inside the layout.
-   */
-  children: React.ReactNode;
-  /**
-   * Configuration values used to initialize the layout.
-   */
-  data: {
-    /** Default configuration shipped with the application. */
-    defaultConfig: Record<string, any>;
-    /** Optional runtime configuration overrides. */
-    config?: Record<string, any>;
-    /** Optional class name for the root element. */
-    className?: string;
-    /** Optional custom color palette. */
-    colors?: Record<string, string>;
-  };
-}
 
 function Layout({
   children,
@@ -50,7 +29,7 @@ function Layout({
     className,
     colors
   }
-}: LayoutProps) {
+}: VirusLayoutProps) {
   const combinedConfig = React.useMemo(
     () => ({...defaultConfig, ...config}),
     [defaultConfig, config]
@@ -84,62 +63,59 @@ export default function sars2Routes({
   formProps,
   colors,
   className
-}: {
-  pathPrefix?: string;
-  defaultForm?: string;
-  config?: Record<string, any>;
-  formProps?: Record<string, any>;
-  colors?: Record<string, string>;
-  className?: string;
-} = {}) {
+}: VirusRoutesOptions = {}) {
 
   return <Route
    path={pathPrefix}
    data={{defaultConfig, config, className, colors}}
    Component={Layout}>
     <Route path="by-patterns/">
-      <Route render={({props}: any) => (
+      <Route render={({match, props}) => props && (
         <SeqAnaForms
-         {...props} {...formProps}
-         pathPrefix={pathPrefix}
+         match={match}
+         router={props.router}
+         {...formProps}
          curAnalysis="pattern-analysis" />
       )}/>
       <Route path="report/" Component={ReportByPatterns} />
     </Route>
     <Route path="by-sequences/">
-      <Route render={({props}: any) => (
+      <Route render={({match, props}) => props && (
         <SeqAnaForms
-         {...props} {...formProps}
-         pathPrefix={pathPrefix}
+         match={match}
+         router={props.router}
+         {...formProps}
          curAnalysis="sequence-analysis" />
       )}/>
       <Route path="report/" Component={ReportBySequences} />
     </Route>
     <Route path="by-reads/">
-      <Route render={({props}: any) => (
+      <Route render={({match, props}) => props && (
         <SeqAnaForms
-         {...props} {...formProps}
-         pathPrefix={pathPrefix}
+         match={match}
+         router={props.router}
+         {...formProps}
          curAnalysis="seqreads-analysis" />
       )}/>
       <Route path="report/" Component={ReportBySeqReads} />
     </Route>
     <Route
      path="ngs2codfreq/"
-     render={({props}: any) => (
+     render={({match, props}) => props && (
        <SeqAnaForms
-        {...props} {...formProps}
-        pathPrefix={pathPrefix}
+        match={match}
+        router={props.router}
+        {...formProps}
         curAnalysis="ngs2codfreq" />
      )} />
-    <Redirect to={({location}: any) => {
-      const {pathname} = location as {pathname: string};
+    <Redirect to={({location}) => {
+      const {pathname} = location;
       return `${pathname}${pathname.endsWith('/') ? '' : '/'}${defaultForm}`;
     }} />
     <Redirect
      from="by-mutations/"
-     to={({location}: any) => {
-       const {pathname} = location as {pathname: string};
+     to={({location}) => {
+       const {pathname} = location;
        return pathname.replace(/by-mutations\/?$/, 'by-patterns/');
      }} />
   </Route>;

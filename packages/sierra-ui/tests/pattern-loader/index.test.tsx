@@ -74,14 +74,6 @@ describe('PatternLoader', () => {
     expect(getByText('0-p1')).toBeInTheDocument();
   });
 
-  it('passes childProps through to children', () => {
-    const childFn = vi.fn(({customProp}: any) => <div>{customProp}</div>);
-    const {getByText} = render(
-      <PatternLoader lazyLoad={false} childProps={{customProp: 'test'}} children={childFn as any} />
-    );
-    expect(getByText('test')).toBeInTheDocument();
-  });
-
   it('handles empty patterns array', () => {
     mockRouter.match.location.state = {patterns: []};
     const childFn = vi.fn(({patterns, currentSelected}: any) => (

@@ -6,8 +6,7 @@ import type {
 const drmList: Record<string, Record<string, string>> = drmListJSON;
 
 type MutationCall =
-  Pick<HCVMutation, 'position' | 'reference' | 'AAs'> &
-  Partial<Pick<HCVMutation, 'isUnsequenced'>>;
+  Pick<HCVMutation, 'position' | 'reference' | 'AAs' | 'isUnsequenced'>;
 
 // The HCV RAS list is combined across genotypes. Keep its special
 // reference-dependent checks alongside the position/amino-acid list.
@@ -65,12 +64,13 @@ export function isMajorMutation(
   return matchesList || isSpecialDRM(geneName, {...mutation, AAs});
 }
 
-export function mutationGroups(
+/** Classify the mutations of a gene, without unsequenced positions. */
+export function mutationGroups<Mutation extends HCVMutation>(
   geneName: string,
-  mutations: HCVMutation[] = []
-): HCVMutationGroup[] {
-  const major: HCVMutationGroup['mutations'] = [];
-  const other: HCVMutationGroup['mutations'] = [];
+  mutations: Mutation[] = []
+): HCVMutationGroup<Mutation>[] {
+  const major: HCVMutationGroup<Mutation>['mutations'] = [];
+  const other: HCVMutationGroup<Mutation>['mutations'] = [];
   for (const mutation of mutations) {
     if (mutation.isUnsequenced) { continue; }
     const isDRM = isMajorMutation(geneName, mutation);
@@ -82,9 +82,15 @@ export function mutationGroups(
   ];
 }
 
-export function classifyGeneMutations(
-  geneSequences: HCVGeneMutations[] = []
-): HCVGeneMutations[] {
+/** A gene sequence, where `isDRM` tells the major mutations */
+export type ClassifiedGeneSeq<GeneSeq extends HCVGeneMutations> =
+  Omit<GeneSeq, 'mutations'> &
+  {mutations: (GeneSeq['mutations'][number] & {isDRM: boolean})[]};
+
+/** Mark the major mutations of all genes. */
+export function classifyGeneMutations<GeneSeq extends HCVGeneMutations>(
+  geneSequences: GeneSeq[] = []
+): ClassifiedGeneSeq<GeneSeq>[] {
   return geneSequences.map(geneSeq => ({
     ...geneSeq,
     mutations: geneSeq.mutations.map(mutation => ({

@@ -1,6 +1,6 @@
 import React from 'react';
-import type {Match, Router} from 'found';
 
+import type {Pattern, PatternAnalysisArgs} from '../../analysis-types';
 import ConfigContext from '../../config-context';
 import PatternLoader from '../../pattern-loader';
 import PatternAnalysisLayout from '../../pattern-analysis-layout';
@@ -17,20 +17,16 @@ import PageBreak from '@hivdb/ui/page-break';
 import setTitle from '@hivdb/hooks/set-title';
 import useApolloClient from '../../use-apollo-client';
 import PrintHeader from './print-header';
+import {hasCriticalProblem} from '../helpers';
+import type {ReportContainerProps, ReportPageProps} from '../types';
 import query from './pattern-query.graphql';
+import type {HCVPatternReport} from './pattern-query.graphql.types';
 import {GeneMutations, ResistanceSummary} from './report-sections';
 import {classifyGeneMutations} from './drm';
 import {allGenes} from './region-presets';
 import style from './style.module.scss';
 
-interface PatternResultsProps {
-  patterns: any[];
-  patternAnalysis: any[];
-  currentSelected: any;
-  loaded: boolean;
-  fetchAnother: (...args: any[]) => Promise<any>;
-  output: string;
-}
+type PatternResultsProps = PatternAnalysisArgs<HCVPatternReport> & {output: string};
 
 function PatternResults({
   patterns, patternAnalysis, currentSelected, loaded, fetchAnother, output
@@ -43,7 +39,7 @@ function PatternResults({
     currentSelected,
     fetchAnother
   });
-  const byName = Object.fromEntries(
+  const byName: Record<string, HCVPatternReport | undefined> = Object.fromEntries(
     patternAnalysis.map(result => [result.name, result])
   );
   return <>
@@ -61,9 +57,7 @@ function PatternResults({
         const otherGenes = geneMutations.filter(
           ({gene}) => !allGenes.includes(gene.name)
         );
-        const isCritical = result?.validationResults?.some(
-          ({level}: {level: string}) => level === 'CRITICAL'
-        );
+        const isCritical = hasCriticalProblem(result);
         return <React.Fragment key={idx}>
           <article
            data-loaded={!!result}
@@ -104,12 +98,10 @@ function PatternResults({
   </>;
 }
 
-
-interface AnalyzePatternsProps {
-  config: any;
-  patterns: any[];
-  currentSelected: any;
-  output: string;
+interface AnalyzePatternsProps extends Pick<
+  ReportContainerProps, 'config' | 'currentSelected' | 'output'
+> {
+  patterns: Pattern[];
 }
 
 function AnalyzePatterns({
@@ -128,13 +120,7 @@ function AnalyzePatterns({
   </PatternAnalysisLayout>;
 }
 
-
-interface ReportProps {
-  match: Match;
-  router: Router;
-}
-
-export default function PatternReport({match, router}: ReportProps) {
+export default function PatternReport({match, router}: ReportPageProps) {
   const {output = 'default'} = match.location.query || {};
   return <ConfigContext.Consumer>
     {config => <PatternLoader lazyLoad={output !== 'printable'}>

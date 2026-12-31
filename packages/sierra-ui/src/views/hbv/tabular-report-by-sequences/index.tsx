@@ -1,5 +1,6 @@
 import { ReactElement } from 'react';
 import useApolloClient from '../../../use-apollo-client';
+import type {Sequence} from '../../../analysis-types';
 
 import ConfigContext from '../../../config-context';
 import SequenceAnalysisLayout from
@@ -14,7 +15,7 @@ export {subOptions};
 
 interface TabularReportBySequencesProps {
   subOptionIndices: number[];
-  sequences: any[];
+  sequences: Sequence[];
   onFinish: () => void;
   patternsTo: string;
 }
@@ -38,13 +39,11 @@ export default function TabularReportBySequencesContainer({
     payload: sequences
   });
 
-  if (isConfigPending || !config) {
+  const handleExtendVariables = useExtendVariables({config});
+
+  if (isConfigPending || !client) {
     return null;
   }
-
-  const handleExtendVariables = useExtendVariables({
-    config: config as {allGenes: string[]}
-  });
 
   return <SequenceAnalysisLayout
    query={getQuery()}

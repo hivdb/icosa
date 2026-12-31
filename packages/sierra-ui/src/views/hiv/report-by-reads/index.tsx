@@ -7,24 +7,18 @@ import SeqReadsLoader, {
 } from '../../../seqreads-loader';
 import SeqReadsAnalysisLayout from
   '../../../seqreads-analysis-layout';
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import SeqReadsReports from './reports';
 
-interface ReportByReadsContainerProps {
-  config?: any;
-  router: { replace: (loc: any) => void };
-  match: any;
-  lazyLoad: boolean;
-  output?: string;
-  allSequenceReads: any[];
-  currentSelected?: any;
+interface ReportByReadsContainerProps extends ReportContainerProps {
+  allSequenceReads: SequenceReads[];
 }
 
 function ReportByReadsContainer({
   config,
-  router,
-  match,
   lazyLoad,
   output,
   allSequenceReads,
@@ -34,9 +28,7 @@ function ReportByReadsContainer({
     payload: allSequenceReads,
     config
   });
-  const [onExtendVariables, isVarsPending] = useExtendVariables({
-    config
-  });
+  const [onExtendVariables, isVarsPending] = useExtendVariables({config});
 
   return isVarsPending ? null : <SeqReadsAnalysisLayout
    query={query}
@@ -57,26 +49,15 @@ function ReportByReadsContainer({
       <SeqReadsReports
        config={config}
        output={output}
-       match={match}
-       router={router}
        {...props} />
     )}
   </SeqReadsAnalysisLayout>;
 
 }
 
-interface WrapperProps {
-  router: { replace: (loc: any) => void };
-  match: any;
-}
-
-export default function ReportByReadsContainerWrapper(props: WrapperProps) {
-  const {
-    location: {
-      pathname,
-      query: {output = 'default'} = {}
-    } = {}
-  } = props.match;
+export default function ReportByReadsContainerWrapper(props: ReportPageProps) {
+  const {pathname, query} = props.match.location;
+  const {output = 'default'} = query ?? {};
   const lazyLoad = output !== 'printable';
 
   useWhenNoSeqReads(() =>

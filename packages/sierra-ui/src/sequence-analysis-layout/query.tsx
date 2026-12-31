@@ -1,6 +1,6 @@
 import React from 'react';
 import gql from 'graphql-tag';
-import { DocumentNode } from 'graphql';
+import type { ApolloClient, TypedDocumentNode } from '@apollo/client';
 import Loader from '@hivdb/ui/loader';
 
 import SmoothProgressBar from '@hivdb/ui/smooth-progress-bar';
@@ -10,6 +10,26 @@ import {
 } from '../graphql-helper';
 
 import useCumuQuery from '../cumu-query';
+import type {
+  AnalysisFragment,
+  SequenceResult,
+  RootFields,
+  AnalysisVersions,
+  CurrentSelected,
+  ExtendVariablesFn,
+  ExtVariables,
+  Sequence,
+  SequenceAnalysisArgs
+} from '../analysis-types';
+
+/** What the query returns */
+type QueryData<Result extends SequenceResult, Root extends RootFields> =
+  Pick<SequenceAnalysisArgs<Result>, 'sequenceAnalysis'> & AnalysisVersions & Root;
+
+/** Variables of the query */
+type QueryVariables = ExtVariables & {
+  sequences: Sequence[];
+};
 
 /**
  * Build the GraphQL query for sequence analyses.
@@ -18,7 +38,13 @@ import useCumuQuery from '../cumu-query';
  * @param extraParams - Extra parameters to append to the query.
  * @returns GraphQL {@link DocumentNode} for the request.
  */
-function getQuery(fragment: DocumentNode, extraParams?: string): DocumentNode {
+function getQuery<
+  Result extends SequenceResult,
+  Root extends RootFields
+>(
+  fragment: AnalysisFragment<Result, Root>,
+  extraParams?: string
+): TypedDocumentNode<QueryData<Result, Root>, QueryVariables> {
   return gql`
     query SequenceAnalyses(
       $sequences: [UnalignedSequenceInput]!
@@ -40,7 +66,10 @@ function getQuery(fragment: DocumentNode, extraParams?: string): DocumentNode {
 /**
  * Props for {@link SequenceAnalysisQuery}.
  */
-export interface SequenceAnalysisQueryProps {
+export interface SequenceAnalysisQueryProps<
+  Result extends SequenceResult,
+  Root extends RootFields
+> {
   /** Whether to load sequences lazily. */
   lazyLoad: boolean;
   /** Number of items to preload quickly. */
@@ -48,27 +77,27 @@ export interface SequenceAnalysisQueryProps {
   /** Render partial results while loading. */
   renderPartialResults: boolean;
   /** Currently selected sequence info. */
-  currentSelected?: { index: number; name: string };
+  currentSelected: CurrentSelected;
   /** GraphQL fragment describing analysis. */
-  query: DocumentNode;
+  query: AnalysisFragment<Result, Root>;
   /** Additional GraphQL parameters. */
   extraParams?: string;
   /** Input sequences for analysis. */
-  sequences: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  sequences: Sequence[];
   /** Initial offset for pagination. */
   initOffset: number;
   /** Initial limit for pagination. */
   initLimit: number;
   /** Child render function. */
-  children: (args: any) => React.ReactNode; // eslint-disable-line @typescript-eslint/no-explicit-any
+  children: (args: SequenceAnalysisArgs<Result, Root>) => React.ReactNode;
   /** Apollo client instance. */
-  client?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  client: ApolloClient;
   /** Progress text callback. */
   progressText: (progress: number, total: number) => string;
   /** Whether to display progress bar. */
   showProgressBar: boolean;
   /** Extend variables before request. */
-  onExtendVariables: (vars: any) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onExtendVariables: ExtendVariablesFn;
   /** Maximum items per request. */
   maxPerRequest?: number;
 }
@@ -79,7 +108,10 @@ export interface SequenceAnalysisQueryProps {
  * @param props - {@link SequenceAnalysisQueryProps} for the component.
  * @returns React element containing loader, progress bar and rendered children.
  */
-export default function SequenceAnalysisQuery({
+export default function SequenceAnalysisQuery<
+  Result extends SequenceResult,
+  Root extends RootFields
+>({
   lazyLoad,
   quickLoadLimit,
   renderPartialResults,
@@ -95,11 +127,14 @@ export default function SequenceAnalysisQuery({
   showProgressBar,
   onExtendVariables,
   maxPerRequest = 1,
-}: SequenceAnalysisQueryProps): React.JSX.Element {
+}: SequenceAnalysisQueryProps<Result, Root>): React.JSX.Element {
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line no-console
     console.debug('Render SequenceAnalysisQuery', new Date().getTime());
   }
+
+  const extendVariables: (variables: QueryVariables) => QueryVariables =
+    onExtendVariables;
 
   const { loaded, error, data, extVariables, progressObj, fetchAnother } =
     useCumuQuery({
@@ -110,10 +145,8 @@ export default function SequenceAnalysisQuery({
       initOffset,
       initLimit,
         client,
-        currentSelected: currentSelected
-          ? { index: currentSelected.index }
-          : { index: 0 },
-        onExtendVariables,
+        currentSelected,
+        onExtendVariables: extendVariables,
       maxPerRequest,
       mainInputName: 'sequences',
       inputUniqKeyName: 'header',
@@ -122,7 +155,7 @@ export default function SequenceAnalysisQuery({
     });
 
   if (error) {
-    return `Error! ${error.message}` as unknown as React.JSX.Element;
+    return <>{`Error! ${error.message}`}</>;
   }
 
   let progressbar: React.ReactNode = null;
@@ -133,8 +166,9 @@ export default function SequenceAnalysisQuery({
       currentProgramVersion,
       sequenceAnalysis = [],
       ...dataMisc
-    } = data as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    } = data;
 
+    // The fields of `Root` are there once `loaded` is true
     childNode = children({
       loaded,
       sequences,
@@ -145,7 +179,7 @@ export default function SequenceAnalysisQuery({
       sequenceAnalysis,
       ...dataMisc,
       extVariables,
-    });
+    } as SequenceAnalysisArgs<Result, Root>);
   }
 
   if (showProgressBar) {

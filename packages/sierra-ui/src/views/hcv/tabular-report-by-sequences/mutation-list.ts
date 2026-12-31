@@ -1,5 +1,8 @@
+import {getFileName} from '../../../tabular-report/helpers';
+import type {TabularReport} from '../../../tabular-report/types';
 import {mutationGroups} from '../drm';
-import type {HCVGeneMutations} from '../types';
+
+import type {ReportArgs} from './types';
 
 const header = [
   'Sequence Name',
@@ -15,12 +18,13 @@ const header = [
   'Is Ambiguous'
 ];
 
+/** Build a table of the mutations of each sequence. */
 export default function mutationList(
-  {sequenceAnalysis}: {sequenceAnalysis: any[]}
-) {
+  {sequenceAnalysis}: Pick<ReportArgs, 'sequenceAnalysis'>
+): TabularReport[] {
   return sequenceAnalysis.map(({inputSequence, alignedGeneSequences}) => {
-    const seqName: string = inputSequence.header;
-    const rows = alignedGeneSequences.flatMap(({gene, mutations}: HCVGeneMutations) => (
+    const seqName = inputSequence.header;
+    const rows = alignedGeneSequences.flatMap(({gene, mutations}) => (
       mutationGroups(gene.name, mutations).flatMap(
         ({mutationType, mutations: group}) => group.map(mut => ({
           'Sequence Name': seqName,
@@ -39,8 +43,7 @@ export default function mutationList(
     ));
     return {
       folder: 'mutation-list',
-      tableName: 'MutationList_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+      tableName: 'MutationList_' + getFileName(seqName),
       header,
       rows
     };

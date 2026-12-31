@@ -52,7 +52,7 @@ export function RefContextWrapper({children}: RefContextWrapperProps) {
 export default function ReferencesSection() {
   const [display, dispatchDisplay] = useDisplayRefSection(d => !d, false);
   const toggleDisplay = React.useCallback(
-    () => dispatchDisplay(undefined as unknown as void),
+    () => dispatchDisplay(),
     [dispatchDisplay]
   );
 

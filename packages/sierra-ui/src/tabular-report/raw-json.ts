@@ -1,29 +1,19 @@
-export interface RawJSONParams {
-  /** list of gene definitions included in the report */
-  allGenes: any[];
-  /** software version information */
-  currentVersion: unknown;
-  /** program version information */
-  currentProgramVersion: unknown;
-  /** per-sequence analysis results */
-  sequenceAnalysis?: any[];
-  /** per-sequence read analysis results */
-  sequenceReadsAnalysis?: any[];
-}
+import type {AnalysisVersions} from '../analysis-types';
 
-export interface RawJSONFile {
-  folder: string;
-  tableName: string;
-  fileExt: string;
-  mimeType: string;
-  payload: string;
+import {getFileName, getResults, getSeqName} from './helpers';
+import type {AnalysisResults, TabularReport} from './types';
+
+export interface RawJSONParams
+  extends AnalysisVersions, AnalysisResults {
+  /** list of gene definitions included in the report */
+  allGenes: {name: string}[];
 }
 
 /**
  * Build a raw JSON representation for each analyzed sequence.
  *
  * @param params - {@link RawJSONParams} containing sequences and metadata.
- * @returns Array of {@link RawJSONFile} objects each encoding a JSON report.
+ * @returns Array of {@link TabularReport} objects each encoding a JSON report.
  */
 export default function rawJSON({
   allGenes,
@@ -31,20 +21,15 @@ export default function rawJSON({
   currentProgramVersion,
   sequenceAnalysis,
   sequenceReadsAnalysis
-}: RawJSONParams): RawJSONFile[] {
-  const jsons: RawJSONFile[] = [];
-  const seqResults = (sequenceAnalysis || sequenceReadsAnalysis) as any[];
+}: RawJSONParams): TabularReport[] {
+  const jsons: TabularReport[] = [];
+  const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
   for (const seqResult of seqResults) {
-    const {
-      inputSequence: {header: seqName1} = {},
-      name: seqName2
-    } = seqResult;
-    const seqName = seqName1 || seqName2;
+    const seqName = getSeqName(seqResult);
     jsons.push({
       folder: 'raw-json',
       tableName:
-        'Raw_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+        'Raw_' + getFileName(seqName),
       fileExt: '.json',
       mimeType: 'application/json',
       payload: JSON.stringify({

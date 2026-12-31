@@ -23,7 +23,7 @@ interface UntranslatedRegion {
   consensus: string;
 }
 
-interface SequenceReads {
+export interface SequenceReads {
   name: string;
   allReads: ReadRecord[];
   untranslatedRegions?: UntranslatedRegion[];

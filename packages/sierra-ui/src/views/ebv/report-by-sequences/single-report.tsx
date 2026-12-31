@@ -1,6 +1,5 @@
 import type {ReactElement} from 'react';
 import {memo} from 'react';
-import type {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 import {
   ReportHeader,
@@ -12,16 +11,16 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SingleSequenceReportProps {
-  header?: string;
-  currentSelected?: any;
-  sequenceResult?: any;
-  output: string;
-  index: number;
-    onObserve: (payload: ObservePayload) => void;
-    onDisconnect?: (payload: ObservePayload) => void;
+import type {ReportBySequences} from './query.graphql.types';
+
+interface SingleSequenceReportProps extends SingleReportProps {
+  header: string;
+  /** Undefined while it is loading */
+  sequenceResult?: ReportBySequences;
 }
 
 /**
@@ -39,15 +38,9 @@ function SingleSequenceReport({
   onDisconnect
 }: SingleSequenceReportProps): ReactElement {
 
-  const {
-    alignedGeneSequences,
-    strain: {name: strain} = {},
-    validationResults
-  } = sequenceResult || {};
+  const strain = sequenceResult?.strain.name;
 
-  const isCritical =
-    !!validationResults &&
-    validationResults.some(({level}: {level: string}) => level === 'CRITICAL');
+  const isCritical = hasCriticalProblem(sequenceResult);
 
   return (
     <article
@@ -56,7 +49,7 @@ function SingleSequenceReport({
       <RefContextWrapper>
         <ReportHeader
          output={output}
-         name={header ?? ''}
+         name={header}
          index={index}
          onObserve={onObserve}
          onDisconnect={onDisconnect} />
@@ -67,7 +60,7 @@ function SingleSequenceReport({
           </SeqSummary>
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
-            allGeneSeqs: alignedGeneSequences,
+            allGeneSeqs: sequenceResult.alignedGeneSequences,
             output,
             strain
           }}>

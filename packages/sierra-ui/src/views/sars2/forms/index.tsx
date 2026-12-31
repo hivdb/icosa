@@ -1,29 +1,21 @@
-import React from 'react';
-
 import setTitle from '@hivdb/hooks/set-title';
 import ConfigContext from '../../../config-context';
 
-import AnalyzeFormsRaw from '../../../analyze-forms';
+import AnalyzeForms from '../../../analyze-forms';
+import {
+  loadExampleCodonReads, loadExampleFasta
+} from '../../../analyze-forms/examples';
 import useBasePath from '../../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
 import Markdown from '@hivdb/markdown';
 
-import SeqTabularReportsRaw, {subOptions as seqSubOptions} from '../tabular-report-by-sequences';
-import ReadsTabularReportsRaw, {subOptions as readsSubOptions} from '../tabular-report-by-reads';
-import {loadExampleCodonReads, loadExampleFasta} from './helpers';
+import SeqTabularReports, {subOptions as seqSubOptions} from '../tabular-report-by-sequences';
+import ReadsTabularReports, {subOptions as readsSubOptions} from '../tabular-report-by-reads';
+import type {SierraConfig} from '../../../sierra-config';
+import type {FormsPageProps} from '../../types';
 
-
-
-
-interface SierraFormsProps {
-  /** Configuration object with localized messages and examples. */
-  config: any;
-  /** Current analysis identifier. */
-  curAnalysis: string;
-  /** Routing match data from `found`. */
-  match: any;
-  /** Router object for navigation. */
-  router: any;
+interface SierraFormsProps extends FormsPageProps {
+  config: Readonly<SierraConfig>;
 }
 
 /**
@@ -35,9 +27,6 @@ interface SierraFormsProps {
  * @param router Router instance used for navigation.
  * @returns JSX element representing the forms page.
  */
-const AnalyzeForms = AnalyzeFormsRaw as React.ComponentType<any>;
-const SeqTabularReports = SeqTabularReportsRaw as React.ComponentType<any>;
-const ReadsTabularReports = ReadsTabularReportsRaw as React.ComponentType<any>;
 
 function SierraForms({
   config,
@@ -80,7 +69,7 @@ function SierraForms({
      </Markdown>}
      patternsTo={patternsTo}
      sequencesTo={sequencesTo}
-     enableReads readsTo={readsTo}
+     readsTo={readsTo}
      exampleFasta={loadExampleFasta(config.sequenceExamples, config)}
      exampleCodonReads={loadExampleCodonReads(config.seqReadsExamples, config)}
      sequencesOutputOptions={{
@@ -91,11 +80,9 @@ function SierraForms({
          label: 'Machine-readable data (CSV/JSON)',
          subOptions: seqSubOptions,
          defaultSubOptions: seqSubOptions.map((_, idx) => idx),
-         renderer: (props: any) => (
+         renderer: props => (
            <SeqTabularReports
             patternsTo={patternsTo}
-            sequencesTo={sequencesTo}
-            readsTo={readsTo}
             {...props} />
          )
        }
@@ -108,11 +95,9 @@ function SierraForms({
          label: "Machine-readable data (FASTA/CSV/JSON)",
          children: readsSubOptions,
          defaultChildren: readsSubOptions.map((_, idx) => idx),
-         renderer: (props: any) => (
+         renderer: props => (
            <ReadsTabularReports
             patternsTo={patternsTo}
-            sequencesTo={sequencesTo}
-            readsTo={readsTo}
             {...props} />
          )
        }
@@ -127,7 +112,7 @@ function SierraForms({
  * @param props Props forwarded to `SierraForms`.
  * @returns The forms component with configuration supplied.
  */
-export default function SierraFormsWithConfig(props: Omit<SierraFormsProps, 'config'>) {
+export default function SierraFormsWithConfig(props: FormsPageProps) {
   return <ConfigContext.Consumer>
     {config => <SierraForms {...props} config={config} />}
   </ConfigContext.Consumer>;

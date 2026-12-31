@@ -1,5 +1,5 @@
 import React from 'react';
-import {FaDownload as FaDownloadIcon} from '@react-icons/all-files/fa/FaDownload';
+import {FaDownload} from '@react-icons/all-files/fa/FaDownload';
 
 import {
   useDownloadCodFreqs,
@@ -9,13 +9,17 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {SeqReadsAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {
+  ReportBySequenceReads, ReportBySequenceReadsRoot
+} from './query.graphql.types';
 import SingleSeqReadsReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Reads Analysis Report';
 
-function getPageTitle(sequenceReadsAnalysis: any[], output: string): string {
+function getPageTitle(sequenceReadsAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
     output === 'printable' ||
@@ -30,26 +34,11 @@ function getPageTitle(sequenceReadsAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface SeqReadsReportsProps {
-  /** Version for mutation comments. */
+type SeqReadsReportsProps = SeqReadsAnalysisArgs<ReportBySequenceReads, ReportBySequenceReadsRoot> & {
+  /** Version of the mutation comments */
   cmtVersion?: string;
-  /** Last update timestamp of DRDB. */
-  drdbLastUpdate?: string;
-  /** Rendering output mode. */
   output: string;
-  /** List of monoclonal antibodies. */
-  antibodies?: any[];
-  /** Whether all data has loaded. */
-  loaded: boolean;
-  /** All uploaded sequence reads. */
-  allSequenceReads: any[];
-  /** Currently selected sequence read. */
-  currentSelected?: any;
-  /** Analysis results for each sequence read. */
-  sequenceReadsAnalysis: any[];
-  /** Callback to fetch additional results. */
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render sequence reads analysis reports with pagination.
@@ -69,9 +58,6 @@ const SeqReadsReports: React.FC<SeqReadsReportsProps> = ({
   const numSeqs = allSequenceReads.length;
 
   const {onDownload} = useDownloadCodFreqs(allSequenceReads);
-
-  // react-icons types are outdated for React 19; cast to a generic component
-  const FaDownload = FaDownloadIcon as React.ComponentType;
 
   const {
     onObserve,
@@ -94,12 +80,8 @@ const SeqReadsReports: React.FC<SeqReadsReportsProps> = ({
   const pageTitle = getPageTitle(sequenceReadsAnalysis, output);
   setTitle(pageTitle);
 
-  const seqReadsResultLookup = sequenceReadsAnalysis.reduce(
-    (acc: any, srr: any) => {
-      acc[srr.name] = srr;
-      return acc;
-    },
-    {}
+  const seqReadsResultLookup: Record<string, ReportBySequenceReads> = Object.fromEntries(
+    sequenceReadsAnalysis.map(result => [result.name, result])
   );
 
   if (process.env.NODE_ENV !== 'production') {
@@ -136,4 +118,3 @@ const SeqReadsReports: React.FC<SeqReadsReportsProps> = ({
 };
 
 export default SeqReadsReports;
-

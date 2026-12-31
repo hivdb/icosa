@@ -1,22 +1,29 @@
-import nestedGet from 'lodash/get';
 import {
   buildPayload
 } from '../../../../susc-summary/cp-susc-summary';
+import type {CpSuscSummaryInput} from '../../../../susc-summary/types';
+import {
+  getFileName, getResults, getSeqName
+} from '../../../../tabular-report/helpers';
+import type {TableRow, TabularReport} from '../../../../tabular-report/types';
 
-function formatFold(fold: number) {
-  return fold >= 1000 ? '≥1000' : `${fold.toFixed(1)}`;
-}
+import type {GroupedItems, SuscSummaryArgs} from './helpers';
+import {
+  formatFold, formatPercent, joinMutations, joinReferences
+} from './helpers';
 
-function joinMutations(mutations: any[]) {
-  return mutations.map(({text}) => text).join(', ') || 'None';
+interface CPTableOptions {
+  seqName: string;
+  itemsByVariantOrMutations: CpSuscSummaryInput[];
+  drdbLastUpdate: string;
 }
 
 function buildCPTable({
   seqName,
   itemsByVariantOrMutations,
   drdbLastUpdate
-}: any) {
-  const rows: any[] = [];
+}: CPTableOptions): TableRow[] {
+  const rows: TableRow[] = [];
   for (const {
     mutations,
     numRefs,
@@ -24,32 +31,20 @@ function buildCPTable({
     medianFold,
     references,
     variant,
-    ...cpData
+    levels
   } of buildPayload(itemsByVariantOrMutations)) {
-    const level1 = nestedGet(cpData, 'levels.susceptible');
-    const level2 = nestedGet(cpData, 'levels.partial-resistance');
-    const level3 = nestedGet(cpData, 'levels.resistant');
-    const row: any = {
+    const row: TableRow = {
       'Sequence Name': seqName,
       'Gene': 'Spike',
       'Mutations': joinMutations(mutations),
       'Variant': variant ? variant.name : 'NA',
       '# Studies': numRefs,
       '# Samples': numSamples,
-      '<3-Fold': (
-        isNaN(level1) ?
-          null : `${(level1 as number) * 100}%`
-      ),
-      '3-9-Fold': (
-        isNaN(level2) ?
-          null : `${(level2 as number) * 100}%`
-      ),
-      '≥10-Fold': (
-        isNaN(level3) ?
-          null : `${(level3 as number) * 100}%`
-      ),
+      '<3-Fold': formatPercent(levels.susceptible),
+      '3-9-Fold': formatPercent(levels['partial-resistance']),
+      '≥10-Fold': formatPercent(levels.resistant),
       'Median Fold': formatFold(medianFold),
-      'References': references.map(({DOI, URL}: any) => DOI || URL).join(' ; '),
+      'References': joinReferences(references),
       'Version': drdbLastUpdate
     };
     rows.push(row);
@@ -61,7 +56,9 @@ export default function cpSuscSummary({
   drdbLastUpdate,
   sequenceReadsAnalysis,
   sequenceAnalysis
-}: any) {
+}: SuscSummaryArgs<{
+  convPlasmaSuscSummary: GroupedItems<CpSuscSummaryInput>;
+}>): TabularReport[] {
   const header = [
     'Sequence Name',
     'Gene',
@@ -76,18 +73,14 @@ export default function cpSuscSummary({
     'References',
     'Version'
   ];
-  const tables: any[] = [];
-  const seqResults = sequenceAnalysis || sequenceReadsAnalysis;
+  const tables: TabularReport[] = [];
+  const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
   for (const seqResult of seqResults) {
-    const {
-      inputSequence: {header: seqName1} = {},
-      name: seqName2,
-      convPlasmaSuscSummary
-    } = seqResult;
-    const seqName = seqName1 || seqName2;
+    const {convPlasmaSuscSummary} = seqResult;
+    const seqName = getSeqName(seqResult);
     const itemsByVariantOrMutations = convPlasmaSuscSummary
       .itemsByVariantOrMutations
-      .filter(({itemsByResistLevel}: any) => itemsByResistLevel.length > 0);
+      .filter(({itemsByResistLevel}) => itemsByResistLevel.length > 0);
     const rows = buildCPTable({
       seqName,
       itemsByVariantOrMutations,
@@ -96,8 +89,7 @@ export default function cpSuscSummary({
     tables.push({
       folder: 'susc-conv-plasma',
       tableName:
-        'CPSuscSummary_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+        'CPSuscSummary_' + getFileName(seqName),
       header,
       rows
     });

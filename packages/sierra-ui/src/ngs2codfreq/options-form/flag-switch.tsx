@@ -3,18 +3,18 @@ import RadioInput from '@hivdb/ui/radio-input';
 
 import style from './style.module.scss';
 
-export interface DisableFlagSwitchProps<T> {
-  name: string;
+export interface DisableFlagSwitchProps<T, Name extends string> {
+  name: Name;
   label: string;
-  value: T;
-  onChange: (name: string, value: T) => void;
-  valueChoices: T[];
-  textChoices: string[];
+  value: T | undefined;
+  onChange: (name: Name, value: T) => void;
+  valueChoices: readonly T[];
+  textChoices: readonly string[];
   children?: React.ReactNode;
 }
 
 /** Generic radio switch for toggling between values. */
-export default function DisableFlagSwitch<T>({
+export default function DisableFlagSwitch<T, Name extends string>({
   name,
   label,
   value,
@@ -22,7 +22,7 @@ export default function DisableFlagSwitch<T>({
   valueChoices,
   textChoices,
   children
-}: DisableFlagSwitchProps<T>) {
+}: DisableFlagSwitchProps<T, Name>) {
     /** Handle radio selection changes. */
     const handleChange = React.useCallback(
       (event: React.ChangeEvent<HTMLInputElement>) => onChange(

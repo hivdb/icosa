@@ -1,8 +1,9 @@
 import React from 'react';
-import nestGet from 'lodash/get';
 import {useRouter} from 'found';
 
-import {calcOffsetLimit, DEFAULT_QUICKLOAD_LIMIT} from './funcs';
+import {
+  calcOffsetLimit, getUniqKey, DEFAULT_QUICKLOAD_LIMIT
+} from './funcs';
 import type {UseFetchAnotherArgs, FetchAnotherFn} from './types';
 
 export type {UseFetchAnotherArgs, FetchAnotherFn};
@@ -21,12 +22,12 @@ export default function useFetchAnother({
   inputUniqKeyName
 }: UseFetchAnotherArgs): FetchAnotherFn {
   const {match, router} = useRouter();
-  const pendingResolve = React.useRef<((value?: unknown) => void) | null>(null);
+  const pendingResolve = React.useRef<(() => void) | null>(null);
 
   const fetchAnother = React.useCallback(
-    (curName: any, updateCurrentSelected = true) => {
+    (curName: string, updateCurrentSelected = true) => {
       const curIdx = inputObjs.findIndex(
-        obj => nestGet(obj, inputUniqKeyName) === curName
+        obj => getUniqKey(obj, inputUniqKeyName) === curName
       );
       if (curIdx < 0) {
         console.error(
@@ -42,7 +43,7 @@ export default function useFetchAnother({
             name: curName
           }
         };
-        router.replace(loc as any);
+        router.replace(loc);
       }
       let shouldWaitLoaded = false;
       const {
@@ -56,7 +57,7 @@ export default function useFetchAnother({
         quickLoadLimit
       });
       for (let idx = offset; idx < offset + limit; idx++) {
-        const name = nestGet(inputObjs[idx], inputUniqKeyName);
+        const name = getUniqKey(inputObjs[idx], inputUniqKeyName);
         if (!isCached(name)) {
           shouldWaitLoaded = true;
           break;
@@ -67,7 +68,7 @@ export default function useFetchAnother({
         limit,
         loadFirstIndex
       });
-      const promise = new Promise(resolve => {
+      const promise = new Promise<void>(resolve => {
         pendingResolve.current = resolve;
       });
       if (!shouldWaitLoaded) {

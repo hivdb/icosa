@@ -1,6 +1,6 @@
 import {ReactElement} from 'react';
-import {useRouter} from 'found';
 import useApolloClient from '../../../use-apollo-client';
+import type {Sequence} from '../../../analysis-types';
 
 import ConfigContext from '../../../config-context';
 import SequenceAnalysisLayout from
@@ -15,7 +15,7 @@ export {subOptions};
 
 interface TabularReportBySequencesProps {
   subOptionIndices: number[];
-  sequences: any[];
+  sequences: Sequence[];
   onFinish: () => void;
   patternsTo: string;
 }
@@ -33,7 +33,6 @@ export default function TabularReportBySequencesContainer({
   patternsTo
 }: TabularReportBySequencesProps): ReactElement | null {
 
-  const {match} = useRouter();
   const [config, isConfigPending] = ConfigContext.use();
   const client = useApolloClient({
     config,
@@ -41,16 +40,13 @@ export default function TabularReportBySequencesContainer({
     payload: sequences
   });
 
-  const handleExtendVariables = useExtendVariables({
-    config: config as {allGenes: string[]} | undefined
-  });
+  const handleExtendVariables = useExtendVariables({config});
 
-  if (isConfigPending) {
+  if (isConfigPending || !client) {
     return null;
   }
 
-  const firstName =
-    sequences[0]?.name || sequences[0]?.inputSequence?.header || '';
+  const firstName = sequences[0]?.header ?? '';
 
   return <SequenceAnalysisLayout
    query={getQuery()}
@@ -67,7 +63,6 @@ export default function TabularReportBySequencesContainer({
        subOptionIndices={subOptionIndices}
        onFinish={onFinish}
        patternsTo={patternsTo}
-       match={match}
        {...props} />
     )}
   </SequenceAnalysisLayout>;

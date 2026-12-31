@@ -7,28 +7,10 @@ import ConfigContext from '../../config-context';
 import NGS2CodFreq from '../../ngs2codfreq';
 import Loader from '@hivdb/ui/loader';
 import {buildGeneValidator} from '@hivdb/bio/sequence-reads';
-import type {NGSRunner} from '../types';
+import type {CodFreq, NGSRunner} from '../../ngs2codfreq/types';
 import style from '../style.module.scss';
 
 const SUFFIX_PATTERN = /(\.codfreq|\.codfish|\.aavf)?(\.txt|csv|tsv)?$/i;
-
-interface CodonRead {
-  codon: string;
-  reads: number;
-}
-
-interface Read {
-  allCodonReads: CodonRead[];
-  gene: string | null;
-  position: number | null;
-  [key: string]: unknown;
-}
-
-interface RawSequenceRead {
-  allReads: Read[];
-  name: string;
-  [key: string]: unknown;
-}
 
 /**
  * Normalize sequence read objects using provided gene validator.
@@ -38,7 +20,7 @@ interface RawSequenceRead {
  * @returns Reformatted sequence read data.
  */
 function reformCodFreqs(
-  allSequenceReads: RawSequenceRead[],
+  allSequenceReads: CodFreq[],
   geneValidator: (g: string, p: number) => [string | null, number | null]
 ) {
   return allSequenceReads.map(({allReads, name, ...seqReads}) => ({
@@ -50,7 +32,7 @@ function reformCodFreqs(
         [validatedGene, validatedPosition] = geneValidator(gene, position);
       }
       return {
-        allCodonReads: allCodonReads.map(({codon, reads}: CodonRead) => ({codon, reads})),
+        allCodonReads: allCodonReads.map(({codon, reads}) => ({codon, reads})),
         gene: validatedGene,
         position: validatedPosition,
         ...read
@@ -100,10 +82,10 @@ export default function NGS2CodFreqForm({
   );
 
   const handleAnalyze = React.useCallback(
-    async (codfreqs: unknown[]) => {
+    async (codfreqs: CodFreq[]) => {
       const geneValidator = buildGeneValidator(config!.geneValidatorDefs);
       const allSequenceReads = reformCodFreqs(
-        codfreqs as RawSequenceRead[],
+        codfreqs,
         geneValidator
       );
       await BigData.clear();

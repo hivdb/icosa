@@ -2,7 +2,7 @@ export interface Region {
   /** Region name. */
   name: string;
   /** Optional region label displayed on the map. */
-  label?: string;
+  label?: string | null;
   /** Starting position of the region. */
   posStart: number;
   /** Ending position of the region. */

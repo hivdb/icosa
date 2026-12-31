@@ -1,23 +1,10 @@
-/**
- * Join all array values in the row into comma separated strings.
- */
-function joinCols(row: Record<string, any>): void {
-  for (const col of Object.keys(row)) {
-    if (row[col] instanceof Array) {
-      if (row[col].length > 0) {
-        row[col] = row[col].join(',');
-      }
-      else if (col in row) {
-        row[col] = 'None';
-      }
-    }
-  }
-}
+import {
+  getResults, getSeqName, joinCols
+} from '../../../tabular-report/helpers';
+import type {MultiValueRow} from '../../../tabular-report/helpers';
+import type {TableRow, TabularReport} from '../../../tabular-report/types';
 
-/** Extract text field from objects. */
-function getObjectTextNoGene(objects: Array<{text: string}>): string[] {
-  return objects.map(({ text }) => text);
-}
+import type {HIVReportArgs} from './types';
 
 /**
  * Build resistance summary table rows.
@@ -25,18 +12,20 @@ function getObjectTextNoGene(objects: Array<{text: string}>): string[] {
  * @param args - Analysis results and configuration.
  * @returns Table definition for export.
  */
-async function resistanceSummary({
+export default function resistanceSummary({
   allGenes,
   sequenceReadsAnalysis,
   sequenceAnalysis,
   currentVersion,
   config
-}: any): Promise<any[]> {
-  const rows: Record<string, any>[] = [];
+}: Pick<
+  HIVReportArgs,
+  | 'allGenes' | 'sequenceReadsAnalysis' | 'sequenceAnalysis'
+  | 'currentVersion' | 'config'
+>): TabularReport[] {
+  const rows: TableRow[] = [];
   const { geneDisplay } = config;
-  const allGeneNames = (allGenes as Array<{ name: string }>).map(
-    ({ name }: { name: string }) => name
-  );
+  const allGeneNames = allGenes.map(({ name }) => name);
 
   let header: string[] = ['Sequence Name', 'Genes'];
 
@@ -64,21 +53,21 @@ async function resistanceSummary({
   header.push('Algorithm Version');
   header.push('Algorithm Date');
 
-  for (const seqResult of sequenceAnalysis || sequenceReadsAnalysis) {
+  for (const seqResult of getResults({
+    sequenceAnalysis, sequenceReadsAnalysis
+  })) {
     const {
-      name: seqName1,
-      inputSequence: { header: seqName2 } = {},
       availableGenes: genes,
       drugResistance: geneDRs
     } = seqResult;
-    const row: Record<string, any> = {
-      'Sequence Name': seqName1 || seqName2,
+    const row: MultiValueRow = {
+      'Sequence Name': getSeqName(seqResult),
       'Genes': genes
-        .filter(({ name }: { name: string }) => allGeneNames.includes(name))
-        .map(({ name }: { name: string }) => geneDisplay[name] || name),
-      'Algorithm Name': currentVersion.family,
-      'Algorithm Version': currentVersion.version,
-      'Algorithm Date': currentVersion.publishDate
+        .filter(({ name }) => allGeneNames.includes(name))
+        .map(({ name }) => geneDisplay[name] || name),
+      'Algorithm Name': currentVersion?.family,
+      'Algorithm Version': currentVersion?.version,
+      'Algorithm Date': currentVersion?.publishDate
     };
 
     for (const { mutationsByTypes, drugScores } of geneDRs) {
@@ -87,13 +76,13 @@ async function resistanceSummary({
           continue;
         }
         let mutTypeHdr;
-        if (mutationType === drugClass.name) {
+        if (mutationType === drugClass!.name) {
           mutTypeHdr = mutationType;
         }
         else {
-          mutTypeHdr = `${drugClass.name} ${mutationType}`;
+          mutTypeHdr = `${drugClass!.name} ${mutationType}`;
         }
-        row[mutTypeHdr] = getObjectTextNoGene(mutations);
+        row[mutTypeHdr] = mutations.map(({ text }) => text);
       }
       for (const {
         drug: { displayAbbr },
@@ -104,11 +93,7 @@ async function resistanceSummary({
         row[`${displayAbbr} Level`] = `${level}`;
       }
     }
-    joinCols(row);
-
-    rows.push(row);
+    rows.push(joinCols(row));
   }
   return [{ tableName: 'resistanceSummaries', header, rows }];
 }
-
-export default resistanceSummary;

@@ -1,11 +1,13 @@
 import gql from 'graphql-tag';
-import type {DocumentNode} from 'graphql';
 import {
   seqLevel,
   geneSeqLevel
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
 
-const query: DocumentNode = gql`
+import type {ReportByPattern} from './query.graphql.types';
+
+const query: AnalysisFragment<ReportByPattern> = gql`
   fragment ReportByPattern on MutationsAnalysis {
     name
     validationResults {
@@ -20,4 +22,3 @@ const query: DocumentNode = gql`
 `;
 
 export default query;
-

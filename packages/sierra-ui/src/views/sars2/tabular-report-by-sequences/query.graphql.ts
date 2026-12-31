@@ -6,6 +6,11 @@ import {
   geneSeqLevel,
   pangolinQuery
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
 
 export function getExtraParams(subOptions: string[]) {
   const fetchMutComments = (
@@ -19,7 +24,9 @@ export function getExtraParams(subOptions: string[]) {
   return extraParams.join(', ');
 }
 
-export default function getQuery(subOptions: string[]) {
+export default function getQuery(subOptions: string[]): AnalysisFragment<
+  TabularReportBySequences, TabularReportBySequencesRoot
+> {
   const fetchMutComments = (
     subOptions.includes('Mutation comments') ||
     subOptions.includes('Raw JSON report')

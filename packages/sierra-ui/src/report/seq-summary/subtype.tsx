@@ -12,7 +12,7 @@ const NUCCORE_PREFIX = 'https://www.ncbi.nlm.nih.gov/nuccore/';
 
 /** Properties for the {@link Subtype} component. */
 export interface SubtypeProps {
-  bestMatchingSubtype?: {display: string; referenceAccession: string};
+  bestMatchingSubtype?: {display: string; referenceAccession: string} | null;
   subtypes?: Array<{
     displayWithoutDistance: string;
     subtype: {displayName: string};

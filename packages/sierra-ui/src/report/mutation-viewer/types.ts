@@ -2,6 +2,7 @@
  * Type definitions for mutation viewer components.
  */
 
+import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
 import type {Preset} from '@hivdb/markdown/genome-map/types';
 
 /**
@@ -22,6 +23,8 @@ export interface GeneSeq {
   unsequencedRegions?: {
     regions: UnsequencedRegion[];
   };
+  mutations: ViewerMutation[];
+  frameShifts?: {position: number; text: string}[];
 }
 
 /**
@@ -33,13 +36,25 @@ export interface Coverage {
   coverage: number;
 }
 
+/** Shifts of the reading frame: from a position on, by a number of bases. */
+export type ReadingFrame = [breakpoint: number, offset: number][];
+
 /**
  * Gene definition with position ranges.
  */
 export interface GeneDef {
   gene: string;
-  range: [number, number];
+  displayGene: string;
+  /** Position in the genome of every strain, else see `rangeByStrain` */
+  range?: [number, number];
   rangeByStrain?: Record<string, [number, number]>;
+  readingFrame?: ReadingFrame;
+}
+
+/** A mutation, with what decides how it is shown */
+export interface ViewerMutation extends MergeableMutation {
+  isDRM: boolean;
+  isUnusual: boolean;
 }
 
 /**
@@ -60,7 +75,6 @@ export interface PresetConfig {
   highlightGenes?: string[];
   preset: Omit<Preset, 'name' | 'label' | 'height' | 'positionGroups' | 'coverages'> & {
     minHeight: number;
-    regions: Array<{posStart: number; posEnd: number}>;
   };
 }
 

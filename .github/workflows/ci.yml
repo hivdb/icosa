@@ -27,6 +27,8 @@ jobs:
       - run: yarn install --immutable
       - run: yarn typecheck
       - run: yarn lint
+      - name: The types of the GraphQL queries must be up to date
+        run: yarn graphql-types --check
       # Fails if less than 90% of the lines are covered, see vitest.config.ts
       - run: yarn coverage:check
       - name: Build the packages, their exports must be up to date

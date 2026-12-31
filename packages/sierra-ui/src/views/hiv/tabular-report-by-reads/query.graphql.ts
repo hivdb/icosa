@@ -1,6 +1,10 @@
 import gql from 'graphql-tag';
-import { DocumentNode } from 'graphql';
 import { rootLevel, seqLevel, geneSeqLevel } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
+
+import type {
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+} from './query.graphql.types';
 
 /**
  * Additional GraphQL parameters required by the query.
@@ -8,7 +12,7 @@ import { rootLevel, seqLevel, geneSeqLevel } from '../common-query.graphql';
  * @param _subOptions - Unused sub-option labels.
  * @returns GraphQL variable definitions.
  */
-export function getExtraParams(_subOptions?: unknown): string {
+export function getExtraParams(_subOptions?: string[]): string {
   return `
     $includeGenes: [EnumGene!]!,
     $algorithms: [ASIAlgorithm!],
@@ -22,7 +26,9 @@ export function getExtraParams(_subOptions?: unknown): string {
  * @param subOptions - Sub report labels to include.
  * @returns GraphQL document for fetching report data.
  */
-export default function getQuery(subOptions: string[]): DocumentNode {
+export default function getQuery(subOptions: string[]): AnalysisFragment<
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+> {
   const fetchConsensus =
     subOptions.includes('Consensus sequence (FASTA)') ||
     subOptions.includes('raw JSON report');

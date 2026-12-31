@@ -1,5 +1,4 @@
 import React, {ReactElement, ReactNode} from 'react';
-import type { ObservePayload } from '@hivdb/hooks/use-scroll-observer';
 
 import {
   ReportHeader,
@@ -10,16 +9,16 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SingleSequenceReportProps {
-  header?: string;
-  currentSelected?: any;
-  sequenceResult?: any;
-  output: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect?: (payload: ObservePayload) => void;
+import type {ReportBySequences} from './query.graphql.types';
+
+interface SingleSequenceReportProps extends SingleReportProps {
+  header: string;
+  /** Undefined while it is loading */
+  sequenceResult?: ReportBySequences;
   /** Extra sections shown after the drug resistance reports. */
   children?: ReactNode;
 }
@@ -40,16 +39,9 @@ function SingleSequenceReport({
   children
 }: SingleSequenceReportProps): ReactElement {
 
-  const {
-    alignedGeneSequences,
-    drugResistance,
-    strain: {name: strain} = {},
-    validationResults
-  } = sequenceResult || {};
+  const strain = sequenceResult?.strain.name;
 
-  const isCritical = !!validationResults && validationResults.some(
-    ({level}: any) => level === 'CRITICAL'
-  );
+  const isCritical = hasCriticalProblem(sequenceResult);
 
   return (
     <article
@@ -58,7 +50,7 @@ function SingleSequenceReport({
       <RefContextWrapper>
         <ReportHeader
          output={output}
-         name={header || ''}
+         name={header}
          index={index}
          onObserve={onObserve}
          onDisconnect={onDisconnect} />
@@ -71,14 +63,14 @@ function SingleSequenceReport({
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
             defaultView: 'expansion',
-            allGeneSeqs: alignedGeneSequences,
+            allGeneSeqs: sequenceResult.alignedGeneSequences,
             output,
             strain
           }}>
             <ValidationReport {...sequenceResult} {...{output, strain}} />
           </MutViewer>
           {isCritical ? null :
-            drugResistance.map((geneDR: any, idx: number) => <React.Fragment key={idx}>
+            sequenceResult.drugResistance.map((geneDR, idx) => <React.Fragment key={idx}>
               <DRInterpretation
                suppressLevels
                {...{geneDR, output, strain}} />
@@ -119,4 +111,3 @@ export default React.memo(
     prevChildren === nextChildren
   )
 );
-

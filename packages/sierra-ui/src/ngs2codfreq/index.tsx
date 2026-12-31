@@ -32,11 +32,7 @@ function updateProgress({
   onTriggerRunner,
   onLoad
 }: UpdateProgressArgs): boolean {
-  const {step, taskKey, loaded, codfreqs} = progress as ProgressPayload & {
-    taskKey: string;
-    loaded: boolean;
-    codfreqs: unknown[];
-  };
+  const {step, taskKey, loaded, codfreqs} = progress;
   progressLookup[step] = progress;
   forceUpdate();
   if (step === 'trigger-runner' && onTriggerRunner) {

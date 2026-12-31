@@ -49,7 +49,7 @@ function findPairedMarker(text1: string, text2: string): number {
 }
 
 
-function* pairingFiles<T>(filenames: T[]): Generator<[T, T], void, unknown> {
+function* pairingFiles<T>(filenames: T[]): Generator<[T, T]> {
   const filenamesLen = filenames.length;
   for (let i = 0; i < filenamesLen; i ++) {
     const fn1 = filenames[i];
@@ -229,7 +229,7 @@ export function splicePair(
 }
 
 
-function* findPatterns(f1: File, f2: File): Generator<PairPattern, void, unknown> {
+function* findPatterns(f1: File, f2: File): Generator<PairPattern> {
   const fn1 = f1.name;
   const fn2 = f2.name;
   if (fn1.length !== fn2.length) {
@@ -306,7 +306,7 @@ function* findPatterns(f1: File, f2: File): Generator<PairPattern, void, unknown
  * @param files - list of uploaded files.
  * @yields FastqPair objects describing detected pairs or singletons.
  */
-export function* identifyPairs(files: File[]): Generator<FastqPair, void, unknown> {
+export function* identifyPairs(files: File[]): Generator<FastqPair> {
   const filenames = files.map(({name}) => name);
   const patterns: Record<string, {delimiter: string; diffOffset: number; posPairedMarker: number; reverse: number; pairs: File[][];}> = {};
   for (const [f1, f2] of pairingFiles(files)) {

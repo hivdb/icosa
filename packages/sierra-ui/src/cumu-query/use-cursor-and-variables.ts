@@ -1,8 +1,10 @@
 import React from 'react';
-import nestGet from 'lodash/get';
 
+import {getUniqKey} from './funcs';
 import type {
   Cursor,
+  InputVariables,
+  KeyedItem,
   UseCursorAndVariablesArgs,
   CursorVariables,
   UseCursorAndVariablesResult
@@ -13,7 +15,11 @@ export type {Cursor, UseCursorAndVariablesArgs, CursorVariables, UseCursorAndVar
 /**
  * Manage the query cursor and derive query variables for batched requests.
  */
-export default function useCursorAndVariables({
+export default function useCursorAndVariables<
+  InputName extends string,
+  TInput extends KeyedItem,
+  TVars extends object
+>({
   initOffset,
   initLimit,
   isCached,
@@ -23,7 +29,9 @@ export default function useCursorAndVariables({
   mainInputName,
   maxPerRequest,
   onExtendVariables
-}: UseCursorAndVariablesArgs): UseCursorAndVariablesResult {
+}: UseCursorAndVariablesArgs<
+  InputName, TInput, TVars
+>): UseCursorAndVariablesResult<TVars> {
   const [cursor, setCursor] = React.useState<Cursor>({
     loadFirstIndex,
     offset: initOffset,
@@ -35,9 +43,9 @@ export default function useCursorAndVariables({
       loadFirstIndex,
       offset,
       limit
-    }: Cursor): CursorVariables => {
+    }: Cursor): CursorVariables<TVars> => {
       const end = offset + limit;
-      const queryObjs: any[] = [];
+      const queryObjs: TInput[] = [];
       let fetchedCount = 0;
       let fetchingCount = 0;
 
@@ -49,7 +57,7 @@ export default function useCursorAndVariables({
             `InputObjs index out of bound: loadFirstIndex=${loadFirstIndex}`
           );
         }
-        if (!isCached(nestGet(loadFirstObj, inputUniqKeyName))) {
+        if (!isCached(getUniqKey(loadFirstObj, inputUniqKeyName))) {
           // the loadFirstObj is not cached, load it first
           idxStart = loadFirstIndex;
         }
@@ -60,7 +68,7 @@ export default function useCursorAndVariables({
         if (!inputObj) {
           break;
         }
-        if (isCached(nestGet(inputObj, inputUniqKeyName))) {
+        if (isCached(getUniqKey(inputObj, inputUniqKeyName))) {
           fetchedCount++;
         }
         else if (fetchingCount < maxPerRequest) {
@@ -68,8 +76,9 @@ export default function useCursorAndVariables({
           queryObjs.push(inputObj);
         }
       }
-      const variables: Record<string, any> = {};
-      variables[mainInputName] = queryObjs;
+      const variables = {
+        [mainInputName]: queryObjs
+      } as InputVariables<InputName, TInput>;
 
       return {
         variables: onExtendVariables(variables),
@@ -93,7 +102,7 @@ export default function useCursorAndVariables({
       const {offset, limit} = cursor;
       const end = offset + limit;
       return inputObjs.slice(offset, end).every(
-        inputObj => isCached(nestGet(inputObj, inputUniqKeyName))
+        inputObj => isCached(getUniqKey(inputObj, inputUniqKeyName))
       );
     },
     [

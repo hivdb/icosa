@@ -1,36 +1,43 @@
-export interface PrettyAlignmentsParams {
-  /** collection of gene definitions */
-  allGenes: any[];
-  /** per-sequence analysis results */
-  sequenceAnalysis?: any[];
-  /** per-sequence read analysis results */
-  sequenceReadsAnalysis?: any[];
-  /** configuration object containing gene display names */
-  config: { geneDisplay: Record<string, string> };
+import type {SierraConfig} from '../sierra-config';
+
+import {getGeneSeqs, getResults, getSeqName} from './helpers';
+import type {
+  AnalysisResults, SeqResult, TableRow, TabularReport
+} from './types';
+
+/** Gene sequence as far as this report needs it */
+interface AlignedGeneSeq {
+  gene: {name: string};
+  mutations: {
+    position: number;
+    displayAAs: string;
+    isUnsequenced: boolean;
+  }[];
+  unsequencedRegions: {regions: {posStart: number; posEnd: number}[]};
 }
 
-export interface PrettyAlignmentTable {
-  folder: string;
-  tableName: string;
-  header: string[];
-  rows: Record<string, unknown>[];
-  missing: string;
+export interface PrettyAlignmentsParams
+  extends AnalysisResults<SeqResult<AlignedGeneSeq>> {
+  /** collection of gene definitions */
+  allGenes: {name: string; refSequence: string; length: number}[];
+  /** configuration object containing gene display names */
+  config: Pick<SierraConfig, 'geneDisplay'>;
 }
 
 /**
  * Generate "pretty" amino-acid alignment tables for each gene.
  *
  * @param params - {@link PrettyAlignmentsParams} including analysis results and gene metadata.
- * @returns Array of {@link PrettyAlignmentTable} objects describing alignments.
+ * @returns Array of {@link TabularReport} objects describing alignments.
  */
 export default function prettyAlignments({
   allGenes,
   sequenceAnalysis,
   sequenceReadsAnalysis,
   config
-}: PrettyAlignmentsParams): PrettyAlignmentTable[] {
+}: PrettyAlignmentsParams): TabularReport[] {
   const {geneDisplay} = config;
-  const tables: PrettyAlignmentTable[] = [];
+  const tables: TabularReport[] = [];
   for (const geneObj of allGenes) {
     const {
       name: geneKey,
@@ -42,27 +49,24 @@ export default function prettyAlignments({
       'Sequence Name',
       ...refAAs.map((_, pos0) => `${pos0 + 1}`)
     ];
-    const rows: Record<string, string>[] = [
+    const rows: TableRow[] = [
         {
           'Sequence Name': 'Ref Sequence',
           ...refAAs.reduce<Record<string, string>>((acc, aa, pos0) => {
-            acc[`${pos0 + 1}`] = String(aa);
+            acc[`${pos0 + 1}`] = aa;
             return acc;
           }, {})
         }
     ];
-    const seqResults = (sequenceAnalysis || sequenceReadsAnalysis) as any[];
+    const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
     for (const seqResult of seqResults) {
-      const seqName = seqResult.name || seqResult.inputSequence.header;
+      const seqName = getSeqName(seqResult);
       const row: Record<string, string> = {
         'Sequence Name': seqName
       };
-      const geneSeq = (
-        seqResult.alignedGeneSequences ||
-        seqResult.allGeneSequenceReads
-        ).find(
-          ({gene}: {gene: {name: string}}) => gene.name === geneKey
-        );
+      const geneSeq = getGeneSeqs(seqResult).find(
+        ({gene}) => gene.name === geneKey
+      );
       if (geneSeq) {
         const {mutations, unsequencedRegions: unseqs} = geneSeq;
         for (const {posStart, posEnd} of unseqs.regions) {

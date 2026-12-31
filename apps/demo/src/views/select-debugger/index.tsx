@@ -1,6 +1,9 @@
 import {useState} from 'react';
 import Select from '@hivdb/ui/select';
 import AlgVerSelect from '@hivdb/sierra-ui/algver-select';
+import type {
+  AlgorithmOption, AlgVerSelectProps
+} from '@hivdb/sierra-ui/algver-select';
 import MutationSuggestOptions from '@hivdb/sierra-ui/mutations-input/mutation-suggest-options';
 import type {SelectOption} from '@hivdb/ui/select/types';
 import style from './index.module.scss';
@@ -20,7 +23,7 @@ export default function SelectDebugger() {
   // State for component integration demos
   const [paginatorValue, setPaginatorValue] = useState<SelectOption | null>(null);
   const [cameraViewValue, setCameraViewValue] = useState<SelectOption | null>(null);
-  const [algVerValue, setAlgVerValue] = useState<any>(null);
+  const [algVerValue, setAlgVerValue] = useState<AlgorithmOption | null>(null);
   const [selectedMutation, setSelectedMutation] = useState<{value: string; label: string} | null>(null);
 
   const basicOptions: SelectOption[] = [
@@ -65,7 +68,7 @@ export default function SelectDebugger() {
   ];
 
   // Mock algorithm versions config for AlgVerSelect
-  const mockAlgVerConfig = {
+  const mockAlgVerConfig: AlgVerSelectProps['config'] = {
     algorithmVersions: {
       'HIVDB': [
         ['9.5', '2023-12-01', 'HIV-1'],

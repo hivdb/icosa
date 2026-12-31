@@ -1,6 +1,5 @@
 import type {ReactElement} from 'react';
 import {memo} from 'react';
-import type {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 import {
   MutationViewer as MutViewer,
@@ -11,16 +10,16 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import {hasCriticalProblem} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface SinglePatternReportProps {
-  name?: string;
-  currentSelected?: any;
-  patternResult?: any;
-  output: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect?: (payload: ObservePayload) => void;
+import type {ReportByPattern} from './query.graphql.types';
+
+interface SinglePatternReportProps extends SingleReportProps {
+  name: string;
+  /** Undefined while it is loading */
+  patternResult?: ReportByPattern;
 }
 
 /**
@@ -37,14 +36,8 @@ function SinglePatternReport({
   onObserve,
   onDisconnect
 }: SinglePatternReportProps): ReactElement {
-  const {
-    allGeneMutations,
-    validationResults
-  } = patternResult || {};
 
-  const isCritical =
-    !!validationResults &&
-    validationResults.some(({level}: {level: string}) => level === 'CRITICAL');
+  const isCritical = hasCriticalProblem(patternResult);
 
   const strain = 'SEV';
 
@@ -55,7 +48,7 @@ function SinglePatternReport({
      className={style['pattern-article']}>
       <ReportHeader
        output={output}
-       name={name ?? ''}
+       name={name}
        index={index}
        onObserve={onObserve}
        onDisconnect={onDisconnect} />
@@ -64,7 +57,7 @@ function SinglePatternReport({
           <MutViewer
            title="Mutation map & quality assessment"
            noUnseqRegions
-           allGeneSeqs={allGeneMutations}
+           allGeneSeqs={patternResult.allGeneMutations}
            output={output}>
             <ValidationReport {...patternResult} {...{output, strain}} />
           </MutViewer>

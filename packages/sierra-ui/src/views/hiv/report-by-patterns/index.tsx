@@ -1,4 +1,3 @@
-import type {Match, Router} from 'found';
 import useExtendVariables from '../use-extend-variables';
 import useApolloClient from '../../../use-apollo-client';
 
@@ -6,19 +5,15 @@ import ConfigContext from '../../../config-context';
 import PatternLoader from '../../../pattern-loader';
 import PatternAnalysisLayout from
   '../../../pattern-analysis-layout';
+import type {Pattern} from '../../../analysis-types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import PatternReports from './reports';
 
-interface ReportByPatternsContainerProps {
-  config: any;
-  lazyLoad: boolean;
-  output?: string;
-  match: Match;
-  router: Router;
+interface ReportByPatternsContainerProps extends ReportContainerProps {
   isPending: boolean;
-  patterns: any[];
-  currentSelected?: any;
+  patterns: Pattern[];
 }
 
 /**
@@ -45,9 +40,7 @@ function ReportByPatternsContainer({
     payload: patterns,
     config
   });
-  const [onExtendVariables, isVarsPending] = useExtendVariables({
-    config
-  });
+  const [onExtendVariables, isVarsPending] = useExtendVariables({config});
   return isVarsPending ? null : <PatternAnalysisLayout
    query={query}
    client={client}
@@ -71,22 +64,12 @@ function ReportByPatternsContainer({
 
 }
 
-interface WrapperProps {
-  match: Match;
-  router: Router;
-}
-
 /**
  * Wrapper component that loads configuration and pattern data before rendering
  * the actual report container.
  */
-export default function ReportByPatternsContainerWrapper(props: WrapperProps) {
-  const {
-    location: {
-      query: {output: outputParam = 'default'} = {}
-    } = {}
-  } = props.match;
-  const output = Array.isArray(outputParam) ? outputParam[0] : outputParam;
+export default function ReportByPatternsContainerWrapper(props: ReportPageProps) {
+  const {output = 'default'} = props.match.location.query ?? {};
   const lazyLoad = output !== 'printable';
   return (
     <ConfigContext.Consumer>

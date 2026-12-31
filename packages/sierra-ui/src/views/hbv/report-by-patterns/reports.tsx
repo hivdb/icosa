@@ -7,13 +7,15 @@ import PageBreak from '@hivdb/ui/page-break';
 
 import setTitle from '@hivdb/hooks/set-title';
 
+import type {PatternAnalysisArgs} from '../../../analysis-types';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
+import type {ReportByPattern} from './query.graphql.types';
 import SinglePatternReport from './single-report';
 
 const pageTitlePrefix = 'Pattern Analysis Report';
 
-function getPageTitle(patternAnalysis: any[], output: string): string {
+function getPageTitle(patternAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
     output === 'printable' ||
@@ -28,14 +30,9 @@ function getPageTitle(patternAnalysis: any[], output: string): string {
   return pageTitle;
 }
 
-interface PatternReportsProps {
+type PatternReportsProps = PatternAnalysisArgs<ReportByPattern> & {
   output: string;
-  loaded: boolean;
-  patterns: any[];
-  currentSelected?: any;
-  patternAnalysis: any[];
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
-}
+};
 
 /**
  * Render pattern analysis reports with pagination support.
@@ -51,16 +48,16 @@ function PatternReports({
   patternAnalysis,
   fetchAnother
 }: PatternReportsProps): ReactElement {
-  const clickTransition = React.useRef<any>(null);
+  const clickTransition = React.useRef<HTMLSpanElement>(null);
   const onCopy = React.useCallback(
     () => {
       navigator.clipboard.writeText(
         window.location.href
       );
-      clickTransition.current.dataset.onclick = null;
+      clickTransition.current!.dataset.onclick = '';
       setTimeout(
         () => {
-          delete clickTransition.current.dataset.onclick;
+          delete clickTransition.current!.dataset.onclick;
         },
         10000
       );
@@ -92,12 +89,8 @@ function PatternReports({
   const pageTitle = getPageTitle(patternAnalysis, output);
   setTitle(pageTitle);
 
-  const patResultLookup = patternAnalysis.reduce(
-    (acc: any, pr: any) => {
-      acc[pr.name] = pr;
-      return acc;
-    },
-    {}
+  const patResultLookup: Record<string, ReportByPattern> = Object.fromEntries(
+    patternAnalysis.map(result => [result.name, result])
   );
 
   return <>
@@ -110,7 +103,6 @@ function PatternReports({
         <React.Fragment key={idx}>
           <SinglePatternReport
            key={idx}
-           currentSelected={currentSelected}
            patternResult={patResultLookup[pat.name]}
            onObserve={onObserve}
            onDisconnect={onDisconnect}
@@ -125,4 +117,3 @@ function PatternReports({
 }
 
 export default PatternReports;
-

@@ -1,5 +1,4 @@
 import React from 'react';
-import type { ObservePayload } from '@hivdb/hooks/use-scroll-observer';
 
 import {
   SeqSummary,
@@ -13,37 +12,25 @@ import {
 } from '../../../report';
 
 import useDisabledDrugs from '../use-disabled-drugs';
+import type {
+  SubtypeStat
+} from '../../../report/seq-mutation-prevalence/types';
+import type {SierraConfig} from '../../../sierra-config';
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import {hasCriticalProblem, useCoverages} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-function useCoverages({ allReads }: { allReads: any[] }) {
-  return React.useMemo(
-    () =>
-      allReads.map(({ gene, position, totalReads }) => ({
-        gene,
-        position,
-        coverage: totalReads
-      })),
-    [allReads]
-  );
-}
+import type {ReportBySequenceReads} from './query.graphql.types';
 
-interface SingleSeqReadsReportProps {
-  includeGenes: string[];
-  inputSequenceReads: any;
-  sequenceReadsResult?: any;
-  subtypeStats?: any[];
-  config: {
-    displaySubtype?: boolean;
-    displayDRInterpretation?: boolean;
-    displayMutationPrevalence?: boolean;
-    displayAlgComparison?: boolean;
-    displayMutationScores?: string[];
-  };
-  output: string;
+interface SingleSeqReadsReportProps extends SingleReportProps {
+  inputSequenceReads: Pick<SequenceReads, 'allReads'>;
   name: string;
-  index: number;
-    onObserve: (payload: ObservePayload) => void;
-    onDisconnect: (payload: ObservePayload) => void;
+  /** Undefined while it is loading */
+  sequenceReadsResult?: ReportBySequenceReads;
+  includeGenes: string[];
+  subtypeStats?: SubtypeStat[];
+  config: Readonly<SierraConfig>;
 }
 
 /**
@@ -67,17 +54,10 @@ function SingleSeqReadsReport({
   onObserve,
   onDisconnect
 }: SingleSeqReadsReportProps) {
-  const {
-    strain: { display: strain } = {},
-    readDepthStats: { p95: coverageUpperLimit } = {},
-    validationResults,
-    drugResistance,
-    allGeneSequenceReads
-  } = sequenceReadsResult || {};
+  const strain = sequenceReadsResult?.strain.display;
 
   const coverages = useCoverages(inputSequenceReads);
-  const isCritical =
-    !!validationResults && validationResults.some(({ level }: any) => level === 'CRITICAL');
+  const isCritical = hasCriticalProblem(sequenceReadsResult);
 
   const disabledDrugs = useDisabledDrugs();
 
@@ -105,8 +85,8 @@ function SingleSeqReadsReport({
           </SeqSummary>
           <MutViewer
             title="Sequence quality assessment"
-            coverageUpperLimit={Math.min(1000, Math.floor(coverageUpperLimit))}
-            allGeneSeqs={allGeneSequenceReads}
+            coverageUpperLimit={Math.min(1000, Math.floor(sequenceReadsResult.readDepthStats.p95 ?? 0))}
+            allGeneSeqs={sequenceReadsResult.allGeneSequenceReads}
             defaultView="expansion"
             coverages={coverages}
             output={output}
@@ -120,7 +100,7 @@ function SingleSeqReadsReport({
           </MutViewer>
           {isCritical || !displayDRInterpretation
             ? null
-            : drugResistance.map((geneDR: any, idx: number) => (
+            : sequenceReadsResult.drugResistance.map((geneDR, idx) => (
                 <React.Fragment key={idx}>
                   <DRInterpretation {...{ geneDR, output, disabledDrugs, strain }} />
                   {displayMutationScores.includes(geneDR.gene.name) ? (
@@ -130,7 +110,7 @@ function SingleSeqReadsReport({
               ))}
           {!displayMutationPrevalence ? null : (
             <SeqMutationPrevalence
-              subtypeStats={subtypeStats}
+              subtypeStats={subtypeStats ?? []}
               {...sequenceReadsResult}
             />
           )}

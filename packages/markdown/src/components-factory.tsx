@@ -25,7 +25,7 @@ export interface BuildComponentsOptions {
   mdProps: MarkdownRendererProps;
   cmsPrefix?: string;
   genomeMaps?: Record<string, Preset>;
-  addComponents?: Partial<MarkdownComponentsMap>;
+  addComponents?: MarkdownComponentsMap;
 }
 
 /**

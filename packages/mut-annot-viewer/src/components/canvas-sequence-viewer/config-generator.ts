@@ -37,10 +37,13 @@ export interface CoordPair {
   endCoord: Coord;
 }
 
+/** No point, where the fields of one can be read: they are undefined */
+type NoCoord = {[K in keyof Coord]?: undefined};
+
 /** The underscore annotation at a point; empty if there is none. */
-export interface UnderscoreAnnotAtCoord extends Partial<Coord> {
-  annotName?: string;
-}
+export type UnderscoreAnnotAtCoord =
+  | (Coord & {annotName: string})
+  | (NoCoord & {annotName?: undefined});
 
 /** An amino acid shown below the box of a position. */
 export interface AnnotatedAA {
@@ -397,7 +400,7 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
    * @returns Coordinates of the top left corner of its box, or an empty object
    *   if the position is not in the displayed fragment.
    */
-  pos2Coord = (pos: number): Partial<Coord> => {
+  pos2Coord = (pos: number): Coord | NoCoord => {
     const [posStart, posEnd] = this.seqFragment;
     return pos < posStart || pos > posEnd ? {} : this.calcCoord(pos);
   };
@@ -420,9 +423,10 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
     const {x: baseX, y: baseY} = this.calcCoord(pos);
     const relY = y - baseY - offsetY;
     const locIdx = Math.floor(relY / usHeight);
-    if (locIdx >= 0 && locIdx < posAnnots.length) {
+    const annotName = posAnnots[locIdx];
+    if (annotName !== undefined) {
       return {
-        annotName: posAnnots[locIdx],
+        annotName,
         x: baseX,
         y: baseY + offsetY + locIdx * usHeight
       };

@@ -1,6 +1,6 @@
 import React from 'react';
 import gql from 'graphql-tag';
-import { DocumentNode } from 'graphql';
+import type { ApolloClient, TypedDocumentNode } from '@apollo/client';
 
 import Loader from '@hivdb/ui/loader';
 import SmoothProgressBar from '@hivdb/ui/smooth-progress-bar';
@@ -9,7 +9,27 @@ import {
   includeFragmentIfExist,
 } from '../graphql-helper';
 import useCumuQuery from '../cumu-query';
-import { SequenceReads } from './types';
+import type { InputVariables } from '../cumu-query/types';
+import type { SequenceReads } from './types';
+import type {
+  AnalysisFragment,
+  NamedResult,
+  RootFields,
+  AnalysisVersions,
+  CurrentSelected,
+  ExtendVariablesFn,
+  ExtVariables,
+  SeqReadsAnalysisArgs
+} from '../analysis-types';
+
+/** What the query returns */
+type QueryData<Result extends NamedResult, Root extends RootFields> =
+  Pick<SeqReadsAnalysisArgs<Result>, 'sequenceReadsAnalysis'> & AnalysisVersions & Root;
+
+/** Variables of the query */
+type QueryVariables = ExtVariables & {
+  allSequenceReads: SequenceReads[];
+};
 
 /**
  * Build the GraphQL query for sequence reads analysis.
@@ -18,7 +38,13 @@ import { SequenceReads } from './types';
  * @param extraParams - Additional GraphQL variables for the query.
  * @returns GraphQL {@link DocumentNode} object for the query.
  */
-function getQuery(fragment: DocumentNode, extraParams?: string): DocumentNode {
+function getQuery<
+  Result extends NamedResult,
+  Root extends RootFields
+>(
+  fragment: AnalysisFragment<Result, Root>,
+  extraParams?: string
+): TypedDocumentNode<QueryData<Result, Root>, QueryVariables> {
   return gql`
     query SeqReadsAnalyses(
       $allSequenceReads: [SequenceReadsInput]!
@@ -40,11 +66,14 @@ function getQuery(fragment: DocumentNode, extraParams?: string): DocumentNode {
 /**
  * Props for {@link SeqReadsAnalysisQuery}.
  */
-export interface SeqReadsAnalysisQueryProps {
+export interface SeqReadsAnalysisQueryProps<
+  Result extends NamedResult,
+  Root extends RootFields
+> {
   /** Currently selected sequence reads info. */
-  currentSelected?: { index: number; name: string };
+  currentSelected: CurrentSelected;
   /** GraphQL fragment defining the analysis. */
-  query: DocumentNode;
+  query: AnalysisFragment<Result, Root>;
   /** Whether to load data lazily. */
   lazyLoad: boolean;
   /** Render partial results while loading. */
@@ -58,15 +87,15 @@ export interface SeqReadsAnalysisQueryProps {
   /** Initial limit for pagination. */
   initLimit: number;
   /** Child render function receiving query results. */
-  children: (args: any) => React.ReactNode; // eslint-disable-line @typescript-eslint/no-explicit-any
+  children: (args: SeqReadsAnalysisArgs<Result, Root>) => React.ReactNode;
   /** Apollo client instance. */
-  client?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  client: ApolloClient;
   /** Progress bar text callback. */
   progressText: (progress: number, total: number) => string;
   /** Whether to display progress bar. */
   showProgressBar: boolean;
   /** Extend variables before query. */
-  onExtendVariables: (vars: any) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onExtendVariables: ExtendVariablesFn;
   /** Maximum number of items per request. */
   maxPerRequest?: number;
 }
@@ -77,7 +106,10 @@ export interface SeqReadsAnalysisQueryProps {
  * @param props - {@link SeqReadsAnalysisQueryProps} for the component.
  * @returns React element with loader, progress bar and children output.
  */
-export default function SeqReadsAnalysisQuery({
+export default function SeqReadsAnalysisQuery<
+  Result extends NamedResult,
+  Root extends RootFields
+>({
   renderPartialResults,
   currentSelected,
   query: queryFragment,
@@ -92,28 +124,30 @@ export default function SeqReadsAnalysisQuery({
   showProgressBar,
   onExtendVariables,
   maxPerRequest = 1,
-}: SeqReadsAnalysisQueryProps): React.JSX.Element {
+}: SeqReadsAnalysisQueryProps<Result, Root>): React.JSX.Element {
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line no-console
     console.debug('Render SeqReadsAnalysisQuery', new Date().getTime());
   }
 
   const onSeqReadsExtendVariables = React.useCallback(
-    (vars: any) => {
-      vars.allSequenceReads = vars.allSequenceReads.map(
-        ({ allReads, ...seqReads }: any) => ({
-          allReads: allReads.map(({ allCodonReads, ...read }: any) => ({
-            allCodonReads: allCodonReads.map(({ codon, reads }: any) => ({
-              codon,
-              reads,
+    (vars: InputVariables<'allSequenceReads', SequenceReads>) => (
+      onExtendVariables<QueryVariables>({
+        ...vars,
+        allSequenceReads: vars.allSequenceReads.map(
+          ({allReads, ...seqReads}) => ({
+            allReads: allReads.map(({allCodonReads, ...read}) => ({
+              // leave out other fields, Sierra refuses them
+              allCodonReads: allCodonReads.map(
+                ({codon, reads}) => ({codon, reads})
+              ),
+              ...read
             })),
-            ...read,
-          })),
-          ...seqReads,
-        })
-      );
-      return onExtendVariables(vars);
-    },
+            ...seqReads
+          })
+        )
+      })
+    ),
     [onExtendVariables]
   );
 
@@ -125,9 +159,7 @@ export default function SeqReadsAnalysisQuery({
       initOffset,
       initLimit,
         client,
-        currentSelected: currentSelected
-          ? { index: currentSelected.index }
-          : { index: 0 },
+        currentSelected,
         onExtendVariables: onSeqReadsExtendVariables,
       maxPerRequest,
       mainInputName: 'allSequenceReads',
@@ -137,7 +169,7 @@ export default function SeqReadsAnalysisQuery({
     });
 
   if (error) {
-    return `Error! ${error.message}` as unknown as React.JSX.Element;
+    return <>{`Error! ${error.message}`}</>;
   }
 
   let progressbar: React.ReactNode = null;
@@ -149,8 +181,9 @@ export default function SeqReadsAnalysisQuery({
       currentProgramVersion,
       sequenceReadsAnalysis = [],
       ...dataMisc
-    } = data as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    } = data;
 
+    // The fields of `Root` are there once `loaded` is true
     childNode = children({
       loaded,
       allSequenceReads,
@@ -161,7 +194,7 @@ export default function SeqReadsAnalysisQuery({
       sequenceReadsAnalysis,
       ...dataMisc,
       extVariables,
-    });
+    } as SeqReadsAnalysisArgs<Result, Root>);
   }
 
   if (showProgressBar) {

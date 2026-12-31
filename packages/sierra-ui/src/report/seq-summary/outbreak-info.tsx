@@ -1,21 +1,15 @@
 import ExtLink from '@hivdb/ui/link/external';
 
 import Loader from '@hivdb/ui/loader';
+import type {SierraConfig} from '../../sierra-config';
+
 import {usePangoLineage} from './pango-lineage';
+import type {PangoProps} from './pango-lineage';
 
 import style from './style.module.scss';
 
-interface OutbreakInfoProps {
-  config: {
-    outbreakInfo: {
-      lineages: {results: Array<{name: string; total_count: number}>};
-    };
-  };
-  asyncResultsURI: string;
-  lineage?: string;
-  probability?: number | null;
-  version?: string;
-  loaded?: boolean;
+interface OutbreakInfoProps extends PangoProps {
+  config: Pick<SierraConfig, 'outbreakInfo'>;
 }
 
 /**
@@ -28,17 +22,11 @@ function useOutbreakInfo(props: OutbreakInfoProps) {
     isPending
   } = usePangoLineage(props);
   const {
-    config: {
-      outbreakInfo: {
-        lineages: {
-          results
-        }
-      }
-    }
+    config: {outbreakInfo}
   } = props;
   let data: Array<{name: string; total_count: number}> = [];
   if (!isPending && pangoData) {
-    data = results.filter(
+    data = (outbreakInfo?.lineages.results ?? []).filter(
       ({name}) =>
         name.toLocaleUpperCase('en-US') ===
         pangoData.lineage?.toLocaleUpperCase('en-US')

@@ -50,12 +50,12 @@ type ReactSelectProps<Option extends SelectOption> = CreatableProps<
  * @template Option Type of the options.
  */
 export interface SelectProps<Option extends SelectOption = SelectOption>
-  extends Partial<Omit<
+  extends Omit<
     ReactSelectProps<Option>,
     'options' | 'value' | 'name' | 'onChange' | 'isMulti' |
     'isValidNewOption' | 'formatCreateLabel' | 'getNewOptionData' |
     'onCreateOption'
-  >> {
+  > {
   /** Available options for the select, or groups of them */
   options?: readonly (Option | SelectOptionGroup<Option>)[];
   /** Allow users to create new options */

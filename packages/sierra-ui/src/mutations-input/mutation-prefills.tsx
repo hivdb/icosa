@@ -67,7 +67,7 @@ export interface UseMutationPrefillsOptions {
   /** Configuration object containing messages and optional prefills */
   config: {
     messages: Record<string, string>;
-    mutationPrefills?: PrefillOption[];
+    mutationPrefills?: PrefillOption[] | null;
   };
 }
 

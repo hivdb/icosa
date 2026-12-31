@@ -1,5 +1,4 @@
 import React from 'react';
-import type {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 import {
   ReportHeader,
@@ -9,15 +8,22 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import type {SingleReportProps} from '../../types';
+import type {ClassifiedGeneSeq} from '../drm';
+import type {HCVSequenceReport} from '../sequence-query.graphql.types';
 import style from '../style.module.scss';
 
-interface SingleSequenceReportProps {
+/** Result of a sequence with its classified mutations */
+type SequenceResult = Omit<HCVSequenceReport, 'alignedGeneSequences'> & {
+  alignedGeneSequences:
+    ClassifiedGeneSeq<HCVSequenceReport['alignedGeneSequences'][number]>[];
+  includeGenes: string[];
+};
+
+interface SingleSequenceReportProps extends SingleReportProps {
   header: string;
-  sequenceResult?: any;
-  output: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect?: (payload: ObservePayload) => void;
+  /** Undefined while it is loading */
+  sequenceResult?: SequenceResult;
   children?: React.ReactNode;
 }
 
@@ -31,10 +37,7 @@ function SingleSequenceReport({
   children
 }: SingleSequenceReportProps) {
 
-  const {
-    alignedGeneSequences,
-    strain: {name: strain} = {}
-  } = sequenceResult || {};
+  const strain = sequenceResult?.strain.name;
 
   return (
     <article
@@ -56,7 +59,7 @@ function SingleSequenceReport({
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
             defaultView: 'expansion',
-            allGeneSeqs: alignedGeneSequences,
+            allGeneSeqs: sequenceResult.alignedGeneSequences,
             output,
             strain
           }}>

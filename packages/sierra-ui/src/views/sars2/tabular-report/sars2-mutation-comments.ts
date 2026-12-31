@@ -1,6 +1,17 @@
-interface MutationCommentInput {
-  sequenceReadsAnalysis?: any[];
-  sequenceAnalysis?: any[];
+import {
+  getFileName, getResults, getSeqName
+} from '../../../tabular-report/helpers';
+import type {
+  AnalysisResults, SeqResult, TableRow, TabularReport
+} from '../../../tabular-report/types';
+
+/** Result as far as this report needs it */
+interface CommentedResult extends SeqResult {
+  mutationComments: {
+    triggeredMutations: {gene: {name: string}; text: string}[];
+    version: string;
+    comment: string;
+  }[];
 }
 
 /**
@@ -12,27 +23,23 @@ interface MutationCommentInput {
 export default function mutationComments({
   sequenceReadsAnalysis,
   sequenceAnalysis
-}: MutationCommentInput) {
+}: AnalysisResults<CommentedResult>): TabularReport[] {
   const header = [
     'Sequence Name',
     'Mutation',
     'Comment',
     'Version'
   ];
-  const tables: any[] = [];
-  const seqResults = sequenceAnalysis || sequenceReadsAnalysis || [];
+  const tables: TabularReport[] = [];
+  const seqResults = getResults({sequenceAnalysis, sequenceReadsAnalysis});
   for (const seqResult of seqResults) {
-    const {
-      inputSequence: {header: seqName1} = {},
-      name: seqName2,
-      mutationComments
-    } = seqResult;
-    const seqName = seqName1 || seqName2;
-    const rows: any[] = [];
+    const {mutationComments} = seqResult;
+    const seqName = getSeqName(seqResult);
+    const rows: TableRow[] = [];
     for (const {triggeredMutations, version, comment} of mutationComments) {
       const muts = triggeredMutations.map(({
         gene: {name}, text
-      }: any) => `${name.replace(/^_/, '')}:${text}`);
+      }) => `${name.replace(/^_/, '')}:${text}`);
       rows.push({
         'Sequence Name': seqName,
         'Mutation': muts.join(','),
@@ -43,8 +50,7 @@ export default function mutationComments({
     tables.push({
       folder: 'mutation-comments',
       tableName:
-        'MutComments_' +
-        seqName.replace(/[<>:"/\\|?*]/g, '_').slice(0, 200),
+        'MutComments_' + getFileName(seqName),
       header,
       rows
     });

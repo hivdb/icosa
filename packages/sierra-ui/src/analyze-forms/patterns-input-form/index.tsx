@@ -5,11 +5,15 @@ import CheckboxInput from '@hivdb/ui/checkbox-input';
 import createLocationState from '@hivdb/hooks/use-location-state';
 import createPersistedReducer from '@hivdb/hooks/use-persisted-reducer';
 import ConfigContext from '../../config-context';
-import MutationsInput, {MutationsConfig} from '../../mutations-input';
+import MutationsInput from '../../mutations-input';
 import Loader from '@hivdb/ui/loader';
 
 import BaseForm from '../base';
-import type {FormSubmitState, QueryParams} from '../types';
+import type {MutationsChangePayload} from '../../mutations-input/types';
+import type {FormSubmitState, PatternPayload, QueryParams} from '../types';
+
+export type {PatternPayload};
+
 import parentStyle from '../style.module.scss';
 
 import style from './style.module.scss';
@@ -38,7 +42,7 @@ function newPatternObj(): PatternObj {
   return {uuid, name: uuid, mutations: []};
 }
 
-const useRetainInputOpt = createPersistedReducer<boolean, unknown>(KEY_RETAIN_INPUT_OPT);
+const useRetainInputOpt = createPersistedReducer<boolean, React.ChangeEvent>(KEY_RETAIN_INPUT_OPT);
 const usePatterns = createLocationState<PatternObj[]>('patterns');
 
 export interface PatternsInputFormProps {
@@ -48,17 +52,6 @@ export interface PatternsInputFormProps {
   to?: string;
   /** Submit callback receiving the payload. */
   onSubmit?(e: React.SyntheticEvent, payload: PatternPayload): Promise<[boolean, FormSubmitState, QueryParams?]>;
-}
-
-/**
- * Pattern payload structure for submission.
- */
-export interface PatternPayload {
-  patterns: Array<{
-    name?: string;
-    mutations: string[];
-    [key: string]: unknown;
-  }>;
 }
 
 /**
@@ -77,10 +70,7 @@ export default function PatternsInputForm({
     true
   );
 
-  const [config, isConfigPending] = ConfigContext.use() as [
-    MutationsConfig | null,
-    boolean
-  ];
+  const [config, isConfigPending] = ConfigContext.use();
   const [patterns, setPatterns] = usePatterns([newPatternObj()], () => retainInputOpt);
 
   const disabled = patterns.every(pat => pat.mutations.length === 0);
@@ -119,10 +109,10 @@ export default function PatternsInputForm({
 
   const handleChange = React.useCallback(
     (
-      payload: Record<string, unknown>,
+      { uuid, name, mutations }: Omit<PatternObj, 'mutations'> &
+        MutationsChangePayload,
       preventSubmit: boolean
     ) => {
-      const { uuid, name, mutations } = payload as unknown as PatternObj;
       if (uuid) {
         setPatterns(prevPatterns => {
           const patternObj = prevPatterns.find(p => p.uuid === uuid);

@@ -1,27 +1,39 @@
 import React from 'react';
-import { DocumentNode } from 'graphql';
+import type { ApolloClient } from '@apollo/client';
 
 import SeqAnalysisQuery from './query';
 import { calcInitOffsetLimit } from '../cumu-query';
+import type {
+  AnalysisFragment,
+  SequenceResult,
+  RootFields,
+  CurrentSelected,
+  ExtendVariablesFn,
+  Sequence,
+  SequenceAnalysisArgs
+} from '../analysis-types';
 
 /**
  * Properties for {@link SequenceAnalysisContainer}.
  */
-export interface SequenceAnalysisContainerProps {
+export interface SequenceAnalysisContainerProps<
+  Result extends SequenceResult,
+  Root extends RootFields
+> {
   /** GraphQL fragment describing the analysis query. */
-  query: DocumentNode;
+  query: AnalysisFragment<Result, Root>;
   /** Additional GraphQL parameters. */
   extraParams?: string;
   /** List of sequences to analyse. */
-  sequences: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  sequences: Sequence[];
   /** Currently selected sequence info. */
-  currentSelected: { index: number; name: string };
+  currentSelected: CurrentSelected;
   /** Apollo client instance. */
-  client: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  client: ApolloClient;
   /** Progress text generator. */
   progressText?: (progress: number, total: number) => string;
   /** Extend variables before query. */
-  onExtendVariables?: (vars: any) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onExtendVariables?: ExtendVariablesFn;
   /** Whether to lazy load results. */
   lazyLoad: boolean;
   /** Render partial results while loading. */
@@ -31,7 +43,7 @@ export interface SequenceAnalysisContainerProps {
   /** Number of items to load quickly. */
   quickLoadLimit?: number;
   /** Render prop receiving query results. */
-  children: (args: any) => React.ReactNode; // eslint-disable-line @typescript-eslint/no-explicit-any
+  children: (args: SequenceAnalysisArgs<Result, Root>) => React.ReactNode;
 }
 
 /**
@@ -40,14 +52,17 @@ export interface SequenceAnalysisContainerProps {
  * @param props - {@link SequenceAnalysisContainerProps} for the component.
  * @returns React element wrapping {@link SeqAnalysisQuery}.
  */
-const SequenceAnalysisContainer: React.FC<SequenceAnalysisContainerProps> = ({
+function SequenceAnalysisContainer<
+  Result extends SequenceResult,
+  Root extends RootFields
+>({
   progressText = (progress, total) =>
     `Running sequence analysis... (${progress}/${total})`,
   onExtendVariables = (vars) => vars,
   renderPartialResults = true,
   quickLoadLimit = 2,
   ...props
-}: SequenceAnalysisContainerProps) => {
+}: SequenceAnalysisContainerProps<Result, Root>) {
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line no-console
     console.debug('render SequenceAnalysisContainer', new Date().getTime());

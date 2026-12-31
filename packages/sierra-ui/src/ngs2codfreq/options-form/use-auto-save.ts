@@ -4,7 +4,7 @@ import React from 'react';
  * Hook providing a simple publish/subscribe mechanism for auto-saving.
  * @returns Handlers to add/remove/trigger auto-save callbacks.
  */
-export default function useAutoSave<T = unknown>() {
+export default function useAutoSave<T>() {
   const autoSaveHandlers = React.useRef<Array<(...args: T[]) => void>>([]);
   const addAutoSave = React.useCallback(
     (cb: (...args: T[]) => void) => autoSaveHandlers.current.push(cb),

@@ -12,6 +12,7 @@ import Link from '@hivdb/ui/link/basic';
 import type {
   ExampleFasta,
   OutputOptionConfig,
+  SequenceOutputInput,
   SequenceInputFormProps,
   FormSubmitState,
   QueryParams
@@ -42,7 +43,9 @@ export default function SequenceInputForm({
   const [outputSubOptions, setOutputSubOptions] = React.useState<Set<number> | null>(null);
   const [optionResult, setOptionResult] = React.useState<React.ReactNode>(null);
 
-  const allOutputOptions = React.useMemo<Record<string, OutputOptionConfig>>(
+  const allOutputOptions = React.useMemo<
+    Record<string, OutputOptionConfig<SequenceOutputInput>>
+  >(
     () => ({__default: {label: 'HTML'}, ...outputOptions}),
     [outputOptions]
   );
@@ -137,14 +140,19 @@ export default function SequenceInputForm({
         } else {
           validated = false; // stop submitting
           setSubmitting(true);
-            state.sequences = sequences.map(({header, sequence}) => ({header, sequence}));
-            state.subOptionIndices = Array.from(outputSubOptions || []);
-            state.onFinish = () =>
+          setOptionResult(allOutputOptions[outputOption].renderer?.({
+            ...state,
+            sequences: sequences.map(
+              ({header, sequence}) => ({header, sequence})
+            ),
+            subOptionIndices: Array.from(outputSubOptions || []),
+            onFinish: () => {
               setTimeout(() => {
                 setSubmitting(false);
                 setOptionResult(null);
               });
-            setOptionResult(allOutputOptions[outputOption].renderer?.(state) || null);
+            }
+          }) || null);
           }
         }
         return [validated, state, query];
@@ -237,7 +245,7 @@ export default function SequenceInputForm({
           <div>
               {Object.entries(allOutputOptions)
                 .sort()
-                .map(([value, {label}]: [string, OutputOptionConfig], idx: number) => (
+                .map(([value, {label}], idx) => (
                   <RadioInput
                    key={idx}
                    id={`output-options-${idx}`}
@@ -255,7 +263,7 @@ export default function SequenceInputForm({
                 Select outputs:{' '}
               </label>
                 {allOutputOptions[outputOption].subOptions?.map(
-                  (label: React.ReactNode, idx: number) => (
+                  (label, idx) => (
                     <CheckboxInput
                      id={`output-options-child-${idx}`}
                      name="output-option-children"

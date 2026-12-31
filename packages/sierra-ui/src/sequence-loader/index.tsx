@@ -4,94 +4,86 @@ import {useRouter} from 'found';
 import Loader from '@hivdb/ui/loader';
 import BigData, {isBigData} from '@hivdb/hooks/big-data';
 
-interface Sequence {
-  header: string;
-  [key: string]: any;
+import type {CurrentSelected, Sequence} from '../analysis-types';
+import {getLocationState} from '../location-state';
+import useCurrentSelected from '../use-current-selected';
+
+/** Get what identifies a sequence. */
+function getSequenceName({header}: Sequence): string {
+  return header;
 }
 
-interface CurrentSelected {
-  index: number;
-  name: string;
+/** Where the input form stored the sequences. */
+function useSequencesKey(): string | undefined {
+  const {match: {location}} = useRouter();
+  return getLocationState(location).sequences;
 }
-
-type MaybeCurrentSelected = CurrentSelected | Record<string, never>;
 
 /**
- * Determine the currently selected sequence from router state.
+ * Call a function when the page was opened without sequences.
+ *
+ * @param callback - Usually goes back to the input form
  */
-function useCurrentSelected({lazyLoad, sequences}: {lazyLoad: boolean; sequences?: Sequence[]}): MaybeCurrentSelected {
-  const { match: {location = {query: {}} as any} } = useRouter();
-  return React.useMemo<MaybeCurrentSelected>(() => {
-    if (!sequences || sequences.length === 0) {
-      return {} as Record<string, never>;
-    }
-    if (!lazyLoad) { return {index: 0, name: sequences[0].header}; }
-
-    const name = (location as any).query.name;
-    if (!name) {
-      return {index: 0, name: sequences[0].header};
-    }
-    const index = Math.max(
-      0,
-      sequences.findIndex(({header: seqH}) => seqH === name)
-    );
-    return {index, name: sequences[index].header};
-  }, [lazyLoad, sequences, (location as any).query.name]);
-}
-
 export function useWhenNoSequence(callback: () => void) {
-  const { match: { location: { state: { sequences: key } = {} } = {} } } = useRouter();
-  if (!isBigData(key)) {
+  if (!isBigData(useSequencesKey())) {
     callback();
   }
 }
 
-function useSequences(): [Sequence[] | undefined, boolean] {
-  const { match: { location: { state: { sequences: key } = {} } = {} } } = useRouter();
-  let sequences: Sequence[] | undefined = [];
+/**
+ * Get the sequences of the input form.
+ *
+ * @returns The sequences, and whether they are still being loaded
+ */
+function useSequences():
+  | [sequences: undefined, isPending: true]
+  | [sequences: Sequence[], isPending: false] {
+  const key = useSequencesKey();
+  let sequences: Sequence[] | undefined;
   let isPending = true;
   try {
-    [sequences, isPending] = (BigData as any).use(key);
+    // An undefined key throws, like an empty one
+    [sequences, isPending] = BigData.use<Sequence[]>(key ?? '');
   }
-  catch (Error) {
+  catch {
     // skip
   }
-  const constSeqs = sequences;
   return React.useMemo(() => {
     if (isPending) {
-      return [undefined, true] as [undefined, true];
+      return [undefined, true];
     }
     else {
       return [
-        (constSeqs || []).map(({size, ...seq}) => seq),
+        // Sierra does not accept `size`
+        (sequences || []).map(({size, ...seq}) => seq),
         false
-      ] as [Sequence[], false];
+      ];
     }
-  }, [constSeqs, isPending]);
+  }, [sequences, isPending]);
 }
 
 export interface SequenceLoaderProps {
-  children: (props: {sequences: Sequence[]; currentSelected: CurrentSelected} & Record<string, any>) => React.ReactNode;
-  childProps?: Record<string, any>;
+  children: (props: {
+    sequences: Sequence[];
+    currentSelected: CurrentSelected;
+  }) => React.ReactNode;
   lazyLoad: boolean;
 }
 
 export default function SequenceLoader({
   children,
-  childProps = {},
   lazyLoad
 }: SequenceLoaderProps) {
   const [sequences, isPending] = useSequences();
-  const currentSelected = useCurrentSelected({
-    lazyLoad, sequences
-  }) as CurrentSelected;
+  const currentSelected = useCurrentSelected(
+    sequences, getSequenceName, lazyLoad
+  );
 
   if (isPending || !sequences) {
     return <Loader modal />;
   }
 
   return <>{children({
-    ...childProps,
     sequences,
     currentSelected
   })}</>;

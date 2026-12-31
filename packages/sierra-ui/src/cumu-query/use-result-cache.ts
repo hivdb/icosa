@@ -1,7 +1,10 @@
 import React from 'react';
-import nestGet from 'lodash/get';
+import omit from 'lodash/omit';
 
-import type {ResultCacheArgs, ResultCache, UseResultCacheResult} from './types';
+import {getUniqKey} from './funcs';
+import type {
+  CumuData, ResultCacheArgs, ResultCache, UseResultCacheResult
+} from './types';
 
 export type {ResultCacheArgs, UseResultCacheResult};
 
@@ -9,12 +12,15 @@ export type {ResultCacheArgs, UseResultCacheResult};
  * Cache results returned from batched queries so that subsequent fetches
  * can reuse already loaded data.
  */
-export default function useResultCache({
+export default function useResultCache<
+  TData extends CumuData<OutputName>,
+  OutputName extends string
+>({
   inputObjs,
   mainOutputName,
   outputUniqKeyName
-}: ResultCacheArgs): UseResultCacheResult {
-  const cache: ResultCache = React.useMemo(
+}: ResultCacheArgs<OutputName>): UseResultCacheResult<TData, OutputName> {
+  const cache: ResultCache<TData, OutputName> = React.useMemo(
     () => ({
       inputObjs,
       lookup: {},
@@ -24,16 +30,13 @@ export default function useResultCache({
   );
 
   const cacheResults = React.useCallback(
-    (data: Record<string, any>) => {
+    (data: TData) => {
       cache.lookup = cache.lookup || {};
-      const mainOutputs = data[mainOutputName] as any[];
-      for (const outputObj of mainOutputs) {
-        const uniqKeyVal = nestGet(outputObj, outputUniqKeyName) as string;
+      for (const outputObj of data[mainOutputName]) {
+        const uniqKeyVal = getUniqKey(outputObj, outputUniqKeyName);
         cache.lookup[uniqKeyVal] = outputObj;
       }
-      const misc = {...data};
-      delete misc[mainOutputName];
-      cache.misc = {...cache.misc, ...misc};
+      cache.misc = {...cache.misc, ...omit(data, mainOutputName)};
       return cache;
     },
     [cache, mainOutputName, outputUniqKeyName]
@@ -41,17 +44,16 @@ export default function useResultCache({
 
   const restoreResults = React.useCallback(
     () => {
-      const mainOutputs = Object.values(cache.lookup);
+      const mainOutputs = {
+        [mainOutputName]: Object.values(cache.lookup)
+      } as Pick<TData, OutputName>;
 
-      const mergedData: Record<string, any> = {
+      return {
         currentVersion: {},
         currentProgramVersion: {},
-        ...cache.misc
+        ...cache.misc,
+        ...mainOutputs
       };
-
-      mergedData[mainOutputName] = mainOutputs;
-
-      return mergedData;
     },
     [cache, mainOutputName]
   );

@@ -6,6 +6,18 @@ import assembledConsensus from '../../../tabular-report/assembled-consensus';
 import prettyAlignments from '../../../tabular-report/pretty-alignments';
 import rawJSON from '../../../tabular-report/raw-json';
 import algComparison from '../tabular-report/hiv-alg-comparison';
+import type {
+  SeqReadsResults, TabularReportArgs, TabularReportProcessor
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+} from './query.graphql.types';
+
+/** What each processor receives */
+export type ReportArgs = TabularReportArgs<
+  TabularReportBySeqReadsRoot, SeqReadsResults<TabularReportBySeqReads>
+>;
 
 /** Human readable labels for available sub reports. */
 const subOptions: string[] = [
@@ -22,7 +34,7 @@ const subOptions: string[] = [
 /**
  * Functions that generate content for each sub report option.
  */
-const subOptionProcessors = [
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
   seqSummary,
   resistanceSummary,
   assembledConsensus,

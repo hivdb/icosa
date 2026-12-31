@@ -2,7 +2,9 @@
  * Type definitions for mutation-list component.
  */
 
-import type {MutationConfig} from '../../mutation/types';
+import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
+
+import type {MutationConfig, MutationData} from '../../mutation/types';
 
 /**
  * Properties for {@link MutationList} component.
@@ -59,29 +61,8 @@ export interface GeneSequence {
   mutations?: Mutation[];
 }
 
-/**
- * Represents a mutation.
- */
-export interface Mutation {
-  /**
-   * Amino acids.
-   */
-  AAs: string;
-  /**
-   * Mutation text.
-   */
+/** A mutation, as queried */
+export interface Mutation extends MergeableMutation, MutationData {
   text: string;
-  /**
-   * Reference amino acid.
-   */
-  reference: string;
-  /**
-   * Position in the sequence.
-   */
-  position: number;
-  /**
-   * Whether the mutation is unsequenced.
-   */
   isUnsequenced: boolean;
-  [key: string]: unknown;
 }

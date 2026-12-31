@@ -1,6 +1,6 @@
 import React from 'react';
-import type {Match, Router} from 'found';
 
+import type {Sequence, SequenceAnalysisArgs} from '../../analysis-types';
 import ConfigContext from '../../config-context';
 import SeqLoader, {useWhenNoSequence} from '../../sequence-loader';
 import SequenceAnalysisLayout from '../../sequence-analysis-layout';
@@ -11,19 +11,15 @@ import useApolloClient from '../../use-apollo-client';
 import useExtendVariables from './use-extend-variables';
 import PrintHeader from './print-header';
 import SingleSequenceReport from './report-by-sequences/single-report';
+import {hasCriticalProblem} from '../helpers';
+import type {ReportContainerProps, ReportPageProps} from '../types';
 import query from './sequence-query.graphql';
+import type {HCVSequenceReport} from './sequence-query.graphql.types';
 import {ResistanceSummary} from './report-sections';
 import {classifyGeneMutations} from './drm';
 import style from './style.module.scss';
 
-interface SequenceResultsProps {
-  sequences: any[];
-  sequenceAnalysis: any[];
-  currentSelected: any;
-  loaded: boolean;
-  fetchAnother: (...args: any[]) => Promise<any>;
-  output: string;
-}
+type SequenceResultsProps = SequenceAnalysisArgs<HCVSequenceReport> & {output: string};
 
 function SequenceResults({
   sequences, sequenceAnalysis, currentSelected, loaded, fetchAnother, output
@@ -36,7 +32,7 @@ function SequenceResults({
     currentSelected,
     fetchAnother
   });
-  const byHeader = Object.fromEntries(
+  const byHeader: Record<string, HCVSequenceReport | undefined> = Object.fromEntries(
     sequenceAnalysis.map(result => [result.inputSequence.header, result])
   );
   return <>
@@ -62,9 +58,7 @@ function SequenceResults({
            } : undefined}
            onObserve={onObserve}
            onDisconnect={onDisconnect}>
-            {result && !result.validationResults?.some(
-              ({level}: {level: string}) => level === 'CRITICAL'
-            ) ? <ResistanceSummary
+            {result && !hasCriticalProblem(result) ? <ResistanceSummary
              geneSequences={alignedGeneSequences} /> : null}
           </SingleSequenceReport>
           {idx + 1 < sequenceAnalysis.length ? <PageBreak /> : null}
@@ -74,12 +68,10 @@ function SequenceResults({
   </>;
 }
 
-
-interface AnalyzeSequencesProps {
-  config: any;
-  sequences: any[];
-  currentSelected: any;
-  output: string;
+interface AnalyzeSequencesProps extends Pick<
+  ReportContainerProps, 'config' | 'currentSelected' | 'output'
+> {
+  sequences: Sequence[];
 }
 
 function AnalyzeSequences({
@@ -101,13 +93,7 @@ function AnalyzeSequences({
   </SequenceAnalysisLayout>;
 }
 
-
-interface ReportProps {
-  match: Match;
-  router: Router;
-}
-
-export default function SequenceReport({match, router}: ReportProps) {
+export default function SequenceReport({match, router}: ReportPageProps) {
   useWhenNoSequence(() => router.replace({
     pathname: match.location.pathname.replace(/report\/?$/, '')
   }));

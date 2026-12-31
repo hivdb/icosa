@@ -1,8 +1,11 @@
 import React from 'react';
 
+import type {ExtendVariablesFn} from '../../analysis-types';
+import type {SierraConfig} from '../../sierra-config';
+
 interface UseExtendVariablesArgs {
-  /** Configuration containing the list of genes to include. */
-  config: {allGenes: string[]};
+  /** Configuration with the genes to include, null while it is loading */
+  config: Pick<SierraConfig, 'allGenes'> | null;
 }
 
 /**
@@ -13,14 +16,13 @@ interface UseExtendVariablesArgs {
  */
 export default function useExtendVariables({
   config
-}: UseExtendVariablesArgs): <T extends Record<string, any>>(vars: T) => T {
-  const {allGenes} = config;
+}: UseExtendVariablesArgs): ExtendVariablesFn {
+  const allGenes = config?.allGenes;
   return React.useCallback(
-    (vars: any) => {
-      vars.includeGenes = allGenes;
-      return vars;
+    variables => {
+      variables.includeGenes = allGenes;
+      return variables;
     },
     [allGenes]
   );
 }
-

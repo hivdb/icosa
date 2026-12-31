@@ -11,6 +11,34 @@ import config from '../../config';
 import CodfishGraph from './codfish-graph';
 import style from './style.module.scss';
 
+/** The codons of a gene, as queried */
+export interface GeneCodonReads {
+  gene: {name: string};
+  /** JSON of `PositionCodonReads[]` */
+  internalJsonAllPositionCodonReads: string;
+}
+
+/** The codons seen at a position */
+interface PositionCodonReads {
+  position: number;
+  totalReads: number;
+  codonReads: {
+    refAminoAcid: string;
+    aminoAcid: string;
+    codon: string;
+    reads: number;
+    /** Proportion of the codon in the sample */
+    proportion: number;
+    /** Prevalence of the amino acid and of the codon in the database */
+    aaPercent: number;
+    codonPercent: number;
+    isDRM: boolean;
+    isUnusual: boolean;
+    isApobecMutation: boolean;
+    isApobecDRM: boolean;
+  }[];
+}
+
 export interface ExtCodfishRow {
   gene: string;
   pos: number;
@@ -35,7 +63,9 @@ export interface ExtCodfishRow {
  * @param allGeneSequenceReads - Raw sequence read objects from the backend.
  * @returns Flattened and sorted rows used for rendering and download.
  */
-export function prepareData(allGeneSequenceReads: any[]): ExtCodfishRow[] {
+export function prepareData(
+  allGeneSequenceReads: GeneCodonReads[]
+): ExtCodfishRow[] {
   let rows: ExtCodfishRow[] = [];
   for (const geneSeqReads of allGeneSequenceReads) {
     const {
@@ -44,7 +74,7 @@ export function prepareData(allGeneSequenceReads: any[]): ExtCodfishRow[] {
     } = geneSeqReads;
     const allPositionCodonReads = JSON.parse(
       internalJsonAllPositionCodonReads
-    );
+    ) as PositionCodonReads[];
     for (const posCodons of allPositionCodonReads) {
       const {position: pos, totalReads: total} = posCodons;
       for (const scr of posCodons.codonReads) {
@@ -156,7 +186,7 @@ function ExtCodfishDownload({
 
 export interface ExtCodfishProps {
   name: string;
-  allGeneSequenceReads: any[];
+  allGeneSequenceReads: GeneCodonReads[];
 }
 
 /**

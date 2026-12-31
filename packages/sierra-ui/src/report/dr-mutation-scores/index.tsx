@@ -3,17 +3,18 @@ import React from 'react';
 import {H3} from '@hivdb/ui/heading-tags';
 import {parseMutation} from '@hivdb/bio/mutation';
 import SimpleTable, {ColumnDef} from '@hivdb/simple-table';
+import type {TableColumn} from '@hivdb/simple-table/types';
 
 import ReportSection from '../report-section';
 import parentStyle from '../style.module.scss';
 
 import style from './style.module.scss';
 
-type ScoreRow = Record<string, any>;
+type ScoreRow = Record<string, string | number | null>;
 
 interface PartialScore {
   mutations: {text: string}[];
-  score: number;
+  score: number | null;
 }
 
 interface DrugScore {
@@ -72,11 +73,11 @@ interface DRClassMutScoresProps {
 function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutScoresProps) {
   const disabledDrugSet = React.useMemo(() => new Set(disabledDrugs), [disabledDrugs]);
 
-  const colDefs = React.useMemo(
+  const colDefs = React.useMemo<TableColumn<ScoreRow>[]>(
     () => [
-      new ColumnDef<any, ScoreRow>({
+      new ColumnDef<string, ScoreRow>({
         name: 'rule',
-        render: (rule: string) => {
+        render: rule => {
           const [pos] = parseMutation(rule);
           return rule === 'Total' ? (
             <span>{rule}</span>
@@ -93,7 +94,7 @@ function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutSco
       }),
       ...scores
         .filter(({drug}) => !disabledDrugSet.has(drug.name))
-        .map(({drug}) => new ColumnDef<any, ScoreRow>({
+        .map(({drug}) => new ColumnDef<number, ScoreRow>({
           name: drug.name,
           label: drug.displayAbbr
         }))

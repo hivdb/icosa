@@ -59,7 +59,7 @@ function buildPayload(vaccPlasmaSuscSummary: VpSuscSummaryInput[]): VpSuscSummar
               resistanceLevel,
               cumulativeCount
             } of itemsByResistLevel) {
-              if (SIRLevels.includes(resistanceLevel)) {
+              if (resistanceLevel && SIRLevels.includes(resistanceLevel)) {
                 total += cumulativeCount;
                 row.levels[resistanceLevel] = cumulativeCount;
               }
@@ -78,7 +78,7 @@ function buildPayload(vaccPlasmaSuscSummary: VpSuscSummaryInput[]): VpSuscSummar
       .filter((row: VpSuscSummaryRow) => row.displayOrder !== null);
 }
 
-function renderPcntBar(_: unknown, row: VpSuscSummaryRow) {
+function renderPcntBar(_: number, row: VpSuscSummaryRow) {
   const {
     levels: {
       susceptible: levelS = 0,
@@ -105,9 +105,9 @@ function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
           bodyCellStyle: {
             '--desktop-max-width': '14rem'
           } as React.CSSProperties,
-        sort: [({mutations}: any) => [
+        sort: [({mutations}) => [
           mutations.length,
-          ...mutations.map(({position, AAs}: any) => [position, AAs])
+          ...mutations.map(({position, AAs}) => [position, AAs])
         ]]
       }),
       new ColumnDef<string, VpSuscSummaryRow>({
@@ -131,7 +131,7 @@ function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
         multiCells: true,
         sortable: false
       }),
-      new ColumnDef<number, VpSuscSummaryRow>({
+      new ColumnDef<number | null, VpSuscSummaryRow>({
         name: 'medianFold',
         label: 'Median Fold',
         render: displayFold,

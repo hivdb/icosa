@@ -51,7 +51,9 @@ export default function DropPlaceholder({
     (event: React.DragEvent<HTMLLIElement>) => {
       event.dataTransfer.dropEffect = 'move';
       event.currentTarget.dataset.dropping = 'false';
-      const payload = JSON.parse(event.dataTransfer.getData('text'));
+      const payload = JSON.parse(
+        event.dataTransfer.getData('text')
+      ) as Parameters<typeof onMove>[0];
       onMove(payload);
     },
     [onMove]

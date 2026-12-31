@@ -3,7 +3,12 @@ import mutationList from './mutation-list';
 import unseqRegions from '../../../tabular-report/unseq-regions';
 import prettyAlignments
   from '../../../tabular-report/pretty-alignments';
+import type {
+  TabularReportProcessor
+} from '../../../tabular-report/types';
+
 import jsonReport from './json-report';
+import type {ReportArgs} from './types';
 
 const subOptions = [
   'Sequence summary',
@@ -13,7 +18,7 @@ const subOptions = [
   'Raw JSON report'
 ];
 
-const subOptionProcessors = [
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
   sequenceSummary,
   mutationList,
   unseqRegions,

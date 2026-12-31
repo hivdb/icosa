@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React from 'react';
 import {Route, Redirect} from 'found';
 import makeClassNames from 'classnames';
 import lazy from '@hivdb/ui/lazy';
@@ -9,6 +9,7 @@ import defaultConfig from './config';
 import ConfigContext, {
   useConfigLoader
 } from '../../config-context';
+import type {VirusLayoutProps, VirusRoutesOptions} from '../types';
 import CustomColors from '@hivdb/ui/custom-colors';
 
 const SeqAnaForms = lazy(() => import('./forms'));
@@ -16,28 +17,16 @@ const ReportByPatterns = lazy(() => import('./report-by-patterns'));
 const ReportBySequences = lazy(() => import('./report-by-sequences'));
 const ReportBySeqReads = lazy(() => import('./report-by-reads'));
 
-interface LayoutProps {
-  /** Child nodes rendered inside the layout. */
-  children: ReactNode;
-  /** Route data including configuration and styling. */
-  data: {
-    defaultConfig: Record<string, unknown>;
-    config?: Record<string, unknown>;
-    className?: string;
-    colors?: Record<string, string>;
-  };
-}
-
 /**
  * Layout component wrapping EBV views with configuration and styles.
  *
- * @param props - {@link LayoutProps} to configure the layout.
+ * @param props - {@link VirusLayoutProps} to configure the layout.
  * @returns Rendered layout container.
  */
 function Layout({
   children,
   data: {defaultConfig, config, className, colors}
-}: LayoutProps): React.JSX.Element {
+}: VirusLayoutProps): React.JSX.Element {
   const combinedConfig = React.useMemo(
     () => ({...defaultConfig, ...config}),
     [defaultConfig, config]
@@ -52,19 +41,10 @@ function Layout({
 }
 
 
-interface EbvRoutesOptions {
-  pathPrefix?: string;
-  defaultForm?: string;
-  config?: Record<string, unknown>;
-  formProps?: Record<string, unknown>;
-  colors?: Record<string, string>;
-  className?: string;
-}
-
 /**
  * Generate the EBV route subtree.
  *
- * @param options - {@link EbvRoutesOptions} for path and configuration.
+ * @param options - {@link VirusRoutesOptions} for path and configuration.
  * @returns A {@link Route} element describing EBV routes.
  */
 export default function ebvRoutes({
@@ -74,52 +54,56 @@ export default function ebvRoutes({
   formProps,
   colors,
   className
-}: EbvRoutesOptions = {}): React.JSX.Element {
+}: VirusRoutesOptions = {}): React.JSX.Element {
   return <Route
    path={pathPrefix}
    data={{defaultConfig, config, className, colors}}
    Component={Layout}>
     <Route path="by-patterns/">
-      <Route render={({props}: any) => (
+      <Route render={({match, props}) => props && (
         <SeqAnaForms
-         {...props} {...formProps}
-         pathPrefix={pathPrefix}
+         match={match}
+         router={props.router}
+         {...formProps}
          curAnalysis="pattern-analysis" />
       )}/>
       <Route path="report/" Component={ReportByPatterns} />
     </Route>
     <Route path="by-sequences/">
-      <Route render={({props}: any) => (
+      <Route render={({match, props}) => props && (
         <SeqAnaForms
-         {...props} {...formProps}
-         pathPrefix={pathPrefix}
+         match={match}
+         router={props.router}
+         {...formProps}
          curAnalysis="sequence-analysis" />
       )}/>
       <Route path="report/" Component={ReportBySequences} />
     </Route>
     <Route path="by-reads/">
-      <Route render={({props}: any) => (
+      <Route render={({match, props}) => props && (
         <SeqAnaForms
-         {...props} {...formProps}
-         pathPrefix={pathPrefix}
+         match={match}
+         router={props.router}
+         {...formProps}
          curAnalysis="seqreads-analysis" />
       )}/>
       <Route path="report/" Component={ReportBySeqReads} />
     </Route>
     <Route
      path="ngs2codfreq/"
-     render={({props}: any) => (
+     render={({match, props}) => props && (
        <SeqAnaForms
-        {...props} {...formProps}
-        pathPrefix={pathPrefix}
+        match={match}
+        router={props.router}
+        {...formProps}
         curAnalysis="ngs2codfreq" />
      )} />
-    <Redirect to={({location: {pathname}}: any) => (
+    <Redirect to={({location: {pathname}}) => (
       `${pathname}${pathname.endsWith('/') ? '' : '/'}${defaultForm}`
     )} />
     <Redirect
      from="by-mutations/"
-     to={({location: {pathname}}: any) => (
+     to={({location: {pathname}}) => (
        pathname.replace(/by-mutations\/?$/, 'by-patterns/')
      )} />
   </Route>;

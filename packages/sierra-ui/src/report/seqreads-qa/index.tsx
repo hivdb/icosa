@@ -1,6 +1,6 @@
 import gql from 'graphql-tag';
 
-import ExtCodfish from './ext-codfish';
+import ExtCodfish, {type GeneCodonReads} from './ext-codfish';
 import style from './style.module.scss';
 
 const query = gql`
@@ -21,7 +21,7 @@ export interface SeqReadsQAProps {
   /** Sequence name displayed above the chart. */
   name: string;
   /** Gene sequence reads used to generate the graph. */
-  allGeneSequenceReads: any[];
+  allGeneSequenceReads: GeneCodonReads[];
   /** Optional output mode (e.g. printable). */
   output?: string;
 }

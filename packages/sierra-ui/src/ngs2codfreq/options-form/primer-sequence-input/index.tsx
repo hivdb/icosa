@@ -24,17 +24,17 @@ function detectHeaderType(header: string): PrimerSeq['type'] {
 }
 
 
-export interface PrimerSequenceInputProps {
-  name: string;
+export interface PrimerSequenceInputProps<Name extends string> {
+  name: Name;
   value: PrimerSeq[];
-  onChange: (name: string, value: PrimerSeq[]) => void;
+  onChange: (name: Name, value: PrimerSeq[]) => void;
 }
 
-export default function PrimerSequenceInput({
+export default function PrimerSequenceInput<Name extends string>({
   name,
   value,
   onChange
-}: PrimerSequenceInputProps) {
+}: PrimerSequenceInputProps<Name>) {
   const isMounted = useMounted();
   const [autoIncr, setAutoIncr] = React.useState(
     value.length > 0 ? Math.max(

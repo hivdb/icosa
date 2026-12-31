@@ -1,5 +1,4 @@
 import React, {ReactElement} from 'react';
-import type { ObservePayload } from '@hivdb/hooks/use-scroll-observer';
 
 import {
   SeqSummary,
@@ -10,29 +9,18 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import {hasCriticalProblem, useCoverages} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-function useCoverages({allReads}: {allReads: any[]}): any[] {
-  return React.useMemo(
-    () => allReads.map(
-      ({gene, position, totalReads}) => (
-        {gene, position, coverage: totalReads}
-      )
-    ),
-    [allReads]
-  );
-}
+import type {ReportBySequenceReads} from './query.graphql.types';
 
-interface SingleSeqReadsReportProps {
-  inputSequenceReads: any;
-  sequenceReadsResult?: any;
-  output: string;
+interface SingleSeqReadsReportProps extends SingleReportProps {
+  inputSequenceReads: Pick<SequenceReads, 'allReads'>;
   name: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect: (payload: ObservePayload) => void;
-  match?: any;
-  router?: any;
+  /** Undefined while it is loading */
+  sequenceReadsResult?: ReportBySequenceReads;
 }
 
 /**
@@ -48,17 +36,9 @@ function SingleSeqReadsReport({
   onDisconnect
 }: SingleSeqReadsReportProps): ReactElement {
 
-  const {
-    strain: {display: strain} = {},
-    readDepthStats: {p95: coverageUpperLimit} = {},
-    allGeneSequenceReads,
-    drugResistance,
-    validationResults
-  } = sequenceReadsResult || {};
+  const strain = sequenceReadsResult?.strain.display;
 
-  const isCritical = !!validationResults && validationResults.some(
-    ({level}: any) => level === 'CRITICAL'
-  );
+  const isCritical = hasCriticalProblem(sequenceReadsResult);
 
   const coverages = useCoverages(inputSequenceReads);
 
@@ -86,8 +66,8 @@ function SingleSeqReadsReport({
           </SeqSummary>
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
-            coverageUpperLimit: Math.min(1000, Math.floor(coverageUpperLimit)),
-            allGeneSeqs: allGeneSequenceReads,
+            coverageUpperLimit: Math.min(1000, Math.floor(sequenceReadsResult.readDepthStats.p95 ?? 0)),
+            allGeneSeqs: sequenceReadsResult.allGeneSequenceReads,
             coverages,
             output,
             strain
@@ -95,7 +75,7 @@ function SingleSeqReadsReport({
             <ValidationReport {...sequenceReadsResult} {...{output, strain}} />
           </MutViewer>
           {isCritical ? null :
-            drugResistance.map((geneDR: any, idx: number) => <React.Fragment key={idx}>
+            sequenceReadsResult.drugResistance.map((geneDR, idx) => <React.Fragment key={idx}>
               <DRInterpretation
                suppressLevels
                {...{geneDR, output, strain}} />
@@ -132,4 +112,3 @@ export default React.memo(
     prevResult === nextResult
   )
 );
-

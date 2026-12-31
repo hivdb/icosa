@@ -1,14 +1,17 @@
 import React from 'react';
+import type {Match} from 'found';
 
-export interface UseProcessorsParams {
+import type {SierraConfig} from '../../../sierra-config';
+
+export interface UseProcessorsParams<Processor> {
   /** configuration object */
-  config: any;
+  config: Pick<SierraConfig, 'formEnableTabularReportOptions'>;
   /** routing match info */
-  match: any;
+  match: Pick<Match, 'location'>;
   /** available option labels */
   subOptions: string[];
   /** processors corresponding to options */
-  subOptionProcessors: any[];
+  subOptionProcessors: Processor[];
 }
 
 /**
@@ -18,15 +21,15 @@ export interface UseProcessorsParams {
  * @param params - {@link UseProcessorsParams} controlling selection logic.
  * @returns An array of processors to be invoked.
  */
-export default function useProcessors({
+export default function useProcessors<Processor>({
   config,
   match,
   subOptions,
   subOptionProcessors
-}: UseProcessorsParams) {
+}: UseProcessorsParams<Processor>): Processor[] {
   return React.useMemo(
     () => {
-      const processors: any[] = [];
+      const processors: Processor[] = [];
       const options = [...(config.formEnableTabularReportOptions || [])];
       if (
         options.length > 0 &&

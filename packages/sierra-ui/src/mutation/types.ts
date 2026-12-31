@@ -45,6 +45,28 @@ export interface MutationConfig {
   messages: Record<string, string>;
 }
 
+/** A mutation, with what its popup and color show */
+export interface MutationData {
+  /** Mutation text */
+  text: string;
+  /** Is unusual mutation */
+  isUnusual?: boolean;
+  /** Is drug resistance mutation */
+  isDRM?: boolean;
+  /** Drug class information */
+  DRMDrugClass?: DRMDrugClass | null;
+  /** Is APOBEC-associated mutation */
+  isApobecMutation?: boolean;
+  /** Is APOBEC drug resistance mutation */
+  isApobecDRM?: boolean;
+  /** Is unsequenced position */
+  isUnsequenced: boolean;
+  /** Total read coverage */
+  totalReads?: number | null;
+  /** Amino acid read distribution */
+  allAAReads?: AARead[] | null;
+}
+
 /**
  * Props for Mutation component.
  *
@@ -61,29 +83,11 @@ export interface MutationConfig {
  * @param allAAReads - Amino acid read distribution
  * @param config - Display and highlighting configuration
  */
-export interface MutationProps {
+export interface MutationProps extends MutationData {
   /** HTML element type to render as */
   as?: React.ElementType;
   /** Gene name */
   gene: string;
-  /** Mutation text */
-  text: string;
-  /** Is unusual mutation */
-  isUnusual?: boolean;
-  /** Is drug resistance mutation */
-  isDRM?: boolean;
-  /** Drug class information */
-  DRMDrugClass?: DRMDrugClass;
-  /** Is APOBEC-associated mutation */
-  isApobecMutation?: boolean;
-  /** Is APOBEC drug resistance mutation */
-  isApobecDRM?: boolean;
-  /** Is unsequenced position */
-  isUnsequenced: boolean;
-  /** Total read coverage */
-  totalReads?: number;
-  /** Amino acid read distribution */
-  allAAReads?: AARead[];
   /** Display configuration */
   config: MutationConfig;
 }

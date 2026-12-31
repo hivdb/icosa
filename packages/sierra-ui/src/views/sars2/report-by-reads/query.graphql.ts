@@ -6,8 +6,15 @@ import {
   pangolinQuery,
   geneSeqLevel
 } from '../common-query.graphql';
+import type {AnalysisFragment} from '../../../analysis-types';
 
-export default gql`
+import type {
+  ReportBySequenceReads, ReportBySequenceReadsRoot
+} from './query.graphql.types';
+
+const query: AnalysisFragment<
+  ReportBySequenceReads, ReportBySequenceReadsRoot
+> = gql`
   fragment ReportBySequenceReadsRoot on Root {
     ${rootLevel}
   }
@@ -68,3 +75,5 @@ export default gql`
     }
   }
 `;
+
+export default query;

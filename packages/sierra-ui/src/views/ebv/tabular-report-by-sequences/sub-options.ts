@@ -3,6 +3,18 @@ import unseqRegions from '../../../tabular-report/unseq-regions';
 import mutationList from '../../../tabular-report/mutation-list';
 import prettyAlignments from '../../../tabular-report/pretty-alignments';
 import rawJSON from '../../../tabular-report/raw-json';
+import type {
+  SequenceResults, TabularReportArgs, TabularReportProcessor
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
+
+/** What each processor receives */
+export type ReportArgs = TabularReportArgs<
+  TabularReportBySequencesRoot, SequenceResults<TabularReportBySequences>
+>;
 
 /** Available sub-options for sequence tabular reports. */
 const subOptions: string[] = [
@@ -14,7 +26,7 @@ const subOptions: string[] = [
 ];
 
 /** Processors for each sub-option. */
-const subOptionProcessors: Array<(arg: any) => any> = [
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
   seqSummary,
   mutationList,
   unseqRegions,

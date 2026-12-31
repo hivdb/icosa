@@ -2,7 +2,7 @@ export interface Antibody {
   /** Unique antibody name */
   name: string;
   /** Optional abbreviated antibody name */
-  abbrName?: string;
+  abbrName?: string | null;
   /** Priority for sorting antibodies */
   priority: number;
 }
@@ -10,6 +10,8 @@ export interface Antibody {
 export interface Reference {
   /** Reference identifier */
   refName: string;
+  DOI?: string | null;
+  URL?: string | null;
 }
 
 export interface Mutation {
@@ -36,8 +38,8 @@ export interface Variant {
 
 /** Cumulative fold change and count */
 export interface CumFold {
-  /** Fold metrics */
-  cumulativeFold: { median: number };
+  /** Fold metrics, the median is null without any fold */
+  cumulativeFold: { median: number | null };
   /** Number of measurements contributing */
   cumulativeCount: number;
 }
@@ -49,9 +51,9 @@ export interface SuscSummary {
   mutations: Mutation[];
   references: Reference[];
   variant?: Variant | null;
-  variantMatchingMutations?: Mutation[];
-  variantExtraMutations?: Mutation[];
-  variantMissingMutations?: Mutation[];
+  variantMatchingMutations?: Mutation[] | null;
+  variantExtraMutations?: Mutation[] | null;
+  variantMissingMutations?: Mutation[] | null;
   displayOrder?: number | null;
 }
 
@@ -60,7 +62,7 @@ export interface AbSummaryByAntibodyEntry extends CumFold {
 }
 
 export interface ItemsByResistLevelEntry extends CumFold {
-  resistanceLevel: string;
+  resistanceLevel: string | null;
 }
 
 export interface VpSummaryByVaccineEntry extends CumFold {
@@ -89,24 +91,18 @@ export interface VpSuscSummaryRow extends SuscSummary {
   vaccineName: string;
   numRefs: number;
   numSamples: number;
-  medianFold: number;
+  medianFold: number | null;
   levels: Record<string, number>;
 }
 
-export interface CpSuscSummaryInput extends SuscSummary {
-  variant?: Variant;
-  mutations: Mutation[];
-  references: Reference[];
-  cumulativeCount: number;
-  cumulativeFold: {median: number};
+export interface CpSuscSummaryInput extends SuscSummary, CumFold {
   itemsByResistLevel: ItemsByResistLevelEntry[];
-  displayOrder?: number | null;
 }
 
 /** Row for convalescent plasma susceptibility summary */
 export interface CpSuscSummaryRow extends SuscSummary {
   numRefs: number;
   numSamples: number;
-  medianFold: number;
+  medianFold: number | null;
   levels: Record<string, number>;
 }

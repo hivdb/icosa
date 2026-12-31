@@ -12,7 +12,7 @@ const aaRegex = new RegExp(`[${AMINO_ACIDS}_*-]`, 'g');
  * @param defaultGene - Default gene when the mutation string omits it.
  * @returns Tuple of position, amino-acid string, reference AA and gene.
  */
-export function parseMutation(mut: string, defaultGene?: string): [string|null, string|null, string|null, string|null] {
+export function parseMutation(mut: string, defaultGene?: string | null): [string|null, string|null, string|null, string|null] {
   let pos: string | null = null;
   let aas: string | null = null;
   let ref: string | null = null;
@@ -76,7 +76,7 @@ export function mutationCompare(mut1: string, mut2: string): number {
 
 interface SanitizeOptions {
   allowPositions?: boolean;
-  defaultGene?: string;
+  defaultGene?: string | null;
   geneSynonyms: Record<string, string>;
   geneReferences: Record<string, string>;
   messages: Record<string, string>;
@@ -156,7 +156,7 @@ function getMessage(key: string, messages: Record<string, string>): string {
 
 interface ParseValidateOptions {
   allowPositions?: boolean;
-  defaultGene?: string;
+  defaultGene?: string | null;
   geneSynonyms: Record<string, string>;
   geneReferences: Record<string, string>;
   messages?: Record<string, string>;

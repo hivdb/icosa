@@ -1,8 +1,10 @@
 import React from 'react';
 import classNames from 'classnames';
+import omit from 'lodash/omit';
 import {useRouter} from 'found';
 
 import Button from '@hivdb/ui/button';
+import {getLocationState} from '../location-state';
 import type {AnalyzeBaseFormProps, FormSubmitState} from './types';
 import type {LocationDescriptorObject} from 'farce';
 
@@ -22,14 +24,9 @@ export type {AnalyzeBaseFormProps};
  * does not include a `state` object an empty object is returned.
  */
 function useSavedInput(): FormSubmitState {
-  const {
-    match: {
-      location: {state = {}}
-    }
-  } = useRouter();
-  return state as FormSubmitState;
+  const {match: {location}} = useRouter();
+  return getLocationState(location);
 }
-
 
 /**
  * Base wrapper used by all analyze forms providing consistent submit/reset
@@ -61,7 +58,7 @@ export default function AnalyzeBaseForm({
     async (e: React.SyntheticEvent) => {
       e.persist();
       let [validated, state, query = {}] = await onSubmit(e);
-      const {outputOption} = state as {outputOption?: string};
+      const {outputOption} = state;
       e.preventDefault();
       if (validated) {
         if (outputOption && outputOption !== 'default') {
@@ -87,8 +84,7 @@ export default function AnalyzeBaseForm({
   const handleReset = React.useCallback(
     (e: React.SyntheticEvent) => {
       e.persist();
-      const {location: {state, ...loc}} = match;
-      router.replace(loc);
+      router.replace(omit(match.location, 'state'));
       onReset(e);
     },
     [match, onReset, router]

@@ -56,7 +56,10 @@ export default function AsyncContext<T>(defaultValue: T) {
     return <>{children(value as T)}</>;
   }
 
-  function useContextWithLoadingStatus(): [T | null, boolean] {
+  /** The value, null until it is loaded for the first time */
+  function useContextWithLoadingStatus():
+    | [value: null, loading: true]
+    | [value: T, loading: boolean] {
     const {loading, value} = useContext(Context);
     if (loading && value === EMPTY) {
       return [null, loading];

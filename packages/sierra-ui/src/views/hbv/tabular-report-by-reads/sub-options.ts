@@ -4,7 +4,18 @@ import mutationList from '../../../tabular-report/mutation-list';
 import assembledConsensus from '../../../tabular-report/assembled-consensus';
 import prettyAlignments from '../../../tabular-report/pretty-alignments';
 import rawJSON from '../../../tabular-report/raw-json';
-import {TabularReportProcessor} from '../../../tabular-report/reports';
+import type {
+  SeqReadsResults, TabularReportArgs, TabularReportProcessor
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySeqReads, TabularReportBySeqReadsRoot
+} from './query.graphql.types';
+
+/** What each processor receives */
+export type ReportArgs = TabularReportArgs<
+  TabularReportBySeqReadsRoot, SeqReadsResults<TabularReportBySeqReads>
+>;
 
 /**
  * Tabular report sub-options presented to the user in order.
@@ -21,13 +32,13 @@ const subOptions = [
 /**
  * Processor functions corresponding to {@link subOptions}.
  */
-const subOptionProcessors: TabularReportProcessor[] = [
-  seqReadsSummary as TabularReportProcessor,
-  assembledConsensus as TabularReportProcessor,
-  mutationList as TabularReportProcessor,
-  unseqRegions as TabularReportProcessor,
-  prettyAlignments as TabularReportProcessor,
-  rawJSON as TabularReportProcessor
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
+  seqReadsSummary,
+  assembledConsensus,
+  mutationList,
+  unseqRegions,
+  prettyAlignments,
+  rawJSON
 ];
 
 export {subOptions, subOptionProcessors};

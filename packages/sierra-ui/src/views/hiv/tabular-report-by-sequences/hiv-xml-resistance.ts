@@ -1,5 +1,14 @@
 import uniq from 'lodash/uniq';
 import { create as createXML } from 'xmlbuilder2';
+import type { XMLBuilder } from 'xmlbuilder2/lib/interfaces';
+
+import type {
+  SequenceResults, TabularReport, TabularReportArgs
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
 
 /**
  * Convert modern mutation type labels into legacy XML schema labels.
@@ -31,33 +40,25 @@ function getOldMutType(mutType: string, drugClass?: string): string {
   return 'OTHER';
 }
 
-export interface XMLReportFile {
-  /** folder or grouping for the file */
-  tableName: string;
-  /** filename extension */
-  fileExt: string;
-  /** MIME type */
-  mimeType: string;
-  /** file payload */
-  payload: string;
-}
-
 /**
  * Generate legacy XML resistance report.
  *
  * @param params - Analysis results and configuration.
  * @returns Array containing a single XML report description.
  */
-export default async function xmlResistance({
+export default function xmlResistance({
   allGenes,
   sequenceAnalysis,
   currentVersion,
   config
-}: any): Promise<XMLReportFile[]> {
+}: Pick<
+  TabularReportArgs<
+    TabularReportBySequencesRoot, SequenceResults<TabularReportBySequences>
+  >,
+  'allGenes' | 'sequenceAnalysis' | 'currentVersion' | 'config'
+>): TabularReport[] {
   const { geneDisplay } = config;
-  const allGeneNames = (allGenes as Array<{ name: string }>).map(
-    ({ name }: { name: string }) => name
-  );
+  const allGeneNames = allGenes.map(({ name }) => name);
 
   const root = createXML({
     version: '1.0',
@@ -73,8 +74,8 @@ export default async function xmlResistance({
     }
   );
 
-  root.ele('algorithmName').txt(currentVersion.family);
-  root.ele('algorithmVersion').txt(currentVersion.version);
+  root.ele('algorithmName').txt(currentVersion!.family);
+  root.ele('algorithmVersion').txt(currentVersion!.version);
   root.ele('webServiceVersion').txt('2.0');
   root.ele('schemaVersion').txt('1.1');
   root.ele('submissionName').txt('');
@@ -97,8 +98,8 @@ export default async function xmlResistance({
     } = seqResult;
     const result = root.ele('result');
       const genes = availableGenes
-        .filter(({ name }: any) => allGeneNames.includes(name))
-        .map(({ name }: any) => name);
+        .filter(({ name }) => allGeneNames.includes(name))
+        .map(({ name }) => name);
 
       result.ele('success').txt(String(genes.length > 0));
 
@@ -119,12 +120,12 @@ export default async function xmlResistance({
 
     // <geneData>'s
     for (const geneName of genes) {
-        const geneDef = (allGenes as any[]).find(
-          ({ name }: any) => geneName === name
-        ) as any;
-        const geneSeq = (geneSeqs as any[]).find(
-          ({ gene: { name } }: any) => geneName === name
-        ) as any;
+        const geneDef = allGenes.find(
+          ({ name }) => geneName === name
+        );
+        const geneSeq = geneSeqs.find(
+          ({ gene: { name } }) => geneName === name
+        );
 
       const geneDataElem = result.ele('geneData');
       geneDataElem.ele('gene').txt(geneDisplay[geneName] || geneName);
@@ -133,17 +134,17 @@ export default async function xmlResistance({
         continue;
       }
 
-      geneDataElem.ele('consensus').txt(geneDef.refSequence);
+      geneDataElem.ele('consensus').txt(geneDef!.refSequence);
       geneDataElem.ele('alignedNASequence').txt(geneSeq.alignedNAs);
       geneDataElem.ele('alignedAASequence').txt(geneSeq.alignedAAs);
-      geneDataElem.ele('firstAA').txt(geneSeq.firstAA);
-      geneDataElem.ele('lastAA').txt(geneSeq.lastAA);
+      geneDataElem.ele('firstAA').txt(String(geneSeq.firstAA));
+      geneDataElem.ele('lastAA').txt(String(geneSeq.lastAA));
 
       // <subtype>
       const subtypeElem = geneDataElem.ele('subtype');
-      subtypeElem.ele('type').txt(bestMatchingSubtype.display);
+      subtypeElem.ele('type').txt(bestMatchingSubtype!.display);
       subtypeElem.ele('percentSimilarity').txt(
-        ((1 - bestMatchingSubtype.distance) * 100).toFixed(1)
+        ((1 - bestMatchingSubtype!.distance) * 100).toFixed(1)
       );
 
       // <mutation>'s
@@ -160,7 +161,7 @@ export default async function xmlResistance({
         mutElem.ele('type').txt(typeText);
         mutElem.ele('mutationString').txt(mut.text);
         mutElem.ele('wildType').txt(mut.reference);
-        mutElem.ele('position').txt(mut.position);
+        mutElem.ele('position').txt(String(mut.position));
         mutElem.ele('nucleicAcid').txt(mut.triplet);
         mutElem.ele('translatedNA').txt(mut.displayAAs.split('_')[0]);
         if (mut.isInsertion) {
@@ -185,67 +186,67 @@ export default async function xmlResistance({
           continue;
         }
         const fsElem = qualityElem.ele('frameshift');
-        fsElem.ele('position').txt(fs.position);
-        fsElem.ele('length').txt(fs.size);
+        fsElem.ele('position').txt(String(fs.position));
+        fsElem.ele('length').txt(String(fs.size));
         fsElem.ele('rawAlignBlock').txt('not available');
       }
       for (const mut of ambiguousMutations) {
         if (mut.gene.name !== geneName) {
           continue;
         }
-        qualityElem.ele('ambiguous').txt(mut.position);
+        qualityElem.ele('ambiguous').txt(String(mut.position));
       }
       for (const mut of stopCodons) {
         if (mut.gene.name !== geneName) {
           continue;
         }
-        qualityElem.ele('stop').txt(mut.position);
+        qualityElem.ele('stop').txt(String(mut.position));
       }
       for (const mut of apobecMutations) {
         if (mut.gene.name !== geneName) {
           continue;
         }
-        qualityElem.ele('GAHypermutatedPositions').txt(mut.position);
+        qualityElem.ele('GAHypermutatedPositions').txt(String(mut.position));
       }
 
     }
 
     // <sequenceQualityCounts>
     const qcElem = result.ele('sequenceQualityCounts');
-    qcElem.ele('insertions').txt(insertions.length);
-    qcElem.ele('deletions').txt(deletions.length);
-    qcElem.ele('ambiguous').txt(ambiguousMutations.length);
-    qcElem.ele('stops').txt(stopCodons.length);
-    qcElem.ele('frameshifts').txt(frameShifts.length);
+    qcElem.ele('insertions').txt(String(insertions.length));
+    qcElem.ele('deletions').txt(String(deletions.length));
+    qcElem.ele('ambiguous').txt(String(ambiguousMutations.length));
+    qcElem.ele('stops').txt(String(stopCodons.length));
+    qcElem.ele('frameshifts').txt(String(frameShifts.length));
 
     // <drugScore>'s
     for (const geneName of genes) {
-      const geneDef = (allGenes as any[]).find(
-        ({ name }: any) => geneName === name
-      ) as any;
-      const geneDR = (geneDRs as any[]).find(
-        ({ gene: { name } }: any) => geneName === name
-      ) as any;
-      for (const drugClass of geneDef.drugClasses) {
+      const geneDef = allGenes.find(
+        ({ name }) => geneName === name
+      );
+      const geneDR = geneDRs.find(
+        ({ gene: { name } }) => geneName === name
+      );
+      for (const drugClass of geneDef!.drugClasses) {
         for (const drug of drugClass.drugs) {
           const dsElem = result.ele('drugScore');
-            const drugScore = geneDR.drugScores.find(
-              ({ drug: { name } }: any) => name === drug.name
+            const drugScore = geneDR!.drugScores.find(
+              ({ drug: { name } }) => name === drug.name
             );
           dsElem.ele('drugCode').txt(drug.displayAbbr);
           dsElem.ele('genericName').txt(drug.fullName);
           dsElem.ele('type').txt(drugClass.name);
-          dsElem.ele('score').txt(drugScore.score);
-          dsElem.ele('resistanceLevel').txt(drugScore.level);
-          dsElem.ele('resistanceLevelText').txt(drugScore.text);
-          dsElem.ele('threeStepResistanceLevel').txt(drugScore.SIR);
+          dsElem.ele('score').txt(String(drugScore!.score));
+          dsElem.ele('resistanceLevel').txt(String(drugScore!.level));
+          dsElem.ele('resistanceLevelText').txt(drugScore!.text);
+          dsElem.ele('threeStepResistanceLevel').txt(drugScore!.SIR);
           // <partialScore>'s
-          for (const pScore of drugScore.partialScores) {
+          for (const pScore of drugScore!.partialScores) {
             const pScoreElem = dsElem.ele('partialScore');
             for (const mut of pScore.mutations) {
               pScoreElem.ele('mutation').txt(mut.text);
             }
-            pScoreElem.ele('score').txt(pScore.score);
+            pScoreElem.ele('score').txt(String(pScore.score ?? ''));
           }
         }
       }
@@ -253,18 +254,18 @@ export default async function xmlResistance({
 
     // <scoreTable>'s
       for (const geneName of genes) {
-        const geneDef = (allGenes as any[]).find(
-          ({ name }: any) => geneName === name
-        ) as any;
-        const geneDR = (geneDRs as any[]).find(
-          ({ gene: { name } }: any) => geneName === name
-        ) as any;
-      for (const drugClass of geneDef.drugClasses) {
+        const geneDef = allGenes.find(
+          ({ name }) => geneName === name
+        );
+        const geneDR = geneDRs.find(
+          ({ gene: { name } }) => geneName === name
+        );
+      for (const drugClass of geneDef!.drugClasses) {
         let patterns: string[] = [];
-        for (const { partialScores } of geneDR.drugScores) {
+        for (const { partialScores } of geneDR!.drugScores) {
           for (const { mutations } of partialScores) {
             patterns.push(
-              (mutations as Array<{ text: string }>).
+              mutations.
                 map(({ text }) => text).
                 join('+')
             );
@@ -276,7 +277,7 @@ export default async function xmlResistance({
 
         const headerElem = tblElem.ele('scoreRow');
         const totalElem = tblElem.ele('scoreRow');
-        const patternElems: Record<string, any> = {};
+        const patternElems: Record<string, XMLBuilder> = {};
         headerElem.ele('score', {value: drugClass.name});
         totalElem.ele('score', {value: 'Total:'});
 
@@ -286,19 +287,19 @@ export default async function xmlResistance({
         }
 
         for (const drug of drugClass.drugs) {
-          const drugScore = geneDR.drugScores.find(
-            ({ drug: { name } }: { drug: { name: string } }) =>
+          const drugScore = geneDR!.drugScores.find(
+            ({ drug: { name } }) =>
               name === drug.name
           );
           headerElem.ele('score', {value: drug.displayAbbr});
           totalElem.ele('score', {
             'class': drugClass.name,
             drug: drug.displayAbbr,
-            value: drugScore.score
+            value: drugScore!.score
           });
           for (const pattern of patterns) {
-            const pScore = drugScore.partialScores.find(
-              ({ mutations }: { mutations: Array<{ text: string }> }) =>
+            const pScore = drugScore!.partialScores.find(
+              ({ mutations }) =>
                 pattern === mutations.map(({ text }) => text).join('+')
             );
             const score = pScore ? pScore.score : 0;
@@ -315,22 +316,22 @@ export default async function xmlResistance({
 
     // <comment>'s
     for (const geneName of genes) {
-      const geneDR = (geneDRs as any[]).find(
-        ({ gene: { name } }: any) => geneName === name
-      ) as any;
+      const geneDR = geneDRs.find(
+        ({ gene: { name } }) => geneName === name
+      );
       if (!geneDR) {
         continue;
       }
-      for (const { commentType, comments } of geneDR.commentsByTypes as any[]) {
+      for (const { commentType, comments } of geneDR.commentsByTypes) {
         if (commentType === 'Dosage') {
           // XML format doesn't support Dosage
           continue;
         }
-        for (const comment of comments as any[]) {
+        for (const comment of comments) {
           const cmtElem = result.ele('comment');
           cmtElem.ele('gene').txt(geneName);
           cmtElem.ele('grouping').txt(commentType);
-          cmtElem.ele('position').txt(comment.boundMutation.position);
+          cmtElem.ele('position').txt(String(comment.boundMutation.position));
           cmtElem.ele('commentString').txt(comment.text);
           cmtElem.ele('mutationString').txt(comment.boundMutation.text);
         }

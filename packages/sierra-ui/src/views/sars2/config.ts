@@ -1,18 +1,19 @@
+import type {PackageConfig} from '../../sierra-config';
+
 /**
  * Default configuration values for SARS-CoV-2 analysis views.
  *
  * The structure mirrors the previous JavaScript object and largely
- * contains static values or URLs used throughout the views. The type
- * is intentionally loose (`Record<string, any>`) because the shape is
- * consumed by many downstream utilities that expect dynamic keys.
+ * contains static values or URLs used throughout the views. The CMS has the
+ * other settings.
  */
-const config: Record<string, any> = {
+const config: PackageConfig = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/chiro-dev2/' +
     'pages/sierra-sars2.json'
   ),
     graphqlURI: (
-      (window as any).__NODE_ENV === 'production' ?
+      window.__NODE_ENV === 'production' ?
         '/graphql' :
         'http://localhost:8113/Sierra-SARS2/graphql'),
   cmsStages: {

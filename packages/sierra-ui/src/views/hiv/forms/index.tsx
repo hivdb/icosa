@@ -1,10 +1,12 @@
 import { useCallback, useMemo } from 'react';
-import type {Match, Router} from 'found';
+import type {Match} from 'found';
 
-import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import AnalyzeForms from '../../../analyze-forms';
 import type {FormSubmitState} from '../../../analyze-forms/types';
+import {
+  loadExampleCodonReads, loadExampleFasta
+} from '../../../analyze-forms/examples';
 import useBasePath from '../../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
 import {ConfigContext} from '../../../report';
@@ -19,39 +21,30 @@ import SeqTabularReports, {
 import ReadsTabularReports, {
   subOptions as readsAllSubOptions
 } from '../tabular-report-by-reads';
+import type {SierraConfig} from '../../../sierra-config';
+import type {FormsPageProps} from '../../types';
 
 import useDrugDisplayOptions from './drug-display-options';
 import useAlgorithmSelector from './algorithm-selector';
 
 import style from './style.module.scss';
 
-/**
- * Convert relative example codon read URLs into absolute URLs.
- *
- * @param examples - List of example URLs.
- * @param config - CMS configuration for link resolution.
- * @returns Array of absolute URLs.
- */
-function loadExampleCodonReads(examples: string[], config: any) {
-  return examples.map(url => getFullLink(url, config));
-}
-
-/**
- * Convert relative example FASTA URLs into objects containing absolute URLs
- * and human readable titles.
- */
-function loadExampleFasta(examples: Array<{url: string; title: string}>, config: any) {
-  return examples.map(({url, title}) => ({
-    url: getFullLink(url, config),
-    title
-  }));
+interface TabularReportOptionsArgs {
+  config: Pick<SierraConfig, 'formEnableTabularReportOptions'>;
+  match: Pick<Match, 'location'>;
+  /** Labels of the reports which exist */
+  allSubOptions: string[];
 }
 
 /**
  * Determine available tabular report options based on configuration and
  * query parameters.
  */
-function useTabularReportOptions({config, match, allSubOptions}: any) {
+function useTabularReportOptions({
+  config,
+  match,
+  allSubOptions
+}: TabularReportOptionsArgs): string[] {
   const {formEnableTabularReportOptions} = config;
   return useMemo(
     () => {
@@ -74,12 +67,8 @@ function useTabularReportOptions({config, match, allSubOptions}: any) {
   );
 }
 
-
-interface SierraFormsProps {
-  config: any;
-  curAnalysis: string;
-  match: Match;
-  router: Router;
+interface SierraFormsProps extends FormsPageProps {
+  config: Readonly<SierraConfig>;
 }
 
 /**
@@ -195,7 +184,7 @@ function SierraForms({
      </Markdown>}
      patternsTo={patternsTo}
      sequencesTo={sequencesTo}
-     enableReads readsTo={readsTo}
+     readsTo={readsTo}
      exampleFasta={loadExampleFasta(config.sequenceExamples, config)}
      exampleCodonReads={loadExampleCodonReads(config.seqReadsExamples, config)}
      sequencesOutputOptions={{
@@ -207,13 +196,11 @@ function SierraForms({
            label: "Machine-readable data (CSV/JSON)",
            subOptions: seqSubOptions,
            defaultSubOptions: seqSubOptions.map((_, idx) => idx),
-           renderer: (props: Record<string, unknown>) => (
+           renderer: props => (
              <SeqTabularReports
               patternsTo={patternsTo}
-              sequencesTo={sequencesTo}
-              readsTo={readsTo}
               getSubmitState={getSubmitState}
-              {...(props as any)} />
+              {...props} />
            )
          }
        } : {})
@@ -227,13 +214,11 @@ function SierraForms({
            label: "Machine-readable data (FASTA/CSV/JSON)",
            children: readsSubOptions,
            defaultChildren: readsSubOptions.map((_, idx) => idx),
-           renderer: (props: Record<string, unknown>) => (
+           renderer: props => (
              <ReadsTabularReports
               patternsTo={patternsTo}
-              sequencesTo={sequencesTo}
-              readsTo={readsTo}
               getSubmitState={getSubmitState}
-              {...(props as any)} />
+              {...props} />
            )
          }
        } : {})
@@ -245,7 +230,7 @@ function SierraForms({
 /**
  * Wrapper component injecting configuration from context.
  */
-export default function SierraFormsWithConfig(props: any) {
+export default function SierraFormsWithConfig(props: FormsPageProps) {
   return (
     <ConfigContext.Consumer>
       {config => <SierraForms {...props} config={config} />}

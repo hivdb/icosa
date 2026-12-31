@@ -1,15 +1,18 @@
-import useTabularReports, {
-  UseTabularReportsProps
-} from '../../../tabular-report/reports';
+import type {Match} from 'found';
+
+import type {SierraConfig} from '../../../sierra-config';
+import useTabularReports from '../../../tabular-report/reports';
+import type {TabularReportsProps} from '../../../tabular-report/reports';
 import useProcessors from '../tabular-report/use-processors';
 import {subOptions, subOptionProcessors} from './sub-options';
+import type {ReportArgs} from './sub-options';
 
-interface SequenceTabularReportsProps extends UseTabularReportsProps {
-  /** routing match information */
-  match: any;
+type SequenceTabularReportsProps = TabularReportsProps<ReportArgs> & {
   /** configuration object */
-  config: any;
-}
+  config: Readonly<SierraConfig>;
+  /** routing match information */
+  match: Pick<Match, 'location'>;
+};
 
 /**
  * Trigger tabular report downloads for HIV sequence analyses.
@@ -17,16 +20,18 @@ interface SequenceTabularReportsProps extends UseTabularReportsProps {
  * @param props - {@link SequenceTabularReportsProps} with routing and config data.
  * @returns Placeholder fragment while downloading.
  */
-function SequenceTabularReports(props: SequenceTabularReportsProps) {
-  const {config, match} = props;
+function SequenceTabularReports({
+  match,
+  ...props
+}: SequenceTabularReportsProps) {
   const processors = useProcessors({
-    config,
+    config: props.config,
     match,
     subOptions,
     subOptionProcessors
   });
 
-  useTabularReports({
+  useTabularReports<ReportArgs>({
     ...props,
     subOptionProcessors: processors
   });

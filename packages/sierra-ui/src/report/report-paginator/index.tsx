@@ -4,6 +4,8 @@ import Select, {SelectOption} from '@hivdb/ui/select';
 
 import useScrollObserver from '@hivdb/hooks/use-scroll-observer';
 
+import type {CurrentSelected} from '../../analysis-types';
+import type {FetchAnotherFn} from '../../cumu-query/types';
 import Button from './button';
 import style from './style.module.scss';
 
@@ -125,8 +127,8 @@ interface UseReportPaginatorOptions {
   inputObjs: InputObj[];
   loaded: boolean;
   output?: string;
-  currentSelected: {index: number; name: string};
-  fetchAnother: (name: string, updateCurrentSelected: boolean) => Promise<void>;
+  currentSelected: CurrentSelected;
+  fetchAnother: FetchAnotherFn;
   children?: React.ReactNode;
 }
 

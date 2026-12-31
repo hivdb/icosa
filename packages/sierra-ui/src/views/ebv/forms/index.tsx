@@ -1,55 +1,22 @@
 import React from 'react';
-import {getFullLink} from '@hivdb/cms';
 import setTitle from '@hivdb/hooks/set-title';
 import ConfigContext from '../../../config-context';
 
 import AnalyzeForms from '../../../analyze-forms';
+import {
+  loadExampleCodonReads, loadExampleFasta
+} from '../../../analyze-forms/examples';
 import useBasePath from '../../../analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
 import Markdown from '@hivdb/markdown';
 
 import SeqTabularReports, {subOptions as seqSubOptions} from '../tabular-report-by-sequences';
 import ReadsTabularReports, {subOptions as readsSubOptions} from '../tabular-report-by-reads';
+import type {SierraConfig} from '../../../sierra-config';
+import type {FormsPageProps} from '../../types';
 
-/**
- * Expand example codon read links using the CMS base URL.
- *
- * @param examples - Array of relative URLs to codon read examples.
- * @param config - Global configuration object containing link prefixes.
- * @returns Absolute URLs for each example.
- */
-function loadExampleCodonReads(examples: string[], config: any): string[] {
-  return examples.map(url => getFullLink(url, config));
-}
-
-interface ExampleFasta {
-  url: string;
-  title: string;
-}
-
-/**
- * Expand example FASTA links using the CMS base URL.
- *
- * @param examples - Array of FASTA example descriptors.
- * @param config - Global configuration object.
- * @returns Array of example descriptors with absolute URLs.
- */
-function loadExampleFasta(
-  examples: ExampleFasta[],
-  config: any
-): ExampleFasta[] {
-  return examples.map(({ url, title }) => ({
-    url: getFullLink(url, config),
-    title
-  }));
-}
-
-
-interface SierraFormsProps {
-  config: any;
-  curAnalysis: string;
-  match: any;
-  router: any;
+interface SierraFormsProps extends FormsPageProps {
+  config: Readonly<SierraConfig>;
 }
 
 /**
@@ -99,7 +66,7 @@ function SierraForms({
      </Markdown>}
      patternsTo={patternsTo}
      sequencesTo={sequencesTo}
-     enableReads readsTo={readsTo}
+     readsTo={readsTo}
      exampleFasta={loadExampleFasta(config.sequenceExamples, config)}
      exampleCodonReads={loadExampleCodonReads(config.seqReadsExamples, config)}
      sequencesOutputOptions={{
@@ -110,11 +77,9 @@ function SierraForms({
          label: 'Machine-readable data (CSV/JSON)',
          subOptions: seqSubOptions,
          defaultSubOptions: seqSubOptions.map((_, idx) => idx),
-         renderer: (props: any) => (
+         renderer: props => (
            <SeqTabularReports
             patternsTo={patternsTo}
-            sequencesTo={sequencesTo}
-            readsTo={readsTo}
             {...props}
            />
          )
@@ -128,11 +93,9 @@ function SierraForms({
          label: "Machine-readable data (FASTA/CSV/JSON)",
          children: readsSubOptions,
          defaultChildren: readsSubOptions.map((_, idx) => idx),
-         renderer: (props: any) => (
+         renderer: props => (
            <ReadsTabularReports
             patternsTo={patternsTo}
-            sequencesTo={sequencesTo}
-            readsTo={readsTo}
             {...props}
            />
          )
@@ -142,16 +105,10 @@ function SierraForms({
   </>;
 }
 
-interface SierraFormsWithConfigProps {
-  curAnalysis: string;
-  match: any;
-  router: any;
-}
-
 /**
  * Wrapper that injects configuration into {@link SierraForms}.
  */
-export default function SierraFormsWithConfig(props: SierraFormsWithConfigProps): React.JSX.Element {
+export default function SierraFormsWithConfig(props: FormsPageProps): React.JSX.Element {
   return <ConfigContext.Consumer>
     {config => <SierraForms {...props} config={config} />}
   </ConfigContext.Consumer>;

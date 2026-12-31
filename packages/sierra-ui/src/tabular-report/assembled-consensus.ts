@@ -1,3 +1,5 @@
+import type {TabularReport} from './types';
+
 export interface SequenceReadsResult {
   /** name of the sequence sample */
   name: string;
@@ -13,17 +15,6 @@ export interface SequenceReadsResult {
   minPositionReads: number;
 }
 
-export interface TabularReportFile {
-  /** logical name of the report table */
-  tableName: string;
-  /** file extension to use for the download */
-  fileExt: string;
-  /** MIME type of the generated file */
-  mimeType: string;
-  /** textual payload of the file */
-  payload: string;
-}
-
 export interface AssembledConsensusParams {
   /** collection of sequence read analyses to transform */
   sequenceReadsAnalysis: SequenceReadsResult[];
@@ -33,11 +24,11 @@ export interface AssembledConsensusParams {
  * Convert read-based consensus information into FASTA formatted text files.
  *
  * @param params - {@link AssembledConsensusParams} describing the analyses to export.
- * @returns Array of {@link TabularReportFile} objects for ambiguous and unambiguous consensus sequences.
+ * @returns Array of {@link TabularReport} objects for ambiguous and unambiguous consensus sequences.
  */
 export default function assembledConsensus({
   sequenceReadsAnalysis
-}: AssembledConsensusParams): TabularReportFile[] {
+}: AssembledConsensusParams): TabularReport[] {
   const fasta: string[] = [];
   const unambiFasta: string[] = [];
   for (const seqResult of sequenceReadsAnalysis) {

@@ -7,14 +7,14 @@ import { sanitizeMutations } from '@hivdb/bio/mutation';
 import MutationsTagsInput from './mutations-tagsinput';
 import useMutationPrefills from './mutation-prefills';
 import MutationSuggestOptions from './mutation-suggest-options';
-import type { MutationsConfig } from './types';
+import type { MutationsChangePayload, MutationsConfig } from './types';
 import style from './style.module.scss';
 
 // Re-export types for external use
 export type { MutationsConfig } from './types';
 
-/** Props for {@link MutationsInput} */
-export interface MutationsInputProps {
+/** Own props of {@link MutationsInput} */
+interface MutationsInputOwnProps<Extras extends object> {
   /** Configuration controlling mutation behavior */
   config: MutationsConfig;
   /** CSS class applied to the outer container */
@@ -22,12 +22,20 @@ export interface MutationsInputProps {
   /** Current list of mutation strings */
   mutations: string[];
   /** Change handler invoked with new payload */
-  onChange(payload: Record<string, unknown>, preventSubmit: boolean): void;
+  onChange(
+    payload: Extras & MutationsChangePayload,
+    preventSubmit: boolean
+  ): void;
   /** Whether component is currently active */
   isActive?: boolean;
-  /** Additional extra fields passed back through `onChange` */
-  [extra: string]: any;
 }
+
+/**
+ * Props for {@link MutationsInput}: its own ones and any extra fields, which
+ * are passed back through `onChange`
+ */
+export type MutationsInputProps<Extras extends object = object> =
+  MutationsInputOwnProps<Extras> & Extras;
 
 /**
  * High level mutations input component combining text entry, prefill options
@@ -36,14 +44,14 @@ export interface MutationsInputProps {
  * @param props - {@link MutationsInputProps}
  * @returns Wrapper element containing mutation input UI.
  */
-export default function MutationsInput({
+export default function MutationsInput<Extras extends object = object>({
   config,
   mutations = [],
   className,
   onChange,
   isActive: _isActive = true,
   ...extras
-}: MutationsInputProps): React.JSX.Element {
+}: MutationsInputProps<Extras>): React.JSX.Element {
 
   // prevent updating handleMutationSelect when mutations change, which would
   // cause the mutation suggestions to re-render
@@ -60,8 +68,12 @@ export default function MutationsInput({
   const { mutationSplitGeneInput: splitGeneInput, mutationSuggestions } = config;
 
   const handleChange = React.useCallback(
-    (payload: Record<string, any>, preventSubmit: boolean) =>
-      onChange({ ...stableExtras.current, ...payload }, preventSubmit),
+    (payload: MutationsChangePayload, preventSubmit: boolean) => onChange(
+      // What is left of the props are the extras
+      { ...stableExtras.current, ...payload } as
+        object as Extras & MutationsChangePayload,
+      preventSubmit
+    ),
     [onChange]
   );
 

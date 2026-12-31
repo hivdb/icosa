@@ -1,56 +1,20 @@
 import React from 'react';
-import {useRouter} from 'found';
 
 import Loader from '@hivdb/ui/loader';
 
+import type {CurrentSelected} from '../analysis-types';
 import ConfigContext from '../config-context';
+import type {SequenceReads} from '../seqreads-analysis-layout/types';
+import type {SeqReadsParams} from '../sierra-config';
+import useCurrentSelected from '../use-current-selected';
 
 import useAllSeqReads, {useWhenNoSeqReads} from './use-all-seq-reads';
 
 export {useWhenNoSeqReads};
 
-interface SeqRead {name: string; [key: string]: any;}
-
-  interface CurrentSelected {index: number; name: string;}
-  type MaybeCurrentSelected = CurrentSelected | Record<string, never>;
-
-  /**
-   * Determine which sequence read is currently selected.
-   *
-   * @param lazyLoad - Whether sequence reads are loaded lazily via query.
-   * @param allSequenceReads - Array of available sequence reads.
-   * @returns The current selection with index and name or an empty object when
-   *   no reads are available.
-   */
-  function useCurrentSelected({
-    lazyLoad,
-    allSequenceReads
-  }: {lazyLoad: boolean; allSequenceReads: SeqRead[]}): MaybeCurrentSelected {
-  const {
-    match: {location = {query: {}}}
-  } = useRouter();
-
-  return React.useMemo(
-    () => {
-        if (!allSequenceReads || allSequenceReads.length === 0) {
-          return {} as Record<string, never>;
-        }
-        if (!lazyLoad) {
-          return {index: 0, name: allSequenceReads[0].name};
-        }
-
-      const name = (location as any).query.name;
-      if (!name) {
-        return {index: 0, name: allSequenceReads[0].name};
-      }
-      const index = Math.max(
-        0,
-        allSequenceReads.findIndex(({name: seqH}) => seqH === name)
-      );
-      return {index, name: allSequenceReads[index].name};
-    },
-    [lazyLoad, allSequenceReads, (location as any).query.name]
-  );
+/** Get what identifies the sequence reads of a sample. */
+function getSeqReadsName({name}: SequenceReads): string {
+  return name;
 }
 
 /**
@@ -58,34 +22,30 @@ interface SeqRead {name: string; [key: string]: any;}
  */
 interface SeqReadsLoaderProps {
   lazyLoad: boolean;
-  defaultParams: Record<string, unknown>;
-  childProps?: Record<string, unknown>;
+  defaultParams: SeqReadsParams;
   children: (args: {
-    allSequenceReads: SeqRead[];
-    currentSelected: MaybeCurrentSelected;
+    allSequenceReads: SequenceReads[];
+    currentSelected: CurrentSelected;
   }) => React.ReactElement;
 }
 
 function SeqReadsLoader({
   lazyLoad,
   defaultParams,
-  childProps = {},
   children
 }: SeqReadsLoaderProps) {
   const [allSequenceReads, isPending] = useAllSeqReads({
     defaultParams
-  }) as [SeqRead[], boolean];
-  const currentSelected = useCurrentSelected({
-    lazyLoad,
-    allSequenceReads
   });
+  const currentSelected = useCurrentSelected(
+    allSequenceReads, getSeqReadsName, lazyLoad
+  );
   if (isPending) {
     return <Loader modal />;
   }
   else {
     return children({
-      ...childProps,
-      allSequenceReads,
+        allSequenceReads,
       currentSelected
     });
   }
@@ -94,12 +54,15 @@ function SeqReadsLoader({
 /**
  * Wrapper that reads configuration before loading sequence reads.
  */
-interface SeqReadsLoaderWrapperProps extends Omit<SeqReadsLoaderProps, 'defaultParams'> {}
+type SeqReadsLoaderWrapperProps =
+  Omit<SeqReadsLoaderProps, 'defaultParams'>;
 
-function SeqReadsLoaderWrapper(props: SeqReadsLoaderWrapperProps) {
-  const [config, isPending] = ConfigContext.use() as any;
+function SeqReadsLoaderWrapper(
+  props: SeqReadsLoaderWrapperProps
+) {
+  const [config, isPending] = ConfigContext.use();
 
-  if (isPending) {
+  if (isPending || !config) {
     return <Loader modal />;
   }
 

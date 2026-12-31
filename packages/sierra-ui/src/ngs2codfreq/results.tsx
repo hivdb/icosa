@@ -100,7 +100,7 @@ export default function NGSResults({
         <li
          key={step}
          data-step="step"
-         style={{['--percent' as any]: count / total}}>
+         style={{'--percent': count / total} as React.CSSProperties}>
           <div className={classNames(
             style['result-desc'],
             className ? `${className}__result-desc` : null

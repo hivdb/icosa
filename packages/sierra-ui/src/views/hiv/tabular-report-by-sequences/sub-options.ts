@@ -6,6 +6,18 @@ import prettyAlignments from '../../../tabular-report/pretty-alignments';
 import rawJSON from '../../../tabular-report/raw-json';
 import xmlResistance from './hiv-xml-resistance';
 import algComparison from '../tabular-report/hiv-alg-comparison';
+import type {
+  SequenceResults, TabularReportArgs, TabularReportProcessor
+} from '../../../tabular-report/types';
+
+import type {
+  TabularReportBySequences, TabularReportBySequencesRoot
+} from './query.graphql.types';
+
+/** What each processor receives */
+export type ReportArgs = TabularReportArgs<
+  TabularReportBySequencesRoot, SequenceResults<TabularReportBySequences>
+>;
 
 /** Human readable labels for available sub reports. */
 const subOptions: string[] = [
@@ -20,7 +32,7 @@ const subOptions: string[] = [
 ];
 
 /** Functions that generate output for each sub report option. */
-const subOptionProcessors = [
+const subOptionProcessors: TabularReportProcessor<ReportArgs>[] = [
   seqSummary,
   resistanceSummary,
   mutationList,

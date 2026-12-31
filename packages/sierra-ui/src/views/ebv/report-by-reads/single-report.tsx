@@ -1,6 +1,5 @@
 import type {ReactElement} from 'react';
-import {memo, useMemo} from 'react';
-import type {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
+import {memo} from 'react';
 import {
   // DRInterpretation, DRMutationScores,
   SeqSummary, // MutationStats,
@@ -12,34 +11,18 @@ import {
   RefContextWrapper
 } from '../../../report';
 
+import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import {hasCriticalProblem, useCoverages} from '../../helpers';
+import type {SingleReportProps} from '../../types';
 import style from '../style.module.scss';
 
-interface UseCoveragesArg {
-  allReads: Array<{gene: string; position: number; totalReads: number}>;
-}
+import type {ReportBySequenceReads} from './query.graphql.types';
 
-/**
- * Compute coverage objects from raw read data.
- * @param param0 - Object containing all reads.
- * @returns Array of coverage descriptors.
- */
-function useCoverages({allReads}: UseCoveragesArg) {
-  return useMemo(
-    () => allReads.map(
-      ({gene, position, totalReads}) => ({gene, position, coverage: totalReads})
-    ),
-    [allReads]
-  );
-}
-
-interface SingleSeqReadsReportProps {
-  inputSequenceReads: UseCoveragesArg;
-  sequenceReadsResult?: any;
-  output: string;
+interface SingleSeqReadsReportProps extends SingleReportProps {
+  inputSequenceReads: Pick<SequenceReads, 'allReads'>;
   name: string;
-  index: number;
-  onObserve: (payload: ObservePayload) => void;
-  onDisconnect: (payload: ObservePayload) => void;
+  /** Undefined while it is loading */
+  sequenceReadsResult?: ReportBySequenceReads;
 }
 
 /**
@@ -58,16 +41,9 @@ function SingleSeqReadsReport({
   onDisconnect
 }: SingleSeqReadsReportProps): ReactElement {
 
-  const {
-    strain: {display: strain} = {},
-    readDepthStats: {p95: coverageUpperLimit} = {},
-    allGeneSequenceReads,
-    validationResults
-  } = sequenceReadsResult || {};
+  const strain = sequenceReadsResult?.strain.display;
 
-  const isCritical =
-    !!validationResults &&
-    validationResults.some(({level}: {level: string}) => level === 'CRITICAL');
+  const isCritical = hasCriticalProblem(sequenceReadsResult);
 
   const coverages = useCoverages(inputSequenceReads);
 
@@ -94,8 +70,8 @@ function SingleSeqReadsReport({
           </SeqSummary>
           <MutViewer {...{
             title: 'Mutation map & quality assessment',
-            coverageUpperLimit: Math.min(1000, Math.floor(coverageUpperLimit)),
-            allGeneSeqs: allGeneSequenceReads,
+            coverageUpperLimit: Math.min(1000, Math.floor(sequenceReadsResult.readDepthStats.p95 ?? 0)),
+            allGeneSeqs: sequenceReadsResult.allGeneSequenceReads,
             coverages,
             output,
             strain
@@ -115,7 +91,6 @@ function SingleSeqReadsReport({
   );
 
 }
-
 
 export default memo(
   SingleSeqReadsReport,

@@ -1,23 +1,26 @@
+import {
+  getMutations, getPermanentLink
+} from '../../../tabular-report/helpers';
+import type {TableRow, TabularReport} from '../../../tabular-report/types';
 import {mutationGroups} from '../drm';
-import type {HCVGeneMutations, HCVMutation} from '../types';
+import type {HCVMutation} from '../types';
+
+import type {ReportArgs} from './types';
 
 function mutationTexts(mutations: HCVMutation[]): string {
   return mutations.length > 0 ?
     mutations.map(({text}) => text).join(',') : 'None';
 }
 
-interface SequenceSummaryParams {
-  sequenceAnalysis: any[];
-  config: any;
-  patternsTo: string;
-}
-
+/** Build a table with the mutations of all sequences. */
 export default function sequenceSummary({
   sequenceAnalysis,
   config,
   patternsTo
-}: SequenceSummaryParams) {
-  const {allGenes}: {allGenes: string[]} = config;
+}: Pick<
+  ReportArgs, 'sequenceAnalysis' | 'config' | 'patternsTo'
+>): TabularReport[] {
+  const {allGenes} = config;
   const header = [
     'Sequence Name',
     'Genes',
@@ -35,27 +38,17 @@ export default function sequenceSummary({
     bestMatchingSubtype,
     alignedGeneSequences: geneSeqs
   }) => {
-    const link = new URL(patternsTo, window.location.href);
-    const query = new URLSearchParams();
-    query.set('name', seqName);
-    query.set('mutations', geneSeqs.flatMap((
-      {gene, mutations}: HCVGeneMutations
-    ) => (
-      (mutations || []).filter(mut => !mut.isUnsequenced).map(
-        ({text}) => `${gene.name}:${text}`
-      )
-    )).join(','));
-    link.search = query.toString();
-
-    const row: Record<string, string | number> = {
+    const row: TableRow = {
       'Sequence Name': seqName,
-      'Genes': geneSeqs.map(({gene}: HCVGeneMutations) => gene.name).join(','),
+      'Genes': geneSeqs.map(({gene}) => gene.name).join(','),
       'Genotype': bestMatchingSubtype?.display || 'Unknown',
-      'Permanent Link': link.toString()
+      'Permanent Link': getPermanentLink(
+        seqName, getMutations({geneSeqs}), patternsTo
+      )
     };
     for (const gene of allGenes) {
       const geneSeq = geneSeqs.find(
-        ({gene: {name}}: HCVGeneMutations) => name === gene
+        ({gene: {name}}) => name === gene
       );
       const [major, other] = mutationGroups(
         gene,

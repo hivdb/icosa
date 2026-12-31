@@ -3,39 +3,45 @@ import memoize from 'lodash/memoize';
 
 import createAsyncContext from '@hivdb/ui/async-context';
 
+import type {
+  PackageConfig, SierraConfig, VirusConfig
+} from './sierra-config';
+
 const fetchConfig = memoize(
   async (url: string) => {
     const resp = await fetch(url);
-    return await resp.json();
+    return await resp.json() as VirusConfig;
   }
 );
+
+/** Whether there is nothing to load from the CMS. */
+function isComplete(
+  config: PackageConfig | SierraConfig
+): config is SierraConfig {
+  return !config.configFromURL;
+}
 
 /**
  * Create a callback that loads configuration optionally from a remote URL.
  *
- * @param config - Configuration object which may include `configFromURL`.
+ * @param config - Settings of the package with the `configFromURL` of the others,
+ * or all settings.
  * @returns Callback that resolves to a shallowly frozen configuration object
  * merging local and remote settings.
  */
-export function useConfigLoader<T extends {configFromURL?: string}>(config: T) {
+export function useConfigLoader(config: PackageConfig | SierraConfig) {
   return useCallback(
-    async () => {
-      let loadedConfig: Record<string, any>;
-      if (config.configFromURL) {
-        const asyncConfig = await fetchConfig(config.configFromURL);
-        loadedConfig = {
-          ...config,
-          ...asyncConfig
-        };
-      } else {
-        loadedConfig = {...config};
+    async (): Promise<Readonly<SierraConfig>> => {
+      if (isComplete(config)) {
+        return Object.freeze({...config});
       }
-
-      const frozen = Object.freeze(loadedConfig);
-      return frozen as Readonly<typeof loadedConfig>;
+      return Object.freeze({
+        ...config,
+        ...await fetchConfig(config.configFromURL)
+      });
     },
     [config]
   );
 }
 
-export default createAsyncContext<Record<string, any>>({});
+export default createAsyncContext({} as Readonly<SierraConfig>);

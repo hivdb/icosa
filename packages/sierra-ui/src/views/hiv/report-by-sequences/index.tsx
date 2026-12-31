@@ -7,17 +7,14 @@ import SeqLoader, {
 } from '../../../sequence-loader';
 import SeqAnalysisLayout from
   '../../../sequence-analysis-layout';
+import type {Sequence} from '../../../analysis-types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
 
 import query from './query.graphql';
 import SeqReports from './reports';
 
-interface ReportBySequencesContainerProps {
-  config?: any;
-  lazyLoad: boolean;
-  output?: string;
-  match: any;
-  sequences: any[];
-  currentSelected?: any;
+interface ReportBySequencesContainerProps extends ReportContainerProps {
+  sequences: Sequence[];
 }
 
 /**
@@ -27,7 +24,6 @@ function ReportBySequencesContainer({
   config,
   lazyLoad,
   output,
-  match,
   sequences,
   currentSelected
 }: ReportBySequencesContainerProps) {
@@ -43,9 +39,7 @@ function ReportBySequencesContainer({
     payload: sequences,
     config
   });
-  const [onExtendVariables, isVarsPending] = useExtendVariables({
-    config
-  });
+  const [onExtendVariables, isVarsPending] = useExtendVariables({config});
 
   return isVarsPending ? null : <SeqAnalysisLayout
    query={query}
@@ -66,27 +60,15 @@ function ReportBySequencesContainer({
       <SeqReports
        config={config}
        output={output}
-       match={match}
        {...props} />
     )}
   </SeqAnalysisLayout>;
 
 }
 
-interface WrapperProps {
-  router: { replace: (loc: any) => void };
-  match: any;
-}
-
-export default function ReportBySequencesContainerWrapper(props: WrapperProps) {
-  const {
-    location: {
-      pathname,
-      query: {
-        output = 'default'
-      } = {}
-    } = {}
-  } = props.match;
+export default function ReportBySequencesContainerWrapper(props: ReportPageProps) {
+  const {pathname, query} = props.match.location;
+  const {output = 'default'} = query ?? {};
 
   useWhenNoSequence(() =>
     props.router.replace({ pathname: pathname.replace(/report\/*$/, '') })
