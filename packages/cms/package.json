@@ -1,6 +1,6 @@
 {
   "name": "@hivdb/cms",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Loads pages and files from the CMS of the HIVDB and CoV-RDB websites",
   "license": "MIT",
   "repository": {
