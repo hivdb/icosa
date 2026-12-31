@@ -1,5 +1,5 @@
 ---
-"@hivdb/hooks": minor
+"@hivdb/hooks": patch
 ---
 
 Titles of pages no longer always end in "Stanford Coronavirus Antiviral & Resistance
