@@ -21,7 +21,9 @@ The common library used by the websites ([hivdb.stanford.edu](https://hivdb.stan
 | [`@hivdb/genome-viewer`](packages/genome-viewer) | Genome viewer |
 | [`@hivdb/protein-viewer`](packages/protein-viewer) | Protein structure viewer |
 | [`@hivdb/mut-annot-viewer`](packages/mut-annot-viewer) | Mutation annotation viewer |
-| [`@hivdb/sierra-ui`](packages/sierra-ui) | Input forms and reports of the sequence analysis programs |
+| [`@hivdb/ngs2codfreq`](packages/ngs2codfreq) | Form that converts FASTQ files to codon frequencies |
+| [`@hivdb/sierra-ui`](packages/sierra-ui) | Input forms, queries and reports of the sequence analysis programs |
+| [`@hivdb/sierra-views`](packages/sierra-views) | The sequence analysis programs of HIV, HBV, HCV, EBV and SARS-CoV-2 |
 | [`@hivdb/asiface`](packages/asiface) | Editor of drug resistance algorithms in the ASI XML format, with command line tools |
 
 Each package only imports from those above it. The path of a file in `src` is
@@ -36,7 +38,7 @@ A new package also has to be listed in `scripts/build-packages.mjs` and in the
 
 ### HIV Analysis Program
 
-The HIVdb/HIVseq/HIValg programs share the same code base [`packages/sierra-ui/src/views/hiv`](https://github.com/hivdb/icosa/tree/main/packages/sierra-ui/src/views/hiv). Config JSON files are hosted on [cms.hivdb.org](https://cms.hivdb.org) for the different programs. Here are the source YAML files:
+The HIVdb/HIVseq/HIValg programs share the same code base [`packages/sierra-views/src/hiv`](https://github.com/hivdb/icosa/tree/main/packages/sierra-views/src/hiv). Config JSON files are hosted on [cms.hivdb.org](https://cms.hivdb.org) for the different programs. Here are the source YAML files:
 
 - HIVdb: https://github.com/hivdb/hivdb-cms/blob/master/pages/sierra-hivpol.yml
 - HIVdb-capsid: https://github.com/hivdb/hivdb-cms/blob/master/pages/sierra-hivca.yml
@@ -48,7 +50,7 @@ These YAML files need to be built into JSON format by `make build` command of `h
 
 ### SARS-CoV-2 Analysis Program
 
-The [`packages/sierra-ui/src/views/sars2`](https://github.com/hivdb/icosa/tree/main/packages/sierra-ui/src/views/sars2) is the code base for the SARS-CoV-2 analysis program. It shares core components with HIV Analysis Program but has individual views and configurations for obivious reasons. The config JSON file is also hosted on [cms.hivdb.org](https://cms.hivdb.org). Here is the source YAML file:
+The [`packages/sierra-views/src/sars2`](https://github.com/hivdb/icosa/tree/main/packages/sierra-views/src/sars2) is the code base for the SARS-CoV-2 analysis program. It shares core components with HIV Analysis Program but has individual views and configurations for obivious reasons. The config JSON file is also hosted on [cms.hivdb.org](https://cms.hivdb.org). Here is the source YAML file:
 
 - https://github.com/hivdb/chiro-cms/blob/main/pages/sierra-sars2.yml
 
@@ -81,7 +83,7 @@ This starts the demo app on http://localhost:3009. It requires [Sierra-HIV](http
 The demo app and the tests use the source of the packages, so nothing has to
 be built. `yarn typecheck` checks the types and `yarn lint` that nothing has the
 type `any`. `yarn graphql-types` writes the types of what the queries of
-`sierra-ui` return, from the schemas in `packages/sierra-ui/graphql`. `yarn
+`sierra-views` return, from the schemas in `packages/sierra-views/graphql`. `yarn
 build` builds what gets published into `packages/*/dist` and updates the
 `exports` in each `package.json`; commit those.
 

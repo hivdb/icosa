@@ -3,10 +3,10 @@ import {describe, it, expect, vi} from 'vitest';
 
 vi.mock('@hivdb/ui/layout', () => ({default: () => null}));
 vi.mock('../src/views/home', () => ({default: () => null}));
-vi.mock('@hivdb/sierra-ui/views/sars2', () => ({default: () => () => null}));
-vi.mock('@hivdb/sierra-ui/views/hiv', () => ({default: () => () => null}));
-vi.mock('@hivdb/sierra-ui/views/ebv', () => ({default: () => () => null}));
-vi.mock('@hivdb/sierra-ui/views/hbv', () => ({default: () => () => null}));
+vi.mock('@hivdb/sierra-views/sars2', () => ({default: () => () => null}));
+vi.mock('@hivdb/sierra-views/hiv', () => ({default: () => () => null}));
+vi.mock('@hivdb/sierra-views/ebv', () => ({default: () => () => null}));
+vi.mock('@hivdb/sierra-views/hbv', () => ({default: () => () => null}));
 vi.mock('@hivdb/mut-annot-viewer', () => ({default: () => null}));
 vi.mock('@hivdb/genome-viewer', () => ({default: () => null}));
 vi.mock('../src/views/ngs2codfreq-dev', () => ({default: () => null}));

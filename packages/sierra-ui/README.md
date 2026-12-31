@@ -1,23 +1,15 @@
 # @hivdb/sierra-ui
 
 Input forms and reports of the [HIVDB](https://hivdb.stanford.edu) sequence
-analysis programs. They get their results from
+analysis programs, and the components that send the queries to
 [Sierra](https://github.com/hivdb/sierra), the GraphQL service of HIVDB.
 
-Each program is a function that returns [found](https://github.com/4Catalyzer/found)
-routes:
-
 ```tsx
-import HIVRoutes from '@hivdb/sierra-ui/views/hiv';
-
-const routes = (
-  <Route path="/">
-    {HIVRoutes({pathPrefix: 'hivdb/', config: {graphqlURI: '/graphql'}})}
-  </Route>
-);
+import MutationsInput from '@hivdb/sierra-ui/mutations-input';
 ```
 
-The others are `views/hbv`, `views/hcv`, `views/ebv` and `views/sars2`.
+The complete programs are in
+[@hivdb/sierra-views](https://github.com/hivdb/icosa/tree/main/packages/sierra-views).
 
 Your bundler has to handle `*.module.scss` files, see
 [@hivdb/ui](https://github.com/hivdb/icosa/tree/main/packages/ui).

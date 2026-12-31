@@ -4,10 +4,10 @@ import {useRouter} from 'found';
 import BigData from '@hivdb/hooks/big-data';
 import ConfigContext from '../../config-context';
 
-import NGS2CodFreq from '../../ngs2codfreq';
+import NGS2CodFreq from '@hivdb/ngs2codfreq';
 import Loader from '@hivdb/ui/loader';
 import {buildGeneValidator} from '@hivdb/bio/sequence-reads';
-import type {CodFreq, NGSRunner} from '../../ngs2codfreq/types';
+import type {CodFreq, NGSRunner} from '@hivdb/ngs2codfreq/types';
 import style from '../style.module.scss';
 
 const SUFFIX_PATTERN = /(\.codfreq|\.codfish|\.aavf)?(\.txt|csv|tsv)?$/i;
@@ -105,6 +105,7 @@ export default function NGS2CodFreqForm({
   } else {
     return (
       <NGS2CodFreq
+       config={config}
        showOptionsForm={showOptionsForm}
        className={style['analyze-ngs2codfreq']}
        key={taskKey || 'new-ngs2codfreq'}

@@ -1,0 +1,68 @@
+{
+  "name": "@hivdb/ngs2codfreq",
+  "version": "0.5.0",
+  "description": "Form that uploads FASTQ files and converts them to codon frequencies (CodFreq)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/ngs2codfreq"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/ngs2codfreq#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./options-form": {
+      "types": "./dist/options-form/index.d.ts",
+      "default": "./dist/options-form/index.js"
+    },
+    "./options-form/primer-location-input": {
+      "types": "./dist/options-form/primer-location-input/index.d.ts",
+      "default": "./dist/options-form/primer-location-input/index.js"
+    },
+    "./options-form/primer-sequence-input": {
+      "types": "./dist/options-form/primer-sequence-input/index.d.ts",
+      "default": "./dist/options-form/primer-sequence-input/index.js"
+    },
+    "./options-form/style.module.scss": "./dist/options-form/style.module.scss",
+    "./preview-files": {
+      "types": "./dist/preview-files/index.d.ts",
+      "default": "./dist/preview-files/index.js"
+    },
+    "./style.module.scss": "./dist/style.module.scss",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/bio": "workspace:^",
+    "@hivdb/cms": "workspace:^",
+    "@hivdb/files": "workspace:^",
+    "@hivdb/hooks": "workspace:^",
+    "@hivdb/markdown": "workspace:^",
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "@react-icons/all-files": "^4.1.0",
+    "axios": "^1.23.0",
+    "classnames": "2.5.1",
+    "lodash": "^4.18.1",
+    "pluralize": "^8.0.0",
+    "react-dropzone": "^20.2.3",
+    "sleep-promise": "^9.1.0"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

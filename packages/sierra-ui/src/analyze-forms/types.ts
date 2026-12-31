@@ -11,7 +11,7 @@ import type {SequenceReads} from '@hivdb/bio/sequence-reads';
 
 import type {Pattern, Sequence} from '../analysis-types';
 import type {SierraLocationState} from '../location-state';
-import type {NGSRunner} from '../ngs2codfreq/types';
+import type {NGSRunner} from '@hivdb/ngs2codfreq/types';
 import type {ExampleFile} from '../sierra-config';
 
 export type {NGSRunner, Sequence};

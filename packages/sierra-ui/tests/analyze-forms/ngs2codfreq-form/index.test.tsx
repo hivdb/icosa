@@ -23,19 +23,19 @@ vi.mock('@hivdb/hooks/big-data', () => ({
   }
 }));
 
-vi.mock('../../../src/ngs2codfreq', () => ({
-  default: ({onAnalyze, onTriggerRunner}: any) => (
+vi.mock('@hivdb/ngs2codfreq', () => ({
+  default: ({config, onAnalyze, onTriggerRunner}: any) => (
     <div>
+      <p>{config.messages['ngs2codfreq-placeholder']}</p>
       <button onClick={() => onAnalyze([{name: 'test.codfreq', allReads: []}])}>Analyze</button>
       <button onClick={() => onTriggerRunner('new-task')}>Trigger</button>
     </div>
   )
 }));
 
+const mockUseConfig = vi.hoisted(() => vi.fn());
 vi.mock('../../../src/config-context', () => ({
-  default: {
-    use: () => [{geneValidatorDefs: [{gene: 'PR', start: 1, end: 99}]}, false]
-  }
+  default: {use: mockUseConfig}
 }));
 
 import {reformCodFreqs} from '../../../src/analyze-forms/ngs2codfreq-form';
@@ -102,12 +102,27 @@ describe('reformCodFreqs', () => {
 describe('NGS2CodFreqForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseConfig.mockReturnValue([{
+      geneValidatorDefs: [{gene: 'PR', start: 1, end: 99}],
+      messages: {'ngs2codfreq-placeholder': 'Drop FASTQ files here'}
+    }, false]);
     mockRouterState.match.location.query = {};
   });
 
   it('renders NGS2CodFreq component', () => {
     render(<NGS2CodFreqForm analyzeTo="/analyze" />);
     expect(screen.getByText('Analyze')).toBeTruthy();
+  });
+
+  it('passes the settings of the program to NGS2CodFreq', () => {
+    render(<NGS2CodFreqForm analyzeTo="/analyze" />);
+    expect(screen.getByText('Drop FASTQ files here')).toBeTruthy();
+  });
+
+  it('waits for the settings of the program', () => {
+    mockUseConfig.mockReturnValue([null, true]);
+    render(<NGS2CodFreqForm analyzeTo="/analyze" />);
+    expect(screen.queryByText('Analyze')).toBeNull();
   });
 
   it('passes props to NGS2CodFreq', () => {
