@@ -3,19 +3,26 @@ import type {Stage} from 'ngl';
 
 export {Vector3 as Position, Quaternion as Rotation};
 
+/** Where the camera is. */
 export interface NGLCameraState {
+  /** Point the camera looks at, negated. */
   position: Vector3;
+  /** Rotation of the scene around that point. */
   rotation: Quaternion;
+  /** Distance from that point; a negative number. */
   distance: number;
 }
 
+/** The scene as it is in the structure file. */
 const DEFAULT_ROTATION = new Quaternion(0, 0, 0, 1);
 
+/** Returns the current state of the camera. */
 export function getCameraState(stage: Stage): NGLCameraState {
   const {position, rotation} = stage.viewerControls;
   return {position, rotation, distance: stage.viewer.camera.position.z};
 }
 
+/** Returns the state in which the camera shows the whole scene. */
 export function getDefaultCameraState(stage: Stage): NGLCameraState {
   return {
     position: stage.getCenter().negate(),
@@ -59,6 +66,7 @@ export function applyCameraState(
   }
 }
 
+/** Tells if two states are the same; a missing field only equals itself. */
 export function isCameraStateEqual(
   a: Partial<NGLCameraState> | undefined,
   b: Partial<NGLCameraState> | undefined

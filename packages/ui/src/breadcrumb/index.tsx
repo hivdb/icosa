@@ -15,6 +15,7 @@ export interface BreadcrumbPath {
   isCurrent?: boolean;
 }
 
+/** Props of {@link Breadcrumb} */
 export interface BreadcrumbProps {
   /** Pages from the home page to the current one. */
   paths: BreadcrumbPath[];

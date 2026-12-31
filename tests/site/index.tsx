@@ -86,7 +86,9 @@ export function openPage(routes: ReactElement, url: string) {
   });
   return {
     ...render(<Router resolver={resolver} />),
-    location: () => protocol.init()
+    location: () => protocol.init(),
+    /** Like a click on the back button of the browser */
+    goBack: () => act(() => protocol.go(-1))
   };
 }
 

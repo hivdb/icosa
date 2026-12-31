@@ -13,8 +13,24 @@ import ImageFactory from './image-factory';
 import { withMacroRawProps } from './vendor/remark-macro';
 
 import type {Preset} from './genome-map/types';
+import type {ExtraProps} from 'react-markdown';
 import type {MarkdownTablePreset, MarkdownRendererProps, MarkdownComponentsMap} from './types';
 
+/** The references must not store the syntax tree node of react-markdown */
+function MdRefLink({
+  node: _node, ...props
+}: React.ComponentProps<typeof RefLink> & ExtraProps) {
+  return <RefLink {...props} />;
+}
+
+/** See {@link MdRefLink} */
+function MdRefDefinition({
+  node: _node, ...props
+}: React.ComponentProps<typeof RefDefinition> & ExtraProps) {
+  return <RefDefinition {...props} />;
+}
+
+/** Options of {@link buildMarkdownComponents} */
 export interface BuildComponentsOptions {
   inline: boolean;
   imagePrefix: string;
@@ -57,8 +73,8 @@ export function buildMarkdownComponents({
     'macro-genome-map-node': withMacroRawProps(GenomeMapNodeWrapper({ genomeMaps: genomeMaps ?? {} })),
     'macro-toc-node': withMacroRawProps(TOCNodeWrapper({ className: tocClassName })),
     // Custom element for footnote references handled via reference context
-    'ref-link': RefLink,
-    'ref-definition': RefDefinition,
+    'ref-link': MdRefLink,
+    'ref-definition': MdRefDefinition,
     ...(noHeadingStyle
       ? {}
       : {

@@ -1,5 +1,6 @@
 import React from 'react';
 import Button from '@hivdb/ui/button';
+import fetchText from '@hivdb/files/fetch-text';
 import useMounted from '@hivdb/hooks/use-mounted';
 
 import ASIJs, {type AlgorithmInfo as Info} from '../vendor/asi-interpreter';
@@ -12,12 +13,14 @@ import compareASIs, {type PatternComparison} from './compare-asis';
 import ASIComparison from './asi-comparison';
 
 
+/** Props of {@link ScoreComparator} */
 interface ScoreComparatorProps {
   preloads: Preload[];
   patterns: Pattern[];
   asiXml: string | null;
 }
 
+/** Compares the results of the edited algorithm with those of another one */
 export default function ScoreComparator({
   preloads,
   patterns,
@@ -43,10 +46,14 @@ export default function ScoreComparator({
         setOldAsiXml(asiXml);
       }
       else if (url) {
-        const resp = await fetch(url);
-        const xml = await resp.text();
-        if (isMounted()) {
-          setOldAsiXml(xml);
+        try {
+          const xml = await fetchText(url);
+          if (isMounted()) {
+            setOldAsiXml(xml);
+          }
+        }
+        catch (err) {
+          setError(`(Original ASI) ${(err as Error).message}`);
         }
       }
     },
@@ -70,7 +77,7 @@ export default function ScoreComparator({
         errorTitle = 'Original ASI';
         const oldAsi = new ASIJs(oldAsiXml);
         setOldAlgorithmInfo(oldAsi.getAlgorithmInfo());
-        errorTitle = 'Comparsion';
+        errorTitle = 'Comparison';
         const results = compareASIs(oldAsi, asi, patterns);
         setComparison(last => ({id: (last?.id ?? 0) + 1, results}));
         setError(null);
@@ -79,7 +86,6 @@ export default function ScoreComparator({
         setError(`(${errorTitle}) ${(err as Error).message}`);
         setAlgorithmInfo(null);
         setOldAlgorithmInfo(null);
-        return;
       }
     },
     [asiXml, oldAsiXml, patterns]

@@ -40,7 +40,7 @@ const formState = page => page.evaluate(() => {
         ))
     ]),
     errors: Array.from(document.querySelectorAll('[data-display="true"]'))
-      .map(text),
+      .map(elem => text(elem).replace(/(Invalid mutation: .+) \1/, '$1')),
     uncheckedDrugs: Array.from(
       document.querySelectorAll('input[name=drugs]:not(:checked)')
     ).map(({value}) => value),
@@ -100,7 +100,7 @@ test('typing, pasting and removing mutations', async ({page, journal}) => {
 
   await input.evaluate(el => {
     const clipboardData = new DataTransfer();
-    clipboardData.setData('text/plain', 'T215Y; K219Q,M41L+V75M XYZ');
+    clipboardData.setData('text/plain', 'T215Y; K219Q,M41L+V75M T999A');
     el.focus();
     el.dispatchEvent(new ClipboardEvent(
       'paste', {clipboardData, bubbles: true, cancelable: true}
@@ -112,6 +112,11 @@ test('typing, pasting and removing mutations', async ({page, journal}) => {
   await page.getByText('remove all problematic mutations')
     .locator('visible=true').first().click();
   await log('remove problematic mutations');
+
+  // The error was shown twice, see README.md
+  await input.pressSequentially('XYZ');
+  await input.press('Enter');
+  await log('Enter adds an invalid mutation');
 
   await page.getByRole('button', {name: 'Reset'}).click();
   await log('reset');

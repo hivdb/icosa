@@ -44,6 +44,7 @@ export type MarkdownComponentsMap = Components & {
   [tagName: `${string}-${string}`]: React.ElementType;
 };
 
+/** A publication in the cell of a table, for the renderer `articleList` */
 export interface Article {
   doi?: string;
   journal?: string;
@@ -55,6 +56,7 @@ export interface Article {
   year?: number;
 }
 
+/** A compound in the cell of a table, for the renderer `compoundEC50Obj` */
 export interface CompoundEC50 {
   name: string;
   ec50?: number;

@@ -72,3 +72,5 @@ exactly these points, for both builds:
   missing.
 - Mutation list form: the menus of suggested mutations can be reached with the
   Tab key and take the focus. They used to work with the mouse only.
+- Mutation list form: the message about text which is not a mutation is shown
+  once. It used to be shown twice.

@@ -5,6 +5,7 @@ import type {ButtonProps} from '../button';
 import {makeDownload} from '@hivdb/files/download';
 import style from './style.module.scss';
 
+/** Props of {@link DownloadSVG} */
 export interface DownloadSVGProps extends Omit<
   ButtonProps, 'name' | 'target' | 'children' | 'onClick'
 > {
@@ -43,7 +44,7 @@ export default function DownloadSVG({
         }
         document.body.appendChild(container);
         const {source} = getSource(cloned, {css});
-        makeDownload(fileName ?? 'download.svg', 'image/svg+xml', source);
+        void makeDownload(fileName ?? 'download.svg', 'image/svg+xml', source);
         setTimeout(() => document.body.removeChild(container));
       }
     },

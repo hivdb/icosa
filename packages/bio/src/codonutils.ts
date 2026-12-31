@@ -109,11 +109,13 @@ for (const na in AMBIGUOUS_NAS) {
 }
 
 
+/** The nucleotides that a symbol stands for, such as "AG" for "R" */
 function expandAmbiguousNa(na: string): string {
   return AMBIGUOUS_NAS[na] || na;
 }
 
 
+/** All unambiguous codons that a codon stands for */
 function expandCodon(nas: string): string[] {
   const codons: string[] = [];
   for (const na0 of (AMBIGUOUS_NAS[nas[0]] || nas[0])) {
@@ -143,6 +145,7 @@ export function convertToAmbiguousNa(nas: string): string {
 }
 
 
+/** Turn rows into columns. All rows are as long as the first one. */
 function zip<T>(...rows: T[][]): T[][] {
   return rows[0].map((_, c) => rows.map(row => row[c]));
 }

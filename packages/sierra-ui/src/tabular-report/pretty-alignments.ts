@@ -16,6 +16,7 @@ interface AlignedGeneSeq {
   unsequencedRegions: {regions: {posStart: number; posEnd: number}[]};
 }
 
+/** Arguments of {@link prettyAlignments} */
 export interface PrettyAlignmentsParams
   extends AnalysisResults<SeqResult<AlignedGeneSeq>> {
   /** collection of gene definitions */

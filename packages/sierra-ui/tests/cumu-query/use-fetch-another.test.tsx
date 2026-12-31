@@ -144,3 +144,17 @@ describe('useFetchAnother', () => {
   });
 });
 
+test('an earlier request is resolved together with the next one', async () => {
+  let api: any = null;
+  const isCached = () => false;
+  const onReady = (hook: any) => {
+    api = hook;
+  };
+  const {rerender} = render(
+    <Wrapper loaded={false} isCached={isCached} onReady={onReady} />
+  );
+  const requests = Promise.all([api.fetchAnother('a'), api.fetchAnother('b')]);
+  rerender(<Wrapper loaded={false} isCached={isCached} onReady={onReady} />);
+  rerender(<Wrapper loaded isCached={isCached} onReady={onReady} />);
+  await requests;
+});

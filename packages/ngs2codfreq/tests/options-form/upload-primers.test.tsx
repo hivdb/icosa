@@ -52,15 +52,17 @@ it('reads the locations of primers from BED files', async () => {
     'K03455\t10\t30\tgag_1\t60\t-\n' +
     'K03455\t40\t60\tpol_Right\t60\n' +
     'K03455\t70\t90\tpol_fwd\t60\t.\n' +
-    'K03455\t95\t99\tenv\n'
+    'K03455\t95\t99\tenv\n' +
+    'K03455\t100\t110\n'
   ], 'primers.bed'));
-  await waitFor(() => expect(value()).toHaveLength(4));
+  await waitFor(() => expect(value()).toHaveLength(5));
   const primer = {region: 'HXB2', score: 60};
   expect(value()).toEqual([
     {...primer, idx: 0, start: 10, end: 30, name: 'gag_1', strand: '-'},
     {...primer, idx: 1, start: 40, end: 60, name: 'pol_Right', strand: '-'},
     {...primer, idx: 2, start: 70, end: 90, name: 'pol_fwd', strand: '+'},
-    {...primer, idx: 3, start: 95, end: 99, name: 'env', strand: '+'}
+    {...primer, idx: 3, start: 95, end: 99, name: 'env', strand: '+'},
+    {...primer, idx: 4, start: 100, end: 110, name: 'Primer-5', strand: '+'}
   ]);
   expectReset(value);
 });
@@ -77,4 +79,18 @@ it('reads the sequences of primers from FASTA files', async () => {
     {idx: 2, header: 'other', sequence: 'CCAA', type: 'both-end'}
   ]);
   expectReset(value);
+});
+
+it('tells that an uploaded file is damaged', async () => {
+  const alert = vi.spyOn(window, 'alert').mockReturnValue();
+  const damaged = new File(
+    [new Uint8Array([0x1f, 0x8b, 1, 2, 3])], 'primers.gz'
+  );
+  const value = renderField(PrimerSequenceInput);
+  upload(damaged);
+  await waitFor(
+    () => expect(alert).toHaveBeenCalledWith('primers.gz is damaged.')
+  );
+  expect(value()).toEqual([]);
+  alert.mockRestore();
 });

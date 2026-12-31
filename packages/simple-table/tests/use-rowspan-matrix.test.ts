@@ -21,4 +21,11 @@ describe('useRowSpanMatrix', () => {
       [1, 1]
     ]);
   });
+
+  it('merges nothing if no column can be merged', () => {
+    const columnDefs = [{name: 'a', multiCells: true}];
+    const data = [{a: 1}, {a: 1}];
+    const {result} = renderHook(() => useRowSpanMatrix({columnDefs, data}));
+    expect(result.current).toEqual([[1], [1]]);
+  });
 });

@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import style from './style.module.scss';
 
 
+/** Props for {@link NumberRangeInput}. */
 export interface NumberRangeInputProps<Name extends string> {
   name: Name;
   label: string;
@@ -43,6 +44,16 @@ export default function NumberRangeInput<Name extends string>({
         Number.parseFloat(event.currentTarget.value)
       ),
       [name, onChange]
+    );
+
+    /** Do not leave the number input empty. */
+    const handleBlur = React.useCallback(
+      () => {
+        if (Number.isNaN(value) && defaultValue !== undefined) {
+          onChange(name, defaultValue);
+        }
+      },
+      [value, defaultValue, name, onChange]
     );
 
     /** Reset the input back to its default value. */
@@ -87,7 +98,7 @@ export default function NumberRangeInput<Name extends string>({
          min={min}
          max={max}
          step={step}
-         value={value}
+         value={Number.isNaN(value) ? min : value}
          onChange={handleChange} />
         <input
          disabled={disabled}
@@ -97,8 +108,9 @@ export default function NumberRangeInput<Name extends string>({
          min={min}
          max={max}
          step={step}
-         value={value}
+         value={Number.isNaN(value) ? '' : value}
          onClick={handleSelectAll}
+         onBlur={handleBlur}
          onChange={handleChange} />
       </div>
       {children ?

@@ -9,6 +9,7 @@ import type {AlgorithmChange, Preload} from './types';
 import style from './style.module.scss';
 
 
+/** Props of {@link Header} */
 interface HeaderProps {
   /** Left out where the algorithm is not saved */
   autoSave?: boolean;
@@ -18,6 +19,7 @@ interface HeaderProps {
   onChange: (change: AlgorithmChange) => void;
 }
 
+/** The bar at the top, where algorithms are opened and saved */
 export default function Header({
   autoSave = false,
   asiXml,
@@ -36,7 +38,7 @@ export default function Header({
   const handleSave = React.useCallback(
     () => {
       if (asiXml) {
-        makeDownload(asiFileName || 'asi.xml', 'application/xml', asiXml);
+        void makeDownload(asiFileName || 'asi.xml', 'application/xml', asiXml);
       }
     },
     [asiXml, asiFileName]

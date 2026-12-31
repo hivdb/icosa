@@ -204,4 +204,13 @@ describe('AAVF files', () => {
   ])('skips rows with %s', (_, row) => {
     expect(parseAAVF(row).allReads).toEqual([]);
   });
+
+  it.each([
+    [['', 'RT', 1, '', '', '', 1, 100]],
+    [['', 'RT', 1, '', '', '', 1, 100, 'AC']]
+  ])('accepts rows without codons', row => {
+    expect(parseAAVF(row).allReads).toMatchObject([
+      {gene: 'RT', position: 1, totalReads: 100}
+    ]);
+  });
 });

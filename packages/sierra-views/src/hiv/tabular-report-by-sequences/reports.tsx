@@ -7,6 +7,7 @@ import useProcessors from '../tabular-report/use-processors';
 import {subOptions, subOptionProcessors} from './sub-options';
 import type {ReportArgs} from './sub-options';
 
+/** Props of {@link SequenceTabularReports} */
 type SequenceTabularReportsProps = TabularReportsProps<ReportArgs> & {
   /** configuration object */
   config: Readonly<SierraConfig>;

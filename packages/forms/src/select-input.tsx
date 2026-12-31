@@ -14,6 +14,7 @@ export interface SelectInputOption extends SelectOption {
   value: string;
 }
 
+/** Props of {@link SelectInput} */
 export interface SelectInputProps<
   Option extends SelectInputOption = SelectInputOption
 > extends EditableProps {
@@ -55,6 +56,7 @@ function stripAccents(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+/** Whether the typed text is the label of an option */
 function hasSameLabel(option: SelectOption, input: string): boolean {
   return option.label.toLowerCase() === input.trim().toLowerCase();
 }

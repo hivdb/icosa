@@ -33,26 +33,41 @@ import ThresholdNomogramReal from './threshold-nomogram';
 import GenotypeReal from './genotype';
 
 
+// Children of SeqSummary. They render nothing but tell which parts to show.
+
+/** The surveillance drug resistance mutations, and a button for them */
 const SDRMs: React.FC = () => null;
+/** A button which downloads the consensus sequence */
 const DownloadConsensus: React.FC = () => null;
+/** The alignment, and a button for it */
 const PrettyPairwise: React.FC = () => null;
+/** The genes and missing regions in one line */
 const InlineGeneRange: React.FC = () => null;
+/** The range of positions, for each gene */
 const MultilineGeneRange: React.FC = () => null;
+/** The mutations, for each gene */
 const GeneMutations: React.FC = () => null;
+/** The subtype */
 const Subtype: React.FC = () => null;
+/** The lineage found by pangolin */
 const PangoLineage: React.FC = () => null;
+/** Links to outbreak.info */
 const OutbreakInfo: React.FC = () => null;
+/** A menu for the mixture threshold */
 const MaxMixtureRate: React.FC = () => null;
+/** A menu for the mutation detection threshold */
 const MinPrevalence: React.FC = () => null;
+/** A menu for the reads that a codon needs */
 const MinCodonReads: React.FC = () => null;
+/** A menu for the reads that a position needs */
 const MinPositionReads: React.FC = () => null;
+/** The median read depth */
 const MedianReadDepth: React.FC = () => null;
+/** The nomogram of the thresholds */
 const ThresholdNomogram: React.FC = () => null;
+/** The genotype and subtype */
 const Genotype: React.FC = () => null;
 
-/**
- * Properties for the {@link SeqSummary} component.
- */
 /** What the parts of the summary show of a gene */
 type GeneSeq =
   & MultilineGeneRangeProps['geneSeq']
@@ -65,6 +80,7 @@ type GeneSeq =
 /** A gene as queried, with the fields of the parts that are shown */
 export type SeqSummaryGeneSeq = Pick<GeneSeq, 'gene'> & Partial<GeneSeq>;
 
+/** Props of {@link SeqSummary} */
 interface SeqSummaryProps {
   config: Readonly<SierraConfig>;
   headless?: boolean;
@@ -121,10 +137,10 @@ function SeqSummary({
   minPositionReads,
   includeGenes,
   children = [
-    <SDRMs />,
-    <PrettyPairwise />,
-    <MultilineGeneRange />,
-    <Subtype />
+    <SDRMs key="sdrms" />,
+    <PrettyPairwise key="pretty-pairwise" />,
+    <MultilineGeneRange key="multiline-gene-range" />,
+    <Subtype key="subtype" />
   ]
 }: SeqSummaryProps) {
 
@@ -138,9 +154,9 @@ function SeqSummary({
 
   const disableSDRMs = !availableGenes || availableGenes.length === 0;
   const disablePrettyPairwise = disableSDRMs;
-    const childArray = (
-      children instanceof Array ? children : [children]
-    ).filter(Boolean) as React.ReactElement[];
+  const childArray = (
+    children instanceof Array ? children : [children]
+  ).filter(Boolean) as React.ReactElement[];
 
   const togglePrettyPairwise = React.useCallback(() => {
     setShowPrettyPairwise(!showPrettyPairwise);
@@ -152,7 +168,7 @@ function SeqSummary({
 
   const body = <>
     <div className={style['desc-list']}>
-        <dl style={{'--title-width': titleWidth} as React.CSSProperties}>
+      <dl style={{'--title-width': titleWidth} as React.CSSProperties}>
         {geneSeqs.map((geneSeq, idx) => {
           return <React.Fragment key={idx}>
             {childArray.some(child => child.type === MultilineGeneRange) && (
@@ -166,25 +182,23 @@ function SeqSummary({
         {childArray.map((child, key) => {
           if (child.type === InlineGeneRange) {
             return (
-              <InlineGeneRangeReal {...{key, config, geneSeqs, includeGenes}} />
+              <InlineGeneRangeReal key={key} {...{config, geneSeqs, includeGenes}} />
             );
           }
 
           else if (child.type === Subtype) {
-            return <SubtypeReal {...{key, bestMatchingSubtype, subtypes}} />;
+            return <SubtypeReal key={key} {...{bestMatchingSubtype, subtypes}} />;
           }
 
-            else if (child.type === MedianReadDepth) {
-              return (
-                <MedianReadDepthReal
-                 {...{
-                   key,
-                   config,
-                   readDepthStats: readDepthStats ?? {median: 0},
-                   geneSeqs
-                 }} />
-              );
-            }
+          else if (child.type === MedianReadDepth) {
+            return (
+              <MedianReadDepthReal
+               key={key}
+               config={config}
+               readDepthStats={readDepthStats ?? {median: 0}}
+               geneSeqs={geneSeqs} />
+            );
+          }
 
           else if (child.type === PangoLineage) {
             return (
@@ -194,9 +208,9 @@ function SeqSummary({
 
           else if (child.type === Genotype) {
             return (
-              <GenotypeReal {...{
-                key, config, bestMatchingSubtype, subtypes
-              }} />
+              <GenotypeReal
+               key={key}
+               {...{config, bestMatchingSubtype, subtypes}} />
             );
           }
 
@@ -227,26 +241,26 @@ function SeqSummary({
             );
           }
 
-            else if (child.type === MinCodonReads) {
-              return (
-                <MinCodonReadsReal
-                 key={key}
-                 config={config}
-                 {...{minCodonReads}} />
-              );
-            }
+          else if (child.type === MinCodonReads) {
+            return (
+              <MinCodonReadsReal
+               key={key}
+               config={config}
+               {...{minCodonReads}} />
+            );
+          }
 
-            else if (child.type === MinPositionReads) {
-              return (
-                <MinPositionReadsReal
-                 key={key}
-                 config={config}
-                 {...{minPositionReads}} />
-              );
-            }
+          else if (child.type === MinPositionReads) {
+            return (
+              <MinPositionReadsReal
+               key={key}
+               config={config}
+               {...{minPositionReads}} />
+            );
+          }
 
           else if (showSDRMs && child.type === SDRMs) {
-            return <SDRMList {...{key, geneSeqs, config}} />;
+            return <SDRMList key={key} {...{geneSeqs, config}} />;
           }
 
           return null;
@@ -296,14 +310,22 @@ function SeqSummary({
 
 }
 
+/**
+ * The children are new elements at every render, but they only tell which parts
+ * are shown and this never changes. Compare the other props.
+ */
 const MemoSeqSummary = React.memo(
   SeqSummary,
-  ({name: prevName}, {name: nextName}) => prevName === nextName
+  (prev, next) => (
+    Object.keys({...prev, ...next}) as (keyof typeof prev)[]
+  ).every(prop => prop === 'children' || Object.is(prev[prop], next[prop]))
 );
 
+/** Props of {@link SeqSummaryWrapper} */
 interface SeqSummaryWrapperProps
   extends Omit<SeqSummaryProps, 'config'> {}
 
+/** The component, with those that choose the parts to show */
 interface SeqSummaryWrapperComponent
   extends React.FC<SeqSummaryWrapperProps> {
   SDRMs: React.FC;

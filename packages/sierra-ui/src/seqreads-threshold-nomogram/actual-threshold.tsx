@@ -4,6 +4,7 @@ import constants from './constants';
 
 const MAIN_COLOR = '#ba6000';
 
+/** Props of {@link ActualThreshold} */
 export interface ActualThresholdProps {
   /** X coordinate of the applied nucleotide mixture threshold. */
   thresholdX: number;

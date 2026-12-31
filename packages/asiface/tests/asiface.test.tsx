@@ -100,7 +100,7 @@ describe('ASIFace', () => {
     await waitFor(() => (
       expect(screen.getByTestId('xml')).toHaveTextContent('184V => 60')
     ));
-    expect(screen.getByText(/pattern were loaded/)).toHaveTextContent('3');
+    expect(screen.getByText(/patterns were loaded/)).toHaveTextContent('3');
 
     fireEvent.click(screen.getByRole('button', {name: 'Compare'}));
     expect(screen.getByText('Old ASI XML is empty')).toBeInTheDocument();
@@ -282,6 +282,59 @@ describe('ASIFace', () => {
     fireEvent.mouseUp(window);
     fireEvent.mouseMove(window, {clientX: 600});
     expect(pcnt()).toBe('100%');
+  });
+
+  it('tells what can not be used', async () => {
+    const alert = vi.spyOn(window, 'alert').mockReturnValue();
+    await renderLoadedEditor();
+    fireEvent.click(screen.getByRole('tab', {name: 'Spreadsheets'}));
+    // the type which Windows gives CSV files
+    const csv = 'application/vnd.ms-excel';
+    upload('rules-input', 'rules.csv', csv, 'rule,ABC Score\n70E OR,20\n');
+    await waitFor(() => expect(alert).toHaveBeenLastCalledWith(
+      'Unable to use rules.csv: Incomplete rule: "70E OR"'
+    ));
+    upload('rules-input', 'rules.csv', csv, 'rule,ABC Score\n');
+    await waitFor(() => expect(alert).toHaveBeenLastCalledWith(
+      'Unable to use rules.csv: There are no rules'
+    ));
+    upload(
+      'comments-input', 'c.csv', csv,
+      'id,gene,text,conditionType,condition\nA,RT,Text,DRUGLEVEL,ABC\n'
+    );
+    await waitFor(() => expect(alert).toHaveBeenLastCalledWith(
+      'Unable to use c.csv: Invalid condition of comment A: "ABC"'
+    ));
+    alert.mockRestore();
+  });
+
+  it('shows what is wrong with the algorithm on the spreadsheets tab', async () => {
+    await renderLoadedEditor();
+    upload('asi-custom', 'my.xml', 'text/xml', OLD_ASI.replace('184V =>', '='));
+    await waitFor(() => (
+      expect(screen.getByTestId('xml')).not.toHaveTextContent('184V')
+    ));
+    fireEvent.click(screen.getByRole('tab', {name: 'Spreadsheets'}));
+    expect(screen.getByText(/^Unable to read my.xml: /)).toBeInTheDocument();
+  });
+
+  it('does not take an error page for a file', async () => {
+    const alert = vi.spyOn(window, 'alert').mockReturnValue();
+    vi.stubGlobal('fetch', async () => new Response('<html>', {status: 404}));
+    renderEditor();
+    await waitFor(() => expect(alert).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId('xml')).toBeEmptyDOMElement();
+    choose(1, 'Test 1 (2021-01-01)');
+    expect(await screen.findByText(
+      '(Original ASI) Unable to load https://example.org/old.xml (HTTP 404)'
+    )).toBeInTheDocument();
+    alert.mockRestore();
+  });
+
+  it('counts all patterns when the limit is deleted', async () => {
+    await renderLoadedEditor();
+    fireEvent.change(screen.getByRole('spinbutton'), {target: {value: ''}});
+    expect(screen.getByText(/Therefore, 0 patterns/)).toBeInTheDocument();
   });
 
   describe('JSONExtender', () => {

@@ -1,3 +1,4 @@
+/** A part of the genome, such as a gene */
 export interface Region {
   /** Region name. */
   name: string;
@@ -21,8 +22,10 @@ export interface Region {
   labelPosition?: 'above' | 'over' | 'below' | 'after';
 }
 
+/** The regions of a map */
 export type Regions = Region[];
 
+/** A position to point at, such as a mutation */
 export interface Position {
   /** Position name. */
   name: string;
@@ -47,6 +50,7 @@ export interface Position {
   turns?: [number, number, number][];
 }
 
+/** A part of the x axis that has its own scale */
 export interface Domain {
   /** Start position of the domain. */
   posStart: number;
@@ -56,6 +60,7 @@ export interface Domain {
   scaleRatio: number;
 }
 
+/** Options of the axis with the numbers of the positions */
 export interface PositionAxis {
   /** Offset applied to displayed positions. */
   posOffset?: number;
@@ -71,6 +76,7 @@ export interface PositionAxis {
   roundToNearest?: number;
 }
 
+/** Positions that are shown in the same row */
 export interface PositionGroup {
   /** Group name. */
   name: string;
@@ -82,6 +88,7 @@ export interface PositionGroup {
   addOffsetY?: number;
 }
 
+/** How many reads cover a position */
 export interface CoveragePoint {
   /** Genomic coordinate for the coverage point. */
   position: number;
@@ -89,6 +96,7 @@ export interface CoveragePoint {
   coverage: number;
 }
 
+/** Options of the plot of the coverage, which is above the regions */
 export interface Coverages {
   /** Height of the coverage area. */
   height: number;
@@ -104,6 +112,7 @@ export interface Coverages {
   coverages: CoveragePoint[];
 }
 
+/** All data of a genome map */
 export interface Preset {
   /** Unique name for the preset. */
   name: string;
@@ -137,6 +146,9 @@ export interface Preset {
   footnote?: string;
 }
 
+/**
+ * Scale that consists of several linear ones. See {@link scaleMultipleLinears}.
+ */
 export type MultiScale = {
   (pos: number): number;
   domain(): [number, number];

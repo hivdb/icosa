@@ -20,6 +20,7 @@ type SequenceResult = Omit<HCVSequenceReport, 'alignedGeneSequences'> & {
   includeGenes: string[];
 };
 
+/** Props of {@link SingleSequenceReport} */
 interface SingleSequenceReportProps extends SingleReportProps {
   header: string;
   /** Undefined while it is loading */
@@ -27,6 +28,7 @@ interface SingleSequenceReportProps extends SingleReportProps {
   children?: React.ReactNode;
 }
 
+/** The report about a sequence */
 function SingleSequenceReport({
   sequenceResult,
   output,

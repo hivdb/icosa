@@ -36,6 +36,7 @@ export type SetReference = (
   incr: boolean
 ) => ReferenceNumber;
 
+/** Props of a {@link RefDataLoader} */
 export interface RefDataLoaderProps {
   /** To be called when all references are complete */
   onLoad: () => void;
@@ -273,9 +274,10 @@ export function useReference(
   refDataLoader?: RefDataLoader,
   cacheKey?: React.ReactNode
 ) {
-  // the purpose of cacheKey is for refreshing memoized ReferenceObject
   return React.useMemo(
-    () => (cacheKey || !cacheKey ? new ReferenceObject({ refDataLoader }) : null),
+    () => new ReferenceObject({ refDataLoader }),
+    // cacheKey is only for refreshing the memoized ReferenceObject
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [refDataLoader, cacheKey]
   );
 }

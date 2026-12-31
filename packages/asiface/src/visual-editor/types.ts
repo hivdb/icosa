@@ -21,6 +21,7 @@ export interface AlgorithmRule {
   [drugColumn: string]: string | number | undefined;
 }
 
+/** The rules for the drugs of a class */
 export interface DrugClassRules {
   drugClass: string;
   rules: AlgorithmRule[];

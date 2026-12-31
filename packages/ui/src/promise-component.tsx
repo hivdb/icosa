@@ -92,22 +92,35 @@ export default function PromiseComponent<T, P extends object = object>({
     };
 
     if (promise === loadedRef.current) {
-      return;
+      return undefined;
     }
     if (isPromiseOf(promise)) {
       loadedRef.current = false;
-      (async () => {
+      // Set when there is another promise, whose result must not be replaced
+      let outdated = false;
+      const load = async () => {
+        let processed: React.ReactNode | P;
         try {
-          show(then(await promise));
+          const value = await promise;
+          if (outdated) {
+            return;
+          }
+          processed = then(value);
         }
         catch (e) {
-          show(error(e as Error));
+          processed = error(e as Error);
         }
-      })();
+        if (!outdated) {
+          show(processed);
+        }
+      };
+      void load();
+      return () => {
+        outdated = true;
+      };
     }
-    else {
-      show(then(promise));
-    }
+    show(then(promise));
+    return undefined;
   }, [promise, then, error, component]);
 
   if (component && childProps) {

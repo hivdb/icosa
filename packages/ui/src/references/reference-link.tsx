@@ -11,12 +11,17 @@ import { focusElement } from './funcs';
 
 import style from './style.module.scss';
 
+/** Props of {@link RefLinkInternal} */
 interface RefLinkInternalProps extends BuildRefProps {
   group?: string;
   name: string;
   refContext: ReferenceObject;
 }
 
+/**
+ * Link to a reference inside of a `ReferenceContext`. It counts as a link as
+ * long as it is rendered.
+ */
 function RefLinkInternal({
   group,
   name,
@@ -56,6 +61,7 @@ function RefLinkInternal({
   }, [ref]);
   React.useEffect(() => {
     setReference(name, ref, /* incr= */ false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, refKey, setReference]);
 
   // After the reference is stored. The cleanup keeps the count right when the
@@ -154,6 +160,7 @@ function RefLinkInternal({
   );
 }
 
+/** Props of {@link RefLink} */
 export interface RefLinkProps extends BuildRefProps {
   group?: string;
   name?: string;
@@ -163,6 +170,13 @@ export interface RefLinkProps extends BuildRefProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Footnote link such as "[1]", which shows the reference in a popup.
+ *
+ * The name of the reference is `name`, `identifier`, the first author with the
+ * year, or the text of the children. If the identifier ends with "#inline", the
+ * reference itself is shown in place of the link.
+ */
 export default function RefLink({ group, name, identifier, ...props }: RefLinkProps) {
   const refContext = React.useContext(ReferenceContext);
   if (!refContext) {

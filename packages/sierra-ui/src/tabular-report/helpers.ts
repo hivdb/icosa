@@ -53,6 +53,7 @@ export function joinCols(row: MultiValueRow): TableRow {
   return joined;
 }
 
+/** Whether a cell has several values */
 function isList(value: CSVCell | readonly string[]): value is readonly string[] {
   return Array.isArray(value);
 }
@@ -69,6 +70,7 @@ export interface GeneMutations<Mutation extends MutationText = MutationText> {
   mutations: Mutation[];
 }
 
+/** Arguments of {@link getMutations} */
 interface GetMutationsOptions<Mutation extends MutationText> {
   geneSeqs: GeneMutations<Mutation>[];
   /** Only list the mutations of these genes. */
@@ -99,6 +101,32 @@ export function getMutations<Mutation extends MutationText>({
       )));
 }
 
+/** Arguments of {@link getGeneMutations} */
+interface GetGeneMutationsOptions<Mutation extends MutationText> {
+  geneSeqs: GeneMutations<Mutation>[];
+  gene: string;
+  /** Only list these mutations. */
+  mutFilter?: (mutation: Mutation) => boolean;
+}
+
+/**
+ * List the mutations of one gene for a cell of a report.
+ *
+ * @returns An empty list ("None") if the gene has no mutations, but null ("NA")
+ *   if the sequence does not cover the gene
+ */
+export function getGeneMutations<Mutation extends MutationText>({
+  geneSeqs, gene, mutFilter
+}: GetGeneMutationsOptions<Mutation>): string[] | null {
+  return geneSeqs.some(({gene: {name}}) => name === gene) ?
+    getMutations({
+      geneSeqs,
+      geneFilter: name => name === gene,
+      mutFilter,
+      mutWithGene: false
+    }) : null;
+}
+
 /**
  * Link to the report by mutations.
  *
@@ -126,24 +154,30 @@ export function getGeneMutationsHeader(genes: string[]): string[] {
   );
 }
 
-/** Cells for {@link getGeneMutationsHeader}. */
+/**
+ * Cells for {@link getGeneMutationsHeader}. They are null ("NA") if the sequence
+ * does not cover the gene.
+ */
 export function getGeneMutationsCells(
   genes: string[],
   geneSeqs: (GeneMutations & {mutationCount: number})[]
 ): MultiValueRow {
   const cells: MultiValueRow = {};
   for (const gene of genes) {
-    cells[`${gene} Mutations`] = getMutations({
-      geneSeqs,
-      geneFilter: name => name === gene,
-      mutWithGene: false
-    });
-    // Not every sequence has all genes
+    cells[`${gene} Mutations`] = getGeneMutations({geneSeqs, gene});
     const geneSeq = geneSeqs.find(({gene: {name}}) => name === gene);
     cells[`# ${gene} Mutations`] = geneSeq ?
       `${geneSeq.mutationCount}` : null;
   }
   return cells;
+}
+
+/**
+ * Write a ratio as a percentage, such as 0.07 as "7%". The product itself may
+ * have a rounding error (7.000000000000001).
+ */
+export function formatPercent(ratio: number): string {
+  return `${Number((ratio * 100).toPrecision(12))}%`;
 }
 
 /** Sequence reads as far as {@link getThresholdCells} needs them */
@@ -164,8 +198,8 @@ export function getThresholdCells({
   minPositionReads
 }: ReadsThresholds): TableRow {
   return {
-    'NA Mixture Threshold': `≤${maxMixtureRate * 100}%`,
-    'Mut Detection Threshold': `≥${minPrevalence * 100}%`,
+    'NA Mixture Threshold': `≤${formatPercent(maxMixtureRate)}`,
+    'Mut Detection Threshold': `≥${formatPercent(minPrevalence)}`,
     'NA Mixture - Actual': `${(mixtureRate * 100).toFixed(3)}%`,
     'Mut Detection - Actual': `${(actualMinPrevalence * 100).toFixed(1)}%`,
     'Minimum Read Depth': minPositionReads

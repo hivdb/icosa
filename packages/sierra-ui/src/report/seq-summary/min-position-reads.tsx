@@ -56,10 +56,10 @@ function MinPositionReads({
   const handleChange = useCallback(
     (option: SelectOption | null) => {
       if (!option || !option.value) return;
-      const newLoc = {...match.location};
-      newLoc.query = newLoc.query ? newLoc.query : {};
-      newLoc.query.posreads = option.value;
-      router.push(newLoc);
+      router.push({
+        ...match.location,
+        query: {...match.location.query, posreads: option.value}
+      });
     },
     [match.location, router]
   );

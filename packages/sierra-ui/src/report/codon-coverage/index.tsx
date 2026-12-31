@@ -5,12 +5,14 @@ import CodonCoverageGraph from './codon-coverage-graph';
 import type {CodonReadsCoverage as CodonReadsCoverageData} from './types';
 import style from './style.module.scss';
 
+/** A gene that has a place on the axis */
 export interface Gene {
   strain: { name: string };
   name: string;
   length: number;
 }
 
+/** Props of {@link CodonReadsCoverage} */
 export interface CodonReadsCoverageProps {
   genes: Gene[];
   internalJsonCodonReadsCoverage: string;
@@ -53,6 +55,7 @@ const CodonReadsCoverage: React.FC<CodonReadsCoverageProps> = ({
 
 export default CodonReadsCoverage;
 
+/** The part of a query that this component needs */
 export const query = gql`
   fragment codonReadsCoverageFragment on SequenceReadsAnalysis {
     internalJsonCodonReadsCoverage

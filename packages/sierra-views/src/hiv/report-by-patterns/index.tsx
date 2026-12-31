@@ -8,9 +8,11 @@ import PatternAnalysisLayout from
 import type {Pattern} from '@hivdb/sierra-ui/analysis-types';
 import type {ReportContainerProps, ReportPageProps} from '../../types';
 
+import {useBackToForm} from '../../helpers';
 import query from './query.graphql';
 import PatternReports from './reports';
 
+/** Props of {@link ReportByPatternsContainer} */
 interface ReportByPatternsContainerProps extends ReportContainerProps {
   isPending: boolean;
   patterns: Pattern[];
@@ -30,11 +32,7 @@ function ReportByPatternsContainer({
   currentSelected
 }: ReportByPatternsContainerProps) {
 
-  if (!isPending && patterns.length === 0) {
-    router.replace({
-      pathname: match.location.pathname.replace(/report[/]*$/, '')
-    });
-  }
+  useBackToForm(!isPending && patterns.length === 0, {match, router});
 
   const client = useApolloClient({
     payload: patterns,

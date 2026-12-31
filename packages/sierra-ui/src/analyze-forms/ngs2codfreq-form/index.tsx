@@ -8,9 +8,9 @@ import NGS2CodFreq from '@hivdb/ngs2codfreq';
 import Loader from '@hivdb/ui/loader';
 import {buildGeneValidator} from '@hivdb/bio/sequence-reads';
 import type {CodFreq, NGSRunner} from '@hivdb/ngs2codfreq/types';
+import getSampleName from '../reads-file-name';
 import style from '../style.module.scss';
 
-const SUFFIX_PATTERN = /(\.codfreq|\.codfish|\.aavf)?(\.txt|csv|tsv)?$/i;
 
 /**
  * Normalize sequence read objects using provided gene validator.
@@ -24,7 +24,7 @@ function reformCodFreqs(
   geneValidator: (g: string, p: number) => [string | null, number | null]
 ) {
   return allSequenceReads.map(({allReads, name, ...seqReads}) => ({
-    name: name.replace(SUFFIX_PATTERN, ''),
+    name: getSampleName(name),
     allReads: allReads.map(({allCodonReads, gene, position, ...read}) => {
       let validatedGene: string | null = gene;
       let validatedPosition: number | null = position;
@@ -42,10 +42,13 @@ function reformCodFreqs(
   }));
 }
 
+/** Props of {@link NGS2CodFreqForm} */
 export interface NGS2CodFreqFormProps {
   showOptionsForm?: boolean;
   runners?: NGSRunner[];
+  /** Page which shows a task, without its `task` query parameter */
   redirectTo?: string;
+  /** Page with the report of the converted files */
   analyzeTo?: string;
 }
 

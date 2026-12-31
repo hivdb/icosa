@@ -9,7 +9,9 @@ import style from '../style.module.scss';
 /** An output of the reads form */
 export type SeqReadsOutputOption = OutputOptionConfig<SeqReadsOutputInput>;
 
+/** Arguments of {@link useOutputOptions} */
 export interface UseOutputOptionsProps {
+  /** Outputs besides the report on the page (HTML), by their names */
   outputOptions?: Record<string, SeqReadsOutputOption>;
 }
 
@@ -25,7 +27,7 @@ export default function useOutputOptions({
   const outputOptions = React.useMemo<Record<string, SeqReadsOutputOption>>(
     () => ({
       __default: {label: 'HTML'},
-      ...(origOutputOptions || {})
+      ...origOutputOptions
     }),
     [origOutputOptions]
   );
@@ -50,24 +52,20 @@ export default function useOutputOptions({
   );
 
   const handleChildChange = React.useCallback(
-
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      let {children} = outputOption;
-      const child = parseInt(e.currentTarget.value);
-      if (children) {
-        if (e.currentTarget.checked) {
-          children.add(child);
-        } else {
-          children.delete(child);
-        }
-        children = new Set(children);
+      const children = new Set(outputOption.children);
+      const child = parseInt(e.currentTarget.value, 10);
+      if (e.currentTarget.checked) {
+        children.add(child);
+      } else {
+        children.delete(child);
       }
       setOutputOption({...outputOption, children});
     },
     [outputOption]
   );
 
-  const hasOptions = Object.keys(outputOptions || {}).length > 1;
+  const hasOptions = Object.keys(outputOptions).length > 1;
   const hasOptionChild = outputOption.children !== null;
 
   let jsx: React.ReactNode = null;
@@ -84,7 +82,7 @@ export default function useOutputOptions({
           <div className={style['seqreads-output-options']}>
             <div>
               {Object.entries(outputOptions)
-                .sort()
+                .sort(([a], [b]) => (a < b ? -1 : 1))
                 .map(([value, {label}], idx) => (
                   <RadioInput
                    key={idx}

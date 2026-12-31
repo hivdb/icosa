@@ -10,13 +10,16 @@ import parentStyle from '../style.module.scss';
 
 import style from './style.module.scss';
 
+/** The scores of a rule, by the names of the drugs */
 type ScoreRow = Record<string, string | number | null>;
 
+/** What a rule adds to the score of a drug */
 interface PartialScore {
   mutations: {text: string}[];
   score: number | null;
 }
 
+/** The score of a drug and what it is made of */
 interface DrugScore {
   drug: {name: string; displayAbbr: string};
   score: number;
@@ -24,13 +27,15 @@ interface DrugScore {
   drugClass?: {name: string};
 }
 
+/** A class of drugs, such as NRTI */
 interface DrugClass {
   name: string;
   fullName: string;
 }
 
 /**
- * Convert drug score data into a table-friendly structure.
+ * Convert drug score data into a table-friendly structure: a row for each rule
+ * and, if there are several, a row with the totals.
  */
 function scoresToTableData(scores: DrugScore[]): ScoreRow[] {
   if (scores.length === 0) {
@@ -54,6 +59,9 @@ function scoresToTableData(scores: DrugScore[]): ScoreRow[] {
       row[drug.name] = mutScore.score;
     }
   }
+  if (map.size < 2) {
+    return [...map.values()];
+  }
   const totalRow: ScoreRow = {rule: 'Total'};
   for (const {drug: {name}, score} of scores) {
     totalRow[name] = score;
@@ -61,6 +69,7 @@ function scoresToTableData(scores: DrugScore[]): ScoreRow[] {
   return [...map.values(), totalRow];
 }
 
+/** Props of {@link DRClassMutScores} */
 interface DRClassMutScoresProps {
   drugClass: DrugClass;
   scores: DrugScore[];
@@ -103,9 +112,6 @@ function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutSco
   );
 
   const data = React.useMemo(() => scoresToTableData(scores), [scores]);
-  if (data.length <= 2) {
-    data.pop();
-  }
 
   return (
     <>
@@ -137,6 +143,7 @@ function DRClassMutScores({drugClass, scores, disabledDrugs = []}: DRClassMutSco
   );
 }
 
+/** Props of {@link DRMutationScores} */
 interface DRMutationScoresProps {
   geneDR: {
     algorithm: {family: string; version: string; publishDate: string};

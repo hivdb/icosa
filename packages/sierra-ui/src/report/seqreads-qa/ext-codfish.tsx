@@ -39,6 +39,7 @@ interface PositionCodonReads {
   }[];
 }
 
+/** A codon at a position, with everything that the table shows */
 export interface ExtCodfishRow {
   gene: string;
   pos: number;
@@ -156,6 +157,7 @@ export function prepareOutput(extCodfish: ExtCodfishRow[]): string {
   return dumpCSV([header, ...rows]);
 }
 
+/** Props of {@link ExtCodfishDownload} */
 interface ExtCodfishDownloadProps {
   name: string;
   extCodfish: ExtCodfishRow[];
@@ -172,7 +174,7 @@ function ExtCodfishDownload({
 }: ExtCodfishDownloadProps) {
   useEffect(() => {
     const timeout = setTimeout(() => {
-      makeDownload(
+      void makeDownload(
         `${name}.ext.csv`,
         'text/csv',
         prepareOutput(extCodfish)
@@ -184,6 +186,7 @@ function ExtCodfishDownload({
   return null;
 }
 
+/** Props of {@link ExtCodfish} */
 export interface ExtCodfishProps {
   name: string;
   allGeneSequenceReads: GeneCodonReads[];

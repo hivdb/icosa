@@ -4,6 +4,7 @@ import type {Text as KonvaText} from 'konva/lib/shapes/Text';
 
 import type ConfigGenerator from '../config-generator';
 
+/** Props for {@link PositionGroup}. */
 interface HoverPositionGroupProps {
   position: number;
   config: ConfigGenerator;

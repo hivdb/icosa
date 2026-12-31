@@ -52,10 +52,10 @@ function MinPrevalence({
     (option: SelectOption | null) => {
       if (!option || !option.value) return;
       const numCutoff = parseFloat(option.value);
-      const newLoc = {...match.location};
-      newLoc.query = newLoc.query ? newLoc.query : {};
-      newLoc.query.cutoff = String(numCutoff);
-      router.push(newLoc);
+      router.push({
+        ...match.location,
+        query: {...match.location.query, cutoff: String(numCutoff)}
+      });
     },
     [match.location, router]
   );

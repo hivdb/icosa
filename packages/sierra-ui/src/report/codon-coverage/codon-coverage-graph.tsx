@@ -37,7 +37,8 @@ const height = 420;
  */
 function ticks(start: number, end: number, tick: number): number[] {
   let step = Math.floor((end + 1 - start) / (tick - 1));
-  step = Math.floor((step + 3) / 5) * 5;
+  // Never 0, or the loop below would not end
+  step = Math.max(5, Math.floor((step + 3) / 5) * 5);
   const r: number[] = [];
   const istart = Math.floor(start / 5) * 5;
   for (let i = istart; i < end - 7; i += step) {
@@ -48,6 +49,7 @@ function ticks(start: number, end: number, tick: number): number[] {
   return r;
 }
 
+/** What is derived from the genes and read depths */
 interface GraphProps {
   data: Array<{
     x: number;
@@ -64,11 +66,13 @@ interface GraphProps {
   yAxisTickValues: number[];
 }
 
+/** What the tooltip shows */
 interface TooltipInfo {
   position: string;
   totalReads: number;
 }
 
+/** Props of the graph, without those for the tooltip */
 interface CodonCoverageOwnProps {
   genes: Genes;
   codonReadsCoverage: CodonReadsCoverage;
@@ -76,6 +80,7 @@ interface CodonCoverageOwnProps {
   minPositionReads: number;
 }
 
+/** Props of the graph */
 type CodonCoverageProps = CodonCoverageOwnProps & WithTooltipProvidedProps<TooltipInfo>;
 
 /**

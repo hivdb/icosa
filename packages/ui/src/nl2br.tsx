@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 
-const newLineRegex = /(\r\n|\n\r|\r|\n)/g;
+// No global flag: `test` would continue where the previous one has ended
+const newLineRegex = /(\r\n|\n\r|\r|\n)/;
 
 /**
  * Convert newline characters in a string into React elements.

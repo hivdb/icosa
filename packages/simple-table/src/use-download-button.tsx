@@ -1,5 +1,6 @@
 import React from 'react';
 import sleep from 'sleep-promise';
+import nestedGet from 'lodash/get';
 import startCase from 'lodash/startCase';
 import {FaCaretUp} from '@react-icons/all-files/fa/FaCaretUp';
 import {FaCaretDown} from '@react-icons/all-files/fa/FaCaretDown';
@@ -20,9 +21,14 @@ const DOWNLOAD_OPTS = [
   'download-excel',
   'copy-tsv'
 ] as const;
+/** How the user can get the data of a table */
 type DownloadOpt = typeof DOWNLOAD_OPTS[number];
 
 
+/**
+ * Merge lists without repeating an item. A new item comes after the one that is
+ * before it in its own list.
+ */
 function mergeRetainOrder<T>(...arrays: T[][]): T[] {
   // modified from https://stackoverflow.com/a/53727840/2644759
   const result: T[] = [];
@@ -46,6 +52,7 @@ function mergeRetainOrder<T>(...arrays: T[][]): T[] {
 }
 
 
+/** Options of {@link useDefaultDownloadOption} */
 interface DefaultDownloadOptionArgs {
   onSave: () => void;
 }
@@ -147,9 +154,11 @@ function useOptMenu() {
 }
 
 
+/** The exported values of a row by column */
 type CSVRowRecord = Record<string, CellValue>;
 
 
+/** Options of {@link useDownloadButton} */
 interface UseDownloadButtonArgs<R extends RowRecord> {
   columnDefs: TableColumn<R>[];
   sheetName: string;
@@ -209,10 +218,16 @@ export default function useDownloadButton<R extends RowRecord>({
               // columnDef can supply an "exportCell" method
               const payload = JSON.parse(row.dataset.payload || '{}') as R;
               const cellData = colDef.exportCell(
-                payload[colDef.name as keyof R] as CellValue,
+                nestedGet(payload, colDef.name) as CellValue,
                 payload
               );
               if (cellData instanceof Array) {
+                const plainValues = cellData.filter(
+                  one => one !== null && typeof one !== 'object'
+                );
+                if (plainValues.length > 0) {
+                  tr[label] = plainValues.join(', ');
+                }
                 for (const one of cellData) {
                   if (one && typeof one === 'object' && !Array.isArray(one)) {
                     const obj = one as ExportRecord;
@@ -255,7 +270,9 @@ export default function useDownloadButton<R extends RowRecord>({
           content.push(tr);
         }
         const headerWithValue = header.filter(
-          h => content.some(row => row[h])
+          h => content.some(
+            ({[h]: value}) => value === 0 || value === false || value
+          )
         );
         const rows: string[][] = content.map(
           trmap => headerWithValue.map(
@@ -275,7 +292,7 @@ export default function useDownloadButton<R extends RowRecord>({
     async (e: React.MouseEvent<HTMLElement> | null) => {
       e && e.preventDefault();
       const content = await readTableData();
-      navigator.clipboard.writeText(dumpTSV(content));
+      await navigator.clipboard.writeText(dumpTSV(content));
       setDefaultOpt('copy-tsv');
     },
     [readTableData, setDefaultOpt]
@@ -285,7 +302,7 @@ export default function useDownloadButton<R extends RowRecord>({
     async (e: React.MouseEvent<HTMLElement> | null) => {
       e && e.preventDefault();
       const content = await readTableData();
-      makeDownload(
+      void makeDownload(
         'datasheet.csv',
         'text/csv;charset=utf-8',
         dumpCSV(content, ',', true)
@@ -303,7 +320,7 @@ export default function useDownloadButton<R extends RowRecord>({
         content,
         sheetName
       );
-      makeDownload(
+      void makeDownload(
         /* fileName=  */ 'datasheet.xlsx',
         /* mediaType= */ null,
         /* data=      */ xlsxBlob,

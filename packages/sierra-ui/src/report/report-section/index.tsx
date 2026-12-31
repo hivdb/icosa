@@ -5,6 +5,7 @@ import {FaRegMinusSquare} from '@react-icons/all-files/fa/FaRegMinusSquare';
 
 import style from './style.module.scss';
 
+/** Props of {@link ReportSection} */
 interface ReportSectionProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
   collapsable?: boolean;

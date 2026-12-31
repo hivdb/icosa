@@ -27,16 +27,19 @@ export function tocMacro(
 
 macroPlugin.addMacro('toc', tocMacro);
 
+/** Options of {@link TOCNodeWrapper} */
 interface TOCNodeWrapperProps {
   className?: string;
 }
 
+/** The fields of a node that {@link tocMacro} has created */
 interface TOCNodeProps {
   markdown?: string;
   props: Omit<React.ComponentProps<typeof BasicTOC>, 'children'>;
   children?: React.ReactNode;
 }
 
+/** Create the component of the `toc` macro */
 export default function TOCNodeWrapper({className: globalClassName}: TOCNodeWrapperProps) {
   return ({ markdown = '', props: { className, ...props } }: TOCNodeProps) => (
     <BasicTOC {...props} className={classNames(className, globalClassName)}>

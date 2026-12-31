@@ -164,6 +164,7 @@ export default function FASTQPairItem({
       <label htmlFor={`edit-pair-name__${name}`}>Name:</label>
       <input
        type='text'
+       id={`edit-pair-name__${name}`}
        name={`edit-pair-name__${name}`}
        onChange={handleNameChange}
        className={classNames(

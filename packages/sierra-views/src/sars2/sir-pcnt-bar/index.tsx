@@ -1,12 +1,14 @@
 import React from 'react';
 import style from './style.module.scss';
 
+/** Props of {@link SIRPcntBarItem} */
 interface SIRPcntBarItemProps {
   level: string;
   pcnt: number;
   children?: React.ReactNode;
 }
 
+/** The share of a level */
 function SIRPcntBarItem({level, pcnt, children = null}: SIRPcntBarItemProps) {
   if (children === null) {
     children = pcnt >= 0.005 ? `${(pcnt * 100).toFixed(0)}%` : '0';
@@ -24,11 +26,13 @@ function SIRPcntBarItem({level, pcnt, children = null}: SIRPcntBarItemProps) {
   );
 }
 
+/** A level of susceptibility and its share, from 0 to 1 */
 interface LevelPcnt {
   level: string;
   pcnt: number;
 }
 
+/** Props of {@link SIRPcntBar} */
 export interface SIRPcntBarProps {
   levelPcnts: LevelPcnt[];
 }

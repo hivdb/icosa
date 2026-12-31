@@ -16,6 +16,7 @@ import SingleSequenceReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Analysis Report';
 
+/** Get the title: the name of the first result, unless all are printed. */
 function getPageTitle(sequenceAnalysis: {inputSequence: {header: string}}[], output: string): string {
   let pageTitle;
   if (output === 'printable' || sequenceAnalysis.length === 0) {
@@ -28,6 +29,7 @@ function getPageTitle(sequenceAnalysis: {inputSequence: {header: string}}[], out
   return pageTitle;
 }
 
+/** Props of {@link SequenceReports} */
 type SequenceReportsProps = SequenceAnalysisArgs<ReportBySequences, ReportBySequencesRoot> & {
   config: Readonly<SierraConfig>;
   output: string;

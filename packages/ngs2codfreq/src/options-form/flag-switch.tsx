@@ -3,6 +3,10 @@ import RadioInput from '@hivdb/ui/radio-input';
 
 import style from './style.module.scss';
 
+/**
+ * Props for {@link DisableFlagSwitch}. `textChoices` are the labels of
+ * `valueChoices`.
+ */
 export interface DisableFlagSwitchProps<T, Name extends string> {
   name: Name;
   label: string;

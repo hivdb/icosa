@@ -12,11 +12,13 @@ interface LegendColors {
   aminoAcidsCatColorLookup: Record<string, string>;
 }
 
+/** The current colors, and how to replace them. */
 export interface LegendContextValue extends LegendColors {
   /** Replace the colors. */
   onUpdate: (colors: LegendColors) => void;
 }
 
+/** The colors; empty outside of a {@link LegendContext}. */
 const Context = React.createContext<LegendContextValue>({
   colorBoxAnnotColorLookup: {},
   underscoreAnnotColorLookup: {},
@@ -27,6 +29,10 @@ const Context = React.createContext<LegendContextValue>({
 LegendContext.ContextObj = Context;
 LegendContext.Consumer = Context.Consumer;
 
+/**
+ * Provider of the colors. The sequence viewer calculates them, and the legend
+ * and the controls show them.
+ */
 export default function LegendContext({children}: {children?: React.ReactNode}) {
 
   const [

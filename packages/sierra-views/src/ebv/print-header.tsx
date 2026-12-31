@@ -12,6 +12,7 @@ import {FaPrint} from '@react-icons/all-files/fa/FaPrint';
 
 import style from './style.module.scss';
 
+/** Props of {@link PrintHeader} */
 interface PrintHeaderProps {
   /** Current analysis name to determine messages. */
   curAnalysis: string;
@@ -32,7 +33,7 @@ export default function PrintHeader({curAnalysis}: PrintHeaderProps): React.JSX.
   const [config, isPending] = ConfigContext.use();
 
   if (!isPending && config) {
-    title = config.messages[`${curAnalysis}-report-title`];
+    title = config.messages[`${curAnalysis}-report-title`] || title;
   }
 
   return <Intro>

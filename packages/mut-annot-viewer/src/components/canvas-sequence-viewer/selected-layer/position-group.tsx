@@ -3,6 +3,7 @@ import {Group, Rect} from 'react-konva';
 
 import type ConfigGenerator from '../config-generator';
 
+/** Props for {@link PositionGroup}. */
 interface PositionGroupProps {
   position: number;
   config: ConfigGenerator;

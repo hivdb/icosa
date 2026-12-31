@@ -18,6 +18,7 @@ import style from '../style.module.scss';
 
 import type {ReportBySequenceReads} from './query.graphql.types';
 
+/** Props of {@link SingleSeqReadsReport} */
 interface SingleSeqReadsReportProps extends SingleReportProps {
   inputSequenceReads: Pick<SequenceReads, 'allReads'>;
   name: string;

@@ -7,12 +7,16 @@ import type {HCVMutation} from '../types';
 
 import type {ReportArgs} from './types';
 
+/** List the mutations of a gene in a cell. */
 function mutationTexts(mutations: HCVMutation[]): string {
   return mutations.length > 0 ?
     mutations.map(({text}) => text).join(',') : 'None';
 }
 
-/** Build a table with the mutations of all sequences. */
+/**
+ * Build a table with the mutations of all sequences. The cells of a gene are empty
+ * ("NA") if the sequence does not cover it.
+ */
 export default function sequenceSummary({
   sequenceAnalysis,
   config,
@@ -50,10 +54,10 @@ export default function sequenceSummary({
       const geneSeq = geneSeqs.find(
         ({gene: {name}}) => name === gene
       );
-      const [major, other] = mutationGroups(
-        gene,
-        geneSeq?.mutations || []
-      );
+      if (!geneSeq) {
+        continue;
+      }
+      const [major, other] = mutationGroups(gene, geneSeq.mutations);
       row[`${gene} Major Mutations`] = mutationTexts(major.mutations);
       row[`# ${gene} Major Mutations`] = major.mutations.length;
       row[`${gene} Other Mutations`] = mutationTexts(other.mutations);

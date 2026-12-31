@@ -10,11 +10,13 @@ const Forms = lazy(() => import('./forms'));
 const PatternReport = lazy(() => import('./report-by-patterns'));
 const SequenceReport = lazy(() => import('./report-by-sequences'));
 
+/** Props of {@link Layout} */
 interface LayoutProps {
   children?: ReactNode;
   data: {config: PackageConfig};
 }
 
+/** Provide the settings to the pages. */
 function Layout({children, data: {config}}: LayoutProps) {
   const loadConfig = useConfigLoader(config);
   return <div className={style['sierra-webui']}>
@@ -25,6 +27,7 @@ function Layout({children, data: {config}}: LayoutProps) {
 }
 
 
+/** Create the routes of the HCV pages. */
 export default function hcvRoutes({
   pathPrefix = 'hcv/',
   config = {}

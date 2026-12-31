@@ -19,8 +19,10 @@ import {ResistanceSummary} from './report-sections';
 import {classifyGeneMutations} from './drm';
 import style from './style.module.scss';
 
+/** Props of {@link SequenceResults} */
 type SequenceResultsProps = SequenceAnalysisArgs<HCVSequenceReport> & {output: string};
 
+/** The reports about the sequences */
 function SequenceResults({
   sequences, sequenceAnalysis, currentSelected, loaded, fetchAnother, output
 }: SequenceResultsProps) {
@@ -68,12 +70,14 @@ function SequenceResults({
   </>;
 }
 
+/** Props of {@link AnalyzeSequences} */
 interface AnalyzeSequencesProps extends Pick<
   ReportContainerProps, 'config' | 'currentSelected' | 'output'
 > {
   sequences: Sequence[];
 }
 
+/** Request the analysis of the sequences and show the reports. */
 function AnalyzeSequences({
   config, sequences, currentSelected, output
 }: AnalyzeSequencesProps) {
@@ -93,6 +97,7 @@ function AnalyzeSequences({
   </SequenceAnalysisLayout>;
 }
 
+/** The page with the reports about the sequences of the input form */
 export default function SequenceReport({match, router}: ReportPageProps) {
   useWhenNoSequence(() => router.replace({
     pathname: match.location.pathname.replace(/report\/?$/, '')

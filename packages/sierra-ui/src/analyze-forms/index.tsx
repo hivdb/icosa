@@ -25,8 +25,7 @@ function useCurrentTab(location: {pathname: string}): string {
   }, [location.pathname]);
 }
 
-// useBasePath has been moved to its own module to allow isolated testing
-
+/** The forms that are shown if a page does not choose any */
 const defaultTabs: AnalyzeTab[] = [
   'patterns',
   'sequences',
@@ -81,26 +80,34 @@ export default function AnalyzeForms({
   const tabForms = React.useMemo(
     () =>
       enableTabs.map(tab => {
-        const commonProps = {...otherProps, onSubmit, children};
+        const commonProps = {...otherProps, onSubmit};
         switch (tab) {
           case 'patterns':
-            return <PatternsInputForm to={patternsTo} {...commonProps} />;
+            return (
+              <PatternsInputForm key={tab} to={patternsTo} {...commonProps}>
+                {children}
+              </PatternsInputForm>
+            );
           case 'sequences':
             return (
               <SequenceInputForm
+               key={tab}
                to={sequencesTo}
                outputOptions={sequencesOutputOptions ?? {}}
-               {...commonProps}
-              />
+               {...commonProps}>
+                {children}
+              </SequenceInputForm>
             );
           case 'reads':
             return (
               <SequenceReadsInputForm
+               key={tab}
                /* `readsTo` is required whenever the reads tab is enabled. */
                to={readsTo!}
                outputOptions={seqReadsOutputOptions ?? {}}
-               {...commonProps}
-              />
+               {...commonProps}>
+                {children}
+              </SequenceReadsInputForm>
             );
           default:
             return null;

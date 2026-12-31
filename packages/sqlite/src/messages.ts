@@ -8,6 +8,7 @@ export interface QueryConfig {
   useBigInt?: boolean;
 }
 
+/** A query for the open database */
 interface QueryRequest {
   id: number;
   sql: string;
@@ -49,6 +50,7 @@ export interface CloseResponse {
   id: number;
 }
 
+/** Anything that a worker can answer */
 export type WorkerResponse =
   | OpenResponse
   | ExecResponse

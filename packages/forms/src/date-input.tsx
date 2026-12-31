@@ -19,6 +19,7 @@ const INVALID_MESSAGE: Message = {
   text: 'This date is not valid or out of range.', level: 'error'
 };
 
+/** Props of {@link DateInput} */
 export interface DateInputProps extends EditableProps {
   /** Name of the field. */
   name: string;
@@ -45,12 +46,14 @@ export interface DateInputProps extends EditableProps {
   messages?: Message[];
 }
 
+/** The day of today, `years` ago */
 function getYearsAgo(years: number): Date {
   const date = new Date();
   date.setFullYear(date.getFullYear() - years);
   return date;
 }
 
+/** Write a day as MM/DD/YYYY */
 function formatDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');

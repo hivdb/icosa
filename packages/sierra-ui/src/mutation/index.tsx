@@ -11,21 +11,27 @@ import type {MutationProps, AARead} from './types';
 
 export type {MutationProps, AARead};
 
+/** Format a percentage: without decimals from 10% on, below that with one. */
 function formatPercent(percent: number) {
   return round(percent, percent >= 10 ? 0 : 1) + '%';
 }
 
+/** Fill in placeholders such as `${gene}`, those without a value with nothing. */
 function execTemplate(
   template: string, options: Record<string, string | undefined>
 ) {
   let msg = template;
   for (const [key, val] of Object.entries(options)) {
     const pattern = new RegExp(`\\$\\{${key}\\}`, 'g');
-    msg = msg.replace(pattern, String(val));
+    msg = msg.replace(pattern, () => val ?? '');
   }
   return msg.trim();
 }
 
+/**
+ * A mutation, highlighted by its kind, with a popup that explains it. The
+ * mutation of sequence reads also shows the percentages of its amino acids.
+ */
 export default function Mutation({
   as: Component = 'li',
   gene,

@@ -51,3 +51,9 @@ describe('BigData utilities', () => {
     expect(result.current[0]).toBe(42);
   });
 });
+
+it('stays pending without a key', async () => {
+  const {result} = renderHook(() => BigData.use(undefined));
+  await new Promise(resolve => setTimeout(resolve, 10));
+  expect(result.current).toEqual([undefined, true]);
+});

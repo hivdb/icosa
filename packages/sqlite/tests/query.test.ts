@@ -317,6 +317,9 @@ describe('worker', () => {
     expect(new TextDecoder().decode(buffer.slice(0, 15)))
       .toBe('SQLite format 3');
     expect(await send({id: 3, action: 'close'})).toEqual([{id: 3}]);
+    // The next one starts with a new database
+    expect(await send({id: 4, action: 'exec', sql: 'SELECT 1 AS one'}))
+      .toEqual([{id: 4, results: [{columns: ['one'], values: [[1]]}]}]);
   });
 
   it('reports errors', async () => {

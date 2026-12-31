@@ -1,5 +1,4 @@
-import { useCallback, useMemo } from 'react';
-import type {Match} from 'found';
+import { useCallback } from 'react';
 
 import setTitle from '@hivdb/hooks/set-title';
 import AnalyzeForms from '@hivdb/sierra-ui/analyze-forms';
@@ -11,9 +10,6 @@ import useBasePath from '@hivdb/sierra-ui/analyze-forms/use-base-path';
 import Intro, {IntroHeader} from '@hivdb/ui/intro';
 import {ConfigContext} from '@hivdb/sierra-ui/report';
 import Markdown from '@hivdb/markdown';
-/* import AlgVerSelect, {
-  getLatestVersion
-} from '@hivdb/sierra-ui/algver-select'; */
 
 import SeqTabularReports, {
   subOptions as seqAllSubOptions
@@ -24,49 +20,13 @@ import ReadsTabularReports, {
 import type {SierraConfig} from '@hivdb/sierra-ui/sierra-config';
 import type {FormsPageProps} from '../../types';
 
+import useTabularReportOptions from '../tabular-report/use-options';
 import useDrugDisplayOptions from './drug-display-options';
 import useAlgorithmSelector from './algorithm-selector';
 
 import style from './style.module.scss';
 
-interface TabularReportOptionsArgs {
-  config: Pick<SierraConfig, 'formEnableTabularReportOptions'>;
-  match: Pick<Match, 'location'>;
-  /** Labels of the reports which exist */
-  allSubOptions: string[];
-}
-
-/**
- * Determine available tabular report options based on configuration and
- * query parameters.
- */
-function useTabularReportOptions({
-  config,
-  match,
-  allSubOptions
-}: TabularReportOptionsArgs): string[] {
-  const {formEnableTabularReportOptions} = config;
-  return useMemo(
-    () => {
-      const options = [...(formEnableTabularReportOptions || [])];
-      if (
-        options.length > 0 &&
-        match.location.query?.legacyXML !== undefined
-      ) {
-        options.push('Raw XML report (deprecated)');
-      }
-      return options.filter(
-        opt => allSubOptions.includes(opt)
-      );
-    },
-    [
-      match.location.query?.legacyXML,
-      formEnableTabularReportOptions,
-      allSubOptions
-    ]
-  );
-}
-
+/** Props of {@link SierraForms} */
 interface SierraFormsProps extends FormsPageProps {
   config: Readonly<SierraConfig>;
 }
@@ -90,7 +50,6 @@ function SierraForms({
   const readsTo = `${basePath}/by-reads/report/`;
 
   const {
-    // species,
     formEnableTabs
   } = config;
 
@@ -106,16 +65,12 @@ function SierraForms({
 
   const getSubmitState = useCallback(
     async () => ({
-      ...await getDrugSubmitState(),
+      ...getDrugSubmitState(),
       ...await getAlgSubmitState()
     }),
     [getDrugSubmitState, getAlgSubmitState]
   );
 
-  // const [algorithm, setAlgorithm] = React.useState(
-  //   getLatestVersion('HIVDB', species)
-  // );
-  // const showAlgOpt = true;
 
   const handleSubmit = useCallback(
     async (): Promise<[boolean, FormSubmitState]> => {
@@ -153,22 +108,6 @@ function SierraForms({
     </div>
     {drugDisplayOptionsNode}
     {algorithmSelectorNode}
-    {/*showAlgOpt ?
-      <fieldset className={style['algorithm-options']}>
-        <legend>
-          {config.messages['alg-options-title']}
-        </legend>
-        <p className={style['first-para']}>
-          <Markdown inline>
-            {config.messages['alg-options-desc']}
-          </Markdown>
-        </p>
-        <AlgVerSelect
-         name="algver-select"
-         value={algorithm}
-         species={species}
-         onChange={setAlgorithm} />
-      </fieldset> : null*/}
     <AnalyzeForms
      basePath={basePath}
      enableTabs={formEnableTabs}

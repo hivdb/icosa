@@ -34,6 +34,7 @@ interface CameraControllerProps {
 const POSITION_AXES = ['x', 'y', 'z'] as const;
 const ROTATION_AXES = ['x', 'y', 'z', 'w'] as const;
 
+/** Read the number of a slider. */
 function getNumber(event: React.ChangeEvent<HTMLInputElement>): number {
   return Number.parseFloat(event.currentTarget.value);
 }
@@ -147,7 +148,7 @@ export default function CameraController({
     async () => {
       const blob = await stage.viewer.getImage(false) as Blob;
       if (mounted()) {
-        makeDownload(`${pdb}.png`, 'image/png', blob, true);
+        void makeDownload(`${pdb}.png`, 'image/png', blob, true);
       }
     },
     [pdb, mounted, stage]

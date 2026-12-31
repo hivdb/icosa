@@ -3,11 +3,13 @@ import type React from 'react';
 import type {Message} from '../messages';
 import type {EditableProps} from '../use-editable';
 
+/** The props of the `input` that the field doesn't set itself */
 type InputProps = Omit<
   React.ComponentPropsWithoutRef<'input'>,
   'value' | 'onChange' | 'placeholder' | 'name' | 'readOnly' | 'id'
 >;
 
+/** Props of {@link TextInput}. More props are passed to the `input`. */
 export interface TextInputProps extends EditableProps, InputProps {
   /** Name of the field. */
   name: string;

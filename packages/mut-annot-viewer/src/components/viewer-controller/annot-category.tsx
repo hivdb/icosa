@@ -26,6 +26,7 @@ function getLabel({name, label}: {name: string; label?: string}) {
   return label ? label : sentenceCase(name);
 }
 
+/** Props for {@link AnnotCategory}. */
 interface AnnotCategoryProps {
   annotCategory: AnnotCategoryDef;
   curAnnotNames: CurAnnotNamesArray;
@@ -71,8 +72,7 @@ export default function AnnotCategory({
         if (curAnnotNames.some(name => name === value)) {
           return;
         }
-        curAnnotNames.push(value);
-        onChange([...curAnnotNames]);
+        onChange([...curAnnotNames, value]);
       }
       else {
         onChange([value]);
@@ -183,7 +183,7 @@ export default function AnnotCategory({
            placeholder={`Select ${displayName}...`}
            className={style['dropdown-annotations']}
            onChange={handleAdd} /> : null}
-        {checkbox ? <h3>
+        {checkbox && options.length > 0 ? <h3>
           <CheckboxInput
            id={`annot-checkbox-${catName}`}
            name={`annot-checkbox-${catName}`}
@@ -213,7 +213,7 @@ export default function AnnotCategory({
                 <a
                  href="#remove-annot"
                  data-annot-name={name}
-                 title={`Remove ${label}`}
+                 title={`Remove ${getLabel({name, label})}`}
                  className={style['remove-annot-button']}
                  onClick={handleRemove}>
                   remove

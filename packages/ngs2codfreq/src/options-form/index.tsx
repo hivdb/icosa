@@ -9,6 +9,7 @@ import {
   defaultFastpConfig,
   defaultCutadaptConfig,
   defaultIvarConfig,
+  fillConfigs,
   type ChangeOption,
   type NGSConfigs,
   type NGSOptions
@@ -50,6 +51,7 @@ const INCLUDE_UNMERGED_VALUES = [true, false];
 const INCLUDE_UNMERGED_TEXTS = ['Include', 'Exclude'];
 
 
+/** Props for {@link NGSOptionsForm}. */
 export interface NGSOptionsFormProps extends NGSOptions {
   config: NGS2CodFreqConfig;
   isDefault: boolean;
@@ -111,7 +113,7 @@ export default function NGSOptionsForm(props: NGSOptionsFormProps) {
         ivarConfig,
         primerType
       });
-      makeDownload(
+      void makeDownload(
         'ngs2codfreq.cdfjson',
         'application/json',
         payload
@@ -124,10 +126,18 @@ export default function NGSOptionsForm(props: NGSOptionsFormProps) {
     const handleUpload = React.useCallback(
       ([file]: File[]) => {
         void (async () => {
-          const rawJSON = await readFile(file);
-          const payload = JSON.parse(rawJSON) as NGSConfigs;
+          let configs: NGSConfigs;
+          try {
+            configs = fillConfigs(
+              JSON.parse(await readFile(file)) as NGSConfigs
+            );
+          }
+          catch {
+            window.alert(`${file.name} is not a valid settings file.`);
+            return;
+          }
           if (isMounted()) {
-            onChange('.', payload);
+            onChange('.', configs);
           }
         })();
       },

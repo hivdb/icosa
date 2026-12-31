@@ -6,6 +6,7 @@ import MinPrevalenceAxis, {useMinPrevalenceScale} from './min-prevalence-axis';
 import ThresholdLine from './threshold-line';
 import ActualThreshold from './actual-threshold';
 
+/** Props of {@link SeqReadsThresholdNomogram} */
 export interface SeqReadsThresholdNomogramProps {
   /** Key points defining the cutoff curve. */
   cutoffKeyPoints: CutoffKeyPoint[];

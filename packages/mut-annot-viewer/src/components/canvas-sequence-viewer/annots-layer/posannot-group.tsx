@@ -3,6 +3,7 @@ import {Group, Rect} from 'react-konva';
 import type ConfigGenerator from '../config-generator';
 import type {UnderscoreAnnotAtCoord} from '../config-generator';
 
+/** Props for {@link PosAnnotGroup}. */
 interface PosAnnotGroupProps {
   hoverUSAnnot: UnderscoreAnnotAtCoord;
   config: ConfigGenerator;

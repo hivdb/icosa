@@ -48,7 +48,7 @@ export default function DownloadConsensus({
       }; mixrate: ${
         maxMixtureRate
       }\n${assembledConsensus}`;
-      makeDownload(`${name}.fas`, 'application/fasta', fasta);
+      void makeDownload(`${name}.fas`, 'application/fasta', fasta);
     },
     [name, maxMixtureRate, minPrevalence, minPositionReads, assembledConsensus]
   );

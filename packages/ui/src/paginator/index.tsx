@@ -11,6 +11,7 @@ import style from './style.module.scss';
 import { getIndex } from './funcs';
 import type {PaginatorProps, PseudoItemProps, PaginatorChildItem} from './types';
 
+/** The props of the children, which describe the items */
 function useChildItems(children: React.ReactNode): PaginatorChildItem[] {
   return React.useMemo(
     () => {
@@ -22,6 +23,10 @@ function useChildItems(children: React.ReactNode): PaginatorChildItem[] {
   );
 }
 
+/**
+ * Where the marks of the selected item and of the one below the mouse are. The
+ * latter is moved less the farther it is away.
+ */
 function calcDisplayOffsets({
   currentSelected,
   currentHovering,
@@ -51,6 +56,11 @@ function calcDisplayOffsets({
   return {selectedOffset, hoverOffset, descOffset};
 }
 
+/**
+ * Row of numbered items, of which 10 are shown at once. The others are reached
+ * with the mouse wheel, the arrows and a scroll bar. Its children are
+ * `Paginator.Item` elements.
+ */
 function Paginator({
   inverseColor,
   footnote,

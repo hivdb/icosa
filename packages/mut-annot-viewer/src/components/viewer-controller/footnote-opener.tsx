@@ -2,6 +2,7 @@ import style from './style.module.scss';
 
 import Button from '@hivdb/ui/button';
 
+/** Props for {@link FootnoteOpener}. */
 interface FootnoteOpenerProps {
   /** Disable the button when there are no selected positions. */
   disabled: boolean;

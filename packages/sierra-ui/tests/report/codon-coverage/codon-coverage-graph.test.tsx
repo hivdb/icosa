@@ -71,3 +71,17 @@ describe('CodonCoverageGraph with several genes', () => {
     }
   });
 });
+
+// This never returned
+it('draws the axis for a low read depth', () => {
+  const {container} = render(
+    <CodonCoverageGraph
+     genes={[{strain: {name: 'HIV1'}, name: 'PR', length: 99}]}
+     codonReadsCoverage={[
+       {gene: {name: 'PR'}, position: 1, totalReads: 20, isTrimmed: false}
+     ]}
+     containerWidth={500}
+     minPositionReads={1} />
+  );
+  expect(container.querySelector('svg')).toBeInTheDocument();
+});

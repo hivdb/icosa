@@ -177,6 +177,7 @@ function useColumnDefs({antibodyColumns, openRefInNewWindow}: {antibodyColumns: 
   );
 }
 
+/** Props of {@link AntibodySuscSummaryTable} */
 interface AntibodySuscSummaryTableProps {
   /** Data rows */
   rows: AbSuscSummaryRow[];
@@ -186,6 +187,7 @@ interface AntibodySuscSummaryTableProps {
   openRefInNewWindow?: boolean;
 }
 
+/** Table with a column for each antibody or combination */
 const AntibodySuscSummaryTable: React.FC<AntibodySuscSummaryTableProps> = ({
   rows,
   antibodyColumns,
@@ -234,6 +236,7 @@ const AntibodySuscSummaryTable: React.FC<AntibodySuscSummaryTableProps> = ({
   }
 };
 
+/** Props of {@link AntibodySuscSummary} */
 interface AntibodySuscSummaryProps {
   antibodies: Antibody[];
   antibodySuscSummary: {itemsByVariantOrMutations: AbSuscSummaryInput[]};

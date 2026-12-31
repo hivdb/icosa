@@ -52,6 +52,11 @@ function useSeqFragment({
 
   const [seqFragment, _setSeqFragment] = React.useState<[number, number]>(defaultSeqFragment);
 
+  // follow the address, such as after a click on the browser's back button
+  React.useEffect(
+    () => _setSeqFragment(defaultSeqFragment),
+    [defaultSeqFragment]
+  );
   const setSeqFragment = React.useCallback(
     (reg: string) => {
       const newLoc = {
@@ -131,6 +136,7 @@ export function useSeqViewerSize(): [SeqViewerSize, (size: SeqViewerSize) => voi
   return [seqViewerSize, setSeqViewerSize];
 }
 
+/** Props for {@link MutAnnotViewerInner}. */
 interface MutAnnotViewerInnerProps {
   location: Location;
   router: Router;
@@ -252,6 +258,7 @@ function MutAnnotViewerInner({
   );
 }
 
+/** Props for {@link MutAnnotViewer}. */
 interface MutAnnotViewerProps {
   preset: MutAnnotPreset;
   refDataLoader?: RefDataLoader;
@@ -283,7 +290,7 @@ export default function MutAnnotViewer({
   React.useEffect(() => {
     let mounted = true;
     const region = location?.query?.region as string | string[] | undefined;
-    annotationLoader().then(({refSequence, ...annotationData}) => {
+    void annotationLoader().then(({refSequence, ...annotationData}) => {
       if (mounted) {
         setChildProps({
           name,
@@ -302,5 +309,5 @@ export default function MutAnnotViewer({
     };
   }, [annotationLoader, name, display, location, router, refDataLoader]);
 
-  return <>{childProps ? <MutAnnotViewerInner {...childProps} /> : <Loader />}</>;
+  return <>{childProps ? <MutAnnotViewerInner key={childProps.name} {...childProps} /> : <Loader />}</>;
 }

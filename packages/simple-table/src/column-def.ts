@@ -35,7 +35,7 @@ export function createUnsafeRenderFromTpl<
 ): ColumnRender<T, R> {
   // Note: never allow ColumnDef from UGC data
   if (escapeHtml) {
-    /* eslint-disable-next-line no-new-func */
+    /* eslint-disable-next-line typescript/no-implied-eval */
       return new Function(
         'cellData',
         'rowData',
@@ -67,7 +67,7 @@ export function createUnsafeRenderFromTpl<
       ) as ColumnRender<T, R>;
     }
     else {
-      /* eslint-disable-next-line no-new-func */
+      /* eslint-disable-next-line typescript/no-implied-eval */
       return new Function(
         'cellData',
         'rowData',
@@ -78,6 +78,7 @@ export function createUnsafeRenderFromTpl<
     }
   }
 
+/** The options that decide what is shown in a cell */
 interface CoerceRenderOptions<T extends CellValue, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'render' | 'decorator' | 'renderTpl' | 'none'> {}
 
 /**
@@ -122,6 +123,7 @@ function coerceRender<T extends CellValue, R extends RowRecord>({
   return myRender;
 }
 
+/** The options that decide what is exported for a cell */
 interface CoerceExportCellOptions<T extends CellValue, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'exportCell' | 'exportRaw' | 'decorator'> {}
 
 /**
@@ -143,6 +145,7 @@ function coerceExportCell<T extends CellValue, R extends RowRecord>({
   return myExportCell;
 }
 
+/** The options that decide how a column is sorted */
 interface CoerceSortOptions<T extends CellValue, R extends RowRecord> extends Pick<ColumnDefOptions<T, R>, 'name' | 'sort' | 'decorator'> {}
 
 /**
@@ -166,7 +169,7 @@ function coerceSort<T extends CellValue, R extends RowRecord>({
       key instanceof Function
         ? key
         : (row: R) => (
-          nestedGet(row, `${name}.${key}`) as RowKey || ''
+          nestedGet(row, `${name}.${key}`) as RowKey ?? ''
         )
     );
     mySort = (rows: R[]) => sortBy(rows, sortKeys);

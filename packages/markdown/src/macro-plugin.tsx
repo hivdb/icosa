@@ -3,6 +3,7 @@ import RemarkMacro from './vendor/remark-macro';
 const macro = RemarkMacro();
 export default macro;
 
+/** Props of {@link BadMacroNode} */
 interface BadMacroNodeProps {
   data: {
     hChildren: {value: string}[];

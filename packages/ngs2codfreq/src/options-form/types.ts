@@ -134,6 +134,24 @@ export type NGSConfigs = Pick<
   NGSOptions, 'fastpConfig' | 'cutadaptConfig' | 'ivarConfig' | 'primerType'
 >;
 
+/**
+ * Add the default values of missing settings, which older versions did not
+ * save.
+ */
+export function fillConfigs({
+  fastpConfig,
+  cutadaptConfig,
+  ivarConfig,
+  primerType = 'off'
+}: NGSConfigs): Required<NGSConfigs> {
+  return {
+    fastpConfig: {...defaultFastpConfig, ...fastpConfig},
+    cutadaptConfig: {...defaultCutadaptConfig, ...cutadaptConfig},
+    ivarConfig: {...defaultIvarConfig, ...ivarConfig},
+    primerType
+  };
+}
+
 /** Groups of settings, whose settings have a dot in their names */
 type GroupName = 'fastpConfig' | 'cutadaptConfig' | 'ivarConfig';
 

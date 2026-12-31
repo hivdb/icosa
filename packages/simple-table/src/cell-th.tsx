@@ -8,6 +8,7 @@ import style from './style.module.scss';
 import nestedGet from 'lodash/get';
 import type {CellValue, SortState, SortColumn, RowRecord, TableColumn} from './types';
 
+/** What a click on the head of a column does */
 function getNextDirection(direction: 'ascending' | 'descending' | null) {
   if (direction === null) {
     return 'ascending';
@@ -20,6 +21,7 @@ function getNextDirection(direction: 'ascending' | 'descending' | null) {
   }
 }
 
+/** Move the rows without a value to the end, otherwise keep the order */
 function moveNullsLast<R extends RowRecord>(data: R[], name: string) {
   const nonNulls: R[] = [];
   const nulls: R[] = [];
@@ -35,6 +37,7 @@ function moveNullsLast<R extends RowRecord>(data: R[], name: string) {
   return [...nonNulls, ...nulls];
 }
 
+/** Sort by all columns, the first one being the most important */
 function applySorts<R extends RowRecord>(data: R[], columns: SortColumn<R>[]) {
   let sortedData = [...data];
   for (let idx = columns.length - 1; idx > -1; idx --) {
@@ -63,6 +66,7 @@ function applySorts<R extends RowRecord>(data: R[], columns: SortColumn<R>[]) {
   return sortedData;
 }
 
+/** Props of {@link SimpleTableCellTh} */
 interface SimpleTableCellThProps<R extends RowRecord> {
   data: R[];
   columnDef: TableColumn<R>;
@@ -101,8 +105,8 @@ function SimpleTableCellTh<R extends RowRecord>({
      */
     const sortByColumns = React.useCallback(
       async (reset: boolean) => {
-      // make a copy to prevent pollute original `columns`
-      const newColumns = [...columns];
+      // Copy each of them, since `columns` belongs to the state
+      const newColumns = columns.map(column => ({...column}));
       let {sortedData} = sortState;
 
       let idx = curIndex;
@@ -164,7 +168,7 @@ function SimpleTableCellTh<R extends RowRecord>({
       (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        sortByColumns(true);
+        void sortByColumns(true);
       },
       [sortByColumns]
     );

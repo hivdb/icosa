@@ -7,14 +7,12 @@ import Intro, {
   IntroHeaderSupplement
 } from '@hivdb/ui/intro';
 import Button from '@hivdb/ui/button';
-import {FaPrint as FaPrintIcon} from '@react-icons/all-files/fa/FaPrint';
+import {FaPrint} from '@react-icons/all-files/fa/FaPrint';
 
 
 import style from './style.module.scss';
 
-// Cast icon component to satisfy React 19 typings
-const FaPrint = FaPrintIcon as React.ComponentType;
-
+/** Props of {@link PrintHeader} */
 interface PrintHeaderProps {
   /** The current analysis identifier used to fetch localized titles. */
   curAnalysis: string;
@@ -36,7 +34,7 @@ export default function PrintHeader({curAnalysis}: PrintHeaderProps) {
   const [config, isPending] = ConfigContext.use();
 
   if (!isPending && config) {
-    title = config.messages[`${curAnalysis}-report-title`];
+    title = config.messages[`${curAnalysis}-report-title`] || title;
   }
 
   return <Intro>
@@ -47,7 +45,6 @@ export default function PrintHeader({curAnalysis}: PrintHeaderProps) {
          onClick={window.print}
          className={style['print-btn']}
          btnSize="normal" btnStyle="primary">
-          {/** react-icons types lag behind React 19 */}
           <FaPrint /> Print
         </Button>
       </IntroHeaderSupplement>

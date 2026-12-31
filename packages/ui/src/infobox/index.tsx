@@ -16,6 +16,7 @@ export interface InfoboxItem {
   value?: React.ReactNode | React.ReactNode[];
 }
 
+/** Props of {@link Infobox} */
 export interface InfoboxProps {
   /** Lines of the box. */
   items?: InfoboxItem[];

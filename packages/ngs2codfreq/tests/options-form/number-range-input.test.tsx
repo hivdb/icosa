@@ -328,4 +328,17 @@ describe('NumberRangeInput', () => {
 
     expect(screen.getAllByDisplayValue('25')).toHaveLength(2);
   });
+
+  it('goes back to the default when it is left empty', () => {
+    const onChange = vi.fn();
+    const props = {name: 'quality', label: 'Quality', defaultValue: 15, onChange};
+    const {rerender} = render(<NumberRangeInput {...props} value={20} />);
+    const input = screen.getByRole('spinbutton');
+    fireEvent.change(input, {target: {value: ''}});
+    expect(onChange).toHaveBeenLastCalledWith('quality', NaN);
+    rerender(<NumberRangeInput {...props} value={NaN} />);
+    expect((input as HTMLInputElement).value).toBe('');
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenLastCalledWith('quality', 15);
+  });
 });

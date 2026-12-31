@@ -2,6 +2,7 @@ import React from 'react';
 import { getIndex } from './funcs';
 import type {UseScrollOffsetProps} from './types';
 
+/** The offset that shows the selected item in the middle, if possible */
 function calcInitScrollOffset({
   currentSelected,
   childItems,
@@ -24,6 +25,12 @@ function calcInitScrollOffset({
   return scrollOffset;
 }
 
+/**
+ * Hook for the first item that is shown when there are too many of them.
+ *
+ * @returns The offset, functions to set and to reset it, and `onScroll`, which
+ *   moves it by a number of items and returns false at either end.
+ */
 export default function useScrollOffset({
   currentSelected,
   childItems,

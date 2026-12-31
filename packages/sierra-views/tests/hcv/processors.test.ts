@@ -40,8 +40,8 @@ test('HCV CSV processors handle partial genes and classify mutations', () => {
   expect(summaryRows[0]['Genes']).toBe('NS3');
   expect(summaryRows[0]['NS3 Major Mutations']).toBe('Q80R');
   expect(summaryRows[0]['NS3 Other Mutations']).toBe('A87S');
-  expect(summaryRows[0]['# NS5A_NTD Major Mutations']).toBe(0);
-  expect(summaryRows[0]['# NS5B Other Mutations']).toBe(0);
+  // Cells of genes which are not covered stay empty ("NA")
+  expect(Object.keys(summaryRows[0]).join()).not.toMatch(/NS5/);
 
   const [{rows: mutationRows}] = mutationList({sequenceAnalysis});
   expect(mutationRows.map(row => row['Mutation Type']))

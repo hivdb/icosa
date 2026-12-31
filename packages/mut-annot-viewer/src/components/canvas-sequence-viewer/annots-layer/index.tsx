@@ -6,6 +6,7 @@ import PosAnnotGroup from './posannot-group';
 import type ConfigGenerator from '../config-generator';
 import type {UnderscoreAnnotAtCoord} from '../config-generator';
 
+/** Props for {@link AnnotsLayer}. */
 interface AnnotsLayerProps {
   hoverUSAnnot: UnderscoreAnnotAtCoord;
   config: ConfigGenerator;

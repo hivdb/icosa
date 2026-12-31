@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+/** An option of a command */
 interface ArgSpec<Name extends string> {
   /** Such as "--input-asi" */
   flag: string;
@@ -59,6 +60,7 @@ export default function parseArgs<Name extends string>(
   return result as Record<Name, string>;
 }
 
+/** Print how to use the command. */
 function printHelp(spec: ArgSpec<string>[], description: string) {
   const cmd = path.basename(process.argv[1], '.js');
   const parts = spec.map(

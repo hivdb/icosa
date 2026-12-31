@@ -5,6 +5,7 @@ import PositionGroup from './position-group';
 
 import type ConfigGenerator from '../config-generator';
 
+/** Props for {@link SelectedLayer}. */
 interface SelectedLayerProps {
   selectedPositions: number[];
   config: ConfigGenerator;
@@ -17,12 +18,15 @@ export default function SelectedLayer({
   selectedPositions,
   config
 }: SelectedLayerProps) {
+  const {seqFragment: [posStart, posEnd]} = config;
   return React.useMemo(
     () => <Layer>
-      {selectedPositions.map(pos => (
+      {selectedPositions.filter(
+        pos => pos >= posStart && pos <= posEnd
+      ).map(pos => (
         <PositionGroup position={pos} config={config} key={pos} />
       ))}
     </Layer>,
-    [selectedPositions, config]
+    [selectedPositions, config, posStart, posEnd]
   );
 }

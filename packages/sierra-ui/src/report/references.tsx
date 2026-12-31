@@ -19,6 +19,7 @@ const useDisplayRefSection = createPersistedReducer<boolean, void>(
   '--sierra-report-display-ref-section-opt'
 );
 
+/** Props of {@link RefContextWrapper} */
 export interface RefContextWrapperProps {
   /** Child elements to be wrapped by the reference context. */
   children?: React.ReactNode;

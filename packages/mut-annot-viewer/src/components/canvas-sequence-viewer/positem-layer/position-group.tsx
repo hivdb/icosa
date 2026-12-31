@@ -15,6 +15,7 @@ export function getDisplayAA(aa: string): string {
 }
 
 
+/** Props for {@link PositionGroup}. */
 interface PositionGroupProps {
   config: ConfigGenerator;
   position: number;

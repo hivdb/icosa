@@ -32,6 +32,10 @@ type SelectNode = {
   conds: SelectNode[];
 };
 
+/**
+ * What a mutation or a set of them adds to the score. Only the largest score of
+ * a MAX_MAP counts.
+ */
 type ScoreNode = {
   op: 'MAP';
   cond: ConditionNode;
@@ -41,14 +45,17 @@ type ScoreNode = {
   scores: ScoreNode[];
 };
 
+/** A rule: either scores to add up, or a condition for a level */
 type RuleNode = ConditionNode | {op: 'SCORE', scores: ScoreNode[]};
 
+/** Where a drug belongs */
 interface DrugDefinition {
   drug: string;
   drugClass: string;
   gene: string;
 }
 
+/** XML elements for the comparisons in the condition of a comment */
 const LEVEL_TAGS: Record<string, string> = {
   '<=': 'LTE',
   '>=': 'GTE',
@@ -61,12 +68,14 @@ const LEVEL_TAGS: Record<string, string> = {
 const XPATH_EVALUATOR = new XPathEvaluator();
 
 
+/** Parse XML. An error does not throw, but gives a document about it. */
 function parseXML(xmlText: string) {
   const parser = new DOMParser();
   return parser.parseFromString(xmlText, 'application/xml');
 }
 
 
+/** Write a document with indentation. */
 function serializeXML(doc: Document) {
   const serializer = new XMLSerializer();
   return formatXML(
@@ -116,6 +125,7 @@ function queryNodes(parent: Node, xpath: string): Element[] {
 }
 
 
+/** Follow a path of elements below `parent` and create the missing ones. */
 function getOrCreateNode(
   parent: Document | Element,
   tagNames: string[],
@@ -137,6 +147,7 @@ function getOrCreateNode(
 }
 
 
+/** Create a path of new elements below `parent` and return the last one. */
 function createNode(
   parent: Element,
   tagNames: string[],
@@ -152,6 +163,7 @@ function createNode(
 }
 
 
+/** Get the text of the first element, undefined if there is none. */
 function querySingleNodeText(
   parent: Node,
   xpath: string
@@ -170,6 +182,7 @@ function requireNodeText(parent: Node, xpath: string): string {
 }
 
 
+/** Read the definitions of all drugs, by their names. */
 function makeDrugLookup(doc: Document): Record<string, DrugDefinition> {
   const geneNodes = queryNodes(doc, 'ALGORITHM/DEFINITIONS/GENE_DEFINITION');
   const dcNodes = queryNodes(doc, 'ALGORITHM/DEFINITIONS/DRUGCLASS');
@@ -204,14 +217,19 @@ function makeDrugLookup(doc: Document): Record<string, DrugDefinition> {
 }
 
 
-/** @throws If the rule is invalid */
+/** @throws If the rule is invalid or incomplete */
 export function parseRule(ruleText: string): RuleNode {
   const parser = new nearley.Parser(nearley.Grammar.fromCompiled(asiRules));
   parser.feed(ruleText);
-  return parser.results[0] as RuleNode;
+  const [rule] = parser.results as RuleNode[];
+  if (!rule) {
+    throw new Error(`Incomplete rule: "${ruleText}"`);
+  }
+  return rule;
 }
 
 
+/** Write what comes between SELECT and FROM. */
 function stringifySelect(select: SelectNode): string {
   if ('conds' in select) {
     return select.conds.map(stringifySelect).join(` ${select.op} `);
@@ -220,6 +238,11 @@ function stringifySelect(select: SelectNode): string {
 }
 
 
+/**
+ * Write a rule in the syntax that {@link parseRule} reads. A condition is
+ * evaluated from left to right, without precedence, so only a compound
+ * condition on the right needs parentheses.
+ */
 function stringifyRule(rule: RuleNode | ScoreNode, depth = 0): string {
   const indent = '  '.repeat(depth);
   switch (rule.op) {
@@ -261,6 +284,7 @@ function stringifyRule(rule: RuleNode | ScoreNode, depth = 0): string {
 }
 
 
+/** List the scores one by one, also those inside of a MAX(). */
 function getScoreMap(
   scores: ScoreNode[]
 ): {ruleText: string, score: number}[] {
@@ -280,6 +304,9 @@ function getScoreMap(
 }
 
 
+/**
+ * Get the rules of all drug classes. Drugs which share a condition share a row.
+ */
 export function rulesFromASI(asiXml: string): DrugClassRules[] {
   const doc = parseXML(asiXml);
   const drugLookup = makeDrugLookup(doc);
@@ -324,6 +351,7 @@ export function rulesFromASI(asiXml: string): DrugClassRules[] {
 }
 
 
+/** Get all comments, with the conditions which trigger them. */
 export function commentsFromASI(asiXml: string): AlgorithmComment[] {
   const doc = parseXML(asiXml);
   const drugLookup = makeDrugLookup(doc);
@@ -427,6 +455,10 @@ export function commentsFromASI(asiXml: string): AlgorithmComment[] {
 }
 
 
+/**
+ * What a condition is about, regardless of the amino acids. Only the largest
+ * score of conditions with the same key counts.
+ */
 function getPosKey(cond: ConditionNode): string {
   switch (cond.op) {
     case 'RESIDUE_MATCH':
@@ -451,6 +483,7 @@ function getPosKey(cond: ConditionNode): string {
 }
 
 
+/** Replace the rules of a drug, those with scores or those with levels. */
 function updateDrugRules(
   drugName: string,
   drugNode: Element,
@@ -518,6 +551,7 @@ function updateDrugRules(
  * Replace the rules of the drugs in one drug class, and remove those of its
  * drugs that are not in `rules`.
  *
+ * @throws If there are no rules or one is invalid
  * @returns The new ASI XML
  */
 export function updateASIRules(
@@ -525,6 +559,9 @@ export function updateASIRules(
   drugClass: string,
   rules: AlgorithmRule[]
 ): string {
+  if (rules.length === 0) {
+    throw new Error('There are no rules');
+  }
   const doc = parseXML(asiXmlRef);
   const drugLookup = makeDrugLookup(doc);
   const pendingDrugs: Record<string, boolean> = {};
@@ -565,6 +602,7 @@ export function updateASIRules(
 /**
  * Replace all comments.
  *
+ * @throws If the condition of a comment is invalid
  * @returns The new ASI XML
  */
 export function updateASIComments(
@@ -651,7 +689,9 @@ export function updateASIComments(
       if (comment.condition) {
         const condsNode = doc.createElement('DRUG_LEVEL_CONDITIONS');
         for (const cond of comment.condition.split(/\s+AND\s+/gi)) {
-          const [drug, op, level] = cond.split(/(>=?|<=?|=|!=)/, 3);
+          const [drug, op, level] = cond
+            .split(/(>=?|<=?|=|!=)/, 3)
+            .map(part => part.trim());
           const condNode = doc.createElement('DRUG_LEVEL_CONDITION');
 
           const drugNode = doc.createElement('DRUG_NAME');
@@ -659,6 +699,11 @@ export function updateASIComments(
           condNode.appendChild(drugNode);
 
           const tagName = LEVEL_TAGS[op];
+          if (!tagName || !level) {
+            throw new Error(
+              `Invalid condition of comment ${comment.id}: "${cond}"`
+            );
+          }
           const opNode = doc.createElement(tagName);
           opNode.textContent = level;
           condNode.appendChild(opNode);

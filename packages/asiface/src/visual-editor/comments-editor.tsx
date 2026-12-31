@@ -6,6 +6,7 @@ import readFile from '@hivdb/files/read-file';
 import {makeDownload} from '@hivdb/files/download';
 import useMounted from '@hivdb/hooks/use-mounted';
 
+import isCSVFile from '../csv-file';
 import {commentsToCSV, csvToComments} from './comments-csv';
 import type {AlgorithmComment} from './types';
 import style from './style.module.scss';
@@ -29,13 +30,19 @@ export function normDate(date: string) {
 }
 
 
+/**
+ * Check the comments, and complete them: a comment without an ID gets one, and
+ * dates get the same format.
+ *
+ * @returns The completed comments and the errors in the original ones
+ */
 function validateComments(
-  comments: AlgorithmComment[]
+  origComments: AlgorithmComment[]
 ): [AlgorithmComment[], string[]] {
+  const comments = origComments.map(comment => ({...comment}));
   const allErrors: string[] = [];
-  const uniqCmtIds: Record<string, number> = {};
-  for (let rowId = 0; rowId < comments.length; rowId ++) {
-    const comment = comments[rowId];
+  const uniqCmtIds = new Map<string, number>();
+  for (const [rowId, comment] of comments.entries()) {
     const errors = [];
 
     /* gene */
@@ -52,13 +59,16 @@ function validateComments(
     if (!comment.id) {
       comment.id = `${comment.gene}${comment.condition}`;
     }
-    if (comment.id in uniqCmtIds) {
-      errors.push(`duplicated comment ID '${
-        comment.id
-      }' already used at row ${uniqCmtIds[comment.id] + 2 }`);
+    const sameIdRow = uniqCmtIds.get(comment.id);
+    if (sameIdRow === undefined) {
+      uniqCmtIds.set(comment.id, rowId);
     }
     else {
-      uniqCmtIds[comment.id] = rowId;
+      errors.push(
+        `duplicated comment ID '${comment.id}' already used at row ${
+          sameIdRow + 2
+        }`
+      );
     }
 
     /* text */
@@ -89,12 +99,14 @@ function validateComments(
 }
 
 
+/** Props of {@link CommentsEditor} */
 interface CommentsEditorProps {
   fileNamePrefix: string;
   comments: AlgorithmComment[];
   onChange: (comments: AlgorithmComment[]) => void;
 }
 
+/** Buttons to download and replace the comments, and the errors in them */
 export default function CommentsEditor({
   fileNamePrefix,
   comments,
@@ -110,12 +122,17 @@ export default function CommentsEditor({
 
   const handleUpload = React.useCallback(
     async ([file]: File[]) => {
-      if (!file || !(/^text\/.+$/.test(file.type))) {
+      if (!file || !isCSVFile(file)) {
         return;
       }
-      const csvComments = await readFile(file);
-      if (isMounted()) {
-        onChange(csvToComments(csvComments));
+      try {
+        const csvComments = await readFile(file);
+        if (isMounted()) {
+          onChange(csvToComments(csvComments));
+        }
+      }
+      catch (error) {
+        alert(`Unable to use ${file.name}: ${(error as Error).message}`);
       }
     },
     [onChange, isMounted]
@@ -124,7 +141,7 @@ export default function CommentsEditor({
   const handleDownload = React.useCallback(
     () => {
       const csvComments = commentsToCSV(sanitizedComments);
-      makeDownload(`${fileNamePrefix}-comments.csv`, 'text/csv', csvComments);
+      void makeDownload(`${fileNamePrefix}-comments.csv`, 'text/csv', csvComments);
     },
     [fileNamePrefix, sanitizedComments]
   );
@@ -139,7 +156,7 @@ export default function CommentsEditor({
          name="comments-input"
          className={style['comments-input']}
          onChange={handleUpload}
-         accept="*.csv">
+         accept=".csv">
           Upload
         </FileInput>
         <Button

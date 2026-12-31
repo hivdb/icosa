@@ -104,7 +104,7 @@ function normalizeBody(body) {
       ]);
     }
   }
-  catch (e) {
+  catch {
     // not JSON
   }
   return body;

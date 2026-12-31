@@ -6,6 +6,7 @@ import style from './style.module.scss';
 import Button from '@hivdb/ui/button';
 import type {SeqViewerSize} from '../../types';
 
+/** Props for {@link SizeController}. */
 interface SizeControllerProps {
   /** Current sequence viewer size. */
   size: SeqViewerSize;

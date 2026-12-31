@@ -10,6 +10,7 @@ import HCVTabularReportBySequences, {
   subOptions as sequenceSubOptions
 } from './tabular-report-by-sequences';
 
+/** The input forms, and where these lead to */
 function Forms({
   config,
   curAnalysis,
@@ -50,6 +51,7 @@ function Forms({
 }
 
 
+/** The page with the input forms */
 export default function FormsWithConfig(props: FormsPageProps) {
   return <ConfigContext.Consumer>
     {config => <Forms {...props} config={config} />}

@@ -9,6 +9,7 @@ const mockUseDownload = vi.fn(() => ({
   onInit: vi.fn(),
   onAddFile: vi.fn(),
   onFinish: vi.fn(),
+  onCancel: vi.fn(),
   loadedFiles: [],
   isDownloading: false
 }));
@@ -311,5 +312,34 @@ describe('buttons of the results', () => {
     await waitFor(() => expect(saveAllFiles)
       .toHaveBeenCalledWith('', expect.anything()));
     vi.unstubAllGlobals();
+  });
+
+  test('show why a download failed', async () => {
+    const {downloadCodfreqs, saveAllFiles} =
+      await import('../src/fastq2codfreq');
+    vi.stubGlobal('showDirectoryPicker', vi.fn());
+    render(<NGSResults progressLookup={done} />);
+    vi.mocked(downloadCodfreqs).mockRejectedValueOnce(new Error('No ZIP'));
+    fireEvent.click(screen.getByText('Download'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No ZIP');
+    // closing the dialog of the browser is not an error
+    vi.mocked(saveAllFiles)
+      .mockRejectedValueOnce(new DOMException('', 'AbortError'));
+    mockUseDownload.mockClear();
+    fireEvent.click(screen.getByText(/Download all files/));
+    await waitFor(() => expect(saveAllFiles).toHaveBeenCalled());
+    expect(screen.queryByRole('alert')).toBeNull();
+    vi.mocked(saveAllFiles).mockRejectedValueOnce(new Error('No files'));
+    fireEvent.click(screen.getByText(/Download all files/));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No files');
+    vi.unstubAllGlobals();
+  });
+
+  test('are missing if there is no result', () => {
+    render(<NGSResults progressLookup={{
+      'finish-task': {...done['finish-task'], codfreqs: []}
+    }} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('without any result');
+    expect(screen.queryByTestId('loader')).toBeNull();
   });
 });

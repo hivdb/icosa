@@ -14,6 +14,7 @@ type AlgorithmVariables = Pick<
   ExtVariables, 'algorithm' | 'algorithms' | 'customAlgorithms'
 >;
 
+/** Arguments of {@link useExtendVariables} */
 interface UseExtendVariablesArgs {
   /** Optional function for obtaining the submit state */
   getSubmitState?: () => Promise<FormSubmitState>;
@@ -63,7 +64,7 @@ export default function useExtendVariables({
     () => {
       let mounted = true;
       setAlgorithms(null);
-      (async () => {
+      void (async () => {
         const loaded = await loadAlgorithms(
           getSubmitState ? await getSubmitState() :
             getLocationState({state: locationState})

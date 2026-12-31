@@ -29,6 +29,7 @@ import type {
   ReportBySequences, ReportBySequencesRoot
 } from './query.graphql.types';
 
+/** Props of {@link SingleSequenceReport} */
 interface SingleSequenceReportProps extends SingleReportProps {
   header: string;
   /** Undefined while it is loading */

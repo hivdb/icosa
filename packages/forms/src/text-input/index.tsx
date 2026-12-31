@@ -10,6 +10,7 @@ import type {TextInputProps} from './types';
 
 export type {TextInputProps} from './types';
 
+/** Don't let the enter key submit the form */
 function preventEnter(evt: React.KeyboardEvent) {
   if (evt.key === 'Enter') {
     evt.preventDefault();

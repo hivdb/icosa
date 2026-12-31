@@ -1,10 +1,12 @@
 import isEqual from 'lodash/isEqual';
 import {csvParse} from '@hivdb/csv';
 
+/** Whether the cells of a row are separated by tabs */
 function testTSV(text: string): boolean {
   return !!text && /\t/.test(text);
 }
 
+/** Split a row into cells and remove their quotes */
 function tsvrow(row: string): string[] {
   const cells = row.split(/\t/g);
   return cells.map(c => {
@@ -18,6 +20,10 @@ function tsvrow(row: string): string[] {
   });
 }
 
+/**
+ * Which names of a gene in a file stand for `gene`. Positions out of `range`
+ * belong to another definition; `posOffset` is added to the others.
+ */
 export interface GeneValidatorDef {
   regexp: string;
   gene: string;
@@ -25,6 +31,7 @@ export interface GeneValidatorDef {
   range?: [number, number];
 }
 
+/** The codons that were read at a position */
 export interface GenePositionRecord {
   gene: string;
   position: number;
@@ -87,6 +94,10 @@ export function buildGeneValidator(
   };
 }
 
+/**
+ * Read an AAVF file (Amino Acid Variant Format). It lists the variants only, so
+ * the reads that are left are those of the reference codon.
+ */
 function parseAAVF(
   name: string,
   rows: string[],
@@ -106,8 +117,9 @@ function parseAAVF(
     let posText: string;
     let altFreqText: string;
     let covText: string;
+    // A line can end before the last column
     let info: string;
-    [, gene, posText,,,, altFreqText, covText, info] = row;
+    [, gene, posText,,,, altFreqText, covText, info = ''] = row;
     let pos: number | null = parseInt(posText, 10);
     if (isNaN(pos)) {
       continue;
@@ -128,7 +140,7 @@ function parseAAVF(
     let altCodons = [];
     let altCodonCounts = [];
     for (const infochunk of info.split(/;/g)) {
-      let [key, val] = infochunk.split(/=/g);
+      let [key, val = ''] = infochunk.split(/=/g);
       key = key.trim();
       switch (key) {
         case 'RC':
@@ -216,6 +228,7 @@ function parseAAVF(
 }
 
 
+/** Tell by the header which columns a CodFreq file has */
 function detectCodFreqDialect(firstRow: string[]): string {
   if (isEqual(firstRow, [
     'gene',
@@ -235,6 +248,7 @@ function detectCodFreqDialect(firstRow: string[]): string {
 }
 
 
+/** Read a CodFreq file, with one row for each codon of a position */
 function parseCodFreq(
   name: string,
   rows: string[][],
@@ -328,10 +342,12 @@ function parseCodFreq(
 
 const utrBegin = /^# *--- *untranslated regions begin *---/;
 const utrEnd = /^# *--- *untranslated regions end *---/;
+/** Such as "# 5'UTR 1..20: ACGT" */
 const utrPattern = (
   /# *(?<name>[\S]+) (?<refStart>\d+)\.\.(?<refEnd>\d+): *(?<consensus>[\S]+)/
 );
 
+/** Take the untranslated regions, which are comments, out of the rows */
 function parseUntransRegions(
   rows: string[]
 ): [UntranslatedRegion[], string[]] {

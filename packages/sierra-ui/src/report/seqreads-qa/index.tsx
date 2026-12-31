@@ -17,6 +17,7 @@ const query = gql`
   }
 `;
 
+/** Props of {@link SeqReadsQA} */
 export interface SeqReadsQAProps {
   /** Sequence name displayed above the chart. */
   name: string;

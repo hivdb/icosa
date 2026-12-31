@@ -19,6 +19,7 @@ import { attachRawProps } from './raw-store';
 // Matches lines that start with optional two spaces, then [macroName props?]\n
 const macroRegex = /^(\s{2})?\[(\w+)(.*)?\](?!\()\n?/;
 
+/** Create the node that shows an error */
 function makeBadNode(message: string, ruleId?: string): BadMacroNode {
   return {
     type: 'BadMacroNode',
@@ -37,6 +38,7 @@ function makeBadNode(message: string, ruleId?: string): BadMacroNode {
   };
 }
 
+/** Report all errors as messages of the file */
 function linterFn(tree: Node, file: VFile) {
   visit(tree, 'BadMacroNode', (node: BadMacroNode) => {
     const message = file.message(node.data.hChildren[0].value, node.position?.start);
@@ -45,6 +47,7 @@ function linterFn(tree: Node, file: VFile) {
   });
 }
 
+/** Such as "TOCNode" to "toc-node" */
 function toKebab(input: string): string {
   return input
     // Handle consecutive capitals followed by a lowercase (e.g., TOCNode -> TOC-Node)
@@ -72,7 +75,7 @@ function ensureHName(node: MacroNode): MacroNode {
     data.hName = `macro-${toKebab(node.type)}`;
   }
   // Expose node fields as hProperties so components receive them as props
-  const { children, type: _t, position: _p, data: _d, ...rest } = node;
+  const { children: _c, type: _t, position: _p, data: _d, ...rest } = node;
   // Use a stable hProperties object so FinalizationRegistry registration
   // targets the same reference that is ultimately attached to the node.
   const hProps = (data.hProperties ??= {});
@@ -96,6 +99,7 @@ interface MacroTag {
   props: string;
 }
 
+/** Replace a macro and its content. An unclosed macro becomes an error. */
 function processBlock(
   eat: Eat,
   value: string,
@@ -110,7 +114,7 @@ function processBlock(
   while (lines.length) {
     const line = String(lines.shift());
     body.push(line);
-    if (`${line}` === `${spaces}[/${macroName}]`) {
+    if (line.trimEnd() === `${spaces}[/${macroName}]`) {
       isClosed = true;
       break;
     }

@@ -19,6 +19,7 @@ import SingleSeqReadsReport from './single-report';
 
 const pageTitlePrefix = 'Sequence Reads Analysis Report';
 
+/** Get the title: the name of the first result, unless all are printed. */
 function getPageTitle(sequenceReadsAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
@@ -34,6 +35,7 @@ function getPageTitle(sequenceReadsAnalysis: {name: string}[], output: string): 
   return pageTitle;
 }
 
+/** Props of {@link SeqReadsReports} */
 type SeqReadsReportsProps = SeqReadsAnalysisArgs<ReportBySequenceReads, ReportBySequenceReadsRoot> & {
   /** Version of the mutation comments */
   cmtVersion?: string;

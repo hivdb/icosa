@@ -1,6 +1,11 @@
 import {Kind} from 'graphql';
 import type {DocumentNode} from 'graphql';
 
+/**
+ * Get the name of the first fragment, on a type if one is given.
+ *
+ * @returns The name, or undefined if there is no fragment on that type
+ */
 function getFirstFragmentName(
   fragment: DocumentNode,
   expectType: string | null = null
@@ -9,8 +14,8 @@ function getFirstFragmentName(
   for (const definition of fragment.definitions) {
     if (definition.kind !== Kind.FRAGMENT_DEFINITION) {
       throw new Error(
-        'Unsupport query is supplied to `getFragmentNames`: ' +
-        `received \`${definition.kind}\` but only \`FragmentDefinition\` is allowd.`
+        'Unsupported query is supplied to `includeFragment`: ' +
+        `received \`${definition.kind}\` but only \`FragmentDefinition\` is allowed.`
       );
     }
     const {name, typeCondition} = definition;

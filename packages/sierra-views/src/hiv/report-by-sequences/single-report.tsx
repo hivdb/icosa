@@ -23,6 +23,7 @@ import style from '../style.module.scss';
 
 import type {ReportBySequences} from './query.graphql.types';
 
+/** Props of {@link SingleSequenceReport} */
 interface SingleSequenceReportProps extends Omit<
   SingleReportProps, 'onObserve' | 'onDisconnect'
 > {

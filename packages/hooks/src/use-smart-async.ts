@@ -7,21 +7,25 @@ export type PromiseFn<T, P extends object> = (
   signal: AbortSignal
 ) => Promise<T>;
 
+/** A call of `promiseFn` */
 interface Request<T, P extends object> {
   promiseFn: PromiseFn<T, P>;
   props: P;
 }
 
+/** What came out of a call */
 interface Result<T, P extends object> {
   request: Request<T, P>;
   data?: T;
   error?: Error;
 }
 
+/** The function to call and, next to it, the options it gets */
 export type SmartAsyncOptions<T, P extends object> = P & {
   promiseFn: PromiseFn<T, P>;
 };
 
+/** What {@link useSmartAsync} returns. `data` is undefined while pending. */
 export interface SmartAsyncState<T> {
   data: T | undefined;
   isPending: boolean;

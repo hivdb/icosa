@@ -8,6 +8,7 @@ import PageBreak from '@hivdb/ui/page-break';
 import setTitle from '@hivdb/hooks/set-title';
 
 import type {PatternAnalysisArgs} from '@hivdb/sierra-ui/analysis-types';
+import {useCopyLink} from '../../helpers';
 import style from '../style.module.scss';
 import PrintHeader from '../print-header';
 import type {ReportByPattern} from './query.graphql.types';
@@ -15,6 +16,7 @@ import SinglePatternReport from './single-report';
 
 const pageTitlePrefix = 'Pattern Analysis Report';
 
+/** Get the title: the name of the first result, unless all are printed. */
 function getPageTitle(patternAnalysis: {name: string}[], output: string): string {
   let pageTitle;
   if (
@@ -30,6 +32,7 @@ function getPageTitle(patternAnalysis: {name: string}[], output: string): string
   return pageTitle;
 }
 
+/** Props of {@link PatternReports} */
 type PatternReportsProps = PatternAnalysisArgs<ReportByPattern> & {
   output: string;
 };
@@ -48,22 +51,7 @@ function PatternReports({
   patternAnalysis,
   fetchAnother
 }: PatternReportsProps): ReactElement {
-  const clickTransition = React.useRef<HTMLSpanElement>(null);
-  const onCopy = React.useCallback(
-    () => {
-      navigator.clipboard.writeText(
-        window.location.href
-      );
-      clickTransition.current!.dataset.onclick = '';
-      setTimeout(
-        () => {
-          delete clickTransition.current!.dataset.onclick;
-        },
-        10000
-      );
-    },
-    []
-  );
+  const {iconRef, onCopy} = useCopyLink();
 
   const {
     onObserve,
@@ -77,7 +65,7 @@ function PatternReports({
     fetchAnother,
     children: <>
       <useReportPaginator.Button onClick={onCopy}>
-        <span ref={clickTransition} className={style['click-transition']}>
+        <span ref={iconRef} className={style['click-transition']}>
           <FaLink className={style['default']} />
           <FaCheck className={style['onclick']} />
         </span>

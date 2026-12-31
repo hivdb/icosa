@@ -40,35 +40,32 @@ function useColumnDefs(subtypeStats: SubtypeStat[], gene: string) {
       ];
 
       for (const type of ['Naive', 'Treated']) {
-        colDefs = colDefs.concat(subtypeStats.map(
+        colDefs = colDefs.concat(subtypeStats.flatMap(
           ({name, stats}) => {
-            let colDef: ColumnDef<[string, number][], PrevalenceRow> | undefined;
-            for (const stat of stats) {
-              if (stat.gene.name !== gene) {
-                continue;
-              }
-              const total = stat[`total${type}` as 'totalNaive' | 'totalTreated'];
-              const display = subtypeDisplayNames[name] || name;
-              colDef = new ColumnDef<[string, number][], PrevalenceRow>({
-                name: `${type.toLowerCase()}${name}`,
-                label: (
-                  <span>
-                    {display}<br />
-                    <small>N={total}</small>
-                  </span>
-                ),
-                render: (percents, row) => (
-                  <PrevalenceData
-                   gene={gene}
-                   subtype={name}
-                   rxType={type.toLowerCase()}
-                   percents={percents}
-                   row={row} />
-                ),
-                sortable: false
-              });
+            const stat = stats.find(({gene: {name}}) => name === gene);
+            if (!stat) {
+              return [];
             }
-            return colDef!;
+            const total = stat[`total${type}` as 'totalNaive' | 'totalTreated'];
+            const display = subtypeDisplayNames[name] || name;
+            return [new ColumnDef<[string, number][], PrevalenceRow>({
+              name: `${type.toLowerCase()}${name}`,
+              label: (
+                <span>
+                  {display}<br />
+                  <small>N={total}</small>
+                </span>
+              ),
+              render: (percents, row) => (
+                <PrevalenceData
+                 gene={gene}
+                 subtype={name}
+                 rxType={type.toLowerCase()}
+                 percents={percents}
+                 row={row} />
+              ),
+              sortable: false
+            })];
           }
         ));
       }
@@ -78,61 +75,52 @@ function useColumnDefs(subtypeStats: SubtypeStat[], gene: string) {
   );
 }
 
-/**
- * Render mutation prevalence table for a gene.
- *
- * @param gene - Gene name.
- * @param subtypeStats - Subtype statistics.
- * @param mutationComments - Comments grouped by mutation type.
- * @param data - Table data rows.
- * @returns Report section with prevalence table and comments.
- */
+/** Props of {@link GeneMutationPrevalence} */
 export interface GeneMutationPrevalenceProps {
   gene: string;
   subtypeStats: SubtypeStat[];
+  /** Comments grouped by mutation type */
   mutationComments: DRComments;
   data: PrevalenceRow[];
 }
 
+/**
+ * Render mutation prevalence table for a gene. A click on a mutation shows or
+ * hides the rows with the other mutations at its position.
+ *
+ * @returns Report section with prevalence table and comments.
+ */
 export default function GeneMutationPrevalence({
   gene,
   subtypeStats,
   mutationComments,
   data
 }: GeneMutationPrevalenceProps) {
-  const [displayData, setDisplayData] = React.useState(data);
+  const [expandedIds, setExpandedIds] =
+    React.useState<ReadonlySet<number | undefined>>(new Set());
 
   const colDefs = useColumnDefs(subtypeStats, gene);
 
+  const displayData = React.useMemo(
+    () => data.flatMap(row => expandedIds.has(row.rowId) ?
+      [{...row, showChildren: true}, ...row.children ?? []] : [row]
+    ),
+    [data, expandedIds]
+  );
+
   const handleRowClick = React.useCallback(
-    (curRow: PrevalenceRow) => {
-      const {rowId, children, showChildren} = curRow;
+    ({rowId, children}: PrevalenceRow) => {
       if (children) {
-        let newDisplayData: PrevalenceRow[];
-        if (showChildren) {
-          newDisplayData = displayData.filter(
-            ({parentRowId}) => parentRowId !== rowId
-          );
-        }
-        else {
-          newDisplayData = displayData.reduce<PrevalenceRow[]>(
-            (acc, row) => {
-              acc.push(row);
-              if (row.rowId === rowId && row.children) {
-                for (const childRow of row.children) {
-                  acc.push(childRow);
-                }
-              }
-              return acc;
-            },
-            []
-          );
-        }
-        curRow.showChildren = !showChildren;
-        setDisplayData(newDisplayData);
+        setExpandedIds(prevIds => {
+          const ids = new Set(prevIds);
+          if (!ids.delete(rowId)) {
+            ids.add(rowId);
+          }
+          return ids;
+        });
       }
     },
-    [displayData]
+    []
   );
 
   const drugClass = geneToDrugClass[gene];

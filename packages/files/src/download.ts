@@ -2,16 +2,20 @@ import React from 'react';
 import JSZip from 'jszip';
 import useMounted from '@hivdb/hooks/use-mounted';
 
+/** A type of files that the user can choose in the dialog of the browser */
 export interface FilePickerAcceptType {
   description?: string;
+  /** Filename extensions by MIME type */
   accept: Record<string, string[]>;
 }
 
+/** Options of `window.showSaveFilePicker` */
 interface SaveFilePickerOptions {
   suggestedName?: string;
   types?: FilePickerAcceptType[];
 }
 
+/** Options of `window.showDirectoryPicker` */
 interface DirectoryPickerOptions {
   startIn: string;
   mode: 'read' | 'readwrite';
@@ -48,6 +52,19 @@ export async function showFilePicker(
 }
 
 /**
+ * Files with the same name would replace each other: number them.
+ *
+ * @returns `fileName`, or such as "name_2.csv" if there is a "name.csv" already
+ */
+function getUnusedName(folder: JSZip, fileName: string): string {
+  let name = fileName;
+  for (let num = 2; folder.file(name); num++) {
+    name = fileName.replace(/(\.[^.]*)?$/, `_${num}$1`);
+  }
+  return name;
+}
+
+/**
  * Create a zip archive and trigger its download.
  *
  * @param fileName - Name of the resulting zip file.
@@ -65,14 +82,10 @@ export async function makeZip(
   if (!reports) {
     throw new Error('Unable to create zip folder');
   }
-    files.forEach(({folder, fileName, data}) => {
-      if (folder) {
-        reports.folder(folder)?.file(fileName, data);
-      }
-      else {
-        reports.file(fileName, data);
-      }
-    });
+  for (const {folder, fileName, data} of files) {
+    const target = (folder && reports.folder(folder)) || reports;
+    target.file(getUnusedName(target, fileName), data);
+  }
   return zip
     .generateAsync({
       type: 'blob',
@@ -98,7 +111,7 @@ const utf8Encoder = new TextEncoder();
  * @param mediaType - MIME type of the data or `null` to let the browser
  *   auto-detect the type.
  * @param data - Blob or string content to download.
- * @param isBlob - When `true`, `data` is already a `Blob` instance.
+ * @param _isBlob - Not needed any more, `data` tells it.
  * @param fileHandle - Optional file handle obtained from picker.
  *
  * Writes the data using the File System Access API when a handle is
@@ -108,7 +121,7 @@ export async function makeDownload(
   fileName: string,
   mediaType: string | null,
   data: Blob | string,
-  isBlob = false,
+  _isBlob = false,
   fileHandle: FileSystemFileHandle | null | undefined = null
 ): Promise<void> {
   if (typeof document === 'undefined') {
@@ -126,38 +139,23 @@ export async function makeDownload(
       // else fallback to use Downloads/ folder
     }
   }
-  const ts = new Date().getTime();
-  fileName = fileName.replace(/(\.[^.]+$|$)/, `_${ts}$1`);
-  let blob: Blob;
-  if (!isBlob) {
-    const encoded = utf8Encoder.encode(data as string);
-    blob = new Blob([encoded], {type: mediaType || undefined});
-  }
-  else {
-    blob = data as Blob;
-  }
+  const blob = typeof data === 'string' ?
+    new Blob([utf8Encoder.encode(data)], {type: mediaType || undefined}) :
+    data;
   if (fileHandle) {
-    const writable = await fileHandle.createWritable();
-    await writable.write(blob);
-    await writable.close();
+    await writeToFileHandle(fileHandle, blob);
   }
   else {
-    const uri = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-
-    // firefox required a tag being attached to document
-    a.style.display = 'none';
-    document.body.appendChild(a);
-
-    a.setAttribute('href', uri);
-    a.setAttribute('download', fileName);
-    a.click();
-    setTimeout(() => document.body.removeChild(a));
+    fallbackDownload(fileName, blob);
   }
 }
 
+/** How long the browser has to start a download */
+const REVOKE_DELAY = 60000;
+
 /**
- * Create an object URL and trigger a download via an anchor element.
+ * Create an object URL and trigger a download via an anchor element. The time is
+ * added to the file name.
  *
  * @param fileName - Name to assign to the downloaded file.
  * @param data - Blob representing the file contents.
@@ -176,6 +174,8 @@ function fallbackDownload(fileName: string, data: Blob): void {
   a.setAttribute('download', fileName);
   a.click();
   setTimeout(() => document.body.removeChild(a));
+  // Without this, the file stays in the memory until the page is closed
+  setTimeout(() => URL.revokeObjectURL(uri), REVOKE_DELAY);
 }
 
 /**
@@ -198,6 +198,7 @@ function cleanFileName(name: string): string {
   return name.replace(/[\\/:*?"<>|]/g, '.');
 }
 
+/** What {@link useDownload} remembers until the download is finished */
 interface DownloadState {
   initiated: boolean;
   loadedFiles: string[];
@@ -219,6 +220,7 @@ function defaultState(): DownloadState {
   };
 }
 
+/** Options of {@link useDownload} */
 interface UseDownloadArgs {
   name: string;
   suffix: string;
@@ -369,10 +371,19 @@ export function useDownload({name, suffix, types, multiple = true}: UseDownloadA
     [name, isMounted]
   );
 
+  const onCancel = React.useCallback(
+    () => {
+      state.current = defaultState();
+      isMounted() && setIsDownloading(false);
+    },
+    [isMounted]
+  );
+
   return {
     onInit,
     onAddFile,
     onFinish,
+    onCancel,
     loadedFiles: state.current.loadedFiles,
     isDownloading: isDownloading !== false
   };

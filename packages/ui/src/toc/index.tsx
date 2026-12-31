@@ -3,11 +3,13 @@ import makeClassNames from 'classnames';
 
 import style from './style.module.scss';
 
+/** Props of {@link BasicTOC} */
 export interface BasicTOCProps {
   children?: React.ReactNode;
   className?: string;
 }
 
+/** Table of contents. Its children are the lists of links. */
 export default function BasicTOC({children, className}: BasicTOCProps) {
   return (
     <div className={makeClassNames(style['toc-container'], className)}>
@@ -18,11 +20,16 @@ export default function BasicTOC({children, className}: BasicTOCProps) {
   );
 }
 
+/** Props of {@link AutoTOC} */
 export interface AutoTOCProps {
   children: React.ReactNode;
   className?: string;
 }
 
+/**
+ * Show content together with a table of the headings in it. The headings need
+ * an id.
+ */
 export function AutoTOC({children, className}: AutoTOCProps) {
   const childrenRef = React.useRef<HTMLDivElement>(null);
   const [tocArray, setTocArray] = React.useState<[string, HTMLElement][]>([]);

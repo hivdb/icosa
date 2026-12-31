@@ -9,12 +9,14 @@
 import React from 'react';
 import classNames from 'classnames';
 
+/** An option of a {@link Dropdown} */
 export interface DropdownOption {
   value: string;
   label: React.ReactNode;
   className?: string;
 }
 
+/** Props of {@link Dropdown} */
 export interface DropdownProps {
   options: DropdownOption[];
   /** An option, or the value of one. */
@@ -25,8 +27,10 @@ export interface DropdownProps {
   onChange?: (option: {value: string; label: React.ReactNode}) => void;
 }
 
+/** The option that is displayed */
 type Selected = {value: string; label: React.ReactNode};
 
+/** The option that `value` stands for, or the placeholder */
 function getSelected(
   value: DropdownProps['value'],
   options: DropdownOption[],
@@ -42,6 +46,7 @@ function getSelected(
   return value;
 }
 
+/** Menu to select one of a few options */
 export default function Dropdown({
   options,
   value,

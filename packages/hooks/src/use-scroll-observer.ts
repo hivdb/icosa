@@ -4,12 +4,14 @@ import orderBy from 'lodash/orderBy';
 const DOWN = 'asc';
 const UP = 'desc';
 
+/** Whether any part of an element is in the window */
 function inView(node: Element): boolean {
   const {top, bottom} = node.getBoundingClientRect();
   return bottom >= 0 && top <= window.innerHeight;
 }
 
 
+/** Jump to a position, even if the page scrolls smoothly otherwise */
 function noSmoothScrollTo(top: number): void {
   const behavior: ScrollBehavior = 'auto';
   // disable global smooth scroll
@@ -35,6 +37,7 @@ interface ObservedNode extends ObservePayload {
   direction: typeof DOWN | typeof UP;
 }
 
+/** Options of {@link useScrollObserver} */
 interface Options {
   loaded: boolean;
   disabled?: boolean;
@@ -45,9 +48,12 @@ interface Options {
   afterLoadNewItem: () => void;
 }
 
+/** An item of the page, which is loaded once it is in the view */
 export interface ObservePayload {
   name: string;
+  /** Position among all items */
   index: number;
+  /** Element of the item; null as long as it is not rendered */
   node: HTMLElement | null;
 }
 
@@ -184,7 +190,12 @@ export default function useScrollObserver({
       if (disabled) {
         return;
       }
+      const {current: state} = self;
       registerScrollObserver();
+      return () => {
+        state.observer?.disconnect();
+        state.observer = undefined;
+      };
     },
     [
       disabled,
@@ -254,7 +265,15 @@ export default function useScrollObserver({
         return;
       }
       const name = node.dataset.scrollObserveName as string;
-      delete self.current.observingNodes[name];
+      // Elements which stay on the page are only registered again. To stop
+      // observing them would report them once more, as if the page scrolled
+      if (!node.isConnected) {
+        self.current.observer?.unobserve(node);
+      }
+      // Another element can have taken its place already
+      if (self.current.observingNodes[name] === node) {
+        delete self.current.observingNodes[name];
+      }
     },
     []
   );
@@ -263,7 +282,7 @@ export default function useScrollObserver({
   React.useEffect(
     () => {
       if (!disabled) {
-        scrollTo(
+        void scrollTo(
           self.current.name,
           () => null,
           /* avoidLoading = */ true

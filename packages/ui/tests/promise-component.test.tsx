@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {act, render, screen} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
 
 import PromiseComponent, {AsyncComponent} from '../src/promise-component';
@@ -21,6 +21,15 @@ describe('PromiseComponent', () => {
       />
     );
     await screen.findByText('fail');
+  });
+
+  it('ignores a slow promise that was replaced', async () => {
+    const slow = Promise.withResolvers<string>();
+    const {rerender} = render(<PromiseComponent promise={slow.promise} />);
+    rerender(<PromiseComponent promise={Promise.resolve('new')} />);
+    await screen.findByText('new');
+    await act(async () => slow.resolve('old'));
+    expect(screen.getByText('new').textContent).toBe('new');
   });
 });
 

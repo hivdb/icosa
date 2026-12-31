@@ -12,6 +12,7 @@ import type {PositionComment} from '../../types';
 import style from './style.module.scss';
 
 
+/** Arguments of {@link useFootnote}. */
 interface UseFootnoteArgs {
   selectedPositions: number[];
   commentLookup: Record<number, PositionComment>;
@@ -72,6 +73,7 @@ export function useFootnote({
 }
 
 
+/** Props for {@link ViewerFooter}. `children` is the text, in Markdown. */
 interface ViewerFooterProps {
   sequence: string;
   refDataLoader?: RefDataLoader;
@@ -100,7 +102,7 @@ export default function ViewerFooter(props: ViewerFooterProps) {
   });
   const scrollableRef = React.useRef<HTMLDivElement>(null);
   const positionsForProteinViewer = React.useMemo(
-    () => isChild && proteinViews ? selectedPositions.map(
+    () => isChild && proteinViews?.length ? selectedPositions.map(
       position => ({
         position,
         label: `${sequence[position - 1]}${position}`,
@@ -123,7 +125,7 @@ export default function ViewerFooter(props: ViewerFooterProps) {
             Close
           </button>
           <div className={style.scrollable} ref={scrollableRef}>
-            {proteinViews ? <div className={style['protein-viewer']}>
+            {proteinViews?.length ? <div className={style['protein-viewer']}>
               <ProteinViewer
                width={400}
                height={400}

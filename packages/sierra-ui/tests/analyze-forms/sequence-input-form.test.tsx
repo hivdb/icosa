@@ -102,9 +102,9 @@ describe('SequenceInputForm', () => {
   });
 
   it('loads single example directly when clicked', async () => {
-    global.fetch = vi.fn().mockResolvedValue({
-      text: () => Promise.resolve('>example\nATGC')
-    });
+    global.fetch = vi.fn().mockResolvedValue(
+      new Response('>example\nATGC')
+    );
 
     const exampleFasta = [{url: '/example.fasta', title: 'Example 1'}];
     render(<SequenceInputForm to="/analyze" exampleFasta={exampleFasta} />);
@@ -343,5 +343,25 @@ describe('SequenceInputForm', () => {
     const resetButton = screen.getByRole('button', {name: /reset/i});
     expect(resetButton).toBeDisabled();
   });
-});
 
+  it('tells when a file or an example can not be read', async () => {
+    const alert = vi.spyOn(window, 'alert').mockReturnValue();
+    vi.mocked(readFile).mockRejectedValueOnce(new Error('damaged'));
+    global.fetch = vi.fn().mockResolvedValue(new Response('', {status: 404}));
+    render(
+      <SequenceInputForm
+       to="/analyze"
+       exampleFasta={[{url: '/example.fasta', title: 'Example 1'}]} />
+    );
+    fireEvent.change(document.querySelector('input[type="file"]')!, {
+      target: {files: [new File(['x'], 'a.gz', {type: 'application/gzip'})]}
+    });
+    await waitFor(() => expect(alert).toHaveBeenCalledWith('damaged'));
+    fireEvent.click(screen.getByText('Load Examples'));
+    await waitFor(() => expect(alert).toHaveBeenCalledWith(
+      'Unable to load /example.fasta (HTTP 404)'
+    ));
+    expect(document.querySelector('textarea')).toHaveValue('');
+    alert.mockRestore();
+  });
+});

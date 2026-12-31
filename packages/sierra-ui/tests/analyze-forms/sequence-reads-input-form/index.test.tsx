@@ -81,9 +81,7 @@ describe('SequenceReadsInputForm', () => {
   });
 
   it('loads example data when clicked', async () => {
-    (global.fetch as any).mockResolvedValue({
-      text: () => Promise.resolve('test data')
-    });
+    (global.fetch as any).mockResolvedValue(new Response('test data'));
 
     render(<SequenceReadsInputForm to="/reads" exampleCodonReads={['http://example.com/test.codfreq']} />);
 
@@ -247,5 +245,51 @@ describe('SequenceReadsInputForm', () => {
     expect(analyzeBtn).not.toBeDisabled();
     expect(resetBtn).not.toBeDisabled();
   });
-});
 
+  it('stops loading when an example is not available', async () => {
+    (global.fetch as any).mockResolvedValue(new Response('', {status: 404}));
+    render(
+      <SequenceReadsInputForm to="/reads" exampleCodonReads={['/a.codfreq']} />
+    );
+    fireEvent.click(screen.getByText('Load Example Data'));
+    await waitFor(() => expect(global.alert).toHaveBeenCalledWith(
+      'Unable to load the examples: Unable to load /a.codfreq (HTTP 404)'
+    ));
+    expect(document.querySelector('[data-loading]')).toBeNull();
+  });
+
+  it('takes each sample once and reports unreadable files', async () => {
+    mockParseSequenceReads.mockImplementation(
+      (name: string) => ({name, allReads: []})
+    );
+    mockReadFile.mockImplementation(async (file: File) => {
+      if (file.name.startsWith('damaged')) {
+        throw new Error('damaged');
+      }
+      return '';
+    });
+    render(<SequenceReadsInputForm to="/reads" />);
+    const input = document.querySelector('input[name="reads-file"]')!;
+    const file = (name: string) => new File(['x'], name);
+    const names = () => [...document.querySelectorAll('li')].map(
+      ({textContent}) => textContent
+    );
+    fireEvent.change(input, {target: {files: [
+      file('a.codfreq.txt'), file('a.codfreq'), file('b.codfreq.gz'),
+      file('mycsv'), file('damaged.codfreq.gz')
+    ]}});
+    await waitFor(() => expect(names()).toEqual(['a', 'b', 'mycsv']));
+    expect(global.alert).toHaveBeenCalledWith(
+      'Unsupported file/duplicate file/invalid file name:\n' +
+      ' - a.codfreq\n - damaged.codfreq.gz'
+    );
+    fireEvent.change(input, {target: {files: [file('b.codfreq')]}});
+    await waitFor(() => expect(global.alert).toHaveBeenLastCalledWith(
+      expect.stringMatching(/ - b\.codfreq$/)
+    ));
+    expect(names()).toEqual(['a', 'b', 'mycsv']);
+
+    fireEvent.click(document.querySelectorAll('li svg:last-child')[1]);
+    expect(names()).toEqual(['a', 'mycsv']);
+  });
+});

@@ -3,6 +3,7 @@ import classNames from 'classnames';
 
 import {parseFasta} from '@hivdb/bio/fasta';
 import BigData from '@hivdb/hooks/big-data';
+import fetchText from '@hivdb/files/fetch-text';
 import readFile from '@hivdb/files/read-file';
 import BaseForm from './base';
 import FileInput from '@hivdb/ui/file-input';
@@ -78,10 +79,23 @@ export default function SequenceInputForm({
 
   const handleUpload = React.useCallback((files: File[]) => {
     const file = files[0];
-    if (!file || !(/^text\/.+$|^application\/x-gzip$|^$/.test(file.type))) {
+    if (!file || !(/^text\/.+$|^application\/(x-)?gzip$|^$/.test(file.type))) {
       return;
     }
-    readFile(file).then(seq => setSequence(seq));
+    readFile(file).then(
+      seq => setSequence(seq),
+      (error: Error) => alert(error.message)
+    );
+  }, []);
+
+  const loadExample = React.useCallback(async (url: string) => {
+    try {
+      setSequence(await fetchText(url));
+      setShowExamples(false);
+    }
+    catch (error) {
+      alert((error as Error).message);
+    }
   }, []);
 
   const handleShowExamples = React.useCallback(
@@ -93,15 +107,8 @@ export default function SequenceInputForm({
         setShowExamples(true);
       }
     },
-    [exampleFasta]
+    [exampleFasta, loadExample]
   );
-
-  const loadExample = React.useCallback(async (url: string) => {
-    const resp = await fetch(url);
-    const seq = await resp.text();
-    setSequence(seq);
-    setShowExamples(false);
-  }, []);
 
   const handleLoadExample = React.useCallback(
     async (e: React.SyntheticEvent) => {
@@ -207,7 +214,7 @@ export default function SequenceInputForm({
          onChange={handleUpload}
          name="fasta-file"
          accept={
-           'application/x-gzip,text/plain,text/x-fasta,' +
+           'application/gzip,application/x-gzip,text/plain,text/x-fasta,' +
            '.gz,.fasta,.fas,.fna'
          }
         />
@@ -244,7 +251,7 @@ export default function SequenceInputForm({
           <legend>Output options</legend>
           <div>
               {Object.entries(allOutputOptions)
-                .sort()
+                .sort(([a], [b]) => (a < b ? -1 : 1))
                 .map(([value, {label}], idx) => (
                   <RadioInput
                    key={idx}

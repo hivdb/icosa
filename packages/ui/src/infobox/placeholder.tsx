@@ -14,6 +14,7 @@ const EXAMPLE: InfoboxItem[] = [
   {value: 'To boldly go where no man has gone before.'}
 ];
 
+/** Props of {@link InfoboxPlaceholder} */
 export interface InfoboxPlaceholderProps {
   /** Page where the user adds a record. */
   linkTo: string;

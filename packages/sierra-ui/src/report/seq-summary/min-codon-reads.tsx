@@ -32,7 +32,7 @@ function MinCodonReads({
   minCodonReads: curValue
 }: MinCodonReadsProps) {
   const {match, router} = useRouter();
-  if (curValue === null || Number.isNaN(curValue)) {
+  if (typeof curValue !== 'number' || Number.isNaN(curValue)) {
     const queryValue = match.location.query.cdreads;
     const parsed =
       typeof queryValue === 'string' ? Number.parseFloat(queryValue) : NaN;
@@ -52,10 +52,10 @@ function MinCodonReads({
   const handleChange = useCallback(
     (option: SelectOption | null) => {
       if (!option || !option.value) return;
-      const newLoc = {...match.location};
-      newLoc.query = newLoc.query ? newLoc.query : {};
-      newLoc.query.cdreads = option.value;
-      router.push(newLoc);
+      router.push({
+        ...match.location,
+        query: {...match.location.query, cdreads: option.value}
+      });
     },
     [match.location, router]
   );

@@ -17,7 +17,7 @@ import PageBreak from '@hivdb/ui/page-break';
 import setTitle from '@hivdb/hooks/set-title';
 import useApolloClient from '@hivdb/sierra-ui/use-apollo-client';
 import PrintHeader from './print-header';
-import {hasCriticalProblem} from '../helpers';
+import {hasCriticalProblem, useBackToForm} from '../helpers';
 import type {ReportContainerProps, ReportPageProps} from '../types';
 import query from './pattern-query.graphql';
 import type {HCVPatternReport} from './pattern-query.graphql.types';
@@ -26,8 +26,10 @@ import {classifyGeneMutations} from './drm';
 import {allGenes} from './region-presets';
 import style from './style.module.scss';
 
+/** Props of {@link PatternResults} */
 type PatternResultsProps = PatternAnalysisArgs<HCVPatternReport> & {output: string};
 
+/** The reports about the mutation lists */
 function PatternResults({
   patterns, patternAnalysis, currentSelected, loaded, fetchAnother, output
 }: PatternResultsProps) {
@@ -98,17 +100,25 @@ function PatternResults({
   </>;
 }
 
+/** Props of {@link AnalyzePatterns} */
 interface AnalyzePatternsProps extends Pick<
-  ReportContainerProps, 'config' | 'currentSelected' | 'output'
+  ReportContainerProps,
+  'config' | 'currentSelected' | 'output' | 'match' | 'router'
 > {
   patterns: Pattern[];
 }
 
+/** Request the analysis of the mutation lists and show the reports. */
 function AnalyzePatterns({
-  config, patterns, currentSelected, output
+  config, patterns, currentSelected, output, match, router
 }: AnalyzePatternsProps) {
+  const isMissing = patterns.length === 0;
+  useBackToForm(isMissing, {match, router});
   const client = useApolloClient({config, payload: patterns});
   const lazyLoad = output !== 'printable';
+  if (isMissing) {
+    return null;
+  }
   return <PatternAnalysisLayout
    query={query}
    client={client}
@@ -120,26 +130,20 @@ function AnalyzePatterns({
   </PatternAnalysisLayout>;
 }
 
+/** The page with the reports about the mutations of the input form */
 export default function PatternReport({match, router}: ReportPageProps) {
   const {output = 'default'} = match.location.query || {};
   return <ConfigContext.Consumer>
     {config => <PatternLoader lazyLoad={output !== 'printable'}>
-      {({patterns, currentSelected, isPending}) => {
-        if (!isPending && patterns.length === 0) {
-          router.replace({
-            pathname: match.location.pathname.replace(/report\/?$/, '')
-          });
-          return <></>;
-        }
-        if (isPending) { return <></>; }
-        return (
-          <AnalyzePatterns
-           config={config}
-           patterns={patterns}
-           currentSelected={currentSelected}
-           output={output} />
-        );
-      }}
+      {({patterns, currentSelected, isPending}) => isPending ? <></> : (
+        <AnalyzePatterns
+         config={config}
+         patterns={patterns}
+         currentSelected={currentSelected}
+         match={match}
+         router={router}
+         output={output} />
+      )}
     </PatternLoader>}
   </ConfigContext.Consumer>;
 }

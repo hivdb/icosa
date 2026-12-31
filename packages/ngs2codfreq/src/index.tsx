@@ -4,6 +4,7 @@ import fastq2codfreq, {restoreTask} from './fastq2codfreq';
 
 import UploadForm from './upload-form';
 import OptionsForm from './options-form';
+import {getMessage} from './explain-error';
 import NGSResults from './results';
 import TaskError from './task-error';
 
@@ -47,11 +48,6 @@ function updateProgress({
   return false;
 }
 
-/** Get the text of something that was thrown. */
-function getMessage(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
-
 /** Main component orchestrating the upload and processing of FASTQ files. */
 export default function NGS2CodFreq({
   config,
@@ -72,11 +68,14 @@ export default function NGS2CodFreq({
   React.useEffect(
     () => {
       let mounted = true;
-      if (mounted && taskKey) {
+      if (taskKey) {
         setError(null);
-        (async () => {
+        void (async () => {
           try {
             for await (const progress of restoreTask(taskKey)) {
+              if (!mounted) {
+                break;
+              }
               const shouldBreak = updateProgress({
                 progress,
                 progressLookup,

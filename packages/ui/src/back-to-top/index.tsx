@@ -9,6 +9,7 @@ function handleClick(evt: React.MouseEvent<HTMLAnchorElement>) {
   window.scrollTo(0, 0);
 }
 
+/** Button that scrolls to the top of the page */
 export default function BackToTop() {
   return (
     <div className={style['back-to-top-container']}>

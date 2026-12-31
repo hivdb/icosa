@@ -7,16 +7,7 @@ import Link from '@hivdb/ui/link';
 import {geneToDrugClass} from './common';
 import type {PrevalenceRow} from './types';
 
-/**
- * Render mutation prevalence percentages with links to external details.
- *
- * @param gene - Gene name for the mutation.
- * @param rxType - Treatment type (naive or treated).
- * @param subtype - Subtype name.
- * @param percents - List of [amino acid, percent] pairs.
- * @param row - Row data containing mutation text.
- * @returns JSX element showing percentages.
- */
+/** Props of {@link PrevalenceData} */
 export interface PrevalenceDataProps {
   gene: string;
   rxType: string;
@@ -25,6 +16,7 @@ export interface PrevalenceDataProps {
   row: PrevalenceRow;
 }
 
+/** Round a percentage, unless it is below 1%. */
 function renderPercentage(pcnt: number) {
   if (pcnt >= 1) {
     return Math.round(pcnt);
@@ -37,6 +29,16 @@ function renderPercentage(pcnt: number) {
   }
 }
 
+/**
+ * Render mutation prevalence percentages with links to external details.
+ *
+ * @param gene - Gene name for the mutation.
+ * @param rxType - Treatment type (naive or treated).
+ * @param subtype - Subtype name.
+ * @param percents - List of [amino acid, percent] pairs.
+ * @param row - Row data containing mutation text.
+ * @returns JSX element showing percentages.
+ */
 export default function PrevalenceData({
   gene,
   rxType,

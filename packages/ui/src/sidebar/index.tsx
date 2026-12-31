@@ -12,6 +12,7 @@ declare global {
 
 let _isPositionStickySupported: boolean | undefined;
 
+/** Whether the browser supports `position: sticky` */
 function isPositionStickySupported() {
   if (window.__SERVER_RENDERING) {
     return true;
@@ -57,7 +58,7 @@ function isPositionStickySupported() {
       to={to}
       href={href}
       onClick={onClick}>
-      <span title={children as string}>
+      <span title={typeof children === 'string' ? children : undefined}>
         {children}
       </span>
     </Link>
@@ -87,6 +88,7 @@ function isPositionStickySupported() {
     return <>{children}</>;
   }
 
+/** Props of {@link Sidebar} */
 interface SidebarProps {
   title: React.ReactNode;
   currentSelected?: string;
@@ -95,6 +97,10 @@ interface SidebarProps {
     | React.ReactElement<SidebarItemProps>[];
 }
 
+/**
+ * List of links next to the content, which stays in the view. Its children are
+ * {@link SidebarItem} elements.
+ */
 export default function Sidebar({
   title,
   currentSelected,

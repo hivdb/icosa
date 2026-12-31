@@ -20,12 +20,15 @@ import type {NGLCameraState} from './camera-state';
 export {Position, Rotation} from './camera-state';
 export type {NGLCameraState} from './camera-state';
 
+/** A representation of a structure: its type and the parameters of NGL. */
 export interface RepresentationDescriptor {
   type: NGL.StructureRepresentationType;
   params?: Parameters<NGL.StructureComponent['addRepresentation']>[1];
 }
 
+/** The stage, for {@link useStage}. */
 const StageContext = React.createContext<NGL.Stage | undefined>(undefined);
+/** The loaded structure, for {@link useComponent}. */
 const ComponentContext = React.createContext<
   NGL.StructureComponent | undefined
 >(undefined);
@@ -50,6 +53,7 @@ export function useComponent(): NGL.StructureComponent {
   return component;
 }
 
+/** Props for {@link Stage}. */
 export interface StageProps {
   width: number | string;
   height: number | string;
@@ -149,10 +153,12 @@ export function Stage({
   );
 }
 
+/** Convert a size to CSS; a number is in pixels. */
 function toCSSSize(size: number | string): string {
   return typeof size === 'number' ? `${size}px` : size;
 }
 
+/** Props for {@link StructureComponent}. */
 export interface StructureComponentProps {
   /** Anything that NGL can load, such as `rcsb://6M0J`. */
   path: string;
@@ -186,7 +192,6 @@ export function StructureComponent({
         }
       }
     ).catch(error => {
-      // eslint-disable-next-line no-console
       console.error(`Unable to load ${path}`, error);
     });
     return () => {

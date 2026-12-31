@@ -8,6 +8,13 @@ import GeneMutationPrevalence from './gene-mutation-prevalence';
 import type {DRComments} from '../dr-comment-by-types';
 import type {SubtypeStat, PrevalenceEntry} from './types';
 
+/** Props of {@link SeqMutationPrevalence} */
+export interface SeqMutationPrevalenceProps {
+  subtypeStats: SubtypeStat[];
+  mutationPrevalences: PrevalenceEntry[];
+  drugResistance: DRComments[];
+}
+
 /**
  * Display sequence mutation prevalence tables grouped by gene.
  *
@@ -16,12 +23,6 @@ import type {SubtypeStat, PrevalenceEntry} from './types';
  * @param drugResistance - Drug resistance information per gene.
  * @returns Fragment containing tables for each gene.
  */
-export interface SeqMutationPrevalenceProps {
-  subtypeStats: SubtypeStat[];
-  mutationPrevalences: PrevalenceEntry[];
-  drugResistance: DRComments[];
-}
-
 export default function SeqMutationPrevalence({
   subtypeStats,
   mutationPrevalences,

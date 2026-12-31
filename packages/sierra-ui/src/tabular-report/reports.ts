@@ -1,3 +1,5 @@
+import React from 'react';
+
 import {makeZip, makeDownload} from '@hivdb/files/download';
 import {csvStringify} from '@hivdb/csv';
 
@@ -5,6 +7,7 @@ import type {TabularReport, TabularReportProcessor} from './types';
 
 export type {TabularReport, TabularReportProcessor} from './types';
 
+/** Which reports to create */
 interface TabularReportsOptions {
   /** name of the zip file when multiple tables generated */
   zipName?: string;
@@ -34,6 +37,7 @@ export type UseTabularReportsProps<Props extends object> =
     subOptionProcessors: TabularReportProcessor<Props>[];
   };
 
+/** A report as a file */
 interface ReportFile extends Pick<TabularReport, 'folder'> {
   fileName: string;
   mimeType: string;
@@ -41,71 +45,73 @@ interface ReportFile extends Pick<TabularReport, 'folder'> {
 }
 
 /**
- * Custom hook that drives the generation and download of tabular reports.
+ * Run the selected processors and offer their reports for download: a file, or
+ * a ZIP file if there are several.
+ */
+async function downloadReports<Props extends object>(
+  props: UseTabularReportsProps<Props> & {loaded: true}
+): Promise<void> {
+  const {
+    zipName = 'analysis-reports.zip',
+    subOptionProcessors,
+    subOptionIndices,
+    children
+  } = props;
+  const files: ReportFile[] = [];
+  for (const idx of (subOptionIndices || children || [])) {
+    const reports = await subOptionProcessors[idx](props);
+    for (const {
+      folder,
+      tableName,
+      header = [],
+      rows = [],
+      payload,
+      fileExt = '.csv',
+      mimeType = 'text/csv',
+      missing = 'NA'
+    } of reports) {
+      let data = payload;
+      if (data === undefined) {
+        const csvHeader = csvStringify(header);
+        const csvRows = rows.map(
+          row => csvStringify(row, {missing, header})
+        );
+        data = `\ufeff${csvHeader}\n${csvRows.join('\n')}`;
+      }
+      files.push({folder, fileName: `${tableName}${fileExt}`, mimeType, data});
+    }
+  }
+  if (files.length === 1) {
+    const [{fileName, mimeType, data}] = files;
+    await makeDownload(fileName, mimeType, data);
+  }
+  else {
+    await makeZip(zipName, files);
+  }
+}
+
+/**
+ * Generate and download tabular reports, once the results are `loaded`.
  *
  * @param props - {@link UseTabularReportsProps} configuring the report generation.
- * @returns Always `null` since this hook has side effects only.
  */
 export default function useTabularReports<Props extends object>(
   props: UseTabularReportsProps<Props>
-): null {
-  (async () => {
-    if (props.loaded) {
-      const {
-        zipName = 'analysis-reports.zip',
-        subOptionProcessors,
-        subOptionIndices,
-        children,
-        onFinish
-      } = props;
-      const files: ReportFile[] = [];
-      for (const idx of (subOptionIndices || children || [])) {
-        const processor = subOptionProcessors[idx];
-        for (
-            const {
-              folder,
-              tableName,
-              header = [],
-              rows = [],
-              payload,
-              fileExt = '.csv',
-              mimeType = 'text/csv',
-              missing = 'NA'
-            }
-            of
-            await processor(props)
-          ) {
-          let data = payload;
-          if (!data) {
-            const csvHeader = csvStringify(header);
-            const csvRows = rows.map(
-              row => csvStringify(row, {missing, header})
-            );
-            data = (
-              `\ufeff${csvHeader}\n${csvRows.join('\n')}`
-            );
-          }
-          files.push({
-            folder,
-            fileName: `${tableName}${fileExt}`,
-            mimeType,
-            data
-          });
-        }
+): void {
+  const isStarted = React.useRef(false);
+  React.useEffect(
+    () => {
+      if (!props.loaded || isStarted.current) {
+        return;
       }
-      if (files.length === 1) {
-        const [{
-          fileName,
-          mimeType,
-          data
-        }] = files;
-        makeDownload(fileName, mimeType, data);
-      }
-      else {
-        makeZip(zipName, files);
-      }
-      onFinish && onFinish();
-    }
-  })();
-  return null;
+      isStarted.current = true;
+      downloadReports(props)
+        .catch((error: Error) => {
+          console.error(error);
+          alert(`Unable to create the reports: ${error.message}`);
+        })
+        .finally(() => props.onFinish?.());
+    },
+    [props]
+  );
 }

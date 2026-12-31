@@ -6,6 +6,7 @@ import useScrollObserver from '../src/use-scroll-observer';
 class MockObserver {
   callback: any;
   observe = vi.fn();
+  unobserve = vi.fn();
   disconnect = vi.fn();
   constructor(cb: any) {
     this.callback = cb;
@@ -57,7 +58,7 @@ describe('useScrollObserver', () => {
       };
       const asyncLoadNewItem = vi.fn().mockResolvedValue(undefined);
       const afterLoadNewItem = vi.fn();
-      const {result} = renderHook(() => useScrollObserver({
+      const {result, unmount} = renderHook(() => useScrollObserver({
         loaded: true,
         currentSelected: {name: 'a'},
         asyncLoadNewItem,
@@ -79,8 +80,20 @@ describe('useScrollObserver', () => {
           isIntersecting: ratio > 0
         })))
       );
-      return {result, nodes, scroll, asyncLoadNewItem, afterLoadNewItem};
+      return {result, unmount, nodes, scroll, asyncLoadNewItem, afterLoadNewItem};
     }
+
+    it('stops observing removed elements', () => {
+      const {result, unmount, nodes} = setup();
+      document.body.append(nodes.b);
+      result.current.onDisconnect({name: 'b', index: 1, node: nodes.b});
+      nodes.b.remove();
+      result.current.onDisconnect({name: 'a', index: 0, node: nodes.a});
+      expect(observer.unobserve.mock.calls).toEqual([[nodes.a]]);
+      expect(observer.disconnect).not.toHaveBeenCalled();
+      unmount();
+      expect(observer.disconnect).toHaveBeenCalled();
+    });
 
     it('loads the next one that appears', async () => {
       const {nodes, scroll, asyncLoadNewItem, afterLoadNewItem} = setup();

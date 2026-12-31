@@ -10,6 +10,7 @@ import CellTh from './cell-th';
 import CellTd from './cell-td';
 import type {SortState, RowRecord, RowContext, TableColumn} from './types';
 
+/** Props of {@link SimpleTableTable} */
 export interface SimpleTableTableProps<R extends RowRecord> {
   data: R[];
   onRowClick?: (row: R, idx: number, e: React.MouseEvent<HTMLTableRowElement>) => void;
@@ -44,12 +45,19 @@ export default function SimpleTableTable<R extends RowRecord>({
     setSortState
   ] = useSortState(data);
 
+  const dataRef = React.useRef(data);
+  React.useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
   const handleSort = React.useCallback(
     (sortState: SortState<R>) => {
-      setSortState(sortState);
-      onSort && onSort(sortState);
+      // Sorting takes a moment, and the rows can be other ones by then
+      if (dataRef.current === data) {
+        setSortState(sortState);
+      }
+      onSort?.(sortState);
     },
-    [setSortState, onSort]
+    [data, setSortState, onSort]
   );
 
   const rowSpanMatrix = useRowSpanMatrix({

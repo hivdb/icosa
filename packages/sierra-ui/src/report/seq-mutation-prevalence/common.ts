@@ -73,6 +73,7 @@ function mutationPrevalencesToTableData(
   return rowsByGenes;
 }
 
+/** Make a row from the percentages of one or several amino acids. */
 function toTableRow(
   mutation: string,
   triplet: string,

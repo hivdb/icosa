@@ -15,6 +15,7 @@ import {subOptions} from './sub-options';
 
 export {subOptions};
 
+/** Props of {@link TabularReportByReadsContainer} */
 interface TabularReportByReadsProps {
   children: Set<number> | null;
   allSequenceReads: SequenceReads[];
@@ -78,11 +79,11 @@ export default function TabularReportByReadsContainer({
       {props => (
         <SeqTabularReports
           config={config}
-          children={children}
           onFinish={onFinish}
           patternsTo={patternsTo}
-          {...props}
-        />
+          {...props}>
+        {children}
+      </SeqTabularReports>
       )}
     </SeqReadsAnalysisLayout>
   );

@@ -8,10 +8,12 @@ import type {
   TabularReportBySequences, TabularReportBySequencesRoot
 } from './query.graphql.types';
 
+/** Variables of the query, none for HBV */
 export function getExtraParams(): string {
   return '';
 }
 
+/** Build the query for all reports. */
 export default function getQuery(): AnalysisFragment<
   TabularReportBySequences, TabularReportBySequencesRoot
 > {

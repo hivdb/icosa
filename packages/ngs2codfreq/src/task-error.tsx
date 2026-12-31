@@ -1,6 +1,7 @@
 import explainError, {findAffected} from './explain-error';
 import style from './style.module.scss';
 
+/** Props for {@link TaskError}. */
 interface TaskErrorProps {
   /** The message of the runner, the server or the browser. */
   message: string;

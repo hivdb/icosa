@@ -28,6 +28,7 @@ import type {
   ReportByPattern, ReportByPatternRoot
 } from './query.graphql.types';
 
+/** Props of {@link SinglePatternReport} */
 interface SinglePatternReportProps extends SingleReportProps {
   name: string;
   /** Undefined while it is loading */

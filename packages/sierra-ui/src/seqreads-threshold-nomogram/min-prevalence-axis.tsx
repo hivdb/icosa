@@ -3,6 +3,7 @@ import {scaleLinear, ScaleLinear} from 'd3-scale';
 
 import constants from './constants';
 
+/** Arguments of the hook that makes the scale */
 export interface UseMinPrevScaleArgs {
   /** Height of the SVG canvas. */
   height: number;
@@ -38,6 +39,7 @@ export interface UseMinPrevScaleArgs {
   );
 }
 
+/** Arguments of {@link useAxisPathData} */
 interface UseAxisPathDataArgs {
   scale: ScaleLinear<number, number>;
   axisLeft: number;
@@ -77,6 +79,7 @@ interface UseAxisPathDataArgs {
   );
 }
 
+/** Write a ratio as a percentage. */
 function pcntFormat(value: number): string {
   return `${(value * 100).toFixed(0)}%`;
 }

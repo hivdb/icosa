@@ -15,6 +15,7 @@ import type {
 
 import style from './style.module.scss';
 
+/** Props of {@link DrugDisplayOptions} */
 interface DrugDisplayOptionsProps {
   drugDisplayNames: Record<string, string>;
   drugDisplayOptions: DrugDisplayOption[];

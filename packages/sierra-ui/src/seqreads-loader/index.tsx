@@ -17,9 +17,7 @@ function getSeqReadsName({name}: SequenceReads): string {
   return name;
 }
 
-/**
- * Load sequence reads and pass them to a render prop child.
- */
+/** Props of {@link SeqReadsLoader} */
 interface SeqReadsLoaderProps {
   lazyLoad: boolean;
   defaultParams: SeqReadsParams;
@@ -29,6 +27,9 @@ interface SeqReadsLoaderProps {
   }) => React.ReactElement;
 }
 
+/**
+ * Load sequence reads and pass them to a render prop child.
+ */
 function SeqReadsLoader({
   lazyLoad,
   defaultParams,
@@ -45,18 +46,19 @@ function SeqReadsLoader({
   }
   else {
     return children({
-        allSequenceReads,
+      allSequenceReads,
       currentSelected
     });
   }
 }
 
-/**
- * Wrapper that reads configuration before loading sequence reads.
- */
+/** Props of {@link SeqReadsLoaderWrapper} */
 type SeqReadsLoaderWrapperProps =
   Omit<SeqReadsLoaderProps, 'defaultParams'>;
 
+/**
+ * Wrapper that reads configuration before loading sequence reads.
+ */
 function SeqReadsLoaderWrapper(
   props: SeqReadsLoaderWrapperProps
 ) {

@@ -5,6 +5,7 @@ import type {LoaderProps} from './types';
 
 export type {LoaderProps};
 
+/** Animation while something is loading */
 export default function Loader({inline = false, modal = false, className}: LoaderProps) {
   return (
     <div className={classNames(

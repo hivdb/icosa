@@ -9,10 +9,9 @@ import type {
 /**
  * Additional GraphQL parameters required by the query.
  *
- * @param _subOptions - Unused sub-option labels.
  * @returns GraphQL variable definitions.
  */
-export function getExtraParams(_subOptions?: string[]): string {
+export function getExtraParams(): string {
   return `
     $includeGenes: [EnumGene!]!,
     $algorithms: [ASIAlgorithm!],

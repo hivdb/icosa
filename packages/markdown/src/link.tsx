@@ -1,9 +1,19 @@
 import React from 'react';
 import {Link} from 'found';
+import type {ExtraProps} from 'react-markdown';
 
-type MarkdownLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement>;
+/** Addresses that the router can't open, such as `mailto:` */
+const OTHER_PROTOCOL = /^[a-z][a-z\d+.-]*:/i;
 
-type LinkProps = Omit<MarkdownLinkProps, 'href'>;
+/** What react-markdown passes to a link */
+interface MarkdownLinkProps
+  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Syntax tree node */
+  node?: ExtraProps['node'];
+}
+
+/** The attributes of a link besides its address */
+type LinkProps = Omit<MarkdownLinkProps, 'href' | 'node'>;
 
 /**
  * Determine the target attribute for a link.
@@ -29,7 +39,9 @@ function getTarget(href: string, props: LinkProps): string | undefined {
 function renderLink(href: string, props: LinkProps) {
   const {children, ...others} = props;
   const target = getTarget(href, props);
-  if (!href.startsWith('#') && target === undefined) {
+  if (
+    !href.startsWith('#') && !OTHER_PROTOCOL.test(href) && target === undefined
+  ) {
     return (
       <Link to={href} {...others as Omit<React.ComponentProps<typeof Link>, 'to'>}>
         {children}
@@ -50,16 +62,19 @@ function renderLink(href: string, props: LinkProps) {
 /**
  * Interpret special link syntaxes and render the appropriate element.
  */
-export default function MarkdownLink({href, ...props}: MarkdownLinkProps) {
+export default function MarkdownLink({
+  href, node: _node, ...props
+}: MarkdownLinkProps) {
   if (href === undefined) {
     // An anchor in the HTML of the content, which only has a name
     return <a {...props} />;
   }
   let type = 'link';
   if (href.startsWith('!')) {
-    [type, href] = href.split(/:/);
-    type = type.slice(1);
-    href = href ? href.trim() : href;
+    // The address itself can contain colons
+    const [, linkType, address = ''] = /^!([^:]*):?(.*)$/s.exec(href)!;
+    type = linkType;
+    href = address.trim();
   }
   switch (type) {
     // case 'gist':

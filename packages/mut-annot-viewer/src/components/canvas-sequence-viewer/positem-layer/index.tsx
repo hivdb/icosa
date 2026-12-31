@@ -3,12 +3,11 @@ import {Layer} from 'react-konva';
 
 import PositionGroup from './position-group';
 
-import type {Position} from '../../../types';
 import type ConfigGenerator from '../config-generator';
 
+/** Props for {@link PosItemLayer}. */
 interface PosItemLayerProps {
   sequence: string;
-  positionLookup: Record<number, Position>;
   config: ConfigGenerator;
 }
 
@@ -17,7 +16,6 @@ interface PosItemLayerProps {
  */
 export default function PosItemLayer({
   sequence,
-  positionLookup,
   config: {
     seqFragment: [posStart, posEnd]
   },
@@ -36,6 +34,6 @@ export default function PosItemLayer({
          residue={residue} />
       ))}
     </Layer>,
-    [config, posStart, positionLookup, seqFragment]
+    [config, posStart, seqFragment]
   );
 }

@@ -1,3 +1,5 @@
+import React from 'react';
+
 import type {RefDataLoaderProps} from '@hivdb/ui/references';
 
 /** Props of {@link DebugRefDataLoader}, like those of any `RefDataLoader` */
@@ -6,20 +8,26 @@ export type DebugRefDataLoaderProps =
     onLoad?: RefDataLoaderProps['onLoad'];
   };
 
+/**
+ * Provide the references which are given as a prop, instead of loading them.
+ * Only for development: in production, none are provided.
+ */
 export default function DebugRefDataLoader({
   references,
   setReference,
-  onLoad = () => null
+  onLoad
 }: DebugRefDataLoaderProps) {
-  // eslint-disable-next-line no-console
-  console.log('Current window of DebugRefDataLoader: ', window.name);
-  if (process.env.NODE_ENV !== 'production') {
-    // eslint-disable-next-line no-console
-    console.debug('Mounting DebugRefDataLoader...');
-    setTimeout(() => {
-      references.map(ref => setReference(ref.name, {...ref}, false));
-    });
-  }
-  onLoad();
+  React.useEffect(
+    () => {
+      if (process.env.NODE_ENV !== 'production') {
+        for (const ref of references) {
+          setReference(ref.name, {...ref}, false);
+        }
+      }
+      onLoad?.();
+    },
+    // Only once, like loading them
+    [] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   return null;
 }

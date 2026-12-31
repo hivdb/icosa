@@ -1,5 +1,6 @@
 import type {TabularReport} from './types';
 
+/** The result of a sample as far as its consensus sequences need it */
 export interface SequenceReadsResult {
   /** name of the sequence sample */
   name: string;
@@ -15,6 +16,7 @@ export interface SequenceReadsResult {
   minPositionReads: number;
 }
 
+/** Arguments of {@link assembledConsensus} */
 export interface AssembledConsensusParams {
   /** collection of sequence read analyses to transform */
   sequenceReadsAnalysis: SequenceReadsResult[];

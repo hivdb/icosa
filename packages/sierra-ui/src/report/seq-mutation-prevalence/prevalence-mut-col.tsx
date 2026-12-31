@@ -7,6 +7,12 @@ import style from '../style.module.scss';
 
 import type {PrevalenceRow} from './types';
 
+/** Props of {@link PrevalenceMutCol} */
+export interface PrevalenceMutColProps {
+  mutation: string;
+  row: PrevalenceRow;
+}
+
 /**
  * Column renderer for mutation names with expand/collapse icons.
  *
@@ -14,11 +20,6 @@ import type {PrevalenceRow} from './types';
  * @param row - Table row containing data and state.
  * @returns Span element with formatted mutation text.
  */
-export interface PrevalenceMutColProps {
-  mutation: string;
-  row: PrevalenceRow;
-}
-
 export default function PrevalenceMutCol({
   mutation,
   row
@@ -51,7 +52,7 @@ export default function PrevalenceMutCol({
     }
     else { // aas.length > 2 or no-cons mixture
       let display: ReactNode[] = [];
-      let aaList = new Array(...aas.replace(cons, ''));
+      const aaList = Array.from(aas.replace(cons, ''));
       const consPrefix = aas.length === aaList.length ? '' : cons;
       const firstAA = aaList.shift();
       display.push(`${cons}${posNum}${consPrefix}${firstAA}`);

@@ -38,7 +38,7 @@ function useContainer(): [React.RefObject<HTMLDivElement | null>, number | null]
       if (konva) {
         konva.style.display = 'none';
       }
-      preloadFonts()
+      void preloadFonts()
         .then(() => (
           mounted &&
           setContainerWidth(containerRef.current?.clientWidth ?? null)
@@ -172,6 +172,7 @@ function useConfig({
 }
 
 
+/** Props for {@link CanvasSequenceViewer}. */
 interface CanvasSequenceViewerProps {
   size: SeqViewerSize;
   className?: string;

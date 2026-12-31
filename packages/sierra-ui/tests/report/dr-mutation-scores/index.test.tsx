@@ -58,3 +58,20 @@ describe('DRMutationScores', () => {
     ).toBeInTheDocument();
   });
 });
+
+it('keeps a single rule when it is rendered again', () => {
+  const geneDR = {
+    algorithm: {family: 'Algo', version: '1.0', publishDate: '2020'},
+    gene: {name: 'PR', drugClasses: [{name: 'PI', fullName: 'PIs'}]},
+    drugScores: [{
+      drugClass: {name: 'PI'},
+      drug: {name: 'DRV', displayAbbr: 'DRV'},
+      score: 1,
+      partialScores: [{mutations: [{text: 'A23B'}], score: 1}]
+    }]
+  };
+  const {rerender} = render(<DRMutationScores geneDR={geneDR} />);
+  rerender(<DRMutationScores geneDR={geneDR} disabledDrugs={['ATV']} />);
+  expect(screen.getByText('A23B')).toBeInTheDocument();
+  expect(screen.queryByText('Total')).toBeNull();
+});

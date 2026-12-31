@@ -61,6 +61,7 @@ function makeDirectoryHandle() {
 
 beforeEach(() => {
   downloads = [];
+  URL.revokeObjectURL = () => undefined;
   const blobs: Blob[] = [];
   vi.spyOn(Date.prototype, 'getTime').mockReturnValue(NOW);
   URL.createObjectURL = blob => `blob:${blobs.push(blob as Blob) - 1}`;
@@ -112,6 +113,23 @@ describe('makeDownload', () => {
     await makeDownload('a.csv', 'text/csv', 'a');
     await new Promise(resolve => setTimeout(resolve));
     expect(document.querySelector('a')).toBeNull();
+  });
+
+  it('takes a blob without being told', async () => {
+    const blob = new Blob(['a']);
+    await makeDownload('a.txt', null, blob);
+    expect(downloads[0][1]).toBe(blob);
+  });
+
+  it('frees the memory after a while', async () => {
+    vi.useFakeTimers();
+    URL.revokeObjectURL = vi.fn();
+    await makeDownload('a.csv', 'text/csv', 'a');
+    vi.advanceTimersByTime(1000);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60000);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:0');
+    vi.useRealTimers();
   });
 
   it('writes to the file that the user chooses', async () => {
@@ -259,5 +277,21 @@ describe('useDownload', () => {
     await act(() => expect(result.current.onAddFile({
       folder: 'a/', fileName: 'b', data: ''
     })).rejects.toThrow('must not end with slash'));
+  });
+});
+
+it('keeps files with the same name in a ZIP file', async () => {
+  const written = makeFileHandle();
+  await makeZip('a.zip', [
+    {fileName: 't.csv', data: '1'},
+    {fileName: 't.csv', data: '2'},
+    {fileName: 't.csv', data: '3'},
+    {folder: 'f', fileName: 't.csv', data: '4'},
+    {folder: 'f', fileName: 't', data: '5'},
+    {folder: 'f', fileName: 't', data: '6'}
+  ], written as any);
+  expect(await unzip(written.written[0])).toEqual({
+    'a/t.csv': '1', 'a/t_2.csv': '2', 'a/t_3.csv': '3',
+    'a/f/t.csv': '4', 'a/f/t': '5', 'a/f/t_2': '6'
   });
 });

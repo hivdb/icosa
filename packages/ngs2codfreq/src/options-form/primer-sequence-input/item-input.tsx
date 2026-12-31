@@ -13,6 +13,7 @@ import HeaderInput from './item-header-input';
 import HelpLink from './help-link';
 
 
+/** Props for {@link PrimerSeqItemInput}. */
 export interface PrimerSeqItemInputProps {
   isNew?: boolean;
   name: string;

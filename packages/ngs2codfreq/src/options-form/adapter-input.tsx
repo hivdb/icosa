@@ -4,6 +4,7 @@ import CheckboxInput from '@hivdb/ui/checkbox-input';
 import style from './style.module.scss';
 
 
+/** Props for {@link AdapterInput}. */
 export interface AdapterInputProps<Name extends string> {
   name: Name;
   label: string;

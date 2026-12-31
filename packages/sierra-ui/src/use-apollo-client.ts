@@ -52,6 +52,7 @@ function buildClient(graphqlURI: string): ApolloClient {
 /** What is analyzed: sequences, sequence reads or patterns */
 type Payload = readonly (Sequence | SequenceReads | Pattern)[];
 
+/** Arguments of {@link useApolloClient} */
 interface UseApolloClientOptions {
   /** Page configuration, once loaded. `graphqlURI` is the Sierra service. */
   config?: Pick<SierraConfig, 'graphqlURI'> | null;

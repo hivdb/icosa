@@ -30,6 +30,7 @@ import type {
   ReportBySequenceReads, ReportBySequenceReadsRoot
 } from './query.graphql.types';
 
+/** Props of {@link SingleSeqReadsReport} */
 interface SingleSeqReadsReportProps extends SingleReportProps {
   inputSequenceReads: Pick<SequenceReads, 'allReads'>;
   name: string;

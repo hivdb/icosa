@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import style from './style.module.scss';
 
+/** Props of {@link RadioInput} */
 export interface RadioInputProps {
   id: string;
   className?: string;
@@ -15,6 +16,7 @@ export interface RadioInputProps {
   style?: React.CSSProperties;
 }
 
+/** Radio button with its label, the children */
 export default function RadioInput({
   id,
   className,

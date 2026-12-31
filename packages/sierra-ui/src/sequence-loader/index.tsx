@@ -1,4 +1,5 @@
 import React from 'react';
+import omit from 'lodash/omit';
 import {useRouter} from 'found';
 
 import Loader from '@hivdb/ui/loader';
@@ -25,9 +26,16 @@ function useSequencesKey(): string | undefined {
  * @param callback - Usually goes back to the input form
  */
 export function useWhenNoSequence(callback: () => void) {
-  if (!isBigData(useSequencesKey())) {
-    callback();
-  }
+  const isMissing = !isBigData(useSequencesKey());
+  React.useEffect(
+    () => {
+      if (isMissing) {
+        callback();
+      }
+    },
+    // The callback is a new function at every render
+    [isMissing] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 }
 
 /**
@@ -39,15 +47,8 @@ function useSequences():
   | [sequences: undefined, isPending: true]
   | [sequences: Sequence[], isPending: false] {
   const key = useSequencesKey();
-  let sequences: Sequence[] | undefined;
-  let isPending = true;
-  try {
-    // An undefined key throws, like an empty one
-    [sequences, isPending] = BigData.use<Sequence[]>(key ?? '');
-  }
-  catch {
-    // skip
-  }
+  const [sequences, isPending] = BigData.use<Sequence[]>(key);
+
   return React.useMemo(() => {
     if (isPending) {
       return [undefined, true];
@@ -55,21 +56,24 @@ function useSequences():
     else {
       return [
         // Sierra does not accept `size`
-        (sequences || []).map(({size, ...seq}) => seq),
+        (sequences || []).map(seq => omit(seq, 'size')),
         false
       ];
     }
   }, [sequences, isPending]);
 }
 
+/** Props of {@link SequenceLoader} */
 export interface SequenceLoaderProps {
   children: (props: {
     sequences: Sequence[];
     currentSelected: CurrentSelected;
   }) => React.ReactNode;
+  /** Only one sequence is analyzed at a time */
   lazyLoad: boolean;
 }
 
+/** Pass the sequences of the input form to `children` once they are loaded. */
 export default function SequenceLoader({
   children,
   lazyLoad

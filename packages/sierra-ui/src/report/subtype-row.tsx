@@ -25,6 +25,7 @@ interface SubtypeDetail {
   referenceYear: number;
 }
 
+/** Props of {@link SubtypeRow} */
 export interface SubtypeRowProps {
   bestMatchingSubtype?: BestMatchingSubtype | null;
   subtypes: SubtypeDetail[];

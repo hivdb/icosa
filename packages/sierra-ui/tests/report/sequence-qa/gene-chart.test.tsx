@@ -103,3 +103,13 @@ describe('chart with tooltips', () => {
     expect(container.textContent).toContain('200');
   });
 });
+
+// This never returned
+test('draws the axis of a short region', () => {
+  const {container} = render(
+    <GeneChart
+     firstAA={1} lastAA={30} gene={{name: 'S', length: 1273}}
+     mutations={[]} frameShifts={[]} containerWidth={1200} />
+  );
+  expect(container.querySelector('svg')).not.toBeNull();
+});

@@ -4,12 +4,14 @@ import {HoverPopup} from '@hivdb/ui/popup';
 
 import style from '../style.module.scss';
 
+/** Props for {@link ItemNameInput}. */
 export interface ItemNameInputProps {
   name: string;
   value: string;
   setValue: (value: string) => void;
 }
 
+/** Text input for the name of a primer location. */
 export default function ItemNameInput({
   name,
   value,

@@ -21,15 +21,20 @@ export function getChildrenText(elem: React.ReactNode): string {
 /**
  * Generate a stable anchor string for a heading element.
  *
- * When a {@link HeadingTag} element is provided, the function derives the
- * anchor from its children; otherwise the provided node is used directly.
+ * When a {@link HeadingTag} element is provided, the anchor is its id or else
+ * derived from its children; otherwise the provided node is used directly.
  *
  * @param elem - A heading element or node to derive the anchor from.
  * @returns Sanitised anchor text.
  */
 export function getAnchor(elem: React.ReactElement | React.ReactNode): string {
-  if ((elem as React.ReactElement).type === HeadingTag) {
-    elem = (elem as React.ReactElement<{children?: React.ReactNode}>).props.children;
+  if (
+    React.isValidElement<HeadingTagProps>(elem) && elem.type === HeadingTag
+  ) {
+    if (elem.props.id) {
+      return elem.props.id;
+    }
+    elem = elem.props.children;
   }
   return getChildrenText(elem)
     .toLowerCase()
@@ -97,26 +102,32 @@ export function HeadingTag({
 
 }
 
+/** {@link HeadingTag} of level 1 */
 export function H1(props: HeadingTagWrapperProps) {
   return <HeadingTag {...props} level={1} />;
 }
 
+/** {@link HeadingTag} of level 2 */
 export function H2(props: HeadingTagWrapperProps) {
   return <HeadingTag {...props} level={2} />;
 }
 
+/** {@link HeadingTag} of level 3 */
 export function H3(props: HeadingTagWrapperProps) {
   return <HeadingTag {...props} level={3} />;
 }
 
+/** {@link HeadingTag} of level 4 */
 export function H4(props: HeadingTagWrapperProps) {
   return <HeadingTag {...props} level={4} />;
 }
 
+/** {@link HeadingTag} of level 5 */
 export function H5(props: HeadingTagWrapperProps) {
   return <HeadingTag {...props} level={5} />;
 }
 
+/** {@link HeadingTag} of level 6 */
 export function H6(props: HeadingTagWrapperProps) {
   return <HeadingTag {...props} level={6} />;
 }

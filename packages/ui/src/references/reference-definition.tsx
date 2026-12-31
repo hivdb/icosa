@@ -2,6 +2,7 @@ import React from 'react';
 
 import ReferenceContext from './reference-context';
 
+/** Props of {@link RefDefinition}. Without a name, the authors and year are one. */
 export interface RefDefinitionProps {
   name?: string;
   identifier?: string;

@@ -11,6 +11,7 @@ import style from '../style.module.scss';
 import NameInput from './item-name-input';
 
 
+/** Props for {@link PrimerBedItemInput}. */
 export interface PrimerBedItemInputProps {
   isNew?: boolean;
   name: string;
@@ -19,6 +20,10 @@ export interface PrimerBedItemInputProps {
   onChange: (value: PrimerBed | {idx: number}, isNew: boolean, isRemove?: boolean) => void;
 }
 
+/**
+ * A row for the location of a primer, with a preview of its sequence. Changes
+ * are only passed on when the user saves them.
+ */
 export default function PrimerBedItemInput({
   isNew = false,
   name,

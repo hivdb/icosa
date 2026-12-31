@@ -6,6 +6,7 @@ const listeners = new Map<string, Set<() => void>>();
 /** Values that could not be stored, e.g. because the storage is full. */
 const unsaved = new Map<string, string>();
 
+/** The stored text of a key, null if there is none */
 function readItem(key: string): string | null {
   const value = unsaved.get(key);
   if (value !== undefined) {
@@ -19,6 +20,7 @@ function readItem(key: string): string | null {
   }
 }
 
+/** Store the text of a key and tell all hooks that use it */
 function writeItem(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
@@ -30,6 +32,7 @@ function writeItem(key: string, value: string): void {
   listeners.get(key)?.forEach(listener => listener());
 }
 
+/** The value of a stored text, or `initialValue` if it can't be read */
 function parseItem<T>(item: string | null, initialValue: T): T {
   if (item === null) {
     return initialValue;

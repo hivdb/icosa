@@ -100,7 +100,7 @@ export default function useCumuQuery<
   }
 
   else {
-      const mergedData = restoreResults();
+    const mergedData = restoreResults();
 
     return {
       loaded,

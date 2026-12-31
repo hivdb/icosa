@@ -18,4 +18,16 @@ describe('usePersistedReducer', () => {
     const {result: result2} = renderHook(() => useCounter(reducer, 0));
     expect(result2.current[0]).toBe(1);
   });
+
+  it('applies all actions that are dispatched at once', () => {
+    const useToggles = createPersistedReducer<string[], string>('toggles');
+    const {result} = renderHook(() => (
+      useToggles((state, action) => [...state, action], [])
+    ));
+    act(() => {
+      result.current[1]('a');
+      result.current[1]('b');
+    });
+    expect(result.current[0]).toEqual(['a', 'b']);
+  });
 });

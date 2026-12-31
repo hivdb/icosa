@@ -1,5 +1,6 @@
 import React from 'react';
 import maxBy from 'lodash/maxBy';
+import fetchText from '@hivdb/files/fetch-text';
 import readFile from '@hivdb/files/read-file';
 import FileInput from '@hivdb/ui/file-input';
 import Button from '@hivdb/ui/button';
@@ -10,6 +11,7 @@ import Header from './header';
 import type {AlgorithmChange, ASIFaceConfig} from './types';
 import ASIJs from './vendor/asi-interpreter';
 
+/** What a JSON file may hold */
 type JSONValue =
   string | number | boolean | null | JSONValue[] | {[key: string]: JSONValue};
 
@@ -23,6 +25,7 @@ interface JSONPattern {
 }
 
 
+/** Read an algorithm, or tell what is wrong with it. */
 function parseASI(asiXml: string | null): {asi?: ASIJs, error?: string} {
   if (!asiXml) {
     return {error: 'ASI XML is empty'};
@@ -67,6 +70,7 @@ export function extendPatterns(
 }
 
 
+/** Props of {@link JSONExtender} */
 interface JSONExtenderProps {
   config: Pick<ASIFaceConfig, 'preloads'>;
 }
@@ -82,10 +86,14 @@ export default function JSONExtender({config}: JSONExtenderProps) {
   const handleAsiChange = React.useCallback(
     async ({url, asiXml}: AlgorithmChange) => {
       if (url) {
-        const resp = await fetch(url);
-        const xml = await resp.text();
-        if (isMounted()) {
-          setAsiXml(xml);
+        try {
+          const xml = await fetchText(url);
+          if (isMounted()) {
+            setAsiXml(xml);
+          }
+        }
+        catch (error) {
+          alert((error as Error).message);
         }
       }
       else if (asiXml !== undefined) {
@@ -97,7 +105,7 @@ export default function JSONExtender({config}: JSONExtenderProps) {
 
   React.useEffect(
     () => {
-      handleAsiChange({url: defaultPreload.url});
+      void handleAsiChange({url: defaultPreload.url});
     },
     [defaultPreload.url, handleAsiChange]
   );
@@ -106,14 +114,19 @@ export default function JSONExtender({config}: JSONExtenderProps) {
     async ([file]: File[]) => {
       if (
         !file ||
-        !(/^text\/.+$|^application\/(json|x-gzip)$|^$/.test(file.type))
+        !(/^text\/.+$|^application\/(json|(x-)?gzip)$|^$/.test(file.type))
       ) {
         return;
       }
-      const json = await readFile(file);
-      if (isMounted()) {
-        setPatterns(JSON.parse(json) as JSONPattern[]);
-        setFileName(file.name);
+      try {
+        const patterns = JSON.parse(await readFile(file)) as JSONPattern[];
+        if (isMounted()) {
+          setPatterns(patterns);
+          setFileName(file.name);
+        }
+      }
+      catch (error) {
+        alert(`Unable to open ${file.name}: ${(error as Error).message}`);
       }
     },
     [isMounted]
@@ -125,7 +138,7 @@ export default function JSONExtender({config}: JSONExtenderProps) {
   const handleDownload = React.useCallback(
     () => {
       if (asi && patterns) {
-        makeDownload(
+        void makeDownload(
           fileName,
           'application/json',
           JSON.stringify(extendPatterns(asi, patterns))

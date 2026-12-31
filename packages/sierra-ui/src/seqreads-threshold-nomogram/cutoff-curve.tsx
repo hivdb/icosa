@@ -1,9 +1,10 @@
 import React from 'react';
-import {line, /*curveMonotoneX, */curveStepBefore, Line} from 'd3-shape';
+import {line, curveStepBefore, Line} from 'd3-shape';
 import type {ScaleLinear} from 'd3-scale';
 
 import constants from './constants';
 
+/** A step of the curve */
 export interface CutoffKeyPoint {
   /** Mixture rate value of the key point. */
   mixtureRate: number;
@@ -11,6 +12,7 @@ export interface CutoffKeyPoint {
   minPrevalence: number;
 }
 
+  /** The part of a D3 scale which the curve needs */
   type MixtureRateScale = ((v: number) => number) & {
     domain(): number[];
     range(): [number, number];
@@ -27,7 +29,6 @@ export interface CutoffKeyPoint {
     () =>
       line<CutoffKeyPoint>()
         .curve(curveStepBefore)
-        // .curve(curveMonotoneX)
         .x(d => mixtureRateScale(d.mixtureRate))
         .y(d => minPrevalenceScale(d.minPrevalence)!),
     [minPrevalenceScale, mixtureRateScale]

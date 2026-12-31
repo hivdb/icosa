@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import React from 'react';
-import {render} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import ViewerFooter, {useFootnote} from '../../../src/components/viewer-footer';
 
 vi.mock('../../../src/components/viewer-footer/style.module.scss', () => ({default: {}}), {virtual: true});
@@ -60,8 +60,12 @@ describe('ViewerFooter', () => {
   );
 
   it('marks the selected positions in the protein', () => {
-    expect(renderFooter([]).getByText('protein B2')).toBeInTheDocument();
-    expect(renderFooter().queryAllByText(/protein/)).toHaveLength(1);
+    const {getByText} = renderFooter([{name: 'A', pdb: '6M0J'}]);
+    expect(getByText('protein B2')).toBeInTheDocument();
+    renderFooter();
+    // no view to show
+    renderFooter([]);
+    expect(screen.queryAllByText(/protein/)).toHaveLength(1);
   });
 
   it('is empty in the page which opened its window', () => {

@@ -9,6 +9,7 @@ import {FaPrint} from '@react-icons/all-files/fa/FaPrint';
 
 
 import style from './style.module.scss';
+/** Props of {@link PrintHeader} */
 interface PrintHeaderProps {
   /** Identifier for the currently selected analysis */
   curAnalysis?: string;

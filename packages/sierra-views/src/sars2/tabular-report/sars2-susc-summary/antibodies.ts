@@ -40,6 +40,7 @@ function getAntibodyText(antibodies: Antibody[]): string {
   return antibodies.map(({name, abbrName}) => abbrName || name).join('+');
 }
 
+/** Arguments of {@link buildAbTable} */
 interface AbTableOptions {
   seqName: string;
   itemsByVariantOrMutations: AbSuscSummaryInput[];
@@ -97,6 +98,11 @@ function buildAbTable({
   return rows;
 }
 
+/** What the antibody report needs, as in the query */
+export type AbSuscSummaryArgs = SuscSummaryArgs<{
+  antibodySuscSummary: GroupedItems<AbSuscSummaryInput>;
+}> & {antibodies: Antibody[]};
+
 /**
  * Generate antibody susceptibility summary tables.
  *
@@ -106,11 +112,6 @@ function buildAbTable({
  * @param sequenceAnalysis - analysis results from sequences.
  * @returns Array of tabular report objects for antibodies.
  */
-/** What the antibody report needs, as in the query */
-export type AbSuscSummaryArgs = SuscSummaryArgs<{
-  antibodySuscSummary: GroupedItems<AbSuscSummaryInput>;
-}> & {antibodies: Antibody[]};
-
 export default function abSuscSummary({
   drdbLastUpdate,
   antibodies,

@@ -13,6 +13,7 @@ import classNames from 'classnames';
 const BACKSPACE = 8;
 const ENTER = 13;
 
+/** What `renderTag` gets */
 export interface RenderTagProps {
   key: number;
   tag: string;
@@ -21,6 +22,7 @@ export interface RenderTagProps {
   onRemove: (index: number) => void;
 }
 
+/** Props of {@link TagsInput} */
 export interface TagsInputProps {
   value: string[];
   onChange: (value: string[]) => void;
@@ -35,6 +37,7 @@ export interface TagsInputProps {
   focusedClassName?: string;
 }
 
+/** Text input which turns what was entered into tags that can be removed */
 export default function TagsInput({
   value,
   onChange,

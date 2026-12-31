@@ -2,6 +2,7 @@ import React from 'react';
 
 import type {Position as PositionType} from './types';
 
+/** Props of {@link Position} */
 export interface PositionProps {
   /** Vertical offset for the position pointer. */
   offsetY: number;
@@ -34,7 +35,6 @@ export default function Position({
   }, [position]);
 
   const pathData = React.useMemo(() => {
-    /* eslint-disable array-element-newline */
     const {turns = []} = position;
     const x = turns[0][0];
     const y = offsetY + labelFontSize * 1.5 - 3;

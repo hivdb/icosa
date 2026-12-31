@@ -4,6 +4,9 @@ import Nomogram, {CutoffKeyPoint} from '../../seqreads-threshold-nomogram';
 import style from './style.module.scss';
 
 
+/**
+ * Choose the ticks for the mixture rate, close together around the threshold.
+ */
 function inferMixtureRateTicks(mixtureRateThreshold: number) {
   if (mixtureRateThreshold === 0) {
     return [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
@@ -41,6 +44,7 @@ function inferMixtureRateTicks(mixtureRateThreshold: number) {
 }
 
 
+/** Choose the ticks for the minimum prevalence around the threshold. */
 function inferMinPrevalenceTicks({
   minPrevalenceActual,
   minPrevalenceThreshold
@@ -72,6 +76,7 @@ function inferMinPrevalenceTicks({
 
 }
 
+/** The thresholds that were chosen, and the actual values that these led to */
 export interface ThresholdNomogramProps {
   cutoffKeyPoints: CutoffKeyPoint[];
   maxMixtureRate: number;

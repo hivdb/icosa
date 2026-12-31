@@ -35,10 +35,12 @@ export default function NGS2CodFreqDev() {
   );
 
   const handleLoad = React.useCallback((codfreqs: CodFreq[]) => {
+    // eslint-disable-next-line no-console
     console.log(codfreqs);
   }, []);
 
   const handleAnalyze = React.useCallback((codfreqs: CodFreq[]) => {
+    // eslint-disable-next-line no-console
     console.log(codfreqs);
   }, []);
 

@@ -6,6 +6,7 @@ import readFile from '@hivdb/files/read-file';
 import {makeDownload} from '@hivdb/files/download';
 import useMounted from '@hivdb/hooks/use-mounted';
 
+import isCSVFile from '../csv-file';
 import {parseRule} from './asi-parser';
 import {rulesToCSV, csvToRules} from './rules-csv';
 import type {AlgorithmRule} from './types';
@@ -14,6 +15,7 @@ import style from './style.module.scss';
 export {rulesToCSV, csvToRules};
 
 
+/** Check the rules. Returns them and their errors. */
 function validateRules(
   rules: AlgorithmRule[]
 ): [AlgorithmRule[], string[]] {
@@ -30,6 +32,7 @@ function validateRules(
 }
 
 
+/** Props of {@link RulesEditor} */
 interface RulesEditorProps {
   drugClass: string;
   fileNamePrefix: string;
@@ -37,6 +40,7 @@ interface RulesEditorProps {
   onChange: (drugClass: string, rules: AlgorithmRule[]) => void;
 }
 
+/** Buttons to download and replace the rules of a drug class */
 export default function RulesEditor({
   drugClass,
   fileNamePrefix,
@@ -53,12 +57,17 @@ export default function RulesEditor({
 
   const handleUpload = React.useCallback(
     async ([file]: File[]) => {
-      if (!file || !(/^text\/.+$/.test(file.type))) {
+      if (!file || !isCSVFile(file)) {
         return;
       }
-      const csvRules = await readFile(file);
-      if (isMounted()) {
-        onChange(drugClass, csvToRules(csvRules));
+      try {
+        const csvRules = await readFile(file);
+        if (isMounted()) {
+          onChange(drugClass, csvToRules(csvRules));
+        }
+      }
+      catch (error) {
+        alert(`Unable to use ${file.name}: ${(error as Error).message}`);
       }
     },
     [onChange, drugClass, isMounted]
@@ -67,7 +76,7 @@ export default function RulesEditor({
   const handleDownload = React.useCallback(
     () => {
       const csvRules = rulesToCSV(sanitizedRules);
-      makeDownload(
+      void makeDownload(
         `${fileNamePrefix}-${drugClass}-rules.csv`,
         'text/csv',
         csvRules
@@ -86,7 +95,7 @@ export default function RulesEditor({
          name="rules-input"
          className={style['rules-input']}
          onChange={handleUpload}
-         accept="*.csv">
+         accept=".csv">
           Upload
         </FileInput>
         <Button

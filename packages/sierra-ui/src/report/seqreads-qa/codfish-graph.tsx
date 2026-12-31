@@ -15,6 +15,7 @@ const colorPalettes = [
   '#1b8ecc' // blue
 ];
 
+/** A codon at a position, how frequent it is and how much it stands out */
 export interface CodfishRecord {
   gene: string;
   ref: string;
@@ -27,6 +28,7 @@ export interface CodfishRecord {
   isDRM?: boolean;
 }
 
+/** Props of {@link CodfishGraph} */
 export interface CodfishGraphProps {
   /** Array of codon-fish records */
   extCodfish: CodfishRecord[];

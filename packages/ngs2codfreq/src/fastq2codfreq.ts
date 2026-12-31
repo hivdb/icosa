@@ -75,6 +75,7 @@ interface RunnerLogEntry {
   events: RunnerEvent[];
 }
 
+/** The logs of all runners of a task */
 interface RunnerLogsResponse {
   status: string;
   taskEvents: RunnerLogEntry[];
@@ -97,6 +98,35 @@ function handleResponseError(e: unknown): never {
     throw new Error(error);
   }
   throw new Error(`Server rejected our request: ${error}`);
+}
+
+/**
+ * Send a request whose answer is too large for a single JSON string.
+ *
+ * @param path - Path of the endpoint.
+ * @param body - Content of the request.
+ * @returns The answer, whose content is not read yet.
+ * @throws Error with the message of the server if it refused the request.
+ */
+async function fetchAPI(path: string, body: object): Promise<Response> {
+  const resp = await fetch(`${API_SERVER}${path}`, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) {
+    let data: ServerError | undefined;
+    try {
+      data = await resp.json() as ServerError;
+    }
+    catch {
+      // not an answer of the service itself
+    }
+    if (data?.error) {
+      handleResponseError({response: {data}});
+    }
+    throw new Error(`Server rejected our request: HTTP ${resp.status}`);
+  }
+  return resp;
 }
 
 /**
@@ -236,7 +266,7 @@ async function* uploadFiles(
   const links = await createUploadLinks(taskKey, fileNames);
   yield {
     step: 'upload-credential',
-    description: 'Retriving uploading credential...',
+    description: 'Retrieving uploading credential...',
     count: 1,
     total: 1
   };
@@ -421,7 +451,7 @@ async function* fetchRunnerLogs(
     const numTasks = taskEvents.length;
     const newStartTime: number[] = [];
     for (let i = 0; i < numTasks; i ++) {
-      const curStartTs: number = startTime ? startTime[i] : 1;
+      const curStartTs: number = startTime?.[i] ?? 1;
       const {ecsTaskId, events}: RunnerLogEntry = taskEvents[i];
       for (const event of events) {
         if (event.timestamp < curStartTs) {
@@ -458,32 +488,23 @@ export async function saveAllFiles(
   taskKey: string,
   {onAddFile, onFinish}: {
     onAddFile: (args: {fileName: string; data: Blob; isBlob: boolean}) => Promise<void> | void;
-    onFinish: () => void;
+    onFinish: () => Promise<void> | void;
   }
 ): Promise<void> {
-  let resp: Response | undefined;
   let nextToken: string | undefined;
   let isTruncated: boolean | undefined;
   do {
-    try {
-      resp = await fetch(`${API_SERVER}/fetch-allfiles`, {
-        method: 'POST',
-        body: JSON.stringify({
-          taskKey,
-          nextToken
-        })
-      });
-    } catch (e) {
-      handleResponseError(e);
-    }
-    if (!resp) {
-      throw new Error('No response received from fetch-allfiles endpoint');
-    }
+    const resp = await fetchAPI('/fetch-allfiles', {taskKey, nextToken});
     const payload = await resp.json() as AllFilesResponse;
     isTruncated = payload.isTruncated;
     nextToken = payload.nextToken;
     for (const {fileName, url} of payload.files) {
       const fileResp = await fetch(url);
+      if (!fileResp.ok) {
+        throw new Error(
+          `Unable to download ${fileName}: HTTP ${fileResp.status}`
+        );
+      }
       await onAddFile({
         fileName,
         data: await fileResp.blob(),
@@ -492,7 +513,7 @@ export async function saveAllFiles(
     }
   } while (isTruncated);
 
-  onFinish();
+  await onFinish();
 }
 
 /**
@@ -501,41 +522,23 @@ export async function saveAllFiles(
  * @param taskKey - Identifier of the task whose results to download.
  */
 export async function downloadCodfreqs(taskKey: string): Promise<void> {
-  let resp: Response | undefined;
-  try {
-    resp = await fetch(`${API_SERVER}/fetch-codfreqs-zip`, {
-      method: 'POST',
-      body: JSON.stringify({
-        taskKey
-      })
-    });
-  } catch (e) {
-    handleResponseError(e);
-  }
-  if (resp) {
-    makeDownload(
-      'codfreqs.zip',
-      'application/zip',
-      await resp.blob(),
-      true
-    );
-  }
+  const resp = await fetchAPI('/fetch-codfreqs-zip', {taskKey});
+  await makeDownload(
+    'codfreqs.zip',
+    'application/zip',
+    await resp.blob(),
+    true
+  );
 }
 
-
+/**
+ * Fetch the results of a finished task.
+ *
+ * @param taskKey - Identifier of the task.
+ */
 async function fetchCodfreqs(taskKey: string): Promise<CodFreq[]> {
-  let resp: Response | undefined;
-  try {
-    resp = await fetch(`${API_SERVER}/fetch-codfreqs`, {
-      method: 'POST',
-      body: JSON.stringify({
-        taskKey
-      })
-    });
-  } catch (e) {
-    handleResponseError(e);
-  }
-  if (!resp || !resp.body) {
+  const resp = await fetchAPI('/fetch-codfreqs', {taskKey});
+  if (!resp.body) {
     throw new Error('Invalid codfreqs response');
   }
   // The response can be larger than the longest string that a browser allows,
@@ -601,7 +604,8 @@ async function fetchCodfreqs(taskKey: string): Promise<CodFreq[]> {
       }
     }
   }
-  return codfreqs;
+  // the end of the list was not reached
+  throw new Error('Network Error: the results are incomplete');
 }
 
 

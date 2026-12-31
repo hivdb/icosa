@@ -4,6 +4,7 @@ import type {ScaleFn as MixtureRateScaleFn} from './mixture-rate-axis';
 
 import constants from './constants';
 
+/** Props of {@link ThresholdLine} */
 export interface ThresholdLineProps {
   /** Orientation of the threshold line. */
   direction: 'horizontal' | 'vertical';

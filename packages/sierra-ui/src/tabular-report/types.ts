@@ -19,7 +19,10 @@ export interface TabularReport {
   /** By default `.csv` */
   fileExt?: string;
   mimeType?: string;
-  /** Text for cells without a value, by default `NA` */
+  /**
+   * Text for cells without a value (null or undefined), by default `NA`, such as
+   * for a gene which the sequence does not cover. A count of 0 is a value.
+   */
   missing?: string;
 }
 

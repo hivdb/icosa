@@ -15,6 +15,7 @@ import { subOptions } from './sub-options';
 
 export { subOptions };
 
+/** Props of {@link TabularReportBySequencesContainer} */
 interface TabularReportBySequencesContainerProps {
   /** Indices of sub report options selected */
   subOptionIndices: number[];
@@ -55,11 +56,6 @@ export default function TabularReportBySequencesContainer({
     getSubmitState
   });
 
-  const curSubOptions = React.useMemo(
-    () => subOptions.filter((_, idx) => subOptionIndices.includes(idx)),
-    [subOptionIndices]
-  );
-
   if (isConfigPending || isExtVarPending || !client) {
     return null;
   }
@@ -68,14 +64,14 @@ export default function TabularReportBySequencesContainer({
 
   return (
     <SequenceAnalysisLayout
-      query={getQuery(curSubOptions)}
+      query={getQuery()}
       client={client}
       sequences={sequences}
       currentSelected={{ index: 0, name: firstName }}
       renderPartialResults={false}
       lazyLoad={false}
       maxPerRequest={14}
-      extraParams={getExtraParams(curSubOptions)}
+      extraParams={getExtraParams()}
       onExtendVariables={handleExtendVariables}
     >
       {props => (
