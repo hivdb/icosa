@@ -2,7 +2,7 @@ import {fetchPangolinResult} from '@hivdb/sierra-ui/report/seq-summary/pango-lin
 import type {
   GeneMutations, MultiValueRow
 } from '@hivdb/sierra-ui/tabular-report/helpers';
-import {getMutations, getPermanentLink} from '@hivdb/sierra-ui/tabular-report/helpers';
+import {getGeneMutations, getMutations, getPermanentLink} from '@hivdb/sierra-ui/tabular-report/helpers';
 
 /** Mutation as far as the summaries need it */
 interface Mutation {
@@ -42,6 +42,7 @@ interface SummaryOptions {
 
 /**
  * Cells which the summaries of sequences and of sequence reads have in common.
+ * Cells about genes which are not covered are null ("NA").
  * Waits for the PANGO lineage if it is not known yet.
  */
 export default async function getSummaryCells({
@@ -60,11 +61,11 @@ export default async function getSummaryCells({
   const {lineage, version} = pangolin.loaded || !pangolin.asyncResultsURI ?
     pangolin : await fetchPangolinResult(pangolin.asyncResultsURI);
   const spikeGeneSeq = geneSeqs.find(({gene: {name}}) => name === 'S');
-  const listMutations = (gene: string, onlyDRMs = false) => getMutations({
-    geneSeqs,
-    geneFilter: name => name === gene,
-    mutFilter: ({isDRM}) => !onlyDRMs || isDRM,
-    mutWithGene: false
+  const otherGeneSeqs = geneSeqs.filter(
+    ({gene: {name}}) => !['S', '_3CLpro', 'RdRP'].includes(name)
+  );
+  const listMutations = (gene: string, onlyDRMs = false) => getGeneMutations({
+    geneSeqs, gene, mutFilter: ({isDRM}) => !onlyDRMs || isDRM
   });
   return {
     'Sequence Name': seqName,
@@ -75,10 +76,8 @@ export default async function getSummaryCells({
     '3CL-PI DRMs': listMutations('_3CLpro', true),
     'RdRP Mutations': listMutations('RdRP'),
     'RdRPI DRMs': listMutations('RdRP', true),
-    'Other Mutations': getMutations({
-      geneSeqs,
-      geneFilter: name => !['S', '_3CLpro', 'RdRP'].includes(name)
-    }),
+    'Other Mutations': otherGeneSeqs.length > 0 ?
+      getMutations({geneSeqs: otherGeneSeqs}) : null,
     '# Mutations': `${mutationCount}`,
     '# Unusual Mutations': `${unusualMutationCount}`,
     '# Spike Mutations': spikeGeneSeq?.mutationCount,

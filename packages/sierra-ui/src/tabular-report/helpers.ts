@@ -101,6 +101,32 @@ export function getMutations<Mutation extends MutationText>({
       )));
 }
 
+/** Arguments of {@link getGeneMutations} */
+interface GetGeneMutationsOptions<Mutation extends MutationText> {
+  geneSeqs: GeneMutations<Mutation>[];
+  gene: string;
+  /** Only list these mutations. */
+  mutFilter?: (mutation: Mutation) => boolean;
+}
+
+/**
+ * List the mutations of one gene for a cell of a report.
+ *
+ * @returns An empty list ("None") if the gene has no mutations, but null ("NA")
+ *   if the sequence does not cover the gene
+ */
+export function getGeneMutations<Mutation extends MutationText>({
+  geneSeqs, gene, mutFilter
+}: GetGeneMutationsOptions<Mutation>): string[] | null {
+  return geneSeqs.some(({gene: {name}}) => name === gene) ?
+    getMutations({
+      geneSeqs,
+      geneFilter: name => name === gene,
+      mutFilter,
+      mutWithGene: false
+    }) : null;
+}
+
 /**
  * Link to the report by mutations.
  *
@@ -128,19 +154,17 @@ export function getGeneMutationsHeader(genes: string[]): string[] {
   );
 }
 
-/** Cells for {@link getGeneMutationsHeader}. */
+/**
+ * Cells for {@link getGeneMutationsHeader}. They are null ("NA") if the sequence
+ * does not cover the gene.
+ */
 export function getGeneMutationsCells(
   genes: string[],
   geneSeqs: (GeneMutations & {mutationCount: number})[]
 ): MultiValueRow {
   const cells: MultiValueRow = {};
   for (const gene of genes) {
-    cells[`${gene} Mutations`] = getMutations({
-      geneSeqs,
-      geneFilter: name => name === gene,
-      mutWithGene: false
-    });
-    // Not every sequence has all genes
+    cells[`${gene} Mutations`] = getGeneMutations({geneSeqs, gene});
     const geneSeq = geneSeqs.find(({gene: {name}}) => name === gene);
     cells[`# ${gene} Mutations`] = geneSeq ?
       `${geneSeq.mutationCount}` : null;

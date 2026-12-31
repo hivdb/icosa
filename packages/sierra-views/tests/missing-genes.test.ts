@@ -4,9 +4,11 @@ import ebvReads from '../src/ebv/tabular-report-by-reads/ebv-seqreads-summary';
 import hbvSequences from '../src/hbv/tabular-report-by-sequences/hbv-sequence-summary';
 import hbvReads from '../src/hbv/tabular-report-by-reads/hbv-seqreads-summary';
 
-const config = {allGenes: ['A', 'B'], geneDisplay: {}};
+const config = {allGenes: ['A', 'B', 'C'], geneDisplay: {}};
 const geneSeqs = [{
   gene: {name: 'A'}, mutationCount: 1, mutations: [{text: 'K1R'}]
+}, {
+  gene: {name: 'C'}, mutationCount: 0, mutations: []
 }];
 const result = {
   name: 'partial',
@@ -33,7 +35,11 @@ describe('summary of a sequence without all genes', () => {
     });
     expect(row['A Mutations']).toBe('K1R');
     expect(row['# A Mutations']).toBe('1');
-    expect(row['B Mutations']).toBe('None');
+    // not covered: "NA"
+    expect(row['B Mutations']).toBeNull();
     expect(row['# B Mutations']).toBeNull();
+    // covered, but without mutations
+    expect(row['C Mutations']).toBe('None');
+    expect(row['# C Mutations']).toBe('0');
   });
 });

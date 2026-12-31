@@ -73,6 +73,8 @@ Note: The per-test timeout is configured in `vitest.config.ts`, but that doesnâ€
 * `yarn build` rewrites the `exports` in each `package.json`; commit the result.
 * A package may only import from another one through its name (`@hivdb/ui/button`), never through a relative path, and must list it in its `dependencies`.
 
+* In the CSV files of the reports, `NA` means that the sequence does not cover the gene; `None` and `0` mean that it does, without such mutations. See `packages/sierra-ui/README.md`.
+
 ---
 
 ## Migration Guidelines

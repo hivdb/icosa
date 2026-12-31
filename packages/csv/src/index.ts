@@ -107,7 +107,7 @@ export type CSVRecord<K extends string = string> = {
 
 /** How to write a row that is a list of cells */
 export interface CSVOptions {
-  /** Written for an empty cell */
+  /** Written for an empty cell. 0 and false are not empty. */
   missing?: string;
   /** Only for rows that are objects */
   header?: null;
@@ -115,7 +115,7 @@ export interface CSVOptions {
 
 /** How to write a row that is an object */
 export interface CSVRecordOptions<K extends string = string> {
-  /** Written for an empty cell */
+  /** Written for an empty cell. 0 and false are not empty. */
   missing?: string;
   /** Columns to write */
   header: readonly K[];

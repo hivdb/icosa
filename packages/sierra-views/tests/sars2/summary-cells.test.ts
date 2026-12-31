@@ -62,6 +62,9 @@ describe('summary of SARS-CoV-2 sequences', () => {
       geneSeqs: options.geneSeqs.slice(1)
     });
     expect(cells).toMatchObject({
+      'Spike Mutations': null,
+      'Spike mAb-RMs': null,
+      'RdRPI DRMs': [],
       '# Spike Mutations': undefined,
       '# Spike Unusual Mutations': undefined,
       'Spike Variant': null
