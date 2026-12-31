@@ -66,6 +66,26 @@ describe('Count of reference links', () => {
     expect(ids(container)).toEqual(EXPECTED);
   });
 
+  it('settles when links in the list disagree about a reference', async () => {
+    function Nested() {
+      const ctx = useReference();
+      return (
+        <ReferenceContext.Provider value={ctx}>
+          <p>
+            <RefLink name="Foo">
+              see <RefLink name="Bar" title="A" />
+              {' and '}<RefLink name="Bar" title="B" />
+            </RefLink>
+          </p>
+          <References />
+        </ReferenceContext.Provider>
+      );
+    }
+    const { container } = render(<Nested />);
+    await flush();
+    expect(ids(container).back).toEqual(['1_foo_1', '2_bar_1', '2_bar_2']);
+  });
+
   it('forgets a link which is removed', async () => {
     const { container, rerender } = render(<Page />);
     for (let i = 0; i < 3; i++) {

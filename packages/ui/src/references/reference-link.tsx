@@ -40,10 +40,24 @@ function RefLinkInternal({
     () => getLinkId(name, id)
   );
 
-  // `ref` is a new object each time; the store ignores data it already has
+  // `ref` is a new object each time. Two links in the list of references which
+  // have different data for the same reference would update it forever, so
+  // store the data only when it changes
+  const refKey = React.useMemo(() => {
+    const entries = Object.entries(ref).filter(([key, value]) => (
+      key !== 'children' && typeof value !== 'function'
+    ));
+    try {
+      return JSON.stringify(Object.fromEntries(entries));
+    }
+    catch {
+      // Elements can have circular references
+      return entries.map(([key, value]) => `${key}:${String(value)}`).join('|');
+    }
+  }, [ref]);
   React.useEffect(() => {
     setReference(name, ref, /* incr= */ false);
-  }, [name, ref, setReference]);
+  }, [name, refKey, setReference]);
 
   // After the reference is stored. The cleanup keeps the count right when the
   // link is removed, or added twice by StrictMode
