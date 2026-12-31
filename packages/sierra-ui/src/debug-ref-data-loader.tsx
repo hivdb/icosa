@@ -2,7 +2,9 @@ import type {RefDataLoaderProps} from '@hivdb/ui/references';
 
 /** Props of {@link DebugRefDataLoader}, like those of any `RefDataLoader` */
 export type DebugRefDataLoaderProps =
-  Omit<RefDataLoaderProps, 'onLoad'> & Partial<RefDataLoaderProps>;
+  Omit<RefDataLoaderProps, 'onLoad'> & {
+    onLoad?: RefDataLoaderProps['onLoad'];
+  };
 
 export default function DebugRefDataLoader({
   references,

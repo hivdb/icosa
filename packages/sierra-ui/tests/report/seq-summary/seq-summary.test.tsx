@@ -84,6 +84,12 @@ describe('Seq Summary components', () => {
     expect(screen.getByText(/100/)).toBeInTheDocument();
   });
 
+  test('MedianReadDepth shows NA for a median without reads', () => {
+    render(<dl><MedianReadDepth config={{listReadDepthByGene: ['G']}} readDepthStats={{median: null}} geneSeqs={[{gene: {name: 'G'}, readDepthStats: {median: null}}]} /></dl>);
+    expect(screen.getByText('NA (whole genome)')).toBeInTheDocument();
+    expect(screen.getByText('NA (G)')).toBeInTheDocument();
+  });
+
   test('MinCodonReads renders dropdown', () => {
     render(<dl><MinCodonReads config={{seqReadsDefaultParams:{minCodonReads:10}, seqReadsMinCodonReadsOptions:[{label:'10', value:10}]}} minCodonReads={10} /></dl>);
     expect(screen.getByText('10')).toBeInTheDocument();

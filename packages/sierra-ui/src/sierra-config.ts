@@ -56,10 +56,8 @@ export type MutStatTableColumn = {
   formatter?: undefined;
 };
 
-/** Settings which are the same for every virus or are in the package */
-interface CommonConfig {
-  /** JSON file with more settings; they win over those of the package */
-  configFromURL?: string;
+/** Settings which are in the package */
+export interface CommonConfig {
   /** GraphQL endpoint of the Sierra service */
   graphqlURI: string;
   /** Address of the server, without the path of a service */
@@ -79,11 +77,22 @@ interface CommonConfig {
   mutStatTableColumns?: MutStatTableColumn[];
 }
 
+/** Settings of a virus in the package, which has the others on the CMS */
+export interface PackageConfig extends CommonConfig {
+  /** JSON file with a {@link VirusConfig}, which wins over the package */
+  configFromURL: string;
+}
+
+/** What a website can set itself, instead of the settings of the package */
+export type ConfigOverrides = {
+  [K in 'configFromURL' | 'graphqlURI' | 'refDataLoader']?: PackageConfig[K]
+};
+
 /**
- * Settings of the input forms and reports of a virus: those of the package
- * merged with `pages/sierra-*.json` of the CMS.
+ * Settings of a virus on the CMS, in `pages/sierra-*.json`. HCV has some of
+ * them in the package, and none of those for sequence reads.
  */
-export interface SierraConfig extends CommonConfig {
+export interface VirusConfig {
   species?: string;
   allGenes: string[];
   /** Genes whose mutations are shown in color in the mutation maps */
@@ -116,7 +125,8 @@ export interface SierraConfig extends CommonConfig {
   seqReadsDefaultParams: SeqReadsParams;
   seqReadsMaxMixtureRate: ThresholdOption[];
   seqReadsMinPrevalenceOptions: ThresholdOption[];
-  seqReadsMinCodonReadsOptions: ThresholdOption[];
+  /** Not on the CMS, no report offers a choice */
+  seqReadsMinCodonReadsOptions?: ThresholdOption[];
   seqReadsMinPositionReadsOptions: ThresholdOption[];
 
   highlightUnusualMutation?: boolean;
@@ -150,4 +160,9 @@ export interface SierraConfig extends CommonConfig {
   outbreakInfo?: {
     lineages: {results: {name: string; total_count: number}[]};
   };
+}
+
+/** All settings of the input forms and reports of a virus */
+export interface SierraConfig extends CommonConfig, VirusConfig {
+  configFromURL?: string;
 }

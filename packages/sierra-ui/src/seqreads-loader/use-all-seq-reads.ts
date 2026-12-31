@@ -32,7 +32,7 @@ export function useWhenNoSeqReads(callback: () => void) {
  */
 export default function useAllSeqReads({
   defaultParams
-}: {defaultParams: Partial<SeqReadsParams>}) {
+}: {defaultParams: SeqReadsParams}) {
   const key = useSeqReadsKey();
   let allOrigSeqReads: ParsedSequenceReads[] = [];
   let isPending = true;

@@ -2,7 +2,7 @@ import {type ReactNode} from 'react';
 import {Route, Redirect} from 'found';
 import lazy from '@hivdb/ui/lazy';
 import ConfigContext, {useConfigLoader} from '../../config-context';
-import type {SierraConfig} from '../../sierra-config';
+import type {ConfigOverrides, PackageConfig} from '../../sierra-config';
 import defaultConfig from './config';
 import style from './style.module.scss';
 
@@ -12,7 +12,7 @@ const SequenceReport = lazy(() => import('./report-by-sequences'));
 
 interface LayoutProps {
   children?: ReactNode;
-  data: {config: Partial<SierraConfig>};
+  data: {config: PackageConfig};
 }
 
 function Layout({children, data: {config}}: LayoutProps) {
@@ -28,7 +28,7 @@ function Layout({children, data: {config}}: LayoutProps) {
 export default function hcvRoutes({
   pathPrefix = 'hcv/',
   config = {}
-}: {pathPrefix?: string; config?: Partial<SierraConfig>} = {}) {
+}: {pathPrefix?: string; config?: ConfigOverrides} = {}) {
   return <Route
    path={pathPrefix}
    data={{config: {...defaultConfig, ...config}}}

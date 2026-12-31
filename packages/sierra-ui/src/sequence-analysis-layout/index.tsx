@@ -5,6 +5,8 @@ import SeqAnalysisQuery from './query';
 import { calcInitOffsetLimit } from '../cumu-query';
 import type {
   AnalysisFragment,
+  SequenceResult,
+  RootFields,
   CurrentSelected,
   ExtendVariablesFn,
   Sequence,
@@ -15,8 +17,8 @@ import type {
  * Properties for {@link SequenceAnalysisContainer}.
  */
 export interface SequenceAnalysisContainerProps<
-  Result extends object,
-  Root extends object
+  Result extends SequenceResult,
+  Root extends RootFields
 > {
   /** GraphQL fragment describing the analysis query. */
   query: AnalysisFragment<Result, Root>;
@@ -51,8 +53,8 @@ export interface SequenceAnalysisContainerProps<
  * @returns React element wrapping {@link SeqAnalysisQuery}.
  */
 function SequenceAnalysisContainer<
-  Result extends object,
-  Root extends object
+  Result extends SequenceResult,
+  Root extends RootFields
 >({
   progressText = (progress, total) =>
     `Running sequence analysis... (${progress}/${total})`,

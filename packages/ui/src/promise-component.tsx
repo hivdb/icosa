@@ -55,7 +55,7 @@ export interface PromiseComponentProps<T, P extends object>
 }
 
 function isPromiseOf<T>(value: Promise<T> | T): value is Promise<T> {
-  return typeof (value as Partial<Promise<T>> | null)?.then === 'function';
+  return typeof (value as Promise<T> | null)?.then === 'function';
 }
 
 /**

@@ -15,6 +15,11 @@ export interface MedianReadDepthProps {
   }>;
 }
 
+/** Format a median, which is null without any reads. */
+function formatDepth(median: number | null): string {
+  return median?.toLocaleString('en-US') ?? 'NA';
+}
+
 /**
  * Display median read depth for the whole genome and optionally for selected
  * genes.
@@ -36,7 +41,7 @@ export default function MedianReadDepth({
     <dd>
       <ul className={style['inline-gene-list']}>
         <li className={style['inline-gene']}>
-          {globalRD?.toLocaleString('en-US')}
+          {formatDepth(globalRD)}
           {listReadDepthByGene.length > 0 ? ' (whole genome)' : null}
         </li>
         {geneSeqs.map(({
@@ -44,7 +49,7 @@ export default function MedianReadDepth({
           readDepthStats: {median: rd}
         }) => listReadDepthByGene.includes(geneName) ?
           <li className={style['inline-gene']} key={geneName}>
-            {rd?.toLocaleString('en-US')}
+            {formatDepth(rd)}
             {' ('}
             {geneDisplay[geneName] || geneName}
             )

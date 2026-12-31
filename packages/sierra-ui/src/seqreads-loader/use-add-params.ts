@@ -1,6 +1,10 @@
 import React from 'react';
 import {useRouter} from 'found';
 
+import type {
+  SequenceReads as ParsedSequenceReads
+} from '@hivdb/bio/sequence-reads';
+
 import type {SeqReadsParams} from '../sierra-config';
 
 /**
@@ -10,11 +14,11 @@ import type {SeqReadsParams} from '../sierra-config';
  * @param parse - `parseFloat`, or a function for whole numbers
  * @param defaultValue - Used if the URL has no valid number
  */
-function getNumber(
+function getNumber<Default extends number | undefined>(
   text: string | undefined,
   parse: (text: string) => number,
-  defaultValue: number | undefined
-): number | undefined {
+  defaultValue: Default
+): number | Default {
   const value = parse(text ?? '');
   return isNaN(value) ? defaultValue : value;
 }
@@ -24,10 +28,13 @@ function parseInteger(text: string): number {
   return parseInt(text, 10);
 }
 
-interface UseAddParamsOptions<SeqReads extends object> {
+interface UseAddParamsOptions<SeqReads extends ParsedSequenceReads> {
   allSequenceReads: SeqReads[];
-  /** Thresholds of the configuration, for those which are not in the URL */
-  defaultParams: Partial<SeqReadsParams>;
+  /**
+   * Thresholds of the configuration, for those which are not in the URL.
+   * Undefined until it is loaded.
+   */
+  defaultParams: SeqReadsParams | undefined;
   /** True while the sequence reads or the thresholds are not known yet */
   skip: boolean;
 }
@@ -37,62 +44,52 @@ interface UseAddParamsOptions<SeqReads extends object> {
  *
  * @returns Copies of the sequence reads, and whether they are not ready yet
  */
-export default function useAddParams<SeqReads extends object>({
+export default function useAddParams<SeqReads extends ParsedSequenceReads>({
   allSequenceReads,
   defaultParams,
   skip
 }: UseAddParamsOptions<SeqReads>):
   | [seqReads: undefined, isPending: true]
-  | [seqReads: (SeqReads & Partial<SeqReadsParams>)[], isPending: false] {
+  | [seqReads: (SeqReads & SeqReadsParams)[], isPending: false] {
   const {match: {location}} = useRouter();
   const {
     mixrate,
     cutoff,
     cdreads,
     posreads
-  }: Partial<Record<string, string>> = location?.query ?? {};
-
-  const {strain} = defaultParams;
-  const maxMixtureRate = getNumber(
-    mixrate, parseFloat, defaultParams.maxMixtureRate
-  );
-  const minPrevalence = getNumber(
-    cutoff, parseFloat, defaultParams.minPrevalence
-  );
-  const minCodonReads = getNumber(
-    cdreads, parseInteger, defaultParams.minCodonReads
-  );
-  const minPositionReads = getNumber(
-    posreads, parseInteger, defaultParams.minPositionReads
-  );
+  }: Record<string, string | undefined> = location?.query ?? {};
 
   // useMemo to ensure the returning array uses the same ref
   return React.useMemo(
     () => {
-      if (skip) {
+      if (skip || !defaultParams) {
         return [undefined, true];
       }
-      else {
-        return [
-          allSequenceReads.map(sr => ({
-            ...sr, // deep-copy to avoid cache
-            strain,
-            maxMixtureRate,
-            minPrevalence,
-            minCodonReads,
-            minPositionReads
-          })),
-          false
-        ];
-      }
+      const params: SeqReadsParams = {
+        strain: defaultParams.strain,
+        maxMixtureRate: getNumber(
+          mixrate, parseFloat, defaultParams.maxMixtureRate
+        ),
+        minPrevalence: getNumber(
+          cutoff, parseFloat, defaultParams.minPrevalence
+        ),
+        minCodonReads: getNumber(
+          cdreads, parseInteger, defaultParams.minCodonReads
+        ),
+        minPositionReads: getNumber(
+          posreads, parseInteger, defaultParams.minPositionReads
+        )
+      };
+      // copies, to leave the cached ones alone
+      return [allSequenceReads.map(sr => ({...sr, ...params})), false];
     },
     [
       allSequenceReads,
-      strain,
-      maxMixtureRate,
-      minPrevalence,
-      minCodonReads,
-      minPositionReads,
+      defaultParams,
+      mixrate,
+      cutoff,
+      cdreads,
+      posreads,
       skip
     ]
   );

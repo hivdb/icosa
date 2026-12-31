@@ -89,13 +89,13 @@ function SequenceReadsHistogram({
   unusualSites,
   unusualApobecSites,
   numPositions,
-  showTooltip = () => undefined,
-  hideTooltip = () => undefined,
-  tooltipOpen = false,
+  showTooltip,
+  hideTooltip,
+  tooltipOpen,
   tooltipData,
   tooltipTop = 0,
   tooltipLeft = 0
-}: SequenceReadsHistogramProps & Partial<WithTooltipProvidedProps<ChartRow>>) {
+}: SequenceReadsHistogramProps & WithTooltipProvidedProps<ChartRow>) {
   const chartData = React.useMemo(() => {
     const result: Record<string, ChartRow> = {};
     let index = 0;

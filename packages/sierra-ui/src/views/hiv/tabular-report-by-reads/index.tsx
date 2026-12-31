@@ -2,7 +2,7 @@ import React from 'react';
 import { useRouter } from 'found';
 import useApolloClient from '../../../use-apollo-client';
 import type {FormSubmitState} from '../../../analyze-forms/types';
-import type {SequenceReads} from '../../../seqreads-analysis-layout/types';
+import type {SequenceReads} from '@hivdb/bio/sequence-reads';
 
 import ConfigContext from '../../../config-context';
 import SeqReadsAnalysisLayout from
@@ -55,7 +55,7 @@ export default function TabularReportByReadsContainer({
   });
 
   const [allSeqReadsWithParams, isPending] = useAddParams({
-    defaultParams: config ? config.seqReadsDefaultParams : {},
+    defaultParams: config?.seqReadsDefaultParams,
     allSequenceReads,
     skip: isConfigPending
   });

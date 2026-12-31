@@ -1,9 +1,9 @@
-import type {SierraConfig} from '../../sierra-config';
+import type {PackageConfig} from '../../sierra-config';
 
 /**
  * Default configuration for EBV analysis views.
  */
-const config: Partial<SierraConfig> = {
+const config: PackageConfig = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/localhost/' +
     'pages/sierra-ebv.json'

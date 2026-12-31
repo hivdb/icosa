@@ -1,7 +1,7 @@
 /** Types shared by the spreadsheet reports of all viruses */
 import type {CSVCell} from '@hivdb/csv';
 
-import type {AnalysisVersions} from '../analysis-types';
+import type {AnalysisVersions, RootFields} from '../analysis-types';
 import type {SierraConfig} from '../sierra-config';
 
 /** Row of a spreadsheet by the names of its columns */
@@ -38,20 +38,20 @@ export type Either<A extends object, B extends object> =
 
 /** Results of sequences or of sequence reads */
 export interface AnalysisResults<
-  SeqResult extends object,
-  ReadsResult extends object = SeqResult
+  FromSequence extends SeqResult = SeqResult,
+  FromReads extends SeqResult = FromSequence
 > {
-  sequenceAnalysis?: SeqResult[];
-  sequenceReadsAnalysis?: ReadsResult[];
+  sequenceAnalysis?: FromSequence[];
+  sequenceReadsAnalysis?: FromReads[];
 }
 
 /** Results of sequences */
-export interface SequenceResults<Result extends object> {
+export interface SequenceResults<Result extends SeqResult> {
   sequenceAnalysis: Result[];
 }
 
 /** Results of sequence reads */
-export interface SeqReadsResults<Result extends object> {
+export interface SeqReadsResults<Result extends SeqResult> {
   sequenceReadsAnalysis: Result[];
 }
 
@@ -59,19 +59,27 @@ export interface SeqReadsResults<Result extends object> {
  * What a processor of a virus receives: the fields of `Root` in the query,
  * the results of one kind (or either) and the settings.
  */
-export type TabularReportArgs<Root extends object, Results extends object> =
+export type TabularReportArgs<
+  Root extends RootFields,
+  Results extends AnalysisResults
+> =
   AnalysisVersions & Root & Results & {
     config: Readonly<SierraConfig>;
     /** Path of the report by mutations, for permanent links */
     patternsTo: string;
   };
 
+/** Result of a gene */
+export interface GeneResult {
+  gene: {name: string};
+}
+
 /**
  * The part of a result which is the same for every virus. Sequences have the
  * fields `inputSequence` and `alignedGeneSequences`, sequence reads `name` and
  * `allGeneSequenceReads`.
  */
-export interface SeqResult<GeneSeq extends object = object> {
+export interface SeqResult<GeneSeq extends GeneResult = GeneResult> {
   inputSequence?: {header: string};
   name?: string;
   alignedGeneSequences?: GeneSeq[];

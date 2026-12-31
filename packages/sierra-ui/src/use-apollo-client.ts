@@ -2,6 +2,9 @@ import React from 'react';
 import isEqual from 'lodash/isEqual';
 import {ApolloClient, HttpLink, InMemoryCache} from '@apollo/client';
 
+import type {SequenceReads} from '@hivdb/bio/sequence-reads';
+
+import type {Pattern, Sequence} from './analysis-types';
 import type {SierraConfig} from './sierra-config';
 
 /** Result of a sequence, with what identifies it */
@@ -46,20 +49,23 @@ function buildClient(graphqlURI: string): ApolloClient {
   });
 }
 
+/** What is analyzed: sequences, sequence reads or patterns */
+type Payload = readonly (Sequence | SequenceReads | Pattern)[];
+
 interface UseApolloClientOptions {
   /** Page configuration, once loaded. `graphqlURI` is the Sierra service. */
   config?: Pick<SierraConfig, 'graphqlURI'> | null;
   /** Return null instead of a client. */
   skip?: boolean;
   /** A new client is created when this changes. */
-  payload?: object;
+  payload?: Payload;
 }
 
 /** Options for when there is a configuration for sure */
 interface UseReadyApolloClientOptions {
   config: Pick<SierraConfig, 'graphqlURI'>;
   skip?: undefined;
-  payload?: object;
+  payload?: Payload;
 }
 
 /** Returns an Apollo client that is kept until `payload` changes. */
@@ -76,7 +82,7 @@ export default function useApolloClient({
 }: UseApolloClientOptions): ApolloClient | null {
   const {current} = React.useRef<{
     client?: ApolloClient;
-    payload?: object;
+    payload?: Payload;
   }>({});
   if (skip || !config) {
     return null;

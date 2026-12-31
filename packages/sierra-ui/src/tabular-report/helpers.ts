@@ -1,7 +1,7 @@
 import type {CSVCell} from '@hivdb/csv';
 
 import type {
-  AnalysisResults, Either, SeqResult, TableRow
+  AnalysisResults, Either, GeneResult, SeqResult, TableRow
 } from './types';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * @param results - results of either kind
  * @returns The results, where the fields of both kinds can be read
  */
-export function getResults<S extends object, R extends object>({
+export function getResults<S extends SeqResult, R extends SeqResult>({
   sequenceAnalysis,
   sequenceReadsAnalysis
 }: AnalysisResults<S, R>): Either<S, R>[] {
@@ -23,7 +23,7 @@ export function getSeqName({inputSequence, name}: SeqResult): string {
 }
 
 /** The gene sequences of a sequence or of sequence reads. */
-export function getGeneSeqs<GeneSeq extends object>({
+export function getGeneSeqs<GeneSeq extends GeneResult>({
   alignedGeneSequences,
   allGeneSequenceReads
 }: SeqResult<GeneSeq>): GeneSeq[] {

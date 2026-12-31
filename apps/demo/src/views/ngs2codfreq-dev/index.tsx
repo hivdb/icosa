@@ -4,6 +4,7 @@ import {useRouter} from 'found';
 import NGS2CodFreq from '@hivdb/sierra-ui/ngs2codfreq';
 import type {CodFreq} from '@hivdb/sierra-ui/ngs2codfreq/types';
 import ConfigContext, {useConfigLoader} from '@hivdb/sierra-ui/config-context';
+import sars2Config from '@hivdb/sierra-ui/views/sars2/config';
 
 /**
  * Demo page for converting NGS reads to codon frequencies.
@@ -17,11 +18,7 @@ export default function NGS2CodFreqDev() {
     }
   } = useRouter();
 
-  const configContext = useConfigLoader({
-    configFromURL:
-      'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/chiro-dev2/' +
-      'pages/sierra-sars2.json'
-  });
+  const configContext = useConfigLoader(sars2Config);
 
   const handleTriggerRunner = React.useCallback(
     (newTaskKey: string) => {

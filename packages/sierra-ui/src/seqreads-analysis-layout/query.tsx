@@ -13,6 +13,8 @@ import type { InputVariables } from '../cumu-query/types';
 import type { SequenceReads } from './types';
 import type {
   AnalysisFragment,
+  NamedResult,
+  RootFields,
   AnalysisVersions,
   CurrentSelected,
   ExtendVariablesFn,
@@ -21,7 +23,7 @@ import type {
 } from '../analysis-types';
 
 /** What the query returns */
-type QueryData<Result extends object, Root extends object> =
+type QueryData<Result extends NamedResult, Root extends RootFields> =
   Pick<SeqReadsAnalysisArgs<Result>, 'sequenceReadsAnalysis'> & AnalysisVersions & Root;
 
 /** Variables of the query */
@@ -37,8 +39,8 @@ type QueryVariables = ExtVariables & {
  * @returns GraphQL {@link DocumentNode} object for the query.
  */
 function getQuery<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 >(
   fragment: AnalysisFragment<Result, Root>,
   extraParams?: string
@@ -65,8 +67,8 @@ function getQuery<
  * Props for {@link SeqReadsAnalysisQuery}.
  */
 export interface SeqReadsAnalysisQueryProps<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 > {
   /** Currently selected sequence reads info. */
   currentSelected: CurrentSelected;
@@ -105,8 +107,8 @@ export interface SeqReadsAnalysisQueryProps<
  * @returns React element with loader, progress bar and children output.
  */
 export default function SeqReadsAnalysisQuery<
-  Result extends object,
-  Root extends object
+  Result extends NamedResult,
+  Root extends RootFields
 >({
   renderPartialResults,
   currentSelected,

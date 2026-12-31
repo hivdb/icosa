@@ -6,10 +6,11 @@ import type {MutationListProps} from './types';
 import type {MutationConfig} from '../../mutation/types';
 
 /**
- * Type guard to check if config has required MutationConfig fields.
+ * Whether the settings are loaded. Those of a website which has its own config
+ * may lack some.
  */
 function isValidConfig(
-  config: Partial<MutationConfig> | null
+  config: MutationConfig | null
 ): config is MutationConfig {
   return (
     typeof config?.geneDisplay === 'object' &&

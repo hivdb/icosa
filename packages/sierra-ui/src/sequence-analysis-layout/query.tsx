@@ -12,6 +12,8 @@ import {
 import useCumuQuery from '../cumu-query';
 import type {
   AnalysisFragment,
+  SequenceResult,
+  RootFields,
   AnalysisVersions,
   CurrentSelected,
   ExtendVariablesFn,
@@ -21,7 +23,7 @@ import type {
 } from '../analysis-types';
 
 /** What the query returns */
-type QueryData<Result extends object, Root extends object> =
+type QueryData<Result extends SequenceResult, Root extends RootFields> =
   Pick<SequenceAnalysisArgs<Result>, 'sequenceAnalysis'> & AnalysisVersions & Root;
 
 /** Variables of the query */
@@ -37,8 +39,8 @@ type QueryVariables = ExtVariables & {
  * @returns GraphQL {@link DocumentNode} for the request.
  */
 function getQuery<
-  Result extends object,
-  Root extends object
+  Result extends SequenceResult,
+  Root extends RootFields
 >(
   fragment: AnalysisFragment<Result, Root>,
   extraParams?: string
@@ -65,8 +67,8 @@ function getQuery<
  * Props for {@link SequenceAnalysisQuery}.
  */
 export interface SequenceAnalysisQueryProps<
-  Result extends object,
-  Root extends object
+  Result extends SequenceResult,
+  Root extends RootFields
 > {
   /** Whether to load sequences lazily. */
   lazyLoad: boolean;
@@ -107,8 +109,8 @@ export interface SequenceAnalysisQueryProps<
  * @returns React element containing loader, progress bar and rendered children.
  */
 export default function SequenceAnalysisQuery<
-  Result extends object,
-  Root extends object
+  Result extends SequenceResult,
+  Root extends RootFields
 >({
   lazyLoad,
   quickLoadLimit,

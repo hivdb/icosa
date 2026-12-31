@@ -27,10 +27,20 @@ export const query = gql`
 export type HistogramColumn =
   'sarsUsualSites' | 'sarsrUsualSites' | 'unusualSites' | 'stopCodonSites';
 
+/** Result of {@link query} */
+type Histogram = {numPositions: number} & Record<HistogramColumn, SitesType>;
+
+const EMPTY_HISTOGRAM: Histogram = {
+  numPositions: 0,
+  sarsUsualSites: [],
+  sarsrUsualSites: [],
+  unusualSites: [],
+  stopCodonSites: []
+};
+
 export interface MutationStatsProps {
   /** Histogram data for the statistics table. */
-  histogram?:
-    {numPositions?: number} & Partial<Record<HistogramColumn, SitesType>>;
+  histogram?: Histogram;
   /** Currently selected minimum prevalence cutoff. */
   minPrevalence?: number;
   /** Validation results for the sequence reads. */
@@ -48,7 +58,7 @@ export interface MutationStatsProps {
  * @returns A section containing mutation statistics table and validation report.
  */
 export default function MutationStats({
-  histogram: {numPositions = 0, ...columns} = {},
+  histogram = EMPTY_HISTOGRAM,
   minPrevalence: curCutoff,
   match,
   router,
@@ -59,8 +69,7 @@ export default function MutationStats({
       <h2>Multi-threshold mutation summary table</h2>
       <div className={style['report-mutation-stats-inner']}>
         <StatTable<HistogramColumn>
-          numPositions={numPositions}
-          {...columns}
+          {...histogram}
           {...{match, router}}
           currentCutoff={curCutoff ?? 0}
         />

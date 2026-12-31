@@ -4,7 +4,9 @@ import type {Match, Router} from 'found';
 import type {ObservePayload} from '@hivdb/hooks/use-scroll-observer';
 
 import type {CurrentSelected} from '../analysis-types';
-import type {SierraConfig} from '../sierra-config';
+import type {
+  ConfigOverrides, PackageConfig, SierraConfig
+} from '../sierra-config';
 
 /** Props of the page with the input forms */
 export interface FormsPageProps {
@@ -21,9 +23,9 @@ export interface VirusRoutesOptions {
   /** Page to open first */
   defaultForm?: string;
   /** Settings which win over those of the package */
-  config?: Partial<SierraConfig>;
+  config?: ConfigOverrides;
   /** Props for the forms, which win over those of the router */
-  formProps?: Partial<FormsPageProps>;
+  formProps?: {match?: Match; router?: Router};
   /** CSS color variables */
   colors?: Record<string, string>;
   /** Additional class name for the root element */
@@ -35,7 +37,7 @@ export interface VirusLayoutProps {
   children?: React.ReactNode;
   /** Data of the route */
   data: Pick<VirusRoutesOptions, 'config' | 'colors' | 'className'> & {
-    defaultConfig: Partial<SierraConfig>;
+    defaultConfig: PackageConfig;
   };
 }
 

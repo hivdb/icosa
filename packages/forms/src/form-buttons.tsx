@@ -5,7 +5,9 @@ import Button, {type ButtonProps} from '@hivdb/ui/button';
 import FormGroup from './form-group';
 import style from './style.module.scss';
 
-type ExtraProps = Partial<ButtonProps> & {[name: `data-${string}`]: string | number | boolean | undefined};
+type ExtraProps = Omit<ButtonProps, 'children'> & {
+  [name: `data-${string}`]: string | number | boolean | undefined;
+};
 
 export interface FormButtonsProps {
   /** Called when the user submits the form. */

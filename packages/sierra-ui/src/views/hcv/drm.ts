@@ -6,8 +6,7 @@ import type {
 const drmList: Record<string, Record<string, string>> = drmListJSON;
 
 type MutationCall =
-  Pick<HCVMutation, 'position' | 'reference' | 'AAs'> &
-  Partial<Pick<HCVMutation, 'isUnsequenced'>>;
+  Pick<HCVMutation, 'position' | 'reference' | 'AAs' | 'isUnsequenced'>;
 
 // The HCV RAS list is combined across genotypes. Keep its special
 // reference-dependent checks alongside the position/amino-acid list.

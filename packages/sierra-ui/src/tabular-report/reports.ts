@@ -46,17 +46,18 @@ interface ReportFile extends Pick<TabularReport, 'folder'> {
  * @param props - {@link UseTabularReportsProps} configuring the report generation.
  * @returns Always `null` since this hook has side effects only.
  */
-export default function useTabularReports<Props extends object>({
-  zipName = 'analysis-reports.zip',
-  subOptionProcessors,
-  loaded,
-  subOptionIndices,
-  children,
-  onFinish,
-  ...props
-}: UseTabularReportsProps<Props>): null {
+export default function useTabularReports<Props extends object>(
+  props: UseTabularReportsProps<Props>
+): null {
   (async () => {
-    if (loaded) {
+    if (props.loaded) {
+      const {
+        zipName = 'analysis-reports.zip',
+        subOptionProcessors,
+        subOptionIndices,
+        children,
+        onFinish
+      } = props;
       const files: ReportFile[] = [];
       for (const idx of (subOptionIndices || children || [])) {
         const processor = subOptionProcessors[idx];
@@ -72,8 +73,7 @@ export default function useTabularReports<Props extends object>({
               missing = 'NA'
             }
             of
-            // everything is there once `loaded` is true
-            await processor(props as object as Props)
+            await processor(props)
           ) {
           let data = payload;
           if (!data) {

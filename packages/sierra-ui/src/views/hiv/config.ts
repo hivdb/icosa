@@ -1,4 +1,4 @@
-import type {SierraConfig} from '../../sierra-config';
+import type {PackageConfig} from '../../sierra-config';
 
 /**
  * Default configuration for the HIV views.
@@ -6,7 +6,7 @@ import type {SierraConfig} from '../../sierra-config';
  */
 const NODE_ENV = window.__NODE_ENV;
 
-const config: Partial<SierraConfig> = {
+const config: PackageConfig = {
   configFromURL: (
     'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/localhost/' +
     'pages/sierra-hivpol.json'
