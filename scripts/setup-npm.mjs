@@ -58,9 +58,10 @@ const packages = readdirSync(ROOT).sort().map(folder => JSON.parse(
   readFileSync(path.join(ROOT, folder, 'package.json'), 'utf-8')
 ));
 const versions = await Promise.all(packages.map(({name}) => loadVersions(name)));
-// The trust may be missing or over as long as GitHub has published nothing
+// The trust may be missing or over as long as GitHub has published nothing. npm adds
+// 0.0.0-stage to each new package by itself.
 const pending = packages.map((pkg, idx) => ({pkg, exists: versions[idx].length > 0}))
-  .filter((_, idx) => versions[idx].every(version => version === '0.0.0'));
+  .filter((_, idx) => versions[idx].every(version => /^0\.0\.0(-stage)?$/.test(version)));
 
 console.log(
   `Packages to set up: ${pending.map(({pkg}) => pkg.name).join(', ') || 'none'}`

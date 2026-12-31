@@ -7,7 +7,6 @@ on:
   push:
     branches:
       - main
-      - ts-react-19-refactor
 
 permissions:
   contents: read
