@@ -36,6 +36,9 @@ function InlineGeneRange({config, geneSeqs, includeGenes}: InlineGeneRangeProps)
     includeGenes = config.allGenes;
   }
   const {geneDisplay, highlightGenes} = config;
+  const missingGenes = includeGenes.filter(
+    curGene => !geneSeqs.some(({gene}) => gene.name === curGene)
+  );
   return <>
     {geneSeqs.length > 0 ? <>
       <dt>
@@ -69,31 +72,26 @@ function InlineGeneRange({config, geneSeqs, includeGenes}: InlineGeneRangeProps)
         </ul>
       </dd>
     </> : null}
-    {geneSeqs.length < includeGenes.length && <>
+    {missingGenes.length > 0 && <>
       <dt className={style.warning}>
         Following gene
-        {includeGenes.length - geneSeqs.length > 1 ? 's are ' : ' is '}
+        {missingGenes.length > 1 ? 's are ' : ' is '}
         missing:
       </dt>
       <dd className={style.warning}>
         <ul className={style['inline-gene-list']}>
-          {includeGenes
-            .filter(curGene => !geneSeqs.some(
-              ({gene}) => gene.name === curGene
-            ))
-            .map((geneName, idx) => (
-              <li
-               key={idx} className={classNames(
-                 style['inline-gene'],
-                 highlightGenes.includes(geneName) ?
-                   style['hl'] : null
-               )}>
-                <span className={style['gene-name']}>
-                  {geneDisplay[geneName] || geneName}
-                </span>
-              </li>
-            ))
-          }
+          {missingGenes.map((geneName, idx) => (
+            <li
+             key={idx} className={classNames(
+               style['inline-gene'],
+               highlightGenes.includes(geneName) ?
+                 style['hl'] : null
+             )}>
+              <span className={style['gene-name']}>
+                {geneDisplay[geneName] || geneName}
+              </span>
+            </li>
+          ))}
         </ul>
       </dd>
     </>}

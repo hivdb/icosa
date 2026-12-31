@@ -15,6 +15,7 @@ import style from '../style.module.scss';
 
 import type {ReportBySequences} from './query.graphql.types';
 
+/** Props of {@link SingleSequenceReport} */
 interface SingleSequenceReportProps extends SingleReportProps {
   header: string;
   /** Undefined while it is loading */

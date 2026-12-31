@@ -26,6 +26,7 @@ interface ListedMutation {
   }[] | null;
 }
 
+/** Arguments of {@link mutationList} */
 export type MutationListParams = AnalysisResults<
   SeqResult<{gene: {name: string}; mutations: ListedMutation[]}>
 >;

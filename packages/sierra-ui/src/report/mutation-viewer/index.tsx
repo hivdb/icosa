@@ -54,7 +54,7 @@ export function MutationViewer({
   highlightDRM = true
 }: MutationViewerProps) {
   const {presets: origPresets, genes} = regionPresets;
-  const [selectedIndex, setSelectedIndex] = useState(defaultPresetIndex);
+  const [lastSelectedIndex, setSelectedIndex] = useState(defaultPresetIndex);
   const [view, toggleView] = useViewReducer(
     v => v === 'expansion' ? 'collapse' : 'expansion',
     defaultView
@@ -153,6 +153,10 @@ export function MutationViewer({
       highlightDRM
     ]
   );
+
+  // Another strain may have fewer presets
+  const selectedIndex = lastSelectedIndex < payloads.length ?
+    lastSelectedIndex : 0;
 
   const showAll = React.useMemo(
     () => payloads.every(({ hasCoverage }: { hasCoverage: boolean }) => !hasCoverage),

@@ -12,12 +12,14 @@ import {
   formatFold, formatPercent, joinMutations, joinReferences
 } from './helpers';
 
+/** Arguments of {@link buildVPTable} */
 interface VPTableOptions {
   seqName: string;
   itemsByVariantOrMutations: VpSuscSummaryInput[];
   drdbLastUpdate: string;
 }
 
+/** Make the rows of a sequence. */
 function buildVPTable({
   seqName,
   itemsByVariantOrMutations,
@@ -54,6 +56,10 @@ function buildVPTable({
   return rows;
 }
 
+/**
+ * Make the CSV file about the susceptibility to the plasma of vaccinated
+ * persons.
+ */
 export default function vpSuscSummary({
   drdbLastUpdate,
   sequenceReadsAnalysis,

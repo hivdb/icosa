@@ -106,8 +106,7 @@ export default function useCursorAndVariables<
       );
     },
     [
-      cursor.offset,
-      cursor.limit,
+      cursor,
       inputObjs,
       isCached,
       inputUniqKeyName

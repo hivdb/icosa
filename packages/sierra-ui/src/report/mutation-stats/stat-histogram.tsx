@@ -64,6 +64,7 @@ interface ChartRow {
   unusualApobecSites: number;
 }
 
+/** Props of {@link SequenceReadsHistogram} */
 export interface SequenceReadsHistogramProps {
   /** Sites considered usual. */
   usualSites: SitesType;
@@ -146,6 +147,7 @@ function SequenceReadsHistogram({
     .domain([yCutoff, 100])
     .range([gapY - halfGapH, 0]);
 
+/** The axis is broken: the upper part has another scale than the lower one. */
 const combinedYScale = (value: number): number =>
   value > yCutoff ? upperYScale(value) : lowerYScale(value);
 

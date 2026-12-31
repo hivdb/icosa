@@ -13,6 +13,7 @@ import {subOptions} from './sub-options';
 
 export {subOptions};
 
+/** Props of {@link TabularReportBySequencesContainer} */
 interface TabularReportBySequencesProps {
   subOptionIndices: number[];
   sequences: Sequence[];

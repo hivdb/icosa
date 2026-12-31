@@ -56,6 +56,7 @@ const query = gql`
 
 export {query};
 
+/** Props of {@link SeqReadsSummary} */
 export interface SeqReadsSummaryProps {
   /** Global configuration options. */
   config: Pick<
@@ -125,10 +126,10 @@ export function SeqReadsSummary({
    */
   const handleCutoffChange = ({value}: {value: string}) => {
     const cutoff = parseFloat(value);
-    const newLoc = {...match.location};
-    newLoc.query = newLoc.query ? newLoc.query : {};
-    newLoc.query.cutoff = String(cutoff);
-    router.push(newLoc);
+    router.push({
+      ...match.location,
+      query: {...match.location.query, cutoff: String(cutoff)}
+    });
   };
 
   /**
@@ -137,10 +138,10 @@ export function SeqReadsSummary({
    * @param value - Selected minimum read depth as a string.
    */
   const handleMinPositionReadsChange = ({value}: {value: string}) => {
-    const newLoc = {...match.location};
-    newLoc.query = newLoc.query ? newLoc.query : {};
-    newLoc.query.rd = String(parseInt(value, 10));
-    router.push(newLoc);
+    router.push({
+      ...match.location,
+      query: {...match.location.query, rd: String(parseInt(value, 10))}
+    });
   };
 
   const toggleSDRMs = () => setShowSDRMs(!showSDRMs);

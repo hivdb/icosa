@@ -8,12 +8,21 @@ import type {PromiseFn} from '@hivdb/hooks/use-smart-async';
 
 
 /**
- * Fetch asynchronous pangolin results and cache by URL.
+ * Fetch asynchronous pangolin results and cache by URL. The file does not exist
+ * before pangolin has finished, so keep trying. After another failure, such as
+ * no connection, the next call starts again.
  */
 const fetchPangolinResult = memoize(
-  async function(url: string) {
+  async (url: string): Promise<PangoResult> => {
     do {
-      const resp = await fetch(url);
+      let resp: Response;
+      try {
+        resp = await fetch(url);
+      }
+      catch (error) {
+        fetchPangolinResult.cache.delete(url);
+        throw error;
+      }
       if (resp.status !== 200) {
         await sleep(5000);
         continue;
@@ -33,6 +42,7 @@ const fetchPangolinResult = memoize(
 
 export {fetchPangolinResult};
 
+/** The lineage that pangolin assigned to a sequence */
 interface PangoResult {
   lineage?: string | null;
   probability?: number | null;
@@ -40,6 +50,7 @@ interface PangoResult {
   loaded?: boolean;
 }
 
+/** The result of pangolin if it is `loaded`, or the file it will be in */
 export interface PangoProps extends PangoResult {
   asyncResultsURI: string | null;
 }
@@ -57,11 +68,11 @@ export function usePangoLineage({
   loaded,
   asyncResultsURI
 }: PangoProps) {
-  const asyncFetch = useCallback<PromiseFn<PangoResult, {url: string}>>(
+  const asyncFetch = useCallback<PromiseFn<PangoResult, {url: string | null}>>(
     async ({url}) => {
-      if (loaded) {
+      if (loaded || !url) {
         return {
-          loaded: true,
+          loaded,
           version,
           lineage,
           probability
@@ -73,11 +84,11 @@ export function usePangoLineage({
   );
   return useSmartAsync({
     promiseFn: asyncFetch,
-    // Null once the results are loaded, then it is not used
-    url: asyncResultsURI!
+    url: asyncResultsURI
   });
 }
 
+/** Props of {@link PangoLineage} */
 interface PangoLineageComponentProps extends PangoProps {
   bestMatchingSubtype?: {display: string};
 }
@@ -99,10 +110,10 @@ export default function PangoLineage({
     child = <Loader inline />;
   }
   else {
-    const {lineage, probability = null, version} = data!;
-    child = `${lineage} (Prob=${
-      probability === null ? 'NA' : probability.toFixed(1)
-    }; ${version})`;
+    const {lineage, probability, version} = data ?? {};
+    child = lineage ? `${lineage} (Prob=${
+      typeof probability === 'number' ? probability.toFixed(1) : 'NA'
+    }; ${version})` : 'Not available';
   }
   return <>
     <dt>PANGO lineage:</dt>

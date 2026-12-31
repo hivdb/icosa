@@ -10,6 +10,7 @@ import type {DrugComparison, PatternComparison} from './compare-asis';
 import style from './style.module.scss';
 
 
+/** Shows "NA" in place of null */
 function NA({children}: {children: React.ReactNode}) {
   return <>
     {children === null ? 'NA' : children}
@@ -17,6 +18,7 @@ function NA({children}: {children: React.ReactNode}) {
 }
 
 
+/** The old and the new score of a drug */
 function DrugScoreCell({drug}: {drug: DrugComparison}) {
   const {oldScore, newScore, scoreChanged} = drug;
   return scoreChanged ?
@@ -28,6 +30,7 @@ function DrugScoreCell({drug}: {drug: DrugComparison}) {
 }
 
 
+/** The old and the new interpretation of a drug */
 function DrugSIRCell({drug}: {drug: DrugComparison}) {
   const {oldSIR, newSIR, sirChanged} = drug;
   return sirChanged ?
@@ -39,6 +42,7 @@ function DrugSIRCell({drug}: {drug: DrugComparison}) {
 }
 
 
+/** The old and the new level of a drug */
 function DrugLevelCell({drug}: {drug: DrugComparison}) {
   const {oldLevel, newLevel, levelChanged} = drug;
   return levelChanged ?
@@ -56,12 +60,14 @@ type Row = Record<string, string | number | DrugComparison>;
 /** What is compared */
 type ComparedValue = 'score' | 'SIR' | 'level';
 
+/** Props of {@link ASIComparison} */
 interface ASIComparisonProps {
   /** Has to change with the results */
   cacheKey: string;
   comparisonResults: PatternComparison[];
 }
 
+/** Table of the patterns with their old and new results */
 export default function ASIComparison({
   cacheKey,
   comparisonResults

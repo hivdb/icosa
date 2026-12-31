@@ -45,6 +45,7 @@ function newPatternObj(): PatternObj {
 const useRetainInputOpt = createPersistedReducer<boolean, React.ChangeEvent>(KEY_RETAIN_INPUT_OPT);
 const usePatterns = createLocationState<PatternObj[]>('patterns');
 
+/** Props of {@link PatternsInputForm} */
 export interface PatternsInputFormProps {
   /** Optional form body. */
   children?: React.ReactNode;
@@ -114,23 +115,14 @@ export default function PatternsInputForm({
       preventSubmit: boolean
     ) => {
       if (uuid) {
-        setPatterns(prevPatterns => {
-          const patternObj = prevPatterns.find(p => p.uuid === uuid);
-          if (patternObj) {
-            patternObj.name = name;
-            patternObj.mutations = mutations;
-            return [...prevPatterns];
-          }
-          return prevPatterns;
-        });
+        setPatterns(prevPatterns => prevPatterns.map(
+          pattern => pattern.uuid === uuid ?
+            {...pattern, name, mutations} : pattern
+        ));
       }
-      if (preventSubmit) {
-        submitDisabled || setSubmitDisabled(true);
-      } else if (submitDisabled) {
-        submitDisabled && setSubmitDisabled(false);
-      }
+      setSubmitDisabled(preventSubmit);
     },
-    [submitDisabled]
+    [setPatterns]
   );
 
   const handleReset = React.useCallback(() => setPatterns([newPatternObj()]), [setPatterns]);

@@ -15,6 +15,7 @@ import ReadsTabularReports, {subOptions as readsSubOptions} from '../tabular-rep
 import type {SierraConfig} from '@hivdb/sierra-ui/sierra-config';
 import type {FormsPageProps} from '../../types';
 
+/** Props of {@link SierraForms} */
 interface SierraFormsProps extends FormsPageProps {
   config: Readonly<SierraConfig>;
 }

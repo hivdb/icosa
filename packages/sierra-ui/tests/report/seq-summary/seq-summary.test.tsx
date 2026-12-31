@@ -83,6 +83,9 @@ describe('Seq Summary components', () => {
     expect(container.textContent).toMatch(/following genes:.*Following gene is missing:I$/);
     rerender(<dl><InlineGeneRange config={config} geneSeqs={[]} includeGenes={['G']} /></dl>);
     expect(container.textContent).toBe('Following gene is missing:G');
+    // a gene which is not expected does not make up for a missing one
+    rerender(<dl><InlineGeneRange config={config} geneSeqs={[geneSeq]} includeGenes={['H']} /></dl>);
+    expect(container.textContent).toMatch(/Following gene is missing:H$/);
   });
 
   test('SDRMs are only listed for the configured genes', () => {

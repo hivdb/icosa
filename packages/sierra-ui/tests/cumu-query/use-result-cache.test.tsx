@@ -1,5 +1,5 @@
 import React from 'react';
-import {render} from '@testing-library/react';
+import {render, renderHook} from '@testing-library/react';
 import {describe, test, expect} from 'vitest';
 
 import useResultCache from '../../src/cumu-query/use-result-cache';
@@ -25,3 +25,9 @@ describe('useResultCache', () => {
   });
 });
 
+it('does not take the names every object has for cached results', () => {
+  const {result} = renderHook(() => useResultCache({
+    inputObjs: [], mainOutputName: 'x', outputUniqKeyName: 'name'
+  }));
+  expect(result.current.isCached('constructor')).toBe(false);
+});

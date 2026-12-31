@@ -1,15 +1,18 @@
 import style from './style.module.scss';
 
+/** How resistant the virus is to a drug, such as "Low-Level Resistance" */
 interface Level {
   drug: {name: string; fullName: string; displayAbbr: string};
   text: string;
 }
 
+/** A class of drugs, such as NRTI */
 interface DrugClass {
   name: string;
   fullName: string;
 }
 
+/** Props of {@link DRLevels} */
 interface DRLevelsProps {
   drugClass: DrugClass;
   levels: Level[];

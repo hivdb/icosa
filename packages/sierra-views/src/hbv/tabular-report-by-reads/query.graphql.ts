@@ -6,10 +6,12 @@ import type {
   TabularReportBySeqReads, TabularReportBySeqReadsRoot
 } from './query.graphql.types';
 
+/** Variables of the query, none for HBV */
 export function getExtraParams(): string {
   return '';
 }
 
+/** Build the query with the fields which the selected reports need. */
 export default function getQuery(subOptions: string[]): AnalysisFragment<
   TabularReportBySeqReads, TabularReportBySeqReadsRoot
 > {

@@ -9,10 +9,9 @@ import type {
 /**
  * Build extra GraphQL parameters for tabular reports.
  *
- * @param _subOptions - Unused sub-option list.
  * @returns GraphQL variable definitions.
  */
-export function getExtraParams(_subOptions?: string[]): string {
+export function getExtraParams(): string {
   return `
     $includeGenes: [EnumGene!]!,
     $algorithms: [ASIAlgorithm!],
@@ -23,10 +22,9 @@ export function getExtraParams(_subOptions?: string[]): string {
 /**
  * Construct the GraphQL document for tabular reports.
  *
- * @param _subOptions - Unused sub-option list.
  * @returns Parsed GraphQL document.
  */
-export default function getQuery(_subOptions?: string[]): AnalysisFragment<
+export default function getQuery(): AnalysisFragment<
   TabularReportBySequences, TabularReportBySequencesRoot
 > {
   return gql`

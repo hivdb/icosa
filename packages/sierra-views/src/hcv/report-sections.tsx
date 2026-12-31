@@ -5,6 +5,7 @@ import {mutationGroups} from './drm';
 import type {HCVGeneMutations, HCVMutation} from './types';
 import style from './style.module.scss';
 
+/** The mutations of a gene, those with drug resistance highlighted */
 export function GeneMutations({
   geneName, mutations
 }: {
@@ -25,6 +26,7 @@ export function GeneMutations({
 }
 
 
+/** The major and other mutations of each gene */
 export function ResistanceSummary({
   geneSequences
 }: {geneSequences: HCVGeneMutations[]}) {

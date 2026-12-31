@@ -1,3 +1,4 @@
+/** A monoclonal antibody */
 export interface Antibody {
   /** Unique antibody name */
   name: string;
@@ -7,6 +8,7 @@ export interface Antibody {
   priority: number;
 }
 
+/** A publication */
 export interface Reference {
   /** Reference identifier */
   refName: string;
@@ -14,6 +16,7 @@ export interface Reference {
   URL?: string | null;
 }
 
+/** A mutation as far as these tables need it */
 export interface Mutation {
   /** Gene reference containing mutation */
   gene: { name: string };
@@ -31,6 +34,7 @@ export interface Mutation {
   text: string;
 }
 
+/** A variant such as "Omicron/BA.1" */
 export interface Variant {
   /** Name of the variant */
   name: string;
@@ -57,14 +61,17 @@ export interface SuscSummary {
   displayOrder?: number | null;
 }
 
+/** The results of an antibody or a combination of several */
 export interface AbSummaryByAntibodyEntry extends CumFold {
   antibodies: Antibody[];
 }
 
+/** The results with a level of susceptibility */
 export interface ItemsByResistLevelEntry extends CumFold {
   resistanceLevel: string | null;
 }
 
+/** The results of the plasma of persons with a vaccine */
 export interface VpSummaryByVaccineEntry extends CumFold {
   vaccineName: string;
   references: Reference[];
@@ -72,6 +79,7 @@ export interface VpSummaryByVaccineEntry extends CumFold {
 }
 
 
+/** The results of antibodies against a virus */
 export interface AbSuscSummaryInput extends SuscSummary {
   itemsByAntibody: AbSummaryByAntibodyEntry[];
 }
@@ -82,6 +90,7 @@ export interface AbSuscSummaryRow extends SuscSummary {
   fold: Record<string, CumFold>;
 }
 
+/** The results of vaccinee plasma against a virus */
 export interface VpSuscSummaryInput extends SuscSummary {
   itemsByVaccine: VpSummaryByVaccineEntry[];
 }
@@ -95,6 +104,7 @@ export interface VpSuscSummaryRow extends SuscSummary {
   levels: Record<string, number>;
 }
 
+/** The results of convalescent plasma against a virus */
 export interface CpSuscSummaryInput extends SuscSummary, CumFold {
   itemsByResistLevel: ItemsByResistLevelEntry[];
 }

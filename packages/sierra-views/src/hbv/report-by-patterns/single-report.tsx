@@ -14,6 +14,7 @@ import style from '../style.module.scss';
 
 import type {ReportByPattern} from './query.graphql.types';
 
+/** Props of {@link SinglePatternReport} */
 interface SinglePatternReportProps extends SingleReportProps {
   name: string;
   /** Undefined while it is loading */

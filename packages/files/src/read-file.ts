@@ -4,14 +4,6 @@ import {ungzip} from 'pako';
 const GZIP_MAGIC = [0x1f, 0x8b];
 
 /**
- * Types of gzip files. It depends on the browser and the operating system which
- * one a file has.
- */
-export const GZIP_TYPES: readonly string[] = [
-  'application/gzip', 'application/x-gzip'
-];
-
-/**
  * Read a file as text, supporting gzip compressed files.
  *
  * @param file - File object to read.

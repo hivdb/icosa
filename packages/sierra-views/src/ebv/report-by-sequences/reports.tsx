@@ -38,6 +38,7 @@ function getPageTitle(
   return pageTitle;
 }
 
+/** Props of {@link SequenceReports} */
 type SequenceReportsProps = SequenceAnalysisArgs<ReportBySequences> & {
   output: string;
 };

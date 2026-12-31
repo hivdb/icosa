@@ -91,6 +91,7 @@ function calcUnseqRegionOffsetY(
   return offsetY - 10;
 }
 
+/** Arguments of {@link getUnsequencedRegions} */
 interface GetUnseqParams {
   strain: string;
   allGeneSeqs: GeneSeq[];
@@ -164,6 +165,7 @@ export function getUnsequencedRegions({
   return regions;
 }
 
+/** Arguments of {@link getGenomeMapPositions} */
 interface GenomeMapPositionsParams {
   strain: string;
   allGeneSeqs: GeneSeq[];
@@ -255,6 +257,7 @@ export function getGenomeMapPositions({
   return resultPositions;
 }
 
+/** Arguments of {@link getCoverages} */
 interface GetCoveragesParams {
   strain: string;
   coverages?: Coverage[];

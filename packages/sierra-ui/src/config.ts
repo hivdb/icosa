@@ -1,46 +1,13 @@
+import fetchText from '@hivdb/files/fetch-text';
+
 import refDataLoader from './debug-ref-data-loader';
 import type {CommonConfig, MutStatTableColumn} from './sierra-config';
 
-/* async function popPrevalence(dataURI) {
-  const resp = await fetch(dataURI);
-  const data = await resp.json();
-  const pcntLookup = data.reduce((acc, row) => {
-    acc[`${row.gene}${row.position}${row.aa}`] = row.percent;
-    return acc;
-  }, {});
-  return async (colname, rows) => rows.map((row) => {
-    row[colname] = (
-      `${pcntLookup[`${row.gene}${row.position}${row.aminoAcid}`] * 100 ||
-      .0}%`
-    );
-    return row;
-  });
-}
-
-
-async function popRefAminoAcid(dataURI) {
-  const resp = await fetch(dataURI);
-  const data = await resp.json();
-  const geneLookup = data.reduce((acc, row) => {
-    acc[row.abstractGene] = row.refSequence;
-    return acc;
-  }, {});
-  return async (colname, rows) => rows.map((row) => {
-    row[colname] = geneLookup[row.gene][row.position - 1];
-    return row;
-  });
-}
-*/
-
+/** Where the CMS has the files of the viewers */
 const cmsPrefix = (
   'https://s3-us-west-2.amazonaws.com/cms.hivdb.org/chiro-dev2/pages'
 );
 
-/**
- * Create a loader that fetches JSON content from the CMS.
- * @param name - The CMS resource name.
- * @returns A function returning parsed JSON data.
- */
 /** Content of a file of the mutation annotation viewer on the CMS */
 interface MutAnnotPayload {
   data: object;
@@ -55,8 +22,7 @@ interface MutAnnotPayload {
  */
 function makeCMSLoader(name: string) {
   return async <T extends object>(): Promise<T> => {
-    const resp = await fetch(`${cmsPrefix}/${name}.json`);
-    return await resp.json() as T;
+    return JSON.parse(await fetchText(`${cmsPrefix}/${name}.json`)) as T;
   };
 }
 
@@ -231,10 +197,10 @@ const config: DemoConfig = {
       name: 'unusualSites',
       label: '# Other Mutations',
       query: 'unusualSites',
-        formatter: (count: number, total: number) => (
-          `${count} (${(count / total * 100).toFixed(1)}%)`
-        )
-      },
+      formatter: (count: number, total: number) => (
+        `${count} (${(count / total * 100).toFixed(1)}%)`
+      )
+    },
     {
       name: 'dividingLine1',
       type: 'dividingLine'
@@ -245,36 +211,6 @@ const config: DemoConfig = {
       query: 'stopCodonSites'
     }
   ],
-  /* codFreqExtraColumns: [
-    {
-      name: 'refAminoAcid',
-      callback: popRefAminoAcid(
-        'https://raw.githubusercontent.com/hivdb/sierra-sars2/master/src/' +
-        'main/resources/genes.json'
-      )
-    },
-    {
-      name: 'covdbSARS2Pcnt',
-      callback: popPrevalence(
-        'https://raw.githubusercontent.com/hivdb/sierra-sars2/master/src/' +
-        'main/resources/aapcnt/rx-all_taxon-SARS2.json'
-      )
-    },
-    {
-      name: 'covdbSARSPcnt',
-      callback: popPrevalence(
-        'https://raw.githubusercontent.com/hivdb/sierra-sars2/master/src/' +
-        'main/resources/aapcnt/rx-all_taxon-SARS.json'
-      )
-    },
-    {
-      name: 'covdbSARSrPcnt',
-      callback: popPrevalence(
-        'https://raw.githubusercontent.com/hivdb/sierra-sars2/master/src/' +
-        'main/resources/aapcnt/rx-all_taxon-SARSr.json'
-      )
-    }
-  ], */
   mutAnnotViewer: mutAnnotViewerConfig,
   genomeViewer: genomeViewerConfig
 };

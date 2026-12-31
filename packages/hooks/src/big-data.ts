@@ -17,10 +17,10 @@ export function isBigData(key: string | null | undefined): key is string {
  *
  * @returns Randomly generated key string.
  */
-  function randomKey(): string {
-    const key = Math.floor(Math.random() * 0x7fffffff).toString(36);
-    return '000000'.slice(key.length) + key;
-  }
+function randomKey(): string {
+  const key = Math.floor(Math.random() * 0x7fffffff).toString(36);
+  return '000000'.slice(key.length) + key;
+}
 
 /**
  * Load data from localforage when the key is a BigData key.
@@ -29,8 +29,13 @@ export function isBigData(key: string | null | undefined): key is string {
  * @returns A promise that resolves to the stored value or the original key
  *          when the key does not represent BigData.
  */
-async function load<T>(key: string | {key: string}): Promise<T | string> {
-  if (typeof key === 'object' && 'key' in key) {
+async function load<T>(
+  key: string | {key: string | undefined}
+): Promise<T | string | undefined> {
+  if (typeof key === 'object') {
+    if (!key.key) {
+      return undefined;
+    }
     key = key.key;
   }
   if (!isBigData(key)) {
@@ -90,17 +95,15 @@ async function clear(timeout = 3600000): Promise<void> {
  * React hook to asynchronously load BigData content.
  *
  * @param key - BigData key to load.
- * @returns Tuple containing the loaded data and a pending flag.
+ * @returns Tuple containing the loaded data and a pending flag. Without a key,
+ *   the data stay pending.
  */
-function useBigData<T>(key: string): [T | undefined, boolean] {
-  if (!key) {
-    throw new Error('key is empty');
-  }
+function useBigData<T>(key: string | undefined): [T | undefined, boolean] {
   const {data, isPending} = useSmartAsync({
-    promiseFn: load as PromiseFn<T, {key: string}>,
+    promiseFn: load as PromiseFn<T, {key: string | undefined}>,
     key
   });
-  return [data, isPending];
+  return [data, isPending || !key];
 }
 
 const BigData = {isBigData, load, save, remove, clear, use: useBigData};

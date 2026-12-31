@@ -1,20 +1,24 @@
 import React from 'react';
 import FileInput from '@hivdb/ui/file-input';
 import Button from '@hivdb/ui/button';
+import fetchText from '@hivdb/files/fetch-text';
 import readFile from '@hivdb/files/read-file';
 import useMounted from '@hivdb/hooks/use-mounted';
 import {csvParse, csvStringify} from '@hivdb/csv';
 import {makeDownload} from '@hivdb/files/download';
 
+import isCSVFile from './csv-file';
 import type {Pattern} from './types';
 import style from './style.module.scss';
 
 
+/** Split a list of mutations such as "M41L+T215Y". */
 function splitMutations(mutations: string) {
   return mutations.split(/[,;+ \t]+/g).filter(mut => mut);
 }
 
 
+/** Write the patterns as a CSV file that {@link csvToPatterns} can read. */
 function patternsToCSV(patterns: Pattern[]) {
   const header = ['gene', 'drugClass', 'pattern', 'count'];
   return [
@@ -29,6 +33,10 @@ function patternsToCSV(patterns: Pattern[]) {
 }
 
 
+/**
+ * Read the patterns of a CSV file. The interpreter calls deletions "d" and
+ * insertions "i".
+ */
 function csvToPatterns(csvPatterns: string): Pattern[] {
   return csvParse(csvPatterns)
     .map(
@@ -38,12 +46,13 @@ function csvToPatterns(csvPatterns: string): Pattern[] {
         drugClass: drug_class ?? row.drugClass,
         pattern: splitMutations(row.pattern)
           .map(mut => mut.replace('-', 'd').replace('_', 'i')),
-        count: Number.parseInt(row.count)
+        count: Number.parseInt(row.count) || 0
       })
     );
 }
 
 
+/** Props of {@link PatternLoader} */
 interface PatternLoaderProps {
   countLimit: number;
   setCountLimit: (countLimit: number) => void;
@@ -51,6 +60,10 @@ interface PatternLoaderProps {
   onUpload: (files: File[]) => void;
 }
 
+/**
+ * Element where users replace the patterns and choose how frequent these must
+ * be
+ */
 function PatternLoader({
   countLimit,
   setCountLimit,
@@ -59,7 +72,7 @@ function PatternLoader({
 }: PatternLoaderProps) {
   const handleCountLimitChange = React.useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => setCountLimit(
-      Number.parseInt(event.currentTarget.value)
+      Number.parseInt(event.currentTarget.value) || 0
     ),
     [setCountLimit]
   );
@@ -76,7 +89,7 @@ function PatternLoader({
     <div className={style['asiface-cell-patterns-loader']}>
       <label>
         {patterns.length.toLocaleString('en-US')}
-        {' '}pattern were loaded:{' '}
+        {' '}patterns were loaded:{' '}
       </label>
       <FileInput
        hideSelected
@@ -84,7 +97,7 @@ function PatternLoader({
        name="patterns-input"
        className={style['patterns-input']}
        onChange={onUpload}
-       accept="*.csv">
+       accept=".csv">
         Upload
       </FileInput>
       <Button
@@ -103,6 +116,7 @@ function PatternLoader({
       </label>
       <input
        type="number"
+       id="count-limit"
        name="count-limit"
        min={1}
        step={10}
@@ -132,22 +146,31 @@ export default function usePatternLoader(
 
   React.useEffect(
     () => {
-      fetch(defaultPatternsURL)
-        .then(resp => resp.text()
-          .then(payload => isMounted() &&
-          setPatterns(csvToPatterns(payload))));
+      fetchText(defaultPatternsURL).then(
+        payload => {
+          if (isMounted()) {
+            setPatterns(csvToPatterns(payload));
+          }
+        },
+        (error: Error) => alert(error.message)
+      );
     },
     [isMounted, defaultPatternsURL]
   );
 
   const handleUpload = React.useCallback(
     async ([file]: File[]) => {
-      if (!file || !(/^text\/.+$/.test(file.type))) {
+      if (!file || !isCSVFile(file)) {
         return;
       }
-      const payload = await readFile(file);
-      if (isMounted()) {
-        setPatterns(csvToPatterns(payload));
+      try {
+        const newPatterns = csvToPatterns(await readFile(file));
+        if (isMounted()) {
+          setPatterns(newPatterns);
+        }
+      }
+      catch (error) {
+        alert(`Unable to open ${file.name}: ${(error as Error).message}`);
       }
     },
     [isMounted]
@@ -156,6 +179,7 @@ export default function usePatternLoader(
   return [
     patterns.filter(({count}) => count >= countLimit),
     <PatternLoader
+     key="patterns-loader"
      countLimit={countLimit}
      setCountLimit={setCountLimit}
      patterns={patterns}

@@ -8,7 +8,7 @@ vi.mock('@hivdb/hooks/use-messages', () => ({
 }));
 
 vi.mock('@hivdb/ui/popup', () => ({
-  HoverPopup: ({children}: {children: React.ReactNode}) => <div data-testid="hover-popup">{children}</div>
+  HoverPopup: ({children, message}: {children: React.ReactNode, message: React.ReactNode}) => <div data-testid="hover-popup">{children}<i>{message}</i></div>
 }));
 
 vi.mock('@hivdb/markdown', () => ({
@@ -354,4 +354,19 @@ describe('Mutation', () => {
     expect(comma).toBeInTheDocument();
     expect(comma?.textContent).toBe(', ');
   });
+});
+
+it('fills in the template of the popup as it is', () => {
+  vi.mocked(useMessages).mockReturnValue(
+    [
+      '${mutation}|${drugClass}|${isDRM}', '', '', '', '$& ${gene}',
+      '<mutation-is-drm-undefined>'
+    ]
+  );
+  render(
+    <Mutation
+     gene="RT" text="M184V" isDRM isUnsequenced={false} config={baseConfig} />
+  );
+  expect(screen.getByTestId('markdown'))
+    .toHaveTextContent('M184V||$& Reverse Transcriptase');
 });

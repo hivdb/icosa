@@ -2,6 +2,7 @@ import type {AlgorithmRule} from './types';
 import {csvStringify, csvParse} from '@hivdb/csv';
 
 
+/** Write the rules as a CSV file that {@link csvToRules} can read. */
 export function rulesToCSV(rules: AlgorithmRule[]) {
   const headerMap: Record<string, boolean> = {rule: true};
   for (const rule of rules) {
@@ -19,6 +20,7 @@ export function rulesToCSV(rules: AlgorithmRule[]) {
 }
 
 
+/** Read the rules of a CSV file. */
 export function csvToRules(csvRules: string): AlgorithmRule[] {
   return csvParse<'rule'>(csvRules);
 }

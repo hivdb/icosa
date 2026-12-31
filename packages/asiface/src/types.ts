@@ -6,6 +6,7 @@ export interface Preload {
   url: string;
 }
 
+/** Settings of the editor, the same for all of its users */
 export interface ASIFaceConfig {
   /** The first one is loaded at start */
   preloads: Preload[];

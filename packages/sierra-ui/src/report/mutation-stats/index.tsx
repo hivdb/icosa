@@ -9,6 +9,7 @@ import config from '../../config';
 import type {SitesType} from './types';
 import style from './style.module.scss';
 
+/** The part of a query that this component needs */
 export const query = gql`
   fragment SequenceReadsHistogramQuery on SequenceReadsAnalysis {
     histogram(
@@ -38,6 +39,7 @@ const EMPTY_HISTOGRAM: Histogram = {
   stopCodonSites: []
 };
 
+/** Props of {@link MutationStats} */
 export interface MutationStatsProps {
   /** Histogram data for the statistics table. */
   histogram?: Histogram;

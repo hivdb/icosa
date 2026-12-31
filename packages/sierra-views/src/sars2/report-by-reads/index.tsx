@@ -12,6 +12,7 @@ import type {ReportContainerProps, ReportPageProps} from '../../types';
 import query from './query.graphql';
 import SeqReadsReports from './reports';
 
+/** Props of {@link ReportByReadsContainer} */
 interface ReportByReadsContainerProps extends ReportContainerProps {
   allSequenceReads: SequenceReads[];
 }

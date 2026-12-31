@@ -4,12 +4,14 @@ import type {
 } from '@hivdb/sierra-ui/tabular-report/helpers';
 import {getMutations, getPermanentLink} from '@hivdb/sierra-ui/tabular-report/helpers';
 
+/** Mutation as far as the summaries need it */
 interface Mutation {
   text: string;
   isUnsequenced: boolean;
   isDRM: boolean;
 }
 
+/** Gene sequence as far as the summaries need it */
 interface GeneSeq extends GeneMutations<Mutation> {
   mutationCount: number;
   unusualMutationCount: number;
@@ -29,6 +31,7 @@ interface SummaryResult {
   };
 }
 
+/** Arguments of {@link getSummaryCells} */
 interface SummaryOptions {
   seqName: string;
   seqResult: SummaryResult;
@@ -54,8 +57,8 @@ export default async function getSummaryCells({
   geneDisplay,
   patternsTo
 }: SummaryOptions): Promise<MultiValueRow> {
-  const {lineage, version} = pangolin.loaded ?
-    pangolin : await fetchPangolinResult(pangolin.asyncResultsURI!);
+  const {lineage, version} = pangolin.loaded || !pangolin.asyncResultsURI ?
+    pangolin : await fetchPangolinResult(pangolin.asyncResultsURI);
   const spikeGeneSeq = geneSeqs.find(({gene: {name}}) => name === 'S');
   const listMutations = (gene: string, onlyDRMs = false) => getMutations({
     geneSeqs,
@@ -78,10 +81,8 @@ export default async function getSummaryCells({
     }),
     '# Mutations': `${mutationCount}`,
     '# Unusual Mutations': `${unusualMutationCount}`,
-    '# Spike Mutations': `${spikeGeneSeq?.mutationCount ?? null}`,
-    '# Spike Unusual Mutations': `${
-      spikeGeneSeq?.unusualMutationCount ?? null
-    }`,
+    '# Spike Mutations': spikeGeneSeq?.mutationCount,
+    '# Spike Unusual Mutations': spikeGeneSeq?.unusualMutationCount,
     'PANGO Lineage': lineage,
     'PANGO Version': version,
     'Spike Variant': bestMatchingSubtype?.display || null,

@@ -43,6 +43,7 @@ function getPageTitle(
   return pageTitle;
 }
 
+/** Props of {@link SeqReadsReports} */
 type SeqReadsReportsProps = SeqReadsAnalysisArgs<ReportBySequenceReads> & {
   output: string;
 };

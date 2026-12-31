@@ -1,6 +1,7 @@
 import type {Mutation, Variant} from './types';
 
 
+/** What makes a row different from the others */
 interface RowKeyOptions {
   variant?: Variant | null;
   mutations: Mutation[];

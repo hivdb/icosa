@@ -16,6 +16,7 @@ import {subOptions} from './sub-options';
 
 export {subOptions};
 
+/** Props of {@link TabularReportByReadsContainer} */
 interface TabularReportByReadsContainerProps {
   /** Set of child option indices indicating selected reports. */
   children: Set<number> | null;

@@ -2,6 +2,7 @@ import type {AlgorithmComment} from './types';
 import {csvStringify, csvParse} from '@hivdb/csv';
 
 
+/** Write the comments as a CSV file that {@link csvToComments} can read. */
 export function commentsToCSV(comments: AlgorithmComment[]) {
   const header = [
     'id',
@@ -22,6 +23,7 @@ export function commentsToCSV(comments: AlgorithmComment[]) {
 }
 
 
+/** Read the comments of a CSV file. */
 export function csvToComments(csvComments: string): AlgorithmComment[] {
   return csvParse(csvComments);
 }

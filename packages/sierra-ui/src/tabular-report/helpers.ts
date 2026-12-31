@@ -53,6 +53,7 @@ export function joinCols(row: MultiValueRow): TableRow {
   return joined;
 }
 
+/** Whether a cell has several values */
 function isList(value: CSVCell | readonly string[]): value is readonly string[] {
   return Array.isArray(value);
 }
@@ -69,6 +70,7 @@ export interface GeneMutations<Mutation extends MutationText = MutationText> {
   mutations: Mutation[];
 }
 
+/** Arguments of {@link getMutations} */
 interface GetMutationsOptions<Mutation extends MutationText> {
   geneSeqs: GeneMutations<Mutation>[];
   /** Only list the mutations of these genes. */
@@ -146,6 +148,14 @@ export function getGeneMutationsCells(
   return cells;
 }
 
+/**
+ * Write a ratio as a percentage, such as 0.07 as "7%". The product itself may
+ * have a rounding error (7.000000000000001).
+ */
+export function formatPercent(ratio: number): string {
+  return `${Number((ratio * 100).toPrecision(12))}%`;
+}
+
 /** Sequence reads as far as {@link getThresholdCells} needs them */
 interface ReadsThresholds {
   maxMixtureRate: number;
@@ -164,8 +174,8 @@ export function getThresholdCells({
   minPositionReads
 }: ReadsThresholds): TableRow {
   return {
-    'NA Mixture Threshold': `≤${maxMixtureRate * 100}%`,
-    'Mut Detection Threshold': `≥${minPrevalence * 100}%`,
+    'NA Mixture Threshold': `≤${formatPercent(maxMixtureRate)}`,
+    'Mut Detection Threshold': `≥${formatPercent(minPrevalence)}`,
     'NA Mixture - Actual': `${(mixtureRate * 100).toFixed(3)}%`,
     'Mut Detection - Actual': `${(actualMinPrevalence * 100).toFixed(1)}%`,
     'Minimum Read Depth': minPositionReads

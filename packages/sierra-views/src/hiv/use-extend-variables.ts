@@ -14,6 +14,7 @@ type AlgorithmVariables = Pick<
   ExtVariables, 'algorithm' | 'algorithms' | 'customAlgorithms'
 >;
 
+/** Arguments of {@link useExtendVariables} */
 interface UseExtendVariablesArgs {
   /** Optional function for obtaining the submit state */
   getSubmitState?: () => Promise<FormSubmitState>;

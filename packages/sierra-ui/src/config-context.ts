@@ -1,16 +1,23 @@
 import {useCallback} from 'react';
 import memoize from 'lodash/memoize';
 
+import fetchText from '@hivdb/files/fetch-text';
 import createAsyncContext from '@hivdb/ui/async-context';
 
 import type {
   PackageConfig, SierraConfig, VirusConfig
 } from './sierra-config';
 
+/** Load the settings of a virus once. After a failure, the next call retries. */
 const fetchConfig = memoize(
   async (url: string) => {
-    const resp = await fetch(url);
-    return await resp.json() as VirusConfig;
+    try {
+      return JSON.parse(await fetchText(url)) as VirusConfig;
+    }
+    catch (error) {
+      fetchConfig.cache.delete(url);
+      throw error;
+    }
   }
 );
 

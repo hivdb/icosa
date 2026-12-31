@@ -3,6 +3,7 @@ import React from 'react';
 import type {ExtendVariablesFn} from '@hivdb/sierra-ui/analysis-types';
 import type {SierraConfig} from '@hivdb/sierra-ui/sierra-config';
 
+/** Arguments of {@link useExtendVariables} */
 interface UseExtendVariablesArgs {
   /** Configuration with the genes to include, null while it is loading */
   config: Pick<SierraConfig, 'allGenes'> | null;

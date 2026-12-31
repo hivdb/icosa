@@ -5,17 +5,20 @@ import DRLevels from './dr-levels';
 
 import style from './style.module.scss';
 
+/** The algorithm that made the interpretation */
 interface Algorithm {
   family: string;
   version: string;
   publishDate: string;
 }
 
+/** A gene with its drug classes */
 interface Gene {
   name: string;
   drugClasses: {name: string; fullName: string}[];
 }
 
+/** The interpretation of a gene */
 interface GeneDR {
   gene: Gene;
   levels: {drug: {name: string; fullName: string; displayAbbr: string}; text: string; drugClass: {name: string}}[];
@@ -24,6 +27,7 @@ interface GeneDR {
   commentsByTypes: DRComments['commentsByTypes'];
 }
 
+/** Props of {@link DRInterpretation} */
 interface DRInterpretationProps {
   geneDR: GeneDR;
   output?: string;

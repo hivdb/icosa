@@ -10,6 +10,7 @@ import {
   buildGeneValidator
 } from '@hivdb/bio/sequence-reads';
 import BigData from '@hivdb/hooks/big-data';
+import fetchText from '@hivdb/files/fetch-text';
 import readFile from '@hivdb/files/read-file';
 import ConfigContext from '../../config-context';
 
@@ -26,6 +27,7 @@ import type {
 } from '../types';
 import style from '../style.module.scss';
 
+import getSampleName from '../reads-file-name';
 import useOutputOptions from './use-output-options';
 
 export type {SequenceRead, SequenceReadsInputFormProps};
@@ -41,7 +43,6 @@ const SUPPORT_FORMATS_TEXT = Object.entries(SUPPORT_FORMATS)
   .reduce<string[]>((acc, [key, val]) => [...acc, key, ...val], [])
   .join(',');
 
-const SUFFIX_PATTERN = /(\.codfreq|\.codfish|\.aavf)?(\.txt|csv|tsv)?$/i;
 
 /**
  * Form accepting codon read files for analysis. Supports drag-and-drop and
@@ -97,9 +98,9 @@ export default function SequenceReadsInputForm({
           };
         } else {
           validated = false;
-          setSubmitting(true);
           const renderer = outputOptions[outputOption.name]?.renderer;
           if (renderer) {
+            setSubmitting(true);
             setOptionResult(renderer({
               ...state,
               allSequenceReads,
@@ -135,19 +136,25 @@ export default function SequenceReadsInputForm({
     async (e: React.SyntheticEvent) => {
       e && e.preventDefault();
       setLoading(true);
-      const geneValidator = buildGeneValidator(config!.geneValidatorDefs);
-      const allSeqReads: SequenceRead[] = [];
-      for (const url of exampleCodonReads) {
-        const resp = await fetch(url);
-        const data = await resp.text();
-        const parts = url.split('/');
-        const name = parts[parts.length - 1];
-        allSeqReads.push(
-          parseSequenceReads(name.replace(SUFFIX_PATTERN, ''), data, geneValidator)
-        );
+      try {
+        const geneValidator = buildGeneValidator(config!.geneValidatorDefs);
+        const allSeqReads: SequenceRead[] = [];
+        for (const url of exampleCodonReads) {
+          const data = await fetchText(url);
+          const parts = url.split('/');
+          const name = parts[parts.length - 1];
+          allSeqReads.push(
+            parseSequenceReads(getSampleName(name), data, geneValidator)
+          );
+        }
+        setAllSeqReads(allSeqReads);
       }
-      setAllSeqReads(allSeqReads);
-      setLoading(false);
+      catch (error) {
+        alert(`Unable to load the examples: ${(error as Error).message}`);
+      }
+      finally {
+        setLoading(false);
+      }
     },
     [config, exampleCodonReads]
   );
@@ -161,24 +168,26 @@ export default function SequenceReadsInputForm({
   const handleUpload = React.useCallback(
     async (fileList: FileList | File[]) => {
       setLoading(true);
-      const knownFiles = new Set<string>();
       const geneValidator = buildGeneValidator(config!.geneValidatorDefs);
-      for (const {name} of allSequenceReads) {
-        knownFiles.add(name);
-      }
+      const knownNames = new Set(allSequenceReads.map(({name}) => name));
+      const newSeqReads: SequenceRead[] = [];
       const unsupportedFiles: string[] = [];
       for (const file of Array.from(fileList)) {
-        const name = (file as File).name;
-        if (knownFiles.has(name) || /[^\w.()-]/.test(name)) {
-          unsupportedFiles.push(name);
-        } else {
-          const data = await readFile(file as File);
-          allSequenceReads.push(
-            parseSequenceReads(name.replace(SUFFIX_PATTERN, ''), data, geneValidator)
-          );
-          setAllSeqReads([...allSequenceReads]);
+        const name = getSampleName(file.name);
+        if (knownNames.has(name) || /[^\w.()-]/.test(file.name)) {
+          unsupportedFiles.push(file.name);
+          continue;
+        }
+        try {
+          const data = await readFile(file);
+          newSeqReads.push(parseSequenceReads(name, data, geneValidator));
+          knownNames.add(name);
+        }
+        catch {
+          unsupportedFiles.push(file.name);
         }
       }
+      setAllSeqReads([...allSequenceReads, ...newSeqReads]);
       if (unsupportedFiles.length > 0) {
         alert(
           'Unsupported file/duplicate file/invalid file name:\n - ' +
@@ -201,8 +210,7 @@ export default function SequenceReadsInputForm({
       return (e: React.SyntheticEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        allSequenceReads.splice(index, 1);
-        setAllSeqReads([...allSequenceReads]);
+        setAllSeqReads(allSequenceReads.filter((_, idx) => idx !== index));
       };
     },
     [allSequenceReads]

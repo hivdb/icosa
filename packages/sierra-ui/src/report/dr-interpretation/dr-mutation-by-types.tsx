@@ -8,15 +8,18 @@ import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 
 import style from './style.module.scss';
 
+/** The mutations of a type, such as "NRTI" or "Other" */
 export interface MutationGroup {
   mutationType: string;
   mutations: Mutation[];
 }
 
+/** The gene of the mutations */
 interface Gene {
   name: string;
 }
 
+/** Props of {@link DRMutationByTypes} */
 interface DRMutationByTypesProps {
   gene: Gene;
   mutationsByTypes: MutationGroup[];

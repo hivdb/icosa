@@ -57,10 +57,10 @@ function MaxMixtureRate({
   const handleChange = useCallback(
     (option: SelectOption | null) => {
       if (!option || !option.value) return;
-      const newLoc = {...match.location};
-      newLoc.query = newLoc.query ? newLoc.query : {};
-      newLoc.query.mixrate = option.value;
-      router.push(newLoc);
+      router.push({
+        ...match.location,
+        query: {...match.location.query, mixrate: option.value}
+      });
     },
     [match.location, router]
   );

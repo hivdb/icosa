@@ -1,12 +1,7 @@
 import {useEffect, useRef, ReactNode} from 'react';
 import style from './style.module.scss';
 
-/**
- * AutofitGraph automatically reports width changes of its container.
- * It listens to window resize events and calls the provided `onResize`
- * callback whenever the container width changes. When `output`
- * equals `"printable"`, resize monitoring is disabled.
- */
+/** Props of {@link AutofitGraph} */
 export interface AutofitGraphProps {
   /** Content to render inside the container. */
   children: ReactNode;
@@ -16,6 +11,12 @@ export interface AutofitGraphProps {
   output: string;
 }
 
+/**
+ * AutofitGraph automatically reports width changes of its container.
+ * It listens to window resize events and calls the provided `onResize`
+ * callback whenever the container width changes. When `output`
+ * equals `"printable"`, resize monitoring is disabled.
+ */
 export default function AutofitGraph({
   children,
   onResize,

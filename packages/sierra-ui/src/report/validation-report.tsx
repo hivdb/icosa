@@ -19,11 +19,13 @@ const levelOrders: ValidationLevel[] = [
   'NOTE'
 ];
 
+/** A problem of the input, and how bad it is */
 export interface ValidationResult {
   level: ValidationLevel;
   message: string;
 }
 
+/** Props of {@link ValidationReport} */
 export interface ValidationReportProps {
   /**
    * Array of validation results to display. Results are automatically sorted

@@ -14,6 +14,7 @@ import ReadsTabularReports, {subOptions as readsSubOptions} from '../tabular-rep
 import type {SierraConfig} from '@hivdb/sierra-ui/sierra-config';
 import type {FormsPageProps} from '../../types';
 
+/** Props of {@link SierraForms} */
 interface SierraFormsProps extends FormsPageProps {
   config: Readonly<SierraConfig>;
 }
@@ -27,7 +28,6 @@ interface SierraFormsProps extends FormsPageProps {
  * @param router Router instance used for navigation.
  * @returns JSX element representing the forms page.
  */
-
 function SierraForms({
   config,
   curAnalysis,

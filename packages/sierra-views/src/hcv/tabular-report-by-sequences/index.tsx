@@ -10,6 +10,7 @@ import {subOptions} from './sub-options';
 
 export {subOptions};
 
+/** Props of {@link HCVTabularReportBySequences} */
 interface HCVTabularReportBySequencesProps {
   subOptionIndices: number[];
   sequences: Sequence[];
@@ -17,6 +18,7 @@ interface HCVTabularReportBySequencesProps {
   patternsTo: string;
 }
 
+/** Request the analysis of the sequences and download the selected reports. */
 export default function HCVTabularReportBySequences({
   subOptionIndices,
   sequences,

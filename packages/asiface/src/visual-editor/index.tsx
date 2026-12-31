@@ -10,16 +10,32 @@ import {
   updateASIComments,
   updateASIRules
 } from './asi-parser';
-import type {AlgorithmComment, AlgorithmRule} from './types';
+import type {AlgorithmComment, AlgorithmRule, DrugClassRules} from './types';
 import style from './style.module.scss';
 
 
+/** Props of {@link VisualEditor} */
 interface VisualEditorProps {
   fileName: string;
   value: string;
   onChange: (asiXml: string) => void;
 }
 
+/** Get the comments and rules, or what is wrong with the algorithm. */
+function readASI(asiXml: string): {
+  comments: AlgorithmComment[];
+  dcRules: DrugClassRules[];
+  error?: string;
+} {
+  try {
+    return {comments: commentsFromASI(asiXml), dcRules: rulesFromASI(asiXml)};
+  }
+  catch (error) {
+    return {comments: [], dcRules: [], error: (error as Error).message};
+  }
+}
+
+/** Editor of the comments and rules, as CSV files to download and upload */
 export default function VisualEditor({
   fileName,
   value,
@@ -30,12 +46,8 @@ export default function VisualEditor({
     () => fileName.replace(/\.[^.]+$/, ''),
     [fileName]
   );
-  const comments = React.useMemo(
-    () => commentsFromASI(value),
-    [value]
-  );
-  const dcRules = React.useMemo(
-    () => rulesFromASI(value),
+  const {comments, dcRules, error} = React.useMemo(
+    () => readASI(value),
     [value]
   );
 
@@ -50,6 +62,14 @@ export default function VisualEditor({
     ),
     [value, onChange]
   );
+
+  if (error) {
+    return (
+      <div className={style['asi-visual-editor']}>
+        Unable to read {fileName}: {error}
+      </div>
+    );
+  }
 
   return (
     <div className={style['asi-visual-editor']}>

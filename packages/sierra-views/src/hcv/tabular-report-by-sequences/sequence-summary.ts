@@ -7,6 +7,7 @@ import type {HCVMutation} from '../types';
 
 import type {ReportArgs} from './types';
 
+/** List the mutations in a cell. */
 function mutationTexts(mutations: HCVMutation[]): string {
   return mutations.length > 0 ?
     mutations.map(({text}) => text).join(',') : 'None';

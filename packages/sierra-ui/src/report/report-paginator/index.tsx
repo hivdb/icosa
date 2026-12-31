@@ -10,11 +10,13 @@ import Button from './button';
 import style from './style.module.scss';
 
 
+/** An input: sequences have a header, everything else has a name */
 interface InputObj {
   name?: string;
   header?: string;
 }
 
+/** Get the name or header. */
 function getUniqKey(inputObj: InputObj): string {
   if ('name' in inputObj && inputObj.name) {
     return inputObj.name;
@@ -25,6 +27,7 @@ function getUniqKey(inputObj: InputObj): string {
 }
 
 
+/** Props of {@link ReportPaginator} */
 interface ReportPaginatorProps {
   inputObjs: InputObj[];
   currentSelected: {index: number; name: string};
@@ -147,6 +150,7 @@ interface UseReportPaginatorHook {
   Button: typeof Button;
 }
 
+/** Make the list of all reports on a page, which marks the one in view. */
 const useReportPaginator = (({
   inputObjs,
   loaded,

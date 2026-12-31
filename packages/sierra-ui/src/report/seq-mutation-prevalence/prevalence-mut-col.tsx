@@ -7,6 +7,12 @@ import style from '../style.module.scss';
 
 import type {PrevalenceRow} from './types';
 
+/** Props of {@link PrevalenceMutCol} */
+export interface PrevalenceMutColProps {
+  mutation: string;
+  row: PrevalenceRow;
+}
+
 /**
  * Column renderer for mutation names with expand/collapse icons.
  *
@@ -14,11 +20,6 @@ import type {PrevalenceRow} from './types';
  * @param row - Table row containing data and state.
  * @returns Span element with formatted mutation text.
  */
-export interface PrevalenceMutColProps {
-  mutation: string;
-  row: PrevalenceRow;
-}
-
 export default function PrevalenceMutCol({
   mutation,
   row

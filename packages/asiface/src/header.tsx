@@ -9,6 +9,7 @@ import type {AlgorithmChange, Preload} from './types';
 import style from './style.module.scss';
 
 
+/** Props of {@link Header} */
 interface HeaderProps {
   /** Left out where the algorithm is not saved */
   autoSave?: boolean;
@@ -18,6 +19,7 @@ interface HeaderProps {
   onChange: (change: AlgorithmChange) => void;
 }
 
+/** The bar at the top, where algorithms are opened and saved */
 export default function Header({
   autoSave = false,
   asiXml,

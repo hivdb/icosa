@@ -6,6 +6,7 @@ import {
   useRef,
   useState
 } from 'react';
+import omit from 'lodash/omit';
 import readFile from '@hivdb/files/read-file';
 import BigData from '@hivdb/hooks/big-data';
 import useMounted from '@hivdb/hooks/use-mounted';
@@ -22,6 +23,7 @@ import type {SierraConfig} from '@hivdb/sierra-ui/sierra-config';
 
 import style from './style.module.scss';
 
+/** Props of {@link SelectedAlgorithm} */
 interface SelectedAlgorithmProps {
   /** Content of the algorithm item */
   children: ReactNode;
@@ -59,14 +61,17 @@ function SelectedAlgorithm({
   </span>;
 }
 
+/** Name shown for an algorithm that comes from a file */
 function getCustomAlgLabel(fileName: string): string {
-  return fileName.replace(/.xml$/i, '') + ' (local)';
+  return fileName.replace(/\.xml$/i, '') + ' (local)';
 }
 
+/** What identifies an algorithm that comes from a file */
 function getCustomAlgValue(fileName: string): string {
   return `CUSTOM-ALG-${fileName}`;
 }
 
+/** Whether an algorithm comes from a file */
 function isCustomAlg(value: string): boolean {
   return value.startsWith('CUSTOM-ALG-');
 }
@@ -78,8 +83,10 @@ interface SelectedAlgorithmOption {
   xml?: string;
 }
 
+/** The selected algorithms by their values */
 type SelectedAlgorithms = Record<string, SelectedAlgorithmOption>;
 
+/** Props of {@link AlgorithmSelector} */
 interface AlgorithmSelectorProps {
   config: Pick<SierraConfig, 'messages'> & AlgVerSelectProps['config'];
   algorithms: SelectedAlgorithms;
@@ -128,8 +135,7 @@ function AlgorithmSelector({
   const handleRemove = useCallback(
     (name: string) => {
       if (Object.keys(algorithms).length > 2) {
-        const { [name]: _removed, ...rest } = algorithms;
-        onChange(rest);
+        onChange(omit(algorithms, name));
       }
       else {
         setCheckboxError('At least 2 algorithms must be selected!');
@@ -145,14 +151,20 @@ function AlgorithmSelector({
         return;
       }
       const myAlgorithms = { ...algorithms };
-      for (const file of fileList) {
-        const fileName = file.name;
-        const value = getCustomAlgValue(fileName);
-        myAlgorithms[value] = {
-          label: getCustomAlgLabel(fileName),
-          value,
-          xml: await readFile(file)
-        };
+      try {
+        for (const file of fileList) {
+          const fileName = file.name;
+          const value = getCustomAlgValue(fileName);
+          myAlgorithms[value] = {
+            label: getCustomAlgLabel(fileName),
+            value,
+            xml: await readFile(file)
+          };
+        }
+      }
+      catch (error) {
+        alert((error as Error).message);
+        return;
       }
       if (isMounted()) {
         onChange(myAlgorithms);

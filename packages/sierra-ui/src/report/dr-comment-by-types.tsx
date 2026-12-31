@@ -8,9 +8,13 @@ import style from './style.module.scss';
 /**
  * Highlight mutation names within a comment string using Markdown bold syntax.
  * Mutation names are escaped for regex safety and support patterns like A23B.
+ * Without any names, the comment stays as it is.
  */
 function highlight(comment: string, highlightText: string[]): string {
-  let hls = highlightText.map(hl => {
+  if (highlightText.length === 0) {
+    return comment;
+  }
+  const hls = highlightText.map(hl => {
     hl = reEscape(hl);
     hl = hl.replace(/^([A-Z])(\d+)([A-Z]+)$/, '\\b$1$2\\S*[$3]\\S*\\b');
     return hl;
@@ -19,17 +23,20 @@ function highlight(comment: string, highlightText: string[]): string {
   return comment.replaceAll(pattern, '**$1**');
 }
 
+/** A comment about a mutation. `highlightText` are the names it mentions. */
 export interface MutationComment {
   name: string;
   text: string;
   highlightText: string[];
 }
 
+/** The comments about major, accessory or other mutations */
 interface CommentByType {
   commentType: string;
   comments: MutationComment[];
 }
 
+/** The comments about the mutations of a gene */
 export interface DRComments {
   gene: {name: string};
   commentsByTypes: CommentByType[];
@@ -44,11 +51,11 @@ export default function DRCommentByTypes({
   commentsByTypes,
   disabledDrugs = []
 }: DRComments) {
+  const [config] = ConfigContext.use();
   if (commentsByTypes.every(({comments}) => comments.length === 0)) {
     return null;
   }
   const displayTPV = !disabledDrugs.includes('TPV');
-  const [config] = ConfigContext.use();
   const {mutationTypesByGenes} = config || {};
 
   return (
@@ -67,7 +74,7 @@ export default function DRCommentByTypes({
             <dd key={`list-${commentType}`}>
               <ul>
                 {(() => {
-                  let commentsByText: Record<string, MutationComment[]> = {};
+                  const commentsByText: Record<string, MutationComment[]> = {};
                   for (const cmt of comments) {
                     // regroup mutations by same comment text
                     if (displayTPV && cmt.name.startsWith('DRVHighAndTPV')) {

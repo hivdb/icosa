@@ -21,6 +21,7 @@ const ReportBySequences = lazy(() => import('./report-by-sequences'));
 const ReportBySeqReads = lazy(() => import('./report-by-reads'));
 
 
+/** Provide the settings to the pages. */
 function Layout({
   children,
   data: {

@@ -12,10 +12,12 @@ const useDisplayRefLink = createPersistedReducer<boolean, React.ChangeEvent>(
   '--sierra-report-display-reflink-opt'
 );
 
+/** A mutation that a comment is about */
 interface TriggeredMutation extends MergeableMutation {
   gene: {name: string};
 }
 
+/** Props of {@link MutationComment} */
 interface MutationCommentProps {
   triggeredMutations: TriggeredMutation[];
   comment: string;
@@ -48,6 +50,7 @@ function MutationComment({triggeredMutations, comment}: MutationCommentProps) {
   </li>;
 }
 
+/** Props of {@link SARS2MutationComments} */
 interface SARS2MutationCommentsProps {
   mutationComments: MutationCommentProps[];
 }
@@ -82,7 +85,7 @@ function SARS2MutationComments({mutationComments}: SARS2MutationCommentsProps) {
     </div>;
   }
   else {
-    return "No comment are available.";
+    return "No comments are available.";
   }
 }
 

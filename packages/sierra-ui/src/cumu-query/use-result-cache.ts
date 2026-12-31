@@ -23,7 +23,8 @@ export default function useResultCache<
   const cache: ResultCache<TData, OutputName> = React.useMemo(
     () => ({
       inputObjs,
-      lookup: {},
+      // Without the names every object has, such as "constructor"
+      lookup: Object.create(null) as ResultCache<TData, OutputName>['lookup'],
       misc: {}
     }),
     [inputObjs]
@@ -31,7 +32,6 @@ export default function useResultCache<
 
   const cacheResults = React.useCallback(
     (data: TData) => {
-      cache.lookup = cache.lookup || {};
       for (const outputObj of data[mainOutputName]) {
         const uniqKeyVal = getUniqKey(outputObj, outputUniqKeyName);
         cache.lookup[uniqKeyVal] = outputObj;

@@ -1,3 +1,4 @@
+import React from 'react';
 import {useRouter} from 'found';
 
 import BigData, {isBigData} from '@hivdb/hooks/big-data';
@@ -19,9 +20,16 @@ function useSeqReadsKey(): string | undefined {
  * @param callback - Usually goes back to the input form
  */
 export function useWhenNoSeqReads(callback: () => void) {
-  if (!isBigData(useSeqReadsKey())) {
-    callback();
-  }
+  const isMissing = !isBigData(useSeqReadsKey());
+  React.useEffect(
+    () => {
+      if (isMissing) {
+        callback();
+      }
+    },
+    // The callback is a new function at every render
+    [isMissing] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 }
 
 /**
@@ -34,20 +42,10 @@ export default function useAllSeqReads({
   defaultParams
 }: {defaultParams: SeqReadsParams}) {
   const key = useSeqReadsKey();
-  let allOrigSeqReads: ParsedSequenceReads[] = [];
-  let isPending = true;
-  try {
-    // An undefined key throws, like an empty one
-    const [seqs, pending] = BigData.use<ParsedSequenceReads[]>(key ?? '');
-    allOrigSeqReads = seqs ?? [];
-    isPending = pending;
-  }
-  catch {
-    // skip
-  }
+  const [allOrigSeqReads, isPending] = BigData.use<ParsedSequenceReads[]>(key);
   return useAddParams({
     defaultParams,
-    allSequenceReads: allOrigSeqReads,
+    allSequenceReads: allOrigSeqReads ?? [],
     skip: isPending
   });
 }

@@ -98,6 +98,7 @@ export default function MutationsTagsInput({
       allowPositions,
       geneReferences,
       geneSynonyms,
+      messages,
       mutationDefaultGene,
       onChange,
       otherMutations
@@ -140,7 +141,8 @@ export default function MutationsTagsInput({
       allowPositions,
       mutationDefaultGene,
       geneSynonyms,
-      geneReferences
+      geneReferences,
+      messages
     ]
   );
 

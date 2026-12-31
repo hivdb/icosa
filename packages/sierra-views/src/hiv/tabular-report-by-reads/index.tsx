@@ -13,6 +13,7 @@ import useAddParams from '@hivdb/sierra-ui/seqreads-loader/use-add-params';
 import getQuery, { getExtraParams } from './query.graphql';
 import SeqTabularReports from './reports';
 
+import useTabularReportOptions from '../tabular-report/use-options';
 import { subOptions } from './sub-options';
 
 export { subOptions };
@@ -60,15 +61,18 @@ export default function TabularReportByReadsContainer({
     skip: isConfigPending
   });
 
-    const client = useApolloClient({
-      config,
-      skip: isConfigPending || isPending,
-      payload: allSeqReadsWithParams
-    });
+  const client = useApolloClient({
+    config,
+    skip: isConfigPending || isPending,
+    payload: allSeqReadsWithParams
+  });
 
+  const options = useTabularReportOptions({
+    config, match, allSubOptions: subOptions
+  });
   const curSubOptions = React.useMemo(
-    () => subOptions.filter((_, idx) => children?.has(idx)),
-    [children]
+    () => options.filter((_, idx) => children?.has(idx)),
+    [options, children]
   );
 
   if (isConfigPending || isExtVarPending || isPending || !client) {
@@ -86,7 +90,7 @@ export default function TabularReportByReadsContainer({
         renderPartialResults={false}
         lazyLoad={false}
         maxPerRequest={3}
-        extraParams={getExtraParams(curSubOptions)}
+        extraParams={getExtraParams()}
         onExtendVariables={handleExtendVariables}
       >
         {props => (

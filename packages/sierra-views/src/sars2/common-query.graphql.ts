@@ -12,6 +12,10 @@ const rootLevel = `
   }
 `;
 
+/**
+ * Fields about the PANGO lineage. With `syncFetch`, the server waits for the
+ * result.
+ */
 export function pangolinQuery(syncFetch = false): string {
   return `
   pangolin(syncFetch: ${syncFetch}) {

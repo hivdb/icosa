@@ -3,6 +3,7 @@ import type {AnalysisVersions} from '../analysis-types';
 import {getFileName, getResults, getSeqName} from './helpers';
 import type {AnalysisResults, TabularReport} from './types';
 
+/** Arguments of {@link rawJSON} */
 export interface RawJSONParams
   extends AnalysisVersions, AnalysisResults {
   /** list of gene definitions included in the report */

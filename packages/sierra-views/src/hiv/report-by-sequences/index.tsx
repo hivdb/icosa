@@ -13,6 +13,7 @@ import type {ReportContainerProps, ReportPageProps} from '../../types';
 import query from './query.graphql';
 import SeqReports from './reports';
 
+/** Props of {@link ReportBySequencesContainer} */
 interface ReportBySequencesContainerProps extends ReportContainerProps {
   sequences: Sequence[];
 }
@@ -66,6 +67,7 @@ function ReportBySequencesContainer({
 
 }
 
+/** The page with the reports about the sequences of the input form */
 export default function ReportBySequencesContainerWrapper(props: ReportPageProps) {
   const {pathname, query} = props.match.location;
   const {output = 'default'} = query ?? {};

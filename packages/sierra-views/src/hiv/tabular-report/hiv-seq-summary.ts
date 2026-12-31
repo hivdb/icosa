@@ -2,6 +2,7 @@ import {
   getPermanentLink, getResults, getSeqName, joinCols
 } from '@hivdb/sierra-ui/tabular-report/helpers';
 import type {MultiValueRow} from '@hivdb/sierra-ui/tabular-report/helpers';
+import {formatPercent} from '@hivdb/sierra-ui/tabular-report/helpers';
 import type {TableRow, TabularReport} from '@hivdb/sierra-ui/tabular-report/types';
 
 import type {HIVReportArgs} from './types';
@@ -145,8 +146,8 @@ export default function seqSummary({
     };
     if (sequenceReadsAnalysis) {
       row['Minimal Read Depth'] = minPositionReads;
-      row['NA Mixture Threshold'] = `≤${maxMixtureRate! * 100}%`;
-      row['Mutation Detection Threshold'] = `≥${minPrevalence! * 100}%`;
+      row['NA Mixture Threshold'] = `≤${formatPercent(maxMixtureRate!)}`;
+      row['Mutation Detection Threshold'] = `≥${formatPercent(minPrevalence!)}`;
       row['Applied Mutation Detection Threshold'] =
         `${(actualMinPrevalence! * 100).toFixed(1)}%`;
     }

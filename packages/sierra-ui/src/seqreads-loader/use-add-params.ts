@@ -28,6 +28,7 @@ function parseInteger(text: string): number {
   return parseInt(text, 10);
 }
 
+/** Arguments of {@link useAddParams} */
 interface UseAddParamsOptions<SeqReads extends ParsedSequenceReads> {
   allSequenceReads: SeqReads[];
   /**

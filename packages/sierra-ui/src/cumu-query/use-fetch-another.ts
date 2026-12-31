@@ -69,7 +69,12 @@ export default function useFetchAnother({
         loadFirstIndex
       });
       const promise = new Promise<void>(resolve => {
-        pendingResolve.current = resolve;
+        // Don't leave the caller of an earlier request waiting for ever
+        const resolveEarlier = pendingResolve.current;
+        pendingResolve.current = () => {
+          resolveEarlier?.();
+          resolve();
+        };
       });
       if (!shouldWaitLoaded) {
         pendingResolve.current?.();

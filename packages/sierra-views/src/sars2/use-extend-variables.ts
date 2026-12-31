@@ -5,6 +5,7 @@ import type {ExtendVariablesFn} from '@hivdb/sierra-ui/analysis-types';
 import {getLocationState} from '@hivdb/sierra-ui/location-state';
 import type {SierraConfig} from '@hivdb/sierra-ui/sierra-config';
 
+/** Arguments of the hook */
 interface ExtendVariableArgs {
   /** Versions of the data to use, null while the settings are loading */
   config?: Pick<SierraConfig, 'drdbVersion' | 'cmtVersion'> | null;

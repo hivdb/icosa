@@ -1,4 +1,5 @@
 import React from 'react';
+import fetchText from '@hivdb/files/fetch-text';
 import useMounted from '@hivdb/hooks/use-mounted';
 import createLocationState from '@hivdb/hooks/use-location-state';
 import createPersistedState from '@hivdb/hooks/use-persisted-state';
@@ -19,11 +20,13 @@ const useAsiFileName = createPersistedState<string | null>('asi-file-name');
 const useAutoSave = createPersistedState<boolean>('asi-auto-save');
 
 
+/** Get the last part of the path. */
 function getFileName(url: string) {
   return url.split('/').slice(-1)[0];
 }
 
 
+/** Props of {@link ASIFace} */
 interface ASIFaceProps {
   config: ASIFaceConfig;
   /** CSS height of the editor */
@@ -53,11 +56,15 @@ export default function ASIFace({height = '100vh', config}: ASIFaceProps) {
 
   const fetchAndSet = React.useCallback(
     async (url: string) => {
-      const resp = await fetch(url);
-      const xml = await resp.text();
-      if (isMounted()) {
-        setAsiXml(xml);
-        setAsiFileName(getFileName(url));
+      try {
+        const xml = await fetchText(url);
+        if (isMounted()) {
+          setAsiXml(xml);
+          setAsiFileName(getFileName(url));
+        }
+      }
+      catch (error) {
+        alert((error as Error).message);
       }
     },
     [isMounted, setAsiXml, setAsiFileName]

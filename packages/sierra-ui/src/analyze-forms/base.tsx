@@ -72,7 +72,7 @@ export default function AnalyzeBaseForm({
         router.push(newLocation);
       }
     },
-    [match, onSubmit, router, to]
+    [onSubmit, router, to]
   );
 
   /**

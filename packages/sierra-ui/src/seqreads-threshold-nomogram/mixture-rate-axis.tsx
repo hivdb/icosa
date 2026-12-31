@@ -3,6 +3,7 @@ import {scaleLog, ScaleLogarithmic} from 'd3-scale';
 
 import constants from './constants';
 
+/** Arguments of {@link useMixtureRateScale} */
 export interface UseMixtureRateScaleArgs {
   /** Width of the SVG canvas. */
   width: number;
@@ -103,6 +104,7 @@ export interface UseMixtureRateScaleArgs {
   );
 }
 
+/** Write a ratio as a percentage, with one significant digit if it is small. */
 function pcntFormat(value: number): string {
   if (value < 0.1) {
     return `${(value * 100).toPrecision(1)}%`;

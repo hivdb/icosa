@@ -39,3 +39,19 @@ describe('DRCommentByTypes', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+it('shows a comment without mutation names as it is', () => {
+  const {rerender} = render(
+    <DRCommentByTypes gene={{name: 'PR'}} commentsByTypes={[]} />
+  );
+  // hooks run no matter if there are comments
+  rerender(
+    <DRCommentByTypes
+     gene={{name: 'PR'}}
+     commentsByTypes={[{
+       commentType: 'Other',
+       comments: [{name: 'x', text: 'Some comment', highlightText: []}]
+     }]} />
+  );
+  expect(screen.getByText('Some comment')).toBeInTheDocument();
+});

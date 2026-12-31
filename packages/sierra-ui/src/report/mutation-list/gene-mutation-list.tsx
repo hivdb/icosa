@@ -14,7 +14,6 @@ import type {GeneMutationListProps} from './types';
  * @param mutations - List of mutation objects for the gene.
  * @returns List item containing mutation entries when available.
  */
-
 export default function GeneMutationList({
   config,
   geneDisplay,

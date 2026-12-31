@@ -147,7 +147,7 @@ export default function useMutationErrors({
         onPreventSubmit();
       }
     },
-    []
+    [] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const handleRemoveAllErrors = React.useCallback(
@@ -169,6 +169,7 @@ export default function useMutationErrors({
       geneOnly,
       geneReferences,
       geneSynonyms,
+      messages,
       mutations,
       onChange
     ]

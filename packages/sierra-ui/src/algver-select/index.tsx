@@ -96,6 +96,7 @@ export function getLatestVersions(config: AlgorithmConfig): LatestVersion[] {
   return latestVers;
 }
 
+/** Props of {@link AlgVerSelect} */
 export interface AlgVerSelectProps extends Omit<
   SelectProps<AlgorithmOption>,
   'options' | 'onChange' | 'isClearable' | 'className' | 'classNamePrefix' |

@@ -13,10 +13,12 @@ import type {ReportContainerProps, ReportPageProps} from '../../types';
 import query from './query.graphql';
 import SeqReadsReports from './reports';
 
+/** Props of {@link ReportByReadsContainer} */
 interface ReportByReadsContainerProps extends ReportContainerProps {
   allSequenceReads: SequenceReads[];
 }
 
+/** Request the analysis of the sequence reads and show the reports. */
 function ReportByReadsContainer({
   config,
   lazyLoad,
@@ -55,6 +57,7 @@ function ReportByReadsContainer({
 
 }
 
+/** The page with the reports about the sequence reads of the input form */
 export default function ReportByReadsContainerWrapper(props: ReportPageProps) {
   const {pathname, query} = props.match.location;
   const {output = 'default'} = query ?? {};

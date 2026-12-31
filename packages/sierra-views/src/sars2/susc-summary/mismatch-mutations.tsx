@@ -21,7 +21,7 @@ export default function MismatchMutations({ rows }: MismatchMutationsProps) {
   const variantRows = React.useMemo(
       () =>
         rows
-          .filter((row): row is SuscSummary & {variant: Variant} => row.variant !== null)
+          .filter((row): row is SuscSummary & {variant: Variant} => !!row.variant)
           .map(({
             variant,
             variantMatchingMutations,

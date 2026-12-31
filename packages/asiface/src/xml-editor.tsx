@@ -7,12 +7,17 @@ import VisualEditor from './visual-editor';
 import style from './style.module.scss';
 
 
+/** Props of {@link XMLEditor} */
 interface XMLEditorProps {
   fileName: string | null;
   children: string | null;
   onChange: (asiXml: string) => void;
 }
 
+/**
+ * The algorithm in two tabs: its source, and its comments and rules as
+ * spreadsheets
+ */
 export default function XMLEditor({
   fileName,
   children,

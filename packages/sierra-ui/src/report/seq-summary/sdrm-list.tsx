@@ -13,6 +13,7 @@ export interface SDRMButtonProps {
   toggleSDRMs?: () => void;
 }
 
+/** Button that shows or hides the {@link SDRMList} */
 function SDRMButton({
   config: {displaySDRMs},
   disableSDRMs,
@@ -40,6 +41,7 @@ export interface SDRMListProps {
   }>;
 }
 
+/** The surveillance drug resistance mutations of each gene */
 function SDRMList({geneSeqs = [], config: {displaySDRMs}}: SDRMListProps) {
   return <>
     {displaySDRMs ? geneSeqs.map((geneSeq, idx) => {

@@ -13,6 +13,7 @@ import type {
   InitOffsetLimitResult
 } from './types';
 
+/** How many items are loaded at once in lazy-loading mode */
 export const DEFAULT_QUICKLOAD_LIMIT = 2;
 export type {OffsetLimitOptions, OffsetLimitResult, InitOffsetLimitOptions, InitOffsetLimitResult};
 

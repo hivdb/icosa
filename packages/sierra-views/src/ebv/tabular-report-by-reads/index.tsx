@@ -15,6 +15,7 @@ import {subOptions} from './sub-options';
 
 export {subOptions};
 
+/** Props of {@link TabularReportByReadsContainer} */
 interface TabularReportByReadsProps {
   children: Set<number> | null;
   allSequenceReads: SequenceReads[];

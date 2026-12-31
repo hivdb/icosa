@@ -74,6 +74,7 @@ export function buildPayload(convPlasmaSuscSummary: CpSuscSummaryInput[]): CpSus
     .filter(({displayOrder}) => displayOrder !== null);
 }
 
+/** Cell with the shares of the levels of susceptibility */
 function renderPcntBar(_: number, row: CpSuscSummaryRow) {
   const {
     levels: {
@@ -89,6 +90,7 @@ function renderPcntBar(_: number, row: CpSuscSummaryRow) {
   ]} />;
 }
 
+/** Define the columns. */
 function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
   return React.useMemo(
     () => ([
@@ -138,6 +140,7 @@ function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
   );
 }
 
+/** Props of {@link ConvPlasmaSuscSummaryTable} */
 interface ConvPlasmaSuscSummaryTableProps {
   rows: CpSuscSummaryRow[];
   openRefInNewWindow?: boolean;
@@ -189,10 +192,12 @@ interface ConvPlasmaSuscSummaryTableProps {
   }
 };
 
+/** Props of {@link ConvPlasmaSuscSummary} */
 interface ConvPlasmaSuscSummaryProps {
   convPlasmaSuscSummary: {itemsByVariantOrMutations: CpSuscSummaryInput[]};
 }
 
+/** Table of the susceptibility to convalescent plasma */
 function ConvPlasmaSuscSummary({
   convPlasmaSuscSummary: {itemsByVariantOrMutations}
 }: ConvPlasmaSuscSummaryProps) {

@@ -12,12 +12,14 @@ import {
   formatFold, formatPercent, joinMutations, joinReferences
 } from './helpers';
 
+/** Arguments of {@link buildCPTable} */
 interface CPTableOptions {
   seqName: string;
   itemsByVariantOrMutations: CpSuscSummaryInput[];
   drdbLastUpdate: string;
 }
 
+/** Make the rows of a sequence. */
 function buildCPTable({
   seqName,
   itemsByVariantOrMutations,
@@ -52,6 +54,7 @@ function buildCPTable({
   return rows;
 }
 
+/** Make the CSV file about the susceptibility to convalescent plasma. */
 export default function cpSuscSummary({
   drdbLastUpdate,
   sequenceReadsAnalysis,

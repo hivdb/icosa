@@ -22,6 +22,7 @@ const SIRLevels = [
   'resistant'
 ];
 
+/** Make a row for each combination of a virus and a vaccine. */
 function buildPayload(vaccPlasmaSuscSummary: VpSuscSummaryInput[]): VpSuscSummaryRow[] {
   return vaccPlasmaSuscSummary
     .reduce(
@@ -78,6 +79,7 @@ function buildPayload(vaccPlasmaSuscSummary: VpSuscSummaryInput[]): VpSuscSummar
       .filter((row: VpSuscSummaryRow) => row.displayOrder !== null);
 }
 
+/** Cell with the shares of the levels of susceptibility */
 function renderPcntBar(_: number, row: VpSuscSummaryRow) {
   const {
     levels: {
@@ -93,6 +95,7 @@ function renderPcntBar(_: number, row: VpSuscSummaryRow) {
   ]} />;
 }
 
+/** Define the columns. */
 function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
   return React.useMemo(
     () => [
@@ -149,6 +152,7 @@ function useColumnDefs({openRefInNewWindow}: {openRefInNewWindow: boolean}) {
   );
 }
 
+/** Props of {@link VaccPlasmaSuscSummaryTable} */
 interface VaccPlasmaSuscSummaryTableProps {
   rows: VpSuscSummaryRow[];
   openRefInNewWindow?: boolean;
@@ -200,10 +204,12 @@ interface VaccPlasmaSuscSummaryTableProps {
   }
 };
 
+/** Props of {@link VaccPlasmaSuscSummary} */
 interface VaccPlasmaSuscSummaryProps {
   vaccPlasmaSuscSummary: {itemsByVariantOrMutations: VpSuscSummaryInput[]};
 }
 
+/** Table of the susceptibility to the plasma of vaccinated persons */
 function VaccPlasmaSuscSummary({
   vaccPlasmaSuscSummary: {
     itemsByVariantOrMutations

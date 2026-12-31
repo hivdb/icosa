@@ -48,8 +48,8 @@ describe('summary of SARS-CoV-2 sequences', () => {
         mutWithGene: false
       }),
       '# Mutations': '3',
-      '# Spike Mutations': '2',
-      '# Spike Unusual Mutations': '1',
+      '# Spike Mutations': 2,
+      '# Spike Unusual Mutations': 1,
       'PANGO Lineage': 'BA.2',
       'Spike Variant': 'Omicron'
     });
@@ -62,8 +62,8 @@ describe('summary of SARS-CoV-2 sequences', () => {
       geneSeqs: options.geneSeqs.slice(1)
     });
     expect(cells).toMatchObject({
-      '# Spike Mutations': 'null',
-      '# Spike Unusual Mutations': 'null',
+      '# Spike Mutations': undefined,
+      '# Spike Unusual Mutations': undefined,
       'Spike Variant': null
     });
   });

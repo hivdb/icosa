@@ -52,6 +52,19 @@ export async function showFilePicker(
 }
 
 /**
+ * Files with the same name would replace each other: number them.
+ *
+ * @returns `fileName`, or such as "name_2.csv" if there is a "name.csv" already
+ */
+function getUnusedName(folder: JSZip, fileName: string): string {
+  let name = fileName;
+  for (let num = 2; folder.file(name); num++) {
+    name = fileName.replace(/(\.[^.]*)?$/, `_${num}$1`);
+  }
+  return name;
+}
+
+/**
  * Create a zip archive and trigger its download.
  *
  * @param fileName - Name of the resulting zip file.
@@ -69,14 +82,10 @@ export async function makeZip(
   if (!reports) {
     throw new Error('Unable to create zip folder');
   }
-    files.forEach(({folder, fileName, data}) => {
-      if (folder) {
-        reports.folder(folder)?.file(fileName, data);
-      }
-      else {
-        reports.file(fileName, data);
-      }
-    });
+  for (const {folder, fileName, data} of files) {
+    const target = (folder && reports.folder(folder)) || reports;
+    target.file(getUnusedName(target, fileName), data);
+  }
   return zip
     .generateAsync({
       type: 'blob',

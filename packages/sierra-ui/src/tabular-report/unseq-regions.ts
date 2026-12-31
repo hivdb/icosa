@@ -3,6 +3,7 @@ import type {
   AnalysisResults, SeqResult, TableRow, TabularReport
 } from './types';
 
+/** Arguments of {@link unseqRegions} */
 export type UnseqRegionsParams = AnalysisResults<SeqResult<{
   gene: {name: string};
   unsequencedRegions: {regions: {posStart: number; posEnd: number}[]};

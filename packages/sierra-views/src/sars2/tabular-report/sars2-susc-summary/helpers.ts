@@ -1,3 +1,6 @@
+import {
+  formatPercent as formatRatio
+} from '@hivdb/sierra-ui/tabular-report/helpers';
 import type {Mutation, Reference, SuscSummary} from '../../susc-summary/types';
 import type {
   AnalysisResults, SeqResult
@@ -29,7 +32,7 @@ export function formatFold(fold: number | null): string | null {
 
 /** Format the part of the samples with a level of susceptibility. */
 export function formatPercent(part: number | undefined): string | null {
-  return part === undefined || isNaN(part) ? null : `${part * 100}%`;
+  return part === undefined || isNaN(part) ? null : formatRatio(part);
 }
 
 /**

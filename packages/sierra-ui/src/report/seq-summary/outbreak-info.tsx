@@ -8,6 +8,7 @@ import type {PangoProps} from './pango-lineage';
 
 import style from './style.module.scss';
 
+/** Props of {@link OutbreakInfo} */
 interface OutbreakInfoProps extends PangoProps {
   config: Pick<SierraConfig, 'outbreakInfo'>;
 }

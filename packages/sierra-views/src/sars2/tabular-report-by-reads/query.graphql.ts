@@ -12,6 +12,7 @@ import type {
   TabularReportBySeqReads, TabularReportBySeqReadsRoot
 } from './query.graphql.types';
 
+/** Variables of the query which the selected reports need */
 export function getExtraParams(subOptions: string[]) {
   const fetchMutComments = (
     subOptions.includes('Mutation comments') ||
@@ -24,6 +25,7 @@ export function getExtraParams(subOptions: string[]) {
   return extraParams.join(', ');
 }
 
+/** Build the query with the fields which the selected reports need. */
 export default function getQuery(subOptions: string[]): AnalysisFragment<
   TabularReportBySeqReads, TabularReportBySeqReadsRoot
 > {

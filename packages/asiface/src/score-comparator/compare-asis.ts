@@ -9,8 +9,10 @@ import type {
   Level
 } from '../vendor/asi-interpreter';
 
+/** Susceptible, intermediate or resistant */
 type SIR = Level['SIR'];
 
+/** The two results of a drug, null where an algorithm has none */
 export interface DrugComparison {
   drugName: string;
   oldSIR: SIR | null;
@@ -24,16 +26,19 @@ export interface DrugComparison {
   scoreChanged: boolean;
 }
 
+/** The two results of the drugs in a class */
 export interface DrugClassComparison {
   drugClassName: string;
   drugs: DrugComparison[];
 }
 
+/** The two results of the drug classes of a gene */
 export interface GeneComparison {
   geneName: string;
   drugClasses: DrugClassComparison[];
 }
 
+/** The two results of a list of mutations, and how often it was seen */
 export interface PatternComparison {
   pattern: string[];
   count: number;
@@ -51,6 +56,7 @@ function getScore(drugResult: DrugResult | null): number | null {
 }
 
 
+/** Compare the results of a drug. */
 function compareDrugResult(
   oldDR: DrugResult | null,
   newDR: DrugResult | null,
@@ -77,6 +83,7 @@ function compareDrugResult(
 }
 
 
+/** Compare the results of all drugs that either algorithm has in a class. */
 function compareDrugClassResult(
   oldDCR: DrugClassResult | null,
   newDCR: DrugClassResult | null,
@@ -104,6 +111,9 @@ function compareDrugClassResult(
 }
 
 
+/**
+ * Compare the results of all drug classes that either algorithm has for a gene.
+ */
 function compareGeneResult(
   oldGR: GeneResult | null,
   newGR: GeneResult | null,
@@ -134,6 +144,7 @@ function compareGeneResult(
 }
 
 
+/** Compare the results of a list of mutations. */
 function compareGeneResults(
   oldGeneResults: GeneResult[],
   geneResults: GeneResult[],

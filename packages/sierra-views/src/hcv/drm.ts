@@ -5,6 +5,7 @@ import type {
 
 const drmList: Record<string, Record<string, string>> = drmListJSON;
 
+/** A mutation as far as its classification needs it */
 type MutationCall =
   Pick<HCVMutation, 'position' | 'reference' | 'AAs' | 'isUnsequenced'>;
 
@@ -51,6 +52,7 @@ function isSpecialDRM(
   return false;
 }
 
+/** Whether a mutation is on the list of drug resistance mutations */
 export function isMajorMutation(
   geneName: string,
   mutation: MutationCall

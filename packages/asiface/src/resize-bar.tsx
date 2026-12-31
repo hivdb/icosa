@@ -3,6 +3,7 @@ import React from 'react';
 import style from './style.module.scss';
 
 
+/** Props of {@link ResizeBar} */
 interface ResizeBarProps {
   name: string;
   /** Receives the position within the parent element, from 0 to 1 */
@@ -10,6 +11,7 @@ interface ResizeBarProps {
   direction: 'horizontal' | 'vertical';
 }
 
+/** Bar between two parts of the editor, to be dragged with the mouse */
 export default function ResizeBar({
   name,
   onChange,

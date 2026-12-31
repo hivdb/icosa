@@ -23,6 +23,6 @@ describe('SARS2MutationComments', () => {
     const {getByText} = render(
       <SARS2MutationComments mutationComments={[]} />
     );
-    expect(getByText('No comment are available.')).toBeInTheDocument();
+    expect(getByText('No comments are available.')).toBeInTheDocument();
   });
 });

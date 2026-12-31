@@ -1,14 +1,15 @@
 import React from 'react';
-// import config from '../config';
 import {tsvStringify} from '@hivdb/csv';
 import {translateCodon} from '@hivdb/bio/codonutils';
 import {makeZip, makeDownload} from '@hivdb/files/download';
 
+/** A codon and how many reads have it */
 interface CodonRead {
   codon: string;
   reads: number;
 }
 
+/** The codons that were read at a position */
 interface ReadRecord {
   gene: string;
   position: number;
@@ -16,6 +17,7 @@ interface ReadRecord {
   allCodonReads: CodonRead[];
 }
 
+/** A part of the genome outside of the genes */
 interface UntranslatedRegion {
   name: string;
   refStart: number;
@@ -23,12 +25,14 @@ interface UntranslatedRegion {
   consensus: string;
 }
 
+/** What a CodFreq file has of a sample */
 export interface SequenceReads {
   name: string;
   allReads: ReadRecord[];
   untranslatedRegions?: UntranslatedRegion[];
 }
 
+/** Write the codons as a table, separated by tabs. */
 function dumpReads(allReads: ReadRecord[]): string {
   const rows: Array<Record<string, string | number>> = [];
   const header = [
@@ -65,19 +69,13 @@ function dumpReads(allReads: ReadRecord[]): string {
       });
     }
   }
-  /* for (const {name, callback} of config.codFreqExtraColumns) {
-    if (!header.includes(name)) {
-      header.push(name);
-    }
-    await (await callback)(name, rows);
-  } */
-
   return (
     `${tsvStringify(header)}\n` +
     `${rows.map(row => tsvStringify(row, {missing: '-', header})).join('\n')}`
   );
 }
 
+/** Write the untranslated regions as comment lines before the table. */
 function dumpUTR(untranslatedRegions?: UntranslatedRegion[]): string {
   const rows: string[] = [];
   if (untranslatedRegions && untranslatedRegions.length > 0) {
@@ -110,7 +108,7 @@ export default function useDownloadCodFreqs(
       }
       if (files.length > 1) {
         await makeZip('codfreqs.zip', files);
-      } else {
+      } else if (files.length === 1) {
         const [{fileName, data}] = files;
         await makeDownload(fileName, 'text/plain', data);
       }

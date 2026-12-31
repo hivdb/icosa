@@ -8,18 +8,21 @@ import type {AlgorithmChange, Preload} from './types';
 import style from './style.module.scss';
 
 
+/** Props of {@link ASILoader} */
 interface ASILoaderProps {
   allowClear?: boolean;
   preloads: Preload[];
   onChange: (change: AlgorithmChange) => void;
 }
 
+/** An algorithm to choose, or "Clear" without a `url` */
 interface PreloadOption extends SelectOption {
   group?: string;
   url?: string;
 }
 
 
+/** Menu with the preloaded algorithms, next to a button that opens a file */
 export default function ASILoader({
   allowClear,
   preloads,
@@ -95,7 +98,8 @@ export default function ASILoader({
               asiFileName: file.name
             });
           }
-        });
+        })
+        .catch((error: Error) => alert(error.message));
     },
     [onChange, isMounted]
   );

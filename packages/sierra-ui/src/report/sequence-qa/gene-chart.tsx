@@ -29,11 +29,13 @@ const problemAttributes = {
   isAmbiguous: 'Ambiguous Mutation'
 };
 
+/** The properties of a mutation that make it a problem */
 type ProblemAttribute = keyof typeof problemAttributes;
 
 const problemEntries =
   Object.entries(problemAttributes) as [ProblemAttribute, string][];
 
+/** The kinds of bars */
 type QaGroup = 'DR' | 'Other' | 'Problem' | 'Unsequenced';
 
 const qaGroupAttributes = {
@@ -53,7 +55,8 @@ const qaGroupAttributes = {
  */
 function ticks(start: number, end: number, tick: number): number[] {
   let step = Math.floor((end + 1 - start) / (tick - 1));
-  step = Math.floor((step + 3) / 5) * 5;
+  // Never 0, or the loop below would not end
+  step = Math.max(5, Math.floor((step + 3) / 5) * 5);
   const r: number[] = [];
   const istart = Math.floor(start / 5) * 5;
   const maxI = end - MAX_PROTEIN_SIZE / 80;
@@ -65,6 +68,7 @@ function ticks(start: number, end: number, tick: number): number[] {
   return r;
 }
 
+/** A mutation with what decides about its bar */
 export interface Mutation {
   text: string;
   position: number;
@@ -77,6 +81,7 @@ export interface Mutation {
   isDRM?: boolean;
 }
 
+/** Inserted or deleted nucleotides that shift the reading frame */
 export interface FrameShift {
   text: string;
   position: number;
@@ -84,11 +89,13 @@ export interface FrameShift {
   isDeletion: boolean;
 }
 
+/** The gene that a chart is about */
 export interface Gene {
   name: string;
   length: number;
 }
 
+/** What `withTooltip` provides */
 interface TooltipHandlers {
   showTooltip?: (
     args: {
@@ -104,6 +111,7 @@ interface TooltipHandlers {
   tooltipLeft?: number;
 }
 
+/** Props of {@link GeneChart} */
 export interface GeneChartProps extends TooltipHandlers {
   firstAA: number;
   lastAA: number;

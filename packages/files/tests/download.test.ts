@@ -279,3 +279,19 @@ describe('useDownload', () => {
     })).rejects.toThrow('must not end with slash'));
   });
 });
+
+it('keeps files with the same name in a ZIP file', async () => {
+  const written = makeFileHandle();
+  await makeZip('a.zip', [
+    {fileName: 't.csv', data: '1'},
+    {fileName: 't.csv', data: '2'},
+    {fileName: 't.csv', data: '3'},
+    {folder: 'f', fileName: 't.csv', data: '4'},
+    {folder: 'f', fileName: 't', data: '5'},
+    {folder: 'f', fileName: 't', data: '6'}
+  ], written as any);
+  expect(await unzip(written.written[0])).toEqual({
+    'a/t.csv': '1', 'a/t_2.csv': '2', 'a/t_3.csv': '3',
+    'a/f/t.csv': '4', 'a/f/t': '5', 'a/f/t_2': '6'
+  });
+});
