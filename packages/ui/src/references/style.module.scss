@@ -1,0 +1,95 @@
+@use '@hivdb/styles/colors' as *;
+
+@keyframes highlight-ref-link {
+  0% {
+    border-bottom-color: red;
+    background-color: yellow;
+  }
+  100% {
+    border-bottom-color: transparent;
+    background-color: transparent;
+  }
+}
+
+%data-anchor-focused {
+  position: relative;
+  z-index: 1;
+  &[data-anchor-focused]::before {
+    content: "";
+    position: absolute;
+    top: -.8rem;
+    bottom: -.8rem;
+    left: -.2rem;
+    right: -.2rem;
+    display: block;
+    z-index: -1;
+    border-bottom: 3px solid transparent;
+    transition: background-color 3s ease-in 0s, border-color 3s ease-in 0s;
+    animation: highlight-ref-link 6s;
+    animation-iteration-count: 1;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+a.ref-link {
+  display: inline-block;
+  color: color(link-text);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+  @extend %data-anchor-focused;
+}
+ol.references {
+  > li {
+    font-size: 1rem;
+    > a.cite-back-link {
+      text-decoration: none;
+    }
+    > :global(.ui.message) p {
+      font-size: 1rem;
+    }
+    line-height: 1.5;
+    margin-top: .8rem;
+    margin-bottom: .8rem;
+    @extend %data-anchor-focused;
+  }
+}
+
+*[data-display-reflink="false"] {
+  .ref-link {
+    display: none;
+  }
+}
+
+.ref-popup {
+  &:global(-content) {
+    margin: auto;
+    background: rgb(255, 255, 255);
+    padding: 1rem;
+    border-radius: .4rem;
+    &[role="tooltip"] {
+      min-width: 10rem;
+      max-width: 40vw;
+      border: 1px solid gray;
+      @media only screen and (max-width: 1200px) {
+        max-width: 50vw;
+      }
+      @media only screen and (max-width: 900px) {
+        max-width: 60vw;
+      }
+    }
+  }
+  &:global(-arrow) {
+    stroke-width: 2px;
+    stroke: gray;
+    stroke-dasharray: 30px;
+    stroke-dashoffset: -54px;
+  }
+  &:global(-overlay) {
+    background: rgba(0, 0, 0, 0.5);
+    &[data-popup='tooltip'] {
+      background: transparent;
+    }
+  }
+}

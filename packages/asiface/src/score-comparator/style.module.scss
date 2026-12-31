@@ -1,0 +1,20 @@
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/tabs" as *;
+
+.asi-comparison {
+  @extend %react-tabs-container;
+
+  > p {
+    > label {
+      display: inline-block;
+      vertical-align: top;
+      margin-top: .5em;
+      margin-bottom: .5em;
+      margin-right: 1em;
+    }
+  }
+
+  .gray {
+    color: rgba(0, 0, 0, .4);
+  }
+}

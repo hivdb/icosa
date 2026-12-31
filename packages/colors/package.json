@@ -1,0 +1,30 @@
+{
+  "name": "@hivdb/colors",
+  "version": "0.5.0",
+  "description": "Color palettes for charts and viewers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/colors"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/colors#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./colors.json": "./dist/colors.json",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

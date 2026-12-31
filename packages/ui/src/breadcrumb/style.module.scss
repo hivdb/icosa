@@ -1,0 +1,27 @@
+@use "@hivdb/styles" as *;
+
+.breadcrumb {
+  margin: 2rem 0 1rem;
+
+  > span {
+    &:not(:first-child)::before {
+      content: ' ≫ ';
+    }
+
+    > a {
+      color: color(type-main);
+      font-weight: 200;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    &.current > a {
+      color: color(name-scorpion);
+      font-weight: 400;
+      pointer-events: none;
+    }
+  }
+}

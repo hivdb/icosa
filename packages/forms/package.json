@@ -1,0 +1,47 @@
+{
+  "name": "@hivdb/forms",
+  "version": "0.5.0",
+  "description": "Labelled form fields with messages, for new records and for saved ones that can be edited",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/forms"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/forms#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.module.scss": "./dist/style.module.scss",
+    "./text-input": {
+      "types": "./dist/text-input/index.d.ts",
+      "default": "./dist/text-input/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "classnames": "2.5.1",
+    "lodash": "^4.18.1",
+    "react-datepicker": "9.1.0",
+    "react-textarea-autosize": "8.5.9"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

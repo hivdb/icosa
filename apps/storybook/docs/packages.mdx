@@ -1,0 +1,16 @@
+import {Meta, Unstyled} from '@storybook/addon-docs/blocks';
+
+import PackageTable from './package-table';
+
+<Meta title="Packages" />
+
+# Packages
+
+Every folder in the sidebar is one package, named `@hivdb/…` on npm. Packages
+without a component to show are only listed here.
+A package only uses packages of the groups listed before its own, so an application
+that installs one gets that package and what it depends on, nothing else.
+
+<Unstyled>
+  <PackageTable />
+</Unstyled>

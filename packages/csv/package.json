@@ -1,0 +1,29 @@
+{
+  "name": "@hivdb/csv",
+  "version": "0.5.0",
+  "description": "Reads and writes CSV and TSV tables, safe to open in spreadsheet programs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/csv"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/csv#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

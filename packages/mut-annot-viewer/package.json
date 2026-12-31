@@ -1,0 +1,91 @@
+{
+  "name": "@hivdb/mut-annot-viewer",
+  "version": "0.5.0",
+  "description": "Routes of a viewer for mutation annotations on a protein sequence",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/mut-annot-viewer"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/mut-annot-viewer#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./components/canvas-sequence-viewer": {
+      "types": "./dist/components/canvas-sequence-viewer/index.d.ts",
+      "default": "./dist/components/canvas-sequence-viewer/index.js"
+    },
+    "./components/canvas-sequence-viewer/annots-layer": {
+      "types": "./dist/components/canvas-sequence-viewer/annots-layer/index.d.ts",
+      "default": "./dist/components/canvas-sequence-viewer/annots-layer/index.js"
+    },
+    "./components/canvas-sequence-viewer/hover-layer": {
+      "types": "./dist/components/canvas-sequence-viewer/hover-layer/index.d.ts",
+      "default": "./dist/components/canvas-sequence-viewer/hover-layer/index.js"
+    },
+    "./components/canvas-sequence-viewer/positem-layer": {
+      "types": "./dist/components/canvas-sequence-viewer/positem-layer/index.d.ts",
+      "default": "./dist/components/canvas-sequence-viewer/positem-layer/index.js"
+    },
+    "./components/canvas-sequence-viewer/selected-layer": {
+      "types": "./dist/components/canvas-sequence-viewer/selected-layer/index.d.ts",
+      "default": "./dist/components/canvas-sequence-viewer/selected-layer/index.js"
+    },
+    "./components/canvas-sequence-viewer/style.module.scss": "./dist/components/canvas-sequence-viewer/style.module.scss",
+    "./components/legend-context": {
+      "types": "./dist/components/legend-context/index.d.ts",
+      "default": "./dist/components/legend-context/index.js"
+    },
+    "./components/viewer-controller": {
+      "types": "./dist/components/viewer-controller/index.d.ts",
+      "default": "./dist/components/viewer-controller/index.js"
+    },
+    "./components/viewer-controller/style.module.scss": "./dist/components/viewer-controller/style.module.scss",
+    "./components/viewer-footer": {
+      "types": "./dist/components/viewer-footer/index.d.ts",
+      "default": "./dist/components/viewer-footer/index.js"
+    },
+    "./components/viewer-footer/style.module.scss": "./dist/components/viewer-footer/style.module.scss",
+    "./components/viewer-legend": {
+      "types": "./dist/components/viewer-legend/index.d.ts",
+      "default": "./dist/components/viewer-legend/index.js"
+    },
+    "./components/viewer-legend/style.module.scss": "./dist/components/viewer-legend/style.module.scss",
+    "./style.module.scss": "./dist/style.module.scss",
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "default": "./dist/utils/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/colors": "workspace:^",
+    "@hivdb/markdown": "workspace:^",
+    "@hivdb/protein-viewer": "workspace:^",
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "@react-icons/all-files": "^4.1.0",
+    "classnames": "2.5.1",
+    "konva": "^10.14.0",
+    "lodash": "^4.18.1",
+    "react-konva": "^19.3.2"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

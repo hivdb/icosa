@@ -1,6 +1,0 @@
-#! /bin/bash
-
-set -e
-
-yarn dist
-git add dist/

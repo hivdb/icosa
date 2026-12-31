@@ -1,0 +1,91 @@
+import {ReactElement} from 'react';
+import useExtendVariables from '../use-extend-variables';
+import useApolloClient from '@hivdb/sierra-ui/use-apollo-client';
+
+import ConfigContext from '@hivdb/sierra-ui/config-context';
+import SeqReadsLoader, {useWhenNoSeqReads} from '@hivdb/sierra-ui/seqreads-loader';
+import SeqReadsAnalysisLayout from
+  '@hivdb/sierra-ui/seqreads-analysis-layout';
+import type {SequenceReads} from '@hivdb/sierra-ui/seqreads-analysis-layout/types';
+import type {ReportContainerProps, ReportPageProps} from '../../types';
+
+import query from './query.graphql';
+import SeqReadsReports from './reports';
+
+/** Props of {@link ReportByReadsContainer} */
+interface ReportByReadsContainerProps extends ReportContainerProps {
+  allSequenceReads: SequenceReads[];
+}
+
+/**
+ * Render sequence read analysis reports.
+ *
+ * @param props - {@link ReportByReadsContainerProps} configuration.
+ * @returns Rendered layout for sequence read reports.
+ */
+function ReportByReadsContainer({
+  config,
+  lazyLoad,
+  output,
+  allSequenceReads,
+  currentSelected
+}: ReportByReadsContainerProps): ReactElement {
+  const client = useApolloClient({
+    payload: allSequenceReads,
+    config
+  });
+  const onExtendVariables = useExtendVariables({config});
+
+  return <SeqReadsAnalysisLayout
+   query={query}
+   client={client}
+   allSequenceReads={allSequenceReads}
+   currentSelected={currentSelected}
+   renderPartialResults={output !== 'printable'}
+   lazyLoad={lazyLoad}
+   extraParams={`
+     $includeGenes: [EnumGene!]!
+   `}
+   onExtendVariables={onExtendVariables}>
+    {props => (
+      <SeqReadsReports
+       output={output}
+       {...props} />
+    )}
+  </SeqReadsAnalysisLayout>;
+
+}
+
+/**
+ * Wrapper to load configuration and sequence reads before rendering.
+ *
+ * @param props - {@link ReportPageProps} with routing information.
+ * @returns The reads report container.
+ */
+export default function ReportByReadsContainerWrapper(props: ReportPageProps): ReactElement {
+  const {pathname, query} = props.match.location;
+  const {output = 'default'} = query ?? {};
+  const lazyLoad = output !== 'printable';
+
+  useWhenNoSeqReads(() => props.router.replace({
+    pathname: pathname.replace(/report\/*$/, '')
+  }));
+
+  return (
+    <ConfigContext.Consumer>
+      {config => (
+        <SeqReadsLoader lazyLoad={lazyLoad}>
+          {({allSequenceReads, currentSelected}) => (
+            <ReportByReadsContainer
+             {...props}
+             output={output}
+             lazyLoad={lazyLoad}
+             allSequenceReads={allSequenceReads}
+             currentSelected={currentSelected}
+             config={config} />
+          )}
+        </SeqReadsLoader>
+      )}
+    </ConfigContext.Consumer>
+  );
+}

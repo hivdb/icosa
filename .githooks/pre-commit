@@ -1,0 +1,3 @@
+#!/bin/sh
+# `yarn install` turns this on, see scripts/check-changeset.mjs
+exec node scripts/check-changeset.mjs

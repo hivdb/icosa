@@ -1,0 +1,10 @@
+@use "@hivdb/styles/colors" as *;
+
+.canvas-sequence-viewer {
+  transform: transale3d(0,0,0); // enable GPU
+  > .stage-container {
+    &:focus {
+      outline: none;
+    }
+  }
+}

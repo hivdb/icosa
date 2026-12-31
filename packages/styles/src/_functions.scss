@@ -1,0 +1,46 @@
+@use "sass:math";
+@use "./constants";
+
+/// Remove the unit of a length
+/// @param {Number} $number - Number to remove unit from
+/// @return {Number} - Unitless number
+/// Copy from https://css-tricks.com/snippets/sass/strip-unit-function/
+/// License: https://css-tricks.com/license/
+@function strip-unit($number) {
+  @if type-of($number) == 'number' and not unitless($number) {
+    @return math.div($number, ($number * 0 + 1));
+  }
+  
+  @return $number;
+}
+
+@function rem2px($number) {
+  $number: strip-unit($number);
+  @return $number * constants.$global-font-size;
+}
+
+// https://github.com/sass/sass/issues/2849#issuecomment-621991522
+@function css-function( $function, $values... ) {
+  @return 
+    $function
+    + unquote( '(' )
+    + $values
+    + unquote( ')' )
+  ;
+}
+
+@function css-min( $values... ) {
+  @return css-function( min, $values );
+}
+
+@function css-max( $values... ) {
+  @return css-function( max, $values );
+}
+
+@function css-calc( $values... ) {
+  @return css-function( calc, $values );
+}
+
+@function css-clamp( $values... ) {
+  @return css-function( clamp, $values );
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@hivdb/markdown",
+  "version": "0.5.0",
+  "description": "React component that renders Markdown with tables, genome maps, references and other macros",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/markdown"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/markdown#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./genome-map": {
+      "types": "./dist/genome-map/index.d.ts",
+      "default": "./dist/genome-map/index.js"
+    },
+    "./genome-map/style.module.scss": "./dist/genome-map/style.module.scss",
+    "./style.module.scss": "./dist/style.module.scss",
+    "./vendor/remark-macro": {
+      "types": "./dist/vendor/remark-macro/index.d.ts",
+      "default": "./dist/vendor/remark-macro/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/simple-table": "workspace:^",
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/unist": "^3.0.3",
+    "classnames": "2.5.1",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "lodash": "^4.18.1",
+    "query-string": "^9.0.0",
+    "react-markdown": "^10.1.0",
+    "rehype-raw": "^7.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "vfile": "^6.0.3"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

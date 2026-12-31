@@ -1,0 +1,31 @@
+{
+  "name": "@hivdb/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development app with all forms, reports and viewers; the end-to-end tests run on it",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@apollo/client": "^4.3.12",
+    "@hivdb/asiface": "workspace:^",
+    "@hivdb/genome-viewer": "workspace:^",
+    "@hivdb/markdown": "workspace:^",
+    "@hivdb/mut-annot-viewer": "workspace:^",
+    "@hivdb/ngs2codfreq": "workspace:^",
+    "@hivdb/protein-viewer": "workspace:^",
+    "@hivdb/sierra-ui": "workspace:^",
+    "@hivdb/sierra-views": "workspace:^",
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "farce": "^0.4.5",
+    "found": "1.3.0",
+    "graphql": "^17.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "typeface-source-sans-pro": "^1.1.13"
+  }
+}

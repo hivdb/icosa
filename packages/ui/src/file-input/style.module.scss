@@ -1,0 +1,23 @@
+@use "@hivdb/styles" as *;
+
+span.file-input {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+input.file-input_file {
+  display: none;
+}
+
+input.file-input_text {
+  @extend %input-general;
+  padding-right: 1rem;
+  cursor: pointer;
+  background-color: transparent;
+  border-width: 0;
+  outline: none;
+  position: relative;
+}
+
+
+

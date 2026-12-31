@@ -1,0 +1,77 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mutation annotation viewer > shows a region > RBD 1`] = `
+"Legend:
+X
+RBD
+(
+306-534
+)
+Receptor-finding domain (S1B)
+X
+ACE2
+(position with a circle)
+Lan
+2020
+(
+417, 446, 449, 453, 455, 456, 475, 486, 487, 489, 493, 496, 498, 500, 501, 502, 505
+)
+X
+X
+←
+variants
+X
+X
+←
+mAb resist. mutations >0.0001%"
+`;
+
+exports[`mutation annotation viewer > shows a region > S1 1`] = `
+"Legend:
+X
+NTD
+(
+13-305
+)
+N-terminal domain (S1A)
+X
+RBD
+(
+306-534
+)
+Receptor-finding domain (S1B)
+X
+SD1
+(
+535-590
+, S1C
+)
+X
+SD2
+(
+591-680
+, S1D
+)
+X
+S1/S2
+(
+681-686
+)
+Furin cleavage site
+X
+ACE2
+(position with a circle)
+Lan
+2020
+(
+417, 446, 449, 453, 455, 456, 475, 486, 487, 489, 493, 496, 498, 500, 501, 502, 505
+)
+X
+X
+←
+variants
+X
+X
+←
+mAb resist. mutations >0.0001%"
+`;

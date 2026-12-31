@@ -1,0 +1,51 @@
+{
+  "name": "@hivdb/protein-viewer",
+  "version": "0.5.0",
+  "description": "React component that shows a protein structure with highlighted residues, based on NGL",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hivdb/icosa.git",
+    "directory": "packages/protein-viewer"
+  },
+  "homepage": "https://github.com/hivdb/icosa/tree/main/packages/protein-viewer#readme",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ngl": {
+      "types": "./dist/ngl/index.d.ts",
+      "default": "./dist/ngl/index.js"
+    },
+    "./residue-layer": {
+      "types": "./dist/residue-layer/index.d.ts",
+      "default": "./dist/residue-layer/index.js"
+    },
+    "./style.module.scss": "./dist/style.module.scss",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@hivdb/colors": "workspace:^",
+    "@hivdb/files": "workspace:^",
+    "@hivdb/hooks": "workspace:^",
+    "@hivdb/styles": "workspace:^",
+    "@hivdb/ui": "workspace:^",
+    "ngl": "2.5.0"
+  },
+  "peerDependencies": {
+    "found": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

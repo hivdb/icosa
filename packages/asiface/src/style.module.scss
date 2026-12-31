@@ -1,0 +1,229 @@
+@use "@hivdb/styles/colors" as *;
+@use "@hivdb/styles/select" as *;
+@use "@hivdb/styles/tabs" as *;
+
+$grid-gap: .5rem;
+
+.asiface-grid {
+  --header-height: 3.5rem;
+  $min-editor-width: 60rem;
+  display: grid;
+  height: var(--height);
+  grid-template-rows: var(--header-height) $grid-gap min(80%, max(2rem, calc(var(--vertical-pcnt) - var(--header-height) - $grid-gap))) $grid-gap 1fr;
+  grid-template-columns: min(80%, max($min-editor-width, var(--horizontal-pcnt)) ) .5rem 1fr;
+
+  @media only screen and (max-width: 1150px) {
+    grid-template-rows: var(--header-height) $grid-gap min(70%, max(7rem, calc(var(--mobile-pcnt-1) - var(--header-height) - $grid-gap))) $grid-gap min(70%, max(7rem, calc(var(--mobile-pcnt-2) - var(--mobile-pcnt-1) - $grid-gap))) $grid-gap 1fr;
+    grid-template-columns: 100% 0 0;
+
+    .asiface-cell-xml-editor {
+      grid-column-start: 1;
+      grid-column-end: 2;
+      grid-row-start: 3;
+      grid-row-end: 4;
+    }
+
+    .asiface-cell-patterns-loader {
+      grid-column-start: 1;
+      grid-column-end: 2;
+      grid-row-start: 5;
+      grid-row-end: 6;
+    }
+
+    .asiface-cell-evaluator {
+      grid-column-start: 1;
+      grid-column-end: 2;
+      grid-row-start: 7;
+      grid-row-end: 8;
+    }
+
+    .asiface-resize-bar {
+      &[data-name="row-divider"], &[data-name="col-divider"] {
+        display: none;
+      }
+      &[data-name="mobile-divider-1"] {
+        display: block;
+        grid-column-start: 1;
+        grid-column-end: 2;
+        grid-row-start: 4;
+        grid-row-end: 5;
+      }
+      &[data-name="mobile-divider-2"] {
+        display: block;
+        grid-column-start: 1;
+        grid-column-end: 2;
+        grid-row-start: 6;
+        grid-row-end: 7;
+      }
+    }
+
+  }
+
+  @media only screen and (max-width: 920px) {
+    --header-height: 6.5rem;
+    .asiface-header {
+      > h1 {
+        display: block;
+        margin-bottom: 1rem;
+      }
+    }
+  }
+
+  @media only screen and (max-width: 700px) {
+    --header-height: 9rem;
+    .asiface-header {
+      > .asi-preload-dropdown {
+        display: block;
+        margin-bottom: .6rem;
+      }
+      > .or {
+        margin-left: 1rem;
+      }
+    }
+  }
+
+}
+
+.asi-preload-dropdown {
+  @include select('asi-preload-dropdown');
+
+  display: inline-block;
+  margin: 0 1rem;
+  max-width: 20rem;
+}
+
+.or {
+  margin: 0 1rem 0 0;
+}
+
+.asiface-header {
+  grid-column-start: 1;
+  grid-column-end: 2;
+  grid-row-start: 1;
+  grid-row-end: 2;
+  line-height: 1.5rem;
+  padding-top: .5rem;
+
+  border-bottom: 2px solid var(--sierra-color-type-main);
+
+  > h1 {
+    font-size: 1.5rem;
+    margin: 0 0 0 1rem;
+    display: inline-block;
+    > svg {
+      height: 1em;
+      color: color(type-main);
+      vertical-align: middle;
+    }
+  }
+
+  > .asi-auto-save-checkbox {
+    float: right;
+    margin-right: 1rem;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  > .asi-save {
+    float: right;
+    margin-right: 1rem;
+  }
+
+}
+
+.asiface-resize-bar {
+  background-color: color(dividing-line);
+  background-clip: content-box;
+  &[data-direction="vertical"] {
+    padding: calc(($grid-gap - 2px) / 2) 0;
+    margin: 0 .5rem;
+    cursor: row-resize;
+  }
+  &[data-direction="horizontal"] {
+    padding: 0 calc(($grid-gap - 2px) / 2);
+    margin: .5rem 0;
+    cursor: col-resize;
+  }
+  &[data-name="row-divider"] {
+    grid-column-start: 3;
+    grid-column-end: 4;
+    grid-row-start: 4;
+    grid-row-end: 5;
+  }
+  &[data-name="col-divider"] {
+    grid-column-start: 2;
+    grid-column-end: 3;
+    grid-row-start: 1;
+    grid-row-end: 6;
+  }
+  &[data-name="mobile-divider-1"], &[data-name="mobile-divider-2"] {
+    display: none;
+  }
+}
+
+.asiface-cell-xml-editor {
+  grid-column-start: 1;
+  grid-column-end: 2;
+  grid-row-start: 3;
+  grid-row-end: 6;
+  margin: 1rem 0;
+  padding: 0 1rem;
+
+  @extend %react-tabs-container;
+
+  :global .react-tabs {
+    height: 100%;
+    display: grid;
+    grid-template-rows: max-content 1fr;
+  }
+
+}
+
+.asiface-cell-patterns-loader {
+  grid-column-start: 3;
+  grid-column-end: 4;
+  grid-row-start: 1;
+  grid-row-end: 4;
+  margin: 1rem;
+
+  .patterns-input, .patterns-output {
+    margin-left: .5rem;
+  }
+}
+
+.asiface-cell-evaluator {
+  grid-column-start: 3;
+  grid-column-end: 4;
+  grid-row-start: 5;
+  grid-row-end: 6;
+  max-height: 100%;
+  overflow-y: scroll;
+  position: relative;
+  padding: 0 1rem;
+
+  .evaluator-error {
+    color: color(type-error);
+    font-family: monospace;
+  }
+
+  .old-asi-loader {
+    white-space: nowrap;
+    margin-top: .5rem;
+  }
+
+  .ending {
+    height: 4rem;
+  }
+
+  .evaluate-button {
+    z-index: 100;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+  }
+
+  .algorithm-info {
+    margin-top: 2rem;
+    font-style: italic;
+  }
+}
