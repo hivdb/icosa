@@ -12,8 +12,12 @@ import {
 
 import 'typeface-source-sans-pro';
 
+import {setSiteTitle} from '@hivdb/hooks/set-title';
 import routes from './routes';
 import './index.scss';
+
+// The name that the version before the upgrade always used, see e2e
+setSiteTitle('Stanford Coronavirus Antiviral & Resistance Database (CoVDB)');
 
 const Router = createFarceRouter({
   historyProtocol: new BrowserProtocol(),

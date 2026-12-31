@@ -1,17 +1,20 @@
-const TITLE_SUFFIX = (
-  'Stanford Coronavirus Antiviral & Resistance Database (CoVDB)'
-);
+let siteTitle = '';
 
 /**
- * Set the document title with a standard suffix.
+ * Tell the name of the website, once before it renders. It becomes the last part
+ * of every title.
  *
- * @param title - Optional page specific title.
+ * @param title - Such as "HIV Drug Resistance Database"
+ */
+export function setSiteTitle(title: string): void {
+  siteTitle = title;
+}
+
+/**
+ * Set the document title: "<title> - <name of the website>".
+ *
+ * @param title - Title of the page. Without one, it is only the name of the website.
  */
 export default function setTitle(title?: string): void {
-  if (title) {
-    document.title = `${title} - ${TITLE_SUFFIX}`;
-  }
-  else {
-    document.title = `${TITLE_SUFFIX}`;
-  }
+  document.title = [title, siteTitle].filter(Boolean).join(' - ');
 }

@@ -10,5 +10,17 @@ React hooks and small helpers around them, used by the
 - `@hivdb/hooks/big-data`: pass data that is too large for a URL to a page
 - `@hivdb/hooks/use-smart-async`: load data, again when its parameters change
 - `@hivdb/hooks/use-messages`: texts of the configuration by their names
-- `@hivdb/hooks/use-mounted`, `use-scroll-observer`, `set-title`,
-  `memoize-decorator`
+- `@hivdb/hooks/set-title`: title of the document, see below
+- `@hivdb/hooks/use-mounted`, `use-scroll-observer`, `memoize-decorator`
+
+## Title of the website
+
+The sequence analysis programs set the title of the document. A website adds its own
+name to all of these titles by telling it once, before it renders:
+
+```js
+import {setSiteTitle} from '@hivdb/hooks/set-title';
+
+setSiteTitle('HIV Drug Resistance Database');
+// "Sequence Analysis Report: M184V - HIV Drug Resistance Database"
+```
