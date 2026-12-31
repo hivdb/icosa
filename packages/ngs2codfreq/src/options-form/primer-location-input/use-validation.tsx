@@ -40,9 +40,8 @@ export default function useValidation(
           newErrors.push(<>
             Duplicate primer name: {name}.
           </>);
-        } else {
-          nameCounter[name]++;
         }
+        nameCounter[name]++;
       } else {
         nameCounter[name] = 1;
       }

@@ -2,6 +2,7 @@ import React from 'react';
 import lowerCase from 'lodash/lowerCase';
 import upperFirst from 'lodash/upperFirst';
 
+/** Props of {@link FieldLabel} */
 export interface FieldLabelProps {
   /** Name of the field, which is the label unless there is another one. */
   name: string;

@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import Messages from './messages';
 import style from './style.module.scss';
 
+/** Props of {@link Form} */
 export interface FormProps extends React.ComponentPropsWithRef<'form'> {
   /** Whether the fields are next to each other instead of below. */
   inline?: boolean;

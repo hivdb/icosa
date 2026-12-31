@@ -8,6 +8,7 @@ export interface Explanation {
   isOurs?: boolean;
 }
 
+/** Beginning of an advice to use other options. */
 const OPTIONS_START = (
   'If the reads are expected to look like this, start a new task and '
 );
@@ -125,4 +126,9 @@ export function findAffected(message: string): string[] {
     ([, name]) => name
   );
   return Array.from(new Set(files ?? samples));
+}
+
+/** Get the text of something that was thrown. */
+export function getMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
 }

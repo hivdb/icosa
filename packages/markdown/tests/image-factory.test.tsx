@@ -37,4 +37,13 @@ describe('ImageFactory', () => {
     const img = getByAltText('abs');
     expect(img).toHaveAttribute('src', 'https://example.com/x.png');
   });
+
+  it.each(['//example.com/x.png', 'data:image/png;base64,AAAA'])(
+    'does not put the prefix before %s',
+    src => {
+      const Wrapped = ImageFactory({imagePrefix: '/img/'});
+      const {getByAltText} = render(<Wrapped src={src} alt="abs" />);
+      expect(getByAltText('abs')).toHaveAttribute('src', src);
+    }
+  );
 });

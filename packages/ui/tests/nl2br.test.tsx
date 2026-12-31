@@ -9,4 +9,9 @@ describe('nl2br', () => {
     expect(br).not.toBeNull();
     expect(container.textContent).toBe('ab');
   });
+
+  it('replaces each of many newlines', () => {
+    const {container} = render(<span>{nl2br('a\r\nb\nc\n\nd')}</span>);
+    expect(container.innerHTML).toBe('<span>a<br>b<br>c<br><br>d</span>');
+  });
 });

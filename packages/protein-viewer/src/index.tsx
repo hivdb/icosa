@@ -1,6 +1,6 @@
 import React from 'react';
 import {Stage, StructureComponent} from './ngl';
-import {ColormakerRegistry} from 'ngl';
+import {Color, ColormakerRegistry} from 'ngl';
 import type {Colormaker} from 'ngl';
 
 import {getColorInt} from '@hivdb/colors';
@@ -48,6 +48,16 @@ const DEPTH_PARAMS = {
 };
 
 /**
+ * Convert a color to the number which NGL needs.
+ *
+ * @param color - A number, or any CSS color.
+ */
+function toColorInt(color: string | number): number {
+  const value = Number(color);
+  return Number.isNaN(value) ? new Color(color).getHex() : value;
+}
+
+/**
  * Wrapper component rendering an interactive protein viewer using NGL.
  *
  * @param props - {@link ProteinViewerProps}
@@ -85,9 +95,9 @@ export default function ProteinViewer({
   );
 
   const reprList = React.useMemo<RepresentationDescriptor[]>(() => {
-      const hlAtom = residues.reduce<Record<number, string | number>>(
+      const hlAtom = residues.reduce<Record<number, number>>(
         (acc, {resno, bgColor}) => {
-          acc[resno] = bgColor;
+          acc[resno] = toColorInt(bgColor);
           return acc;
         },
         {}
@@ -96,7 +106,7 @@ export default function ProteinViewer({
       function(this: Colormaker) {
         this.atomColor = atom => {
           if (atom.resno in hlAtom) {
-            return Number(hlAtom[atom.resno]);
+            return hlAtom[atom.resno];
           }
           else {
             return getColorInt(atom.chainIndex, 'pale');
@@ -104,7 +114,7 @@ export default function ProteinViewer({
         };
       }
     );
-      const seleSuffix = sele ? `AND ${sele}` : '';
+      const seleSuffix = sele ? `AND (${sele})` : '';
       const list: RepresentationDescriptor[] = [
         {
           type: 'tube',

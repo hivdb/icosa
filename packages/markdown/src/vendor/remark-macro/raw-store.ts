@@ -16,7 +16,6 @@ function genId(): string {
 // Attempt to use FinalizationRegistry for automatic cleanup
 const registry: FinalizationRegistry<string> | null = (typeof FinalizationRegistry !== 'undefined')
   ? new FinalizationRegistry((id: string) => {
-      console.log(id);
       store.delete(id);
     })
   : null;
@@ -31,7 +30,7 @@ export function attachRawProps(target: object, obj: object): string {
   store.set(id, obj);
   try {
     registry?.register(target, id);
-  } catch (_e) {
+  } catch {
     // Ignore if registration fails; manual clear functions remain available
   }
   return id;
@@ -44,15 +43,18 @@ export function putRawProps(obj: object): string {
   return id;
 }
 
+/** The object of an id, unless it was removed */
 export function getRawProps(id?: string | null): object | undefined {
   if (!id) return undefined;
   return store.get(id);
 }
 
+/** Remove the object of an id */
 export function clearRawProps(id?: string): void {
   if (id) store.delete(id);
 }
 
+/** Remove all objects */
 export function clearAll(): void {
   store.clear();
 }

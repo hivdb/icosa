@@ -1,14 +1,20 @@
-// Remove characters that are not valid UTF-8 from a sequence header. The
-// header is used as an identity anchor to match a sequence to its analysis
-// results, so it is cleaned here on the client (where the same value is both
-// submitted and used for matching, keeping them consistent). We drop:
-//  - the Unicode replacement character U+FFFD, which is what an invalid input
-//    byte (e.g. a stray 0xCA) decodes to when a file is read as UTF-8 -- the
-//    "invalid symbol" that previously crashed the aligner;
-//  - unpaired surrogate code units (U+D800-U+DFFF), which cannot be encoded
-//    as UTF-8.
-// All other characters -- including control characters and printable Unicode
-// (accented letters, CJK, emoji) -- are preserved.
+/**
+ * Remove characters that are not valid UTF-8 from a sequence header. The header
+ * is used as an identity anchor to match a sequence to its analysis results, so
+ * it is cleaned here on the client (where the same value is both submitted and
+ * used for matching, keeping them consistent). We drop:
+ *
+ * - the Unicode replacement character U+FFFD, which is what an invalid input
+ *   byte (e.g. a stray 0xCA) decodes to when a file is read as UTF-8 -- the
+ *   "invalid symbol" that previously crashed the aligner;
+ * - unpaired surrogate code units (U+D800-U+DFFF), which cannot be encoded as
+ *   UTF-8.
+ *
+ * All other characters -- including control characters and printable Unicode
+ * (accented letters, CJK, emoji) -- are preserved.
+ *
+ * @param header - The header without the leading `>`.
+ */
 export function sanitizeHeader(header: string): string {
   let cleaned = '';
   for (const ch of header) {
@@ -52,7 +58,7 @@ export function parseFasta(raw: string, fileName: string) {
     size = sequence.length;
     if (!header) {
       if (size) {
-        header = `${fileName} unamed sample: ${++ unnamedNum}`;
+        header = `${fileName} unnamed sample: ${++ unnamedNum}`;
       }
       else {
         // ignore if header and sequence are both empty

@@ -1,5 +1,6 @@
 // Ported from https://github.com/donavon/use-persisted-state/blob/develop/src/createGlobalState.js
 
+/** A value and those who want to know when it changes */
 interface GlobalState<T> {
   value: T;
   callbacks: ((value: T) => void)[];
@@ -16,6 +17,7 @@ export interface GlobalStateHandle<T> {
 /** The states by key. Their values have the type that the key stands for. */
 const globalStates = new Map<string, object>();
 
+/** The state of a key, which is created if necessary */
 function getGlobalState<T>(key: string, initialValue: T): GlobalState<T> {
   const existing = globalStates.get(key) as GlobalState<T> | undefined;
   if (existing) {

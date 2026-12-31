@@ -33,6 +33,7 @@ export function refsMacro(content: string, props: MacroProps) {
 
 macroPlugin.addMacro('refs', refsMacro);
 
+/** Props of {@link StaticRefsNode} */
 export interface StaticRefsNodeProps {
   /** List of reference names to render, JSON encoded. */
   names: string[];
@@ -65,6 +66,7 @@ export function StaticRefsNode({names, as = 'ul', className, style}: StaticRefsN
   );
 }
 
+/** Props of {@link OptReferences} */
 export interface OptReferencesProps {
   /** Heading level for the reference section. */
   level?: 1 | 2 | 3 | 4 | 5 | 6;

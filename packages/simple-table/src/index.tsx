@@ -22,6 +22,10 @@ export type {
   TableColumn
 };
 
+/**
+ * Props of {@link SimpleTable}. `cacheKey` stands for the data: the table
+ * starts again when it changes.
+ */
 interface SimpleTableProps<R extends RowRecord> extends Omit<SimpleTableTableProps<R>, 'enableRowSpan' | 'onBeforeSort' | 'onSort'> {
   windowScroll?: boolean;
   compact?: boolean;

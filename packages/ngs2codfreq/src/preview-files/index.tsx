@@ -8,6 +8,7 @@ import useUndoHistory from './undo-history';
 import type {PreviewFilesProps} from './types';
 
 
+/** Returns how far to scroll: further if the file is dragged further away. */
 function calcStep(distance: number) {
   let direction = 1;
   if (distance < 0) {
@@ -103,8 +104,9 @@ export default function PreviewFiles({fastqPairs, onChange, className}: PreviewF
 
   const handleNameChange = React.useCallback(
     (newName: string, index: number) => {
-      fastqPairs[index].name = newName;
-      onChange([...fastqPairs]);
+      onChange(fastqPairs.map(
+        (pair, idx) => idx === index ? {...pair, name: newName} : pair
+      ));
     },
     [fastqPairs, onChange]
   );

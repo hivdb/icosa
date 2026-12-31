@@ -7,6 +7,7 @@ import style from './style.module.scss';
 // A bit shorter than the animation, or the dialog flashes up at its end
 const CLOSING_TIME = 450;
 
+/** Props of {@link Dialog} */
 export interface DialogProps {
   /** Called once the dialog has disappeared. Stop to render it then. */
   onClose: () => void;
@@ -22,6 +23,7 @@ export interface DialogProps {
   children: React.ReactNode;
 }
 
+/** Closes the dialog around a component */
 const CloseContext = React.createContext<() => void>(() => undefined);
 
 /**

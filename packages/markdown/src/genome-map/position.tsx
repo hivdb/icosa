@@ -2,6 +2,7 @@ import React from 'react';
 
 import type {Position as PositionType} from './types';
 
+/** Props of {@link Position} */
 export interface PositionProps {
   /** Vertical offset for the position pointer. */
   offsetY: number;

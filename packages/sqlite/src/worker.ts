@@ -28,8 +28,10 @@ interface ConfigurableDatabase extends Omit<Database, 'exec' | 'each'> {
   ): Database;
 }
 
+/** The open database, one for each worker */
 let db: ConfigurableDatabase | null;
 
+/** Send a message to the page */
 function respond(response: WorkerResponse, transfer: Transferable[] = []) {
   self.postMessage(response, transfer);
 }
@@ -86,6 +88,7 @@ function handleRequest(SQL: SqlJsStatic, data: WorkerRequest): void {
     case 'close':
       if (db !== null) {
         db.close();
+        db = null;
       }
       return respond({id});
     default:

@@ -6,6 +6,7 @@ import style from './style.module.scss';
 
 export type {CheckboxInputProps} from './types';
 
+/** Whether the browser can draw the check mark */
 const isClipPathPolygonSupported = (() => {
   if (typeof document === 'undefined') {
     return true;
@@ -28,6 +29,7 @@ const isClipPathPolygonSupported = (() => {
   return false;
 })();
 
+/** Checkbox with its label, the children */
 function CheckboxInput({
   id,
   children,

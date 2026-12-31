@@ -1,6 +1,7 @@
 import React from 'react';
 import ReferenceContext from './reference-context';
 
+/** Used outside of a `ReferenceContext` */
 const listenToNothing = () => () => {};
 const getNoVersion = () => 0;
 

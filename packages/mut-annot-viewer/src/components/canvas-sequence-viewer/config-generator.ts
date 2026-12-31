@@ -229,7 +229,9 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
     // grid: as many columns as fit into the canvas
     const [posStart, posEnd] = seqFragment;
     const seqFragmentLen = posEnd - posStart + 1;
-    this.numCols = Math.floor(canvasWidthPixel / this.posItemOuterWidthPixel);
+    this.numCols = Math.max(
+      1, Math.floor(canvasWidthPixel / this.posItemOuterWidthPixel)
+    );
     this.numRows = Math.ceil(seqFragmentLen / this.numCols);
     this.numPosPerPage = this.numCols * 10;
 
@@ -405,6 +407,11 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
     return pos < posStart || pos > posEnd ? {} : this.calcCoord(pos);
   };
 
+  /**
+   * Find the underscore annotation at a point.
+   *
+   * @returns Its name and the top left corner of its line, or an empty object.
+   */
   coord2UnderscoreAnnot = (x: number, y: number): UnderscoreAnnotAtCoord => {
     const {
       posItemSizePixel,
@@ -434,6 +441,11 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
     return {};
   };
 
+  /**
+   * Find the position at a point. The space around a box counts as the box.
+   *
+   * @returns The position, or `null` if the point is outside of the canvas.
+   */
   coord2Pos = (x: number, y: number): number | null => {
     const {
       canvasWidthPixel: canvasWidth,
@@ -482,6 +494,7 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
     return pos;
   };
 
+  /** Returns the annotated positions of an annotation style. */
   getAnnotPosLookup(annotStyle: BoxAnnotStyle): AnnotPositionLookup {
     return annotStyle === 'colorBox' ?
       this.colorBoxPositions :
@@ -520,20 +533,24 @@ export default class ConfigGenerator implements ConfigGeneratorOptions {
     return aaDefs;
   };
 
+  /** Tells if a position has an annotation of this style. */
   isPositionAnnotated = (pos: number, annotStyle: BoxAnnotStyle): boolean => {
     const lookup = this.getAnnotPosLookup(annotStyle);
     return pos in lookup;
   };
 
+  /** Returns the color index of a position, if it is annotated. */
   getColorIndex = (pos: number, annotStyle: BoxAnnotStyle): number | undefined => {
     const lookup = this.getAnnotPosLookup(annotStyle);
     return lookup[pos]?.[1];
   };
 
+  /** Returns the color index of an underscore annotation. */
   getUnderscoreAnnotColorIndex = (annotName: string): number => {
     return this.underscoreAnnotNames.indexOf(annotName);
   };
 
+  /** Returns the border color of the box of a position. */
   getStrokeColor = (pos: number, hovering: boolean, annotStyle: BoxAnnotStyle = 'colorBox'): string => {
     if (hovering) {
       return this.strokeDefaultColorHovering;

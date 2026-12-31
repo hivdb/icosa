@@ -10,11 +10,13 @@ import style from './style.module.scss';
 import useEditable, {type EditableProps} from './use-editable';
 import ValueViewer from './value-viewer';
 
+/** The props of the `textarea` that the field doesn't set itself */
 type NativeProps = Omit<
   TextareaAutosizeProps,
   'value' | 'onChange' | 'name' | 'readOnly' | 'id' | 'ref'
 >;
 
+/** Props of {@link TextArea}. More props are passed to the `textarea`. */
 export interface TextAreaProps extends EditableProps, NativeProps {
   /** Name of the field. */
   name: string;

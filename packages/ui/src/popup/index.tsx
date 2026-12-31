@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import ReactJSPopup from 'reactjs-popup';
 
+/** Where `reactjs-popup` places a popup */
 type PopupPosition = `${'top' | 'right' | 'bottom' | 'left'} center`;
 
 import style from './style.module.scss';
@@ -13,6 +14,7 @@ const POSITION_NEXT: Record<'top' | 'right' | 'bottom' | 'left', 'top' | 'right'
   bottom: 'left',
   left: 'top'
 };
+/** Props of {@link HoverPopup} */
 export interface HoverPopupProps {
   noUnderline?: boolean;
   children: React.ReactNode;
@@ -22,6 +24,10 @@ export interface HoverPopupProps {
   className?: string;
 }
 
+/**
+ * Show a message when the mouse is over the children. Without a message, only
+ * the children are rendered.
+ */
 export function HoverPopup({
   noUnderline = false,
   children,

@@ -4,6 +4,7 @@ import React from 'react';
 import ProteinViewer from '../src';
 
 let capturedReprList: any[] = [];
+let capturedScheme: any;
 
 vi.mock('../src/ngl', () => ({
   Stage: ({children}: any) => <div data-testid="stage">{children}</div>,
@@ -21,7 +22,20 @@ vi.mock('../src/ngl', () => ({
   Position: class {},
   Rotation: class {}
 }));
-vi.mock('ngl', () => ({ColormakerRegistry: {addScheme: () => 'scheme'}, Shape: class {}}));
+vi.mock('ngl', () => ({
+  ColormakerRegistry: {
+    addScheme: (scheme: any) => {
+      capturedScheme = new scheme();
+      return 'scheme';
+    }
+  },
+  Color: class {
+    getHex() {
+      return 0xff0000;
+    }
+  },
+  Shape: class {}
+}));
 vi.mock('@hivdb/colors', () => ({getColorInt: () => 0}));
 vi.mock('../src/residue-layer', () => ({default: () => <div data-testid="residue-layer"/>}));
 vi.mock('../src/camera-controller', () => ({default: () => <div data-testid="camera-controller"/>}));
@@ -94,7 +108,19 @@ describe('ProteinViewer', () => {
     expect(capturedReprList).toHaveLength(2);
     const spacefillRepr = capturedReprList[1];
     expect(spacefillRepr.type).toBe('spacefill');
-    expect(spacefillRepr.params.sele).toContain('AND :A');
+    expect(spacefillRepr.params.sele).toContain('AND (:A)');
+  });
+
+  it('colors the positions with numbers or CSS colors', () => {
+    render(<ProteinViewer
+      views={[{name: 'view1', pdb: '1abc', positionOffset: 10}]}
+      positions={[
+        {position: 1, bgColor: 0x123456, color: 0},
+        {position: 2, bgColor: 'red', color: 0}
+      ]} />);
+    const colors = [11, 12, 13].map(
+      resno => capturedScheme.atomColor({resno, chainIndex: 0})
+    );
+    expect(colors).toEqual([0x123456, 0xff0000, 0]);
   });
 });
-

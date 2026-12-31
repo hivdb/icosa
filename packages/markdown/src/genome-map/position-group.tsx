@@ -2,6 +2,7 @@ import Region from './region';
 import Position from './position';
 import type {MultiScale, PositionGroup as PositionGroupType, Regions} from './types';
 
+/** Props of {@link PositionGroup} */
 export interface PositionGroupProps {
   /** Vertical offset for the group. */
   offsetY: number;

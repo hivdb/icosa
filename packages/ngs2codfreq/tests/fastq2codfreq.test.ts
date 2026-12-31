@@ -333,6 +333,21 @@ describe('restoreTask', () => {
       .toHaveProperty('codfreqs', CODFREQS);
   });
 
+  it('reports a result that was cut off', async () => {
+    await expect(fetchResult(codfreqsJSON(CODFREQS).slice(0, -5)))
+      .rejects.toThrow('results are incomplete');
+  });
+
+  it('reports why the server refused to send the result', async () => {
+    answers['/fetch-codfreqs'] = [() => Response.json(
+      {error: 'this task is expired'}, {status: 400}
+    )];
+    await expect(collect(restoreTask('key')))
+      .rejects.toThrow('Server rejected our request: this task is expired');
+    answers['/fetch-codfreqs'] = [() => new Response('oops', {status: 502})];
+    await expect(collect(restoreTask('key'))).rejects.toThrow('HTTP 502');
+  });
+
   it('returns nothing if the task has no result', async () => {
     expect(await fetchResult(codfreqsJSON([])))
       .toHaveProperty('codfreqs', []);
@@ -370,6 +385,17 @@ describe('saveAllFiles', () => {
       ['/fetch-allfiles', {taskKey: 'key'}],
       ['/fetch-allfiles', {taskKey: 'key', nextToken: 'next'}]
     ]);
+  });
+
+  it('does not save an error as a file', async () => {
+    answers['/fetch-allfiles'] = [() => Response.json({
+      files: [{fileName: 'a.txt', url: `${S3}a.txt`}]
+    })];
+    answers[`${S3}a.txt`] = [() => new Response('no', {status: 403})];
+    const onAddFile = vi.fn();
+    await expect(saveAllFiles('key', {onAddFile, onFinish: () => {}}))
+      .rejects.toThrow('Unable to download a.txt: HTTP 403');
+    expect(onAddFile).not.toHaveBeenCalled();
   });
 
   it('reports that the network failed', async () => {

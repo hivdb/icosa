@@ -24,4 +24,10 @@ describe('ColumnDef', () => {
     const fn = createUnsafeRenderFromTpl('Hello ${cellData}');
     expect(fn('World', {}, {}, {})).toBe('Hello World');
   });
+
+  it('sorts by numeric keys', () => {
+    const col = new ColumnDef<any, any>({name: 'n', sort: ['value']});
+    const rows = [1, 0, -1].map(value => ({n: {value}}));
+    expect(col.sort(rows, 'n').map(({n}) => n.value)).toEqual([-1, 0, 1]);
+  });
 });

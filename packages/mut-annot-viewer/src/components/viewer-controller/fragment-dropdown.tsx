@@ -5,6 +5,7 @@ import type {FragmentOption} from '../../types';
 
 import style from './style.module.scss';
 
+/** Props for {@link FragmentDropdown}. */
 interface FragmentDropdownProps {
   /** Available fragment options. */
   fragmentOptions: FragmentOption[];

@@ -141,4 +141,11 @@ describe('Heading wrapper components', () => {
     const heading = screen.getByText('H6 Content');
     expect(heading.tagName).toBe('H6');
   });
+
+  it('knows the anchor of any heading', () => {
+    expect(getAnchor(<HeadingTag level={2}>A title</HeadingTag>)).toBe('a.title');
+    expect(getAnchor(<HeadingTag level={2} id="my-id">A title</HeadingTag>))
+      .toBe('my-id');
+    expect(getAnchor(null)).toBe('');
+  });
 });

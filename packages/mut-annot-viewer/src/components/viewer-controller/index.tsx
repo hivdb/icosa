@@ -58,8 +58,10 @@ export default function ViewerController({
     (catName: string) => (newCurAnnotNames: string[]) => {
       const curAnnotNames = curAnnotNameLookup[catName];
       if (newCurAnnotNames !== curAnnotNames) {
-        curAnnotNameLookup[catName] = newCurAnnotNames;
-        onCurAnnotNameLookupChange({...curAnnotNameLookup});
+        onCurAnnotNameLookupChange({
+          ...curAnnotNameLookup,
+          [catName]: newCurAnnotNames
+        });
       }
     },
     [curAnnotNameLookup, onCurAnnotNameLookupChange]

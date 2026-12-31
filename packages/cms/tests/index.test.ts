@@ -65,6 +65,13 @@ describe('@hivdb/cms', () => {
       expect(result.current[0]).toEqual(new Error('Page not found: missing'));
     });
 
+    it('loads nothing without a path', () => {
+      const config = {cmsStages: STAGES};
+      const {result} = renderHook(() => useCMS(undefined, config));
+      expect(result.current).toEqual([null, false, false]);
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
     it('waits for the stages', () => {
       const {result} = renderHook(() => useCMS('later', {} as any));
       expect(result.current).toEqual([null, true, false]);
@@ -91,6 +98,14 @@ describe('@hivdb/cms', () => {
       const {loadPage} = createCMS(STAGES);
       fetch.mockRejectedValueOnce(new TypeError('offline'));
       await expect(loadPage('home')).rejects.toThrow('offline');
+      fetch.mockResolvedValueOnce(respond({content: 'Hi'}));
+      expect((await loadPage('home')).content).toBe('Hi');
+    });
+
+    it('does not take an error of the server for a page', async () => {
+      const {loadPage} = createCMS(STAGES);
+      fetch.mockResolvedValueOnce(respond({content: 'Bad gateway'}, 502));
+      await expect(loadPage('home')).rejects.toThrow('HTTP 502');
       fetch.mockResolvedValueOnce(respond({content: 'Hi'}));
       expect((await loadPage('home')).content).toBe('Hi');
     });

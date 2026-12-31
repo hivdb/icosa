@@ -35,6 +35,24 @@ describe('FileInput', () => {
     expect(handleChange).toHaveBeenCalledWith([file1]);
   });
 
+  it.each([
+    [false, 1, 'hello.txt'],
+    [true, 0, '']
+  ])('takes one dropped file (disabled: %s)', (disabled, times, name) => {
+    const handleChange = vi.fn();
+    const {container} = render(
+      <FileInput name="file" disabled={disabled} onChange={handleChange} />
+    );
+    const files = ['hello.txt', 'world.txt'].map(name => new File(['a'], name));
+    fireEvent.drop(container.firstElementChild!, {
+      dataTransfer: {
+        items: files.map(file => ({kind: 'file', getAsFile: () => file}))
+      }
+    });
+    expect(handleChange).toHaveBeenCalledTimes(times);
+    expect(container.querySelector('input[type="text"]')).toHaveValue(name);
+  });
+
   it('displays selected filename', () => {
     const handleChange = vi.fn();
     const {container} = render(<FileInput name="file" onChange={handleChange} />);

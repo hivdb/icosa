@@ -16,6 +16,9 @@ export default function createPersistedReducer<S, A = void>(key: string) {
     init: (arg: S) => S = val => val
   ): [S, (action: A) => void] {
     const [state, setPersistedState] = usePersistedState(init(initArg));
-    return [state, action => setPersistedState(reducer(state, action))];
+    return [state, action => (
+      // The state can have changed since this was rendered
+      setPersistedState(current => reducer(current, action))
+    )];
   };
 }

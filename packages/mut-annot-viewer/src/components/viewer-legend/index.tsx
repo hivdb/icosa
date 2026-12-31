@@ -30,6 +30,10 @@ interface LegendProps {
   citations: Record<string, Citation>;
 }
 
+/**
+ * The legend of the viewer: which colors and shapes stand for the annotations
+ * currently shown.
+ */
 export default function Legend({
   className,
   seqFragment,
@@ -46,7 +50,7 @@ export default function Legend({
       return undefined;
     }
     const catName = category.name;
-    const annotName = curAnnotNameLookup[catName][0];
+    const annotName = curAnnotNameLookup[catName]?.[0];
     return annotations.find(({name}) => name === annotName);
   }, [curAnnotNameLookup, annotCategories, annotations]);
 
@@ -60,7 +64,7 @@ export default function Legend({
         return null;
       }
       const catName = category.name;
-      const annotName = curAnnotNameLookup[catName][0];
+      const annotName = curAnnotNameLookup[catName]?.[0];
       return annotations.find(({name}) => name === annotName);
     },
     [curAnnotNameLookup, annotCategories, annotations]

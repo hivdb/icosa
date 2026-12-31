@@ -4,11 +4,13 @@ import type {Match, Router} from 'found';
 
 import style from './style.module.scss';
 
+/** An option of the dropdown. */
 interface Option {
   value: string;
   label: React.ReactNode;
 }
 
+/** Props for {@link PresetSelection}. */
 interface PresetSelectionProps {
   match: Match;
   router: Router;

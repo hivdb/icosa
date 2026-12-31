@@ -6,6 +6,7 @@ import PositionGroup from './position-group';
 import type {Position} from '../../../types';
 import type ConfigGenerator from '../config-generator';
 
+/** Props for {@link PosItemLayer}. */
 interface PosItemLayerProps {
   sequence: string;
   positionLookup: Record<number, Position>;

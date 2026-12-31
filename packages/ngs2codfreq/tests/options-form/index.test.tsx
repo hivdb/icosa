@@ -17,16 +17,6 @@ vi.mock('@hivdb/hooks/use-messages', () => ({
   default: () => ['FASTA description', 'BED description']
 }));
 
-vi.mock('@hivdb/files/read-file', () => ({
-  __esModule: true,
-  default: async () => JSON.stringify({
-    fastpConfig: defaultFastpConfig,
-    cutadaptConfig: defaultCutadaptConfig,
-    ivarConfig: defaultIvarConfig,
-    primerType: 'off'
-  })
-}));
-
 vi.mock('@hivdb/files/download', () => ({
   makeDownload: vi.fn()
 }));
@@ -136,24 +126,32 @@ describe('NGSOptionsForm', () => {
       expect(payload).toHaveProperty('primerType');
     });
 
-    it('handles file upload', async () => {
+    it('opens a settings file', async () => {
+      const alert = vi.spyOn(window, 'alert').mockReturnValue();
       const onChange = vi.fn();
-      render(<NGSOptionsForm {...defaultProps} onChange={onChange} />);
+      const {container} = render(
+        <NGSOptionsForm {...defaultProps} onChange={onChange} />
+      );
+      const open = (content: string) => fireEvent.change(
+        container.querySelector('input[accept=".cdfjson"]')!,
+        {target: {files: [new File([content], 'my.cdfjson')]}}
+      );
 
-      const file = new File(['content'], 'settings.cdfjson', {type: 'application/json'});
-      const input = screen.getByText('Open settings').closest('label')?.querySelector('input[type="file"]');
+      open('not JSON');
+      await waitFor(() => expect(alert)
+        .toHaveBeenCalledWith('my.cdfjson is not a valid settings file.'));
+      expect(onChange).not.toHaveBeenCalled();
 
-      if (input) {
-        Object.defineProperty(input, 'files', {
-          value: [file],
-          writable: false
-        });
-        fireEvent.change(input);
-
-        await waitFor(() => {
-          expect(onChange).toHaveBeenCalledWith('.', expect.any(Object));
-        });
-      }
+      // settings which the file does not have get their defaults
+      open('{"fastpConfig": {"nBaseLimit": 9}, "primerType": "bed"}');
+      await waitFor(() => expect(onChange).toHaveBeenCalledOnce());
+      const [name, configs] = onChange.mock.calls[0];
+      expect(name).toBe('.');
+      expect(configs.primerType).toBe('bed');
+      expect(configs.fastpConfig)
+        .toMatchObject({nBaseLimit: 9, lengthRequired: 15});
+      expect(configs.cutadaptConfig.primerSeqs).toEqual([]);
+      alert.mockRestore();
     });
 
     it('shows confirmation dialog when Reset all is clicked', () => {

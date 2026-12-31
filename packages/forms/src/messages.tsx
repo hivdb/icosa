@@ -6,12 +6,14 @@ import style from './style.module.scss';
 /** How serious a message is. Errors prevent that the form is submitted. */
 export type MessageLevel = 'error' | 'warning' | 'info';
 
+/** Something the user should know about the value of a field */
 export interface Message {
   /** What the user should know. */
   text: React.ReactNode;
   level: MessageLevel;
 }
 
+/** Props of {@link Messages} */
 export interface MessagesProps {
   messages: Message[];
 }

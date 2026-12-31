@@ -86,7 +86,7 @@ describe('validation of mutations', () => {
   it('needs a position', () => {
     const {text, errors} = parse('PR:F');
     expect(text).toBe('PR:F');
-    expect(errors).toContain('<mut-input-error-invalid-mutation>');
+    expect(errors).toEqual(['<mut-input-error-invalid-mutation>']);
   });
 
   it('uses the default gene, and the canonical name of a synonym', () => {

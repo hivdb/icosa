@@ -8,6 +8,7 @@ import type {Coverages, MultiScale, PositionGroup as PositionGroupType, Position
 const POS_GROUP_MIN_HEIGHT = 75;
 const POS_LABEL_HEIGHT_RATIO = 7;
 
+/** Props of {@link RegionGroup} */
 export interface RegionGroupProps {
   /** X-axis scale function. */
   scaleX: MultiScale;

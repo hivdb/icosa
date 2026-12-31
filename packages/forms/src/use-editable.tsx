@@ -1,5 +1,6 @@
 import React from 'react';
 
+/** Props of all fields. See {@link useEditable}. */
 export interface EditableProps {
   /**
    * Whether the field starts as an input. Otherwise it shows its value, and
@@ -10,6 +11,7 @@ export interface EditableProps {
   readOnly?: boolean;
 }
 
+/** What {@link useEditable} returns */
 export interface Editable {
   /** Whether to render an input now. */
   editable: boolean;

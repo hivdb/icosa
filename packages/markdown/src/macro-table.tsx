@@ -77,6 +77,7 @@ type RendererFactory = (mdProps: MarkdownRendererProps, cmsPrefix?: string) => (
   ColumnRender<CellValue, MDRow>
 );
 
+/** Renderer for a column that has a template string instead of a function */
 const renderTemplate = (
   tpl: string,
   mdProps: MarkdownRendererProps,
@@ -139,6 +140,7 @@ const renderFuncs: Record<string, RendererFactory> = {
   checkMark: () => (value) => (value ? '\u2713' : '')
 };
 
+/** By what an article is sorted */
 type ArticleKey = [surname: string, year: number];
 
 /** Order lists of articles by the first article which differs. */
@@ -175,7 +177,7 @@ const sortFuncs: Record<string, ColumnSort<MDRow>> = {
     rows,
     row => {
       const v = nestedGet(row, column) as CellValue;
-      return parseInt(String(v));
+      return parseFloat(String(v));
     }
   )
 };
@@ -253,6 +255,7 @@ export function expandMultiCells(data: MDRow[], columnDefs: ColumnDef<CellValue,
   return newRows;
 }
 
+/** Props of {@link InlineParagraph} */
 interface InlineParagraphProps {
   children?: React.ReactNode;
 }
@@ -262,6 +265,7 @@ export function InlineParagraph({children}: InlineParagraphProps) {
   return <>{children}</>;
 }
 
+/** Props of {@link Table} */
 interface TableProps {
   cacheKey?: string;
   columnDefs: PresetColumnDef[];
@@ -328,6 +332,7 @@ export function Table({
   </>;
 }
 
+/** Options of {@link TableNodeWrapper} */
 interface TableNodeWrapperProps {
   tables: Record<string, MarkdownTablePreset>;
   mdProps: MarkdownRendererProps;
@@ -354,6 +359,7 @@ export default function TableNodeWrapper({tables, mdProps, cmsPrefix}: TableNode
   }) => {
     compact = compact !== undefined;
     lastCompact = lastCompact !== undefined;
+    windowScroll = windowScroll !== undefined;
     if (tableName in tables) {
       return (
         <Table

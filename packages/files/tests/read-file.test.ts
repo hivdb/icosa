@@ -14,4 +14,13 @@ describe('readFile', () => {
     });
     await expect(readFile(file)).resolves.toBe('hi');
   });
+  it.each(['application/gzip', ''])('reads gzip files of type "%s"', async type => {
+    const file = new File([gzip('hi').buffer as ArrayBuffer], 't.gz', {type});
+    await expect(readFile(file)).resolves.toBe('hi');
+  });
+  it('fails if a gzip file is damaged', async () => {
+    const damaged = gzip('hi'.repeat(100)).slice(0, 12);
+    const file = new File([damaged], 't.gz', {type: 'application/gzip'});
+    await expect(readFile(file)).rejects.toThrow('Unable to unzip t.gz');
+  });
 });

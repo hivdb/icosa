@@ -81,4 +81,15 @@ describe('remark-macro additional coverage', () => {
     expect(typeof raw?.count).toBe('number');
     expect(raw?.count).toBeGreaterThanOrEqual(0);
   });
+
+  it('finds the end of a macro in a file with CRLF', async () => {
+    const macro = RemarkMacro();
+    macro.addMacro('X', () => ({type: 'XNode'}));
+    const md = '[X]\r\ncontent\r\n[/X]\r\n';
+    const processor = unified().use(remarkParse).use(macro.attacher);
+    const file = new VFile({value: md});
+    const result: any = await processor.run(processor.parse(md), file as any);
+    expect(file.messages).toEqual([]);
+    expect(result.children[0].type).toBe('XNode');
+  });
 });

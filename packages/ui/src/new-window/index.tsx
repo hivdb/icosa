@@ -12,6 +12,10 @@ import type {
 
 const READY_EVENT = '_newwindowready';
 
+/**
+ * Render `Component` in the new window as soon as the page that opened it has
+ * sent the props
+ */
 function NewWindowPropsProvider<P extends object>({
   routeProps,
   overrideProps,
@@ -67,6 +71,17 @@ export class NewWindowRoute<P extends object> extends Route {
   }
 }
 
+/**
+ * Hook of a page that shows a part of it in a window of its own.
+ *
+ * The window is opened with the first render and shows the {@link
+ * NewWindowRoute} below the current path. It is closed when the component is
+ * removed.
+ *
+ * @param props - Props for the component of the route. Changes are passed on.
+ * @param options - Name of the window, its features, and what to do when it is
+ *   closed.
+ */
 export function useNewWindow<P extends object>(
   props: P,
   {name, onUnload, features}: UseNewWindowOptions

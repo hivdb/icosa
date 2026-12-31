@@ -32,21 +32,25 @@ export interface MacroNode extends MacroTreeNode {
 /** The arguments of a macro, such as `[name key="value"]` */
 export type MacroProps = Record<string, string>;
 
+/** What makes an element with the error message */
 export interface BadMacroNodeData extends MacroNodeData {
   hName: string;
   hChildren: Array<{ type: string; value: string }>;
 }
 
+/** The rule that a macro breaks */
 export interface BadMacroNodeProps {
   ruleId: string;
 }
 
+/** Takes the place of a macro that could not be understood */
 export interface BadMacroNode extends MacroNode {
   type: 'BadMacroNode';
   props: BadMacroNodeProps;
   data: BadMacroNodeData;
 }
 
+/** Functions for a {@link MacroFn} */
 export interface MacroHelpers {
   /** Create a BadMacroNode with a message and optional rule id. */
   badNode: (message: string, ruleId?: string) => BadMacroNode;
@@ -66,11 +70,13 @@ export type MacroFn = (
   helpers: MacroHelpers,
 ) => MacroNode | null | undefined;
 
+/** A registered macro */
 export interface MacroDef {
   fn: MacroFn;
   inline: boolean;
 }
 
+/** The registered macros by name */
 export type MacroRegistry = Record<string, MacroDef>;
 
 /**

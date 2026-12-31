@@ -16,6 +16,7 @@ import style from './style.module.scss';
 
 export type {Preset};
 
+/** The domains as {@link scaleMultipleLinears} takes them */
 function domainsToArray(domains: Preset['domains']) {
   return domains.map(
     ({posStart, posEnd, scaleRatio}) => [
@@ -30,6 +31,7 @@ const MARGIN = 120;
 const POS_GROUP_MIN_HEIGHT = 75;
 const POS_AXIS_HEIGHT = 25;
 
+/** Props of {@link GenomeMap} */
 export interface GenomeMapProps {
   /** Optional class name for the container. */
   className?: string;

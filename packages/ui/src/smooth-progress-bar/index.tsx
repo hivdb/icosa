@@ -4,6 +4,7 @@ import type {ProgressBarProps} from './progress-bar';
 
 import style from './style.module.scss';
 
+/** Props of {@link SmoothProgressBar} */
 export interface SmoothProgressBarProps extends Omit<
   ProgressBarProps, 'completed'
 > {
@@ -42,7 +43,12 @@ export default function SmoothProgressBar({
   React.useEffect(() => {
     if (prevNextProgressRef.current < nextProgress) {
       setEstProgress(progress);
-      estIntervalRef.current = (new Date().getTime() - timeStartRef.current) / progress;
+      // Nothing can be estimated before the first step is done
+      if (progress > 0) {
+        estIntervalRef.current = (
+          (new Date().getTime() - timeStartRef.current) / progress
+        );
+      }
     }
     prevNextProgressRef.current = nextProgress;
   }, [progress, nextProgress]);

@@ -33,6 +33,7 @@ export type {
 
 export { default as RefLink } from './reference-link';
 
+/** Props of {@link RefItem} */
 type RefItemProps = Omit<NumberedReference, 'name'>;
 
 /**
@@ -106,6 +107,7 @@ function RefItem({ number, itemId, linkIds, ...rest }: RefItemProps) {
   );
 }
 
+/** Props of {@link References} */
 interface ReferencesProps {
   placeholder?: React.ReactNode;
 }

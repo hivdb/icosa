@@ -28,6 +28,7 @@ function countGroups<R extends RowRecord>(
   return numGroups;
 }
 
+/** A column whose cells can be merged, at position `idx` */
 interface RowSpanColumn<R extends RowRecord> {
   name: string;
   rowSpanKeyGetter: RowSpanKeyGetter<R>;
@@ -36,6 +37,10 @@ interface RowSpanColumn<R extends RowRecord> {
   subGroups?: RowSpanGroup[];
 }
 
+/**
+ * Merged cells of a column, starting at row `rowIdxOffset`. Each number of
+ * `allNumRows` is the height of a cell.
+ */
 interface RowSpanGroup {
   colName: string;
   colIdx: number;
@@ -44,6 +49,10 @@ interface RowSpanGroup {
   subGroups?: RowSpanGroup[];
 }
 
+/**
+ * Merge the cells of the first column, then those of the next columns within
+ * each of the merged cells
+ */
 function groupByColumns<R extends RowRecord>(
   rows: R[],
   columns: RowSpanColumn<R>[],
@@ -100,6 +109,7 @@ function groupByColumns<R extends RowRecord>(
   }
 }
 
+/** Options of {@link useRowSpanMatrix} */
 interface UseRowSpanMatrixArgs<R extends RowRecord> {
   columnDefs: Array<{
     name: string;
@@ -149,7 +159,10 @@ export default function useRowSpanMatrix<R extends RowRecord>({
         .filter(({multiCells}) => !multiCells)
         .sort(({numGroups: a}, {numGroups: b}) => a - b);
 
-      if (rowSpanColumns.length === columnDefs.length) {
+      if (
+        rowSpanColumns.length === 0 ||
+        rowSpanColumns.length === columnDefs.length
+      ) {
         return matrix;
       }
 

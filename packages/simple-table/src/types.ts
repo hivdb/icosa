@@ -77,12 +77,14 @@ export type RowContext = Record<string, CellValue>;
  */
 export type RenderConfig = Record<string, CellValue>;
 
+/** Changes the value of a cell before it is rendered, sorted or exported */
 export type Decorator<T extends CellValue, R extends RowRecord> = (
   cellData: T,
   rowData: R,
   rowContext?: RowContext
 ) => T;
 
+/** Get what is shown in a cell from its value and row */
 export type ColumnRender<T extends CellValue, R extends RowRecord> = (
   cellData: T,
   rowData: R,
@@ -96,15 +98,18 @@ export type ExportRecord = {readonly [key: string]: CellValue};
 /** What the file or the clipboard gets for a cell. Lists are merged. */
 export type ExportValue = CellValue | readonly CellValue[];
 
+/** Get what is exported for a cell from its value and row */
 export type ColumnExportCell<T extends CellValue, R extends RowRecord> = (
   cellData: T,
   rowData: R
 ) => ExportValue;
 
+/** Get the value by which a row is sorted */
 export type SortKeyGetter<R extends RowRecord> = (
   row: R
 ) => RowKey;
 
+/** Options of a column. The constructor of {@link ColumnDef} explains them. */
 export interface ColumnDefOptions<
   T extends CellValue = CellValue,
   R extends RowRecord = RowRecord

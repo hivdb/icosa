@@ -2,6 +2,7 @@ import React from 'react';
 import pluralize from 'pluralize';
 import classNames from 'classnames';
 import {useDownload} from '@hivdb/files/download';
+import {getMessage} from './explain-error';
 import {downloadCodfreqs, saveAllFiles} from './fastq2codfreq';
 import Loader from '@hivdb/ui/loader';
 import TaskError from './task-error';
@@ -10,7 +11,6 @@ import TaskError from './task-error';
 import type {NGSResultsProps} from './types';
 import style from './style.module.scss';
 
-/** Display progress and downloadable results of the NGS pipeline. */
 /**
  * Display progress and allow downloading results produced by the NGS pipeline.
  * Provides buttons for fetching codfreq files, analyzing them in-app and
@@ -35,12 +35,18 @@ export default function NGSResults({
   const warnings = Object.values(progressLookup)
     .filter(({isWarning}) => isWarning);
   const finalStep = allProgress.find(({step}) => step === 'finish-task');
-  const {codfreqs} = finalStep || {codfreqs: []};
+  const codfreqs = finalStep?.codfreqs ?? [];
+  const [downloadError, setDownloadError] = React.useState<string | null>(null);
+  const taskError = error || (
+    finalStep && codfreqs.length === 0 ?
+      'The task finished without any result.' : null
+  );
 
   const {
     onInit,
     onAddFile,
     onFinish,
+    onCancel,
     loadedFiles,
     isDownloading
   } = useDownload({
@@ -51,9 +57,15 @@ export default function NGSResults({
   });
 
   const onDownload = React.useCallback(
-    (e?: React.MouseEvent<HTMLButtonElement>) => {
+    async (e?: React.MouseEvent<HTMLButtonElement>) => {
       e && e.preventDefault();
-      downloadCodfreqs(taskKey || '');
+      setDownloadError(null);
+      try {
+        await downloadCodfreqs(taskKey || '');
+      }
+      catch (e) {
+        setDownloadError(getMessage(e));
+      }
     },
     [taskKey]
   );
@@ -72,16 +84,26 @@ export default function NGSResults({
           return;
         }
       }
-      await onInit();
-      saveAllFiles(taskKey || '', {onAddFile, onFinish});
+      setDownloadError(null);
+      try {
+        await onInit();
+        await saveAllFiles(taskKey || '', {onAddFile, onFinish});
+      }
+      catch (e) {
+        onCancel();
+        // the user has closed the dialog of the browser
+        if (!(e instanceof DOMException && e.name === 'AbortError')) {
+          setDownloadError(getMessage(e));
+        }
+      }
     },
-    [taskKey, onInit, onAddFile, onFinish]
+    [taskKey, onInit, onAddFile, onFinish, onCancel]
   );
 
   const handleAnalyze = React.useCallback(
     (e?: React.MouseEvent<HTMLButtonElement>) => {
       e && e.preventDefault();
-      if (onAnalyze && codfreqs) {
+      if (onAnalyze) {
         onAnalyze(codfreqs);
       }
     },
@@ -123,7 +145,9 @@ export default function NGSResults({
         {warnings.map(({step, description}) => <li key={step}>{description}</li>)}
       </ul>
     </div> : null}
-    {error ? <TaskError message={error} taskKey={taskKey} /> : !isDownloading && codfreqs && codfreqs.length > 0 ?
+    {downloadError ?
+      <TaskError message={downloadError} taskKey={taskKey} /> : null}
+    {taskError ? <TaskError message={taskError} taskKey={taskKey} /> : !isDownloading && finalStep ?
       <div className={classNames(
         style['button-group'],
         className ? `${className}__button-group` : null
@@ -132,7 +156,7 @@ export default function NGSResults({
           style['description'],
           className ? `${className}__description` : null
         )}>
-          {pluralize("CodFreq file", codfreqs?.length ?? 0, true)}:
+          {pluralize("CodFreq file", codfreqs.length, true)}:
         </label>
         <button
          type="button"

@@ -21,6 +21,7 @@ export type JSONValue =
   | JSONValue[]
   | JSONObject;
 
+/** An object of a JSON file, such as a page of the CMS */
 export interface JSONObject {
   [key: string]: JSONValue;
 }
@@ -43,6 +44,7 @@ export type CMSPage<Content extends object = JSONObject> =
 /** What the hooks return: the content or an error, is pending, has error */
 export type CMSResult<T> = [T | Error | null, boolean, boolean | null];
 
+/** Options of {@link createCMS} */
 export interface CMSOptions {
   /** Whose stage to use when a page is rendered without a browser */
   serverHostname?: string;
@@ -57,6 +59,7 @@ declare global {
 
 const DEFAULT_SERVER_HOSTNAME = 'hivdb.stanford.edu';
 
+/** The stage of the current website, or of `serverHostname` */
 function getStage(
   stages: CMSStages,
   serverHostname = DEFAULT_SERVER_HOSTNAME
@@ -66,10 +69,14 @@ function getStage(
   return stages[hostname] || stages['*'];
 }
 
+/** Throw `message` for a missing file, and another error if loading failed */
 function assertFound(resp: Response, message: string) {
   // The storage answers 403 for a file that does not exist
   if (resp.status === 403 || resp.status === 404) {
     throw new Error(message);
+  }
+  if (resp.status >= 400) {
+    throw new Error(`Failed to load ${resp.url} (HTTP ${resp.status})`);
   }
 }
 
@@ -85,6 +92,7 @@ function memoizeLoader<A extends string[], T>(
   };
 }
 
+/** Load a text file of a stage */
 const loadText = memoizeLoader(async (path: string, stage: string) => {
   const resp = await fetch(`https://${stage}/${path}`);
   assertFound(resp, `Page not found: ${path}`);
@@ -92,14 +100,15 @@ const loadText = memoizeLoader(async (path: string, stage: string) => {
 });
 
 /**
- * React hook to load a text file from the CMS.
+ * React hook to load a text file from the CMS. When `path` changes, it returns
+ * the previous content until the new one is there.
  *
- * @param path - The file to load.
+ * @param path - The file to load. Nothing is loaded if it is empty.
  * @param config - Configuration with the stages.
  * @returns Tuple of [content or error, is pending, has error].
  */
 export function useCMS(
-  path: string,
+  path: string | undefined,
   config: CMSConfig
 ): [string | Error | null, boolean, boolean] {
   const [payload, setPayload] = useState<
@@ -109,7 +118,7 @@ export function useCMS(
 
   useEffect(
     () => {
-      if (!stages) {
+      if (!stages || !path) {
         return;
       }
       let mounted = true;
@@ -121,7 +130,7 @@ export function useCMS(
     [stages, path]
   );
 
-  return payload;
+  return path ? payload : [null, false, false];
 }
 
 /**
@@ -188,7 +197,8 @@ export function createCMS(
   }
 
   /**
-   * React hook to load a page, unless `skip` is set.
+   * React hook to load a page, unless `skip` is set. When `pageName` changes,
+   * it returns the previous page until the new one is there.
    *
    * @typeParam Content - The fields in the JSON file of the page. They are not
    *   checked.

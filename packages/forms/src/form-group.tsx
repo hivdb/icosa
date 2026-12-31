@@ -3,6 +3,7 @@ import classNames from 'classnames';
 
 import style from './style.module.scss';
 
+/** Props of {@link FormGroup} */
 export type FormGroupProps = React.ComponentPropsWithRef<'div'>;
 
 /**

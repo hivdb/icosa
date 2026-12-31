@@ -3,6 +3,7 @@ import capitalize from 'lodash/capitalize';
 
 import type {Region as RegionType, MultiScale} from './types';
 
+/** Props of {@link Region} */
 export interface RegionProps {
   /** Indentation of the label relative to the shape. */
   labelIndent?: number;

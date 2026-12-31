@@ -61,6 +61,7 @@ function makeDirectoryHandle() {
 
 beforeEach(() => {
   downloads = [];
+  URL.revokeObjectURL = () => undefined;
   const blobs: Blob[] = [];
   vi.spyOn(Date.prototype, 'getTime').mockReturnValue(NOW);
   URL.createObjectURL = blob => `blob:${blobs.push(blob as Blob) - 1}`;
@@ -112,6 +113,23 @@ describe('makeDownload', () => {
     await makeDownload('a.csv', 'text/csv', 'a');
     await new Promise(resolve => setTimeout(resolve));
     expect(document.querySelector('a')).toBeNull();
+  });
+
+  it('takes a blob without being told', async () => {
+    const blob = new Blob(['a']);
+    await makeDownload('a.txt', null, blob);
+    expect(downloads[0][1]).toBe(blob);
+  });
+
+  it('frees the memory after a while', async () => {
+    vi.useFakeTimers();
+    URL.revokeObjectURL = vi.fn();
+    await makeDownload('a.csv', 'text/csv', 'a');
+    vi.advanceTimersByTime(1000);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60000);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:0');
+    vi.useRealTimers();
   });
 
   it('writes to the file that the user chooses', async () => {

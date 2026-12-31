@@ -22,11 +22,13 @@ export function genomemapMacro(content: string, props: MacroProps) {
 
 macroPlugin.addMacro('genomemap', genomemapMacro);
 
+/** Options of {@link GenomeMapNodeWrapper} */
 interface GenomeMapNodeWrapperProps {
   /** Mapping of genome map name to preset configuration. */
   genomeMaps: Record<string, Preset>;
 }
 
+/** The fields of a node that {@link genomemapMacro} has created */
 interface GenomeMapNodeProps {
   /** Name of the genome map preset. */
   mapName: string;

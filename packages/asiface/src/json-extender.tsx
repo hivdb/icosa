@@ -106,7 +106,7 @@ export default function JSONExtender({config}: JSONExtenderProps) {
     async ([file]: File[]) => {
       if (
         !file ||
-        !(/^text\/.+$|^application\/(json|x-gzip)$|^$/.test(file.type))
+        !(/^text\/.+$|^application\/(json|(x-)?gzip)$|^$/.test(file.type))
       ) {
         return;
       }

@@ -34,6 +34,25 @@ describe('MarkdownLink', () => {
     expect(link).toHaveAttribute('href', '/test');
   });
 
+  it('keeps the colons of an address after a bang', () => {
+    const {container} = render(
+      <MarkdownLink href="!link:https://example.com">Test</MarkdownLink>
+    );
+    expect(container.querySelector('a'))
+      .toHaveAttribute('href', 'https://example.com');
+  });
+
+  it('leaves the addresses of other programs to the browser', () => {
+    const node: any = {type: 'element', tagName: 'a'};
+    const {container, queryByTestId} = render(
+      <MarkdownLink href="mailto:a@example.com" node={node}>Mail</MarkdownLink>
+    );
+    expect(queryByTestId('found-link')).toBeNull();
+    const anchor = container.querySelector('a');
+    expect(anchor).toHaveAttribute('href', 'mailto:a@example.com');
+    expect(anchor).not.toHaveAttribute('node');
+  });
+
   it('handles bang syntax without href', () => {
     const {container} = render(<MarkdownLink href="!link:">Empty</MarkdownLink>);
     const anchor = container.querySelector('a');

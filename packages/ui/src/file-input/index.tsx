@@ -42,7 +42,7 @@ export default function FileInput({
         if (!multiple) {
           processedFiles = files.slice(0, 1);
         }
-        if (files.length > 1) {
+        if (processedFiles.length > 1) {
           fname += ' ...';
         }
         setSelected(fname);
@@ -63,7 +63,10 @@ export default function FileInput({
 
   const handleDrop = React.useCallback(
     (e: React.DragEvent<HTMLSpanElement>) => {
-      e && e.preventDefault();
+      e.preventDefault();
+      if (disabled) {
+        return;
+      }
       let files: File[] = [];
       if (e.dataTransfer?.items) {
         files = Array.from(e.dataTransfer.items)
@@ -73,7 +76,7 @@ export default function FileInput({
       }
       processFiles(files);
     },
-    [processFiles]
+    [processFiles, disabled]
   );
 
   const handleUpload = React.useCallback(

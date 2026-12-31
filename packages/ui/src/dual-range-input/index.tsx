@@ -6,6 +6,13 @@ import style from './style.module.scss';
 
 export type {NumberDualRangeInputProps} from './types';
 
+/**
+ * Input for a range of numbers: a slider with two handles, and a number input
+ * on either side.
+ *
+ * The handles can't get closer than `minGap`. A typed number is passed on as it
+ * is, so `onChange` can get `NaN` or a start after the end.
+ */
 export default function NumberDualRangeInput({
   className,
   nameStart,

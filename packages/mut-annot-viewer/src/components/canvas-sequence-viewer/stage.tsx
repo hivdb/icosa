@@ -64,6 +64,7 @@ export function getKeyCmd({
 }
 
 
+/** Which positions are selected or hovered, and the state of the mouse. */
 interface SelectionState {
   mouseDown: number | false;
   mouseMoved: boolean;
@@ -75,6 +76,7 @@ interface SelectionState {
   prevSelecteds: number[];
 }
 
+/** Change some fields of the selection, or clear it with `reset`. */
 type SetSelection = (state: Partial<SelectionState> & {reset?: boolean}) => void;
 
 /**
@@ -176,10 +178,11 @@ function useKeyboard({
               !anchorPos &&
               document.activeElement === containerRef.current
             ) {
+              const {seqFragment: [posStart]} = config;
               setSelection({
-                activePos: 1,
-                anchorPos: 1,
-                curSelecteds: [1]
+                activePos: posStart,
+                anchorPos: posStart,
+                curSelecteds: [posStart]
               });
             }
             else {
@@ -194,7 +197,7 @@ function useKeyboard({
           // pass
       }
     },
-    [setSelection, anchorPos, containerRef]
+    [config, setSelection, anchorPos, containerRef]
   );
 
   const handleKeySelection = React.useMemo(
@@ -247,7 +250,7 @@ function useKeyboard({
           posEnd += numCols;
           break;
         case 'Home':
-          posEnd = 1;
+          posEnd = absPosStart;
           break;
         case 'End':
           posEnd = absPosEnd;
@@ -647,6 +650,7 @@ function useAutoScroll({
 }
 
 
+/** Props for {@link SeqViewerStage}. */
 interface SeqViewerStageProps {
   config: ConfigGenerator;
   sequence: string;

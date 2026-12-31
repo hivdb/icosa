@@ -36,6 +36,7 @@ export type SetReference = (
   incr: boolean
 ) => ReferenceNumber;
 
+/** Props of a {@link RefDataLoader} */
 export interface RefDataLoaderProps {
   /** To be called when all references are complete */
   onLoad: () => void;

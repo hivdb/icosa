@@ -6,6 +6,7 @@ import useAutoUpdate from './use-auto-update';
 import ReferenceContext from './reference-context';
 import buildRef from './build-ref';
 
+/** Props of {@link InlineRef}. Without a name, the authors and year are one. */
 export interface InlineRefProps {
   name?: string;
   identifier?: string;
@@ -26,10 +27,6 @@ export interface InlineRefProps {
  */
 export default function InlineRef({ name, identifier, ...ref }: InlineRefProps) {
   const reference = React.useContext(ReferenceContext);
-  if (!reference) {
-    return null;
-  }
-  const { getReference, setReference } = reference;
 
   useAutoUpdate();
 
@@ -44,10 +41,13 @@ export default function InlineRef({ name, identifier, ...ref }: InlineRefProps) 
   }
 
   React.useEffect(() => {
-    setReference(finalName!, ref, /* incr= */ false);
-  }, [finalName, ref, setReference]);
+    reference?.setReference(finalName, ref, /* incr= */ false);
+  }, [finalName, ref, reference]);
 
-  const storedRef = getReference(finalName!);
+  if (!reference) {
+    return null;
+  }
+  const storedRef = reference.getReference(finalName);
 
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line no-console

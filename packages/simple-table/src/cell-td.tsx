@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import style from './style.module.scss';
 import type {CellValue, RowRecord, RowContext, TableColumn} from './types';
 
+/** Props of {@link SimpleTableCellTd} */
 interface SimpleTableCellTdProps<R extends RowRecord> {
   row: R;
   rowSpan: number;

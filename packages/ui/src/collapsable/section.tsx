@@ -97,9 +97,9 @@ export function SectionInner({
         className={style['toggle-display']}
         href="#toggle-display">
         {expanded ? (
-          <FaMinusCircle aria-label="expand" />
+          <FaMinusCircle aria-label="collapse" />
         ) : (
-          <FaPlusCircle aria-label="collapse" />
+          <FaPlusCircle aria-label="expand" />
         )}
       </a>
       {renderedChildren}

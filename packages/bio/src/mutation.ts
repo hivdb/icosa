@@ -74,6 +74,7 @@ export function mutationCompare(mut1: string, mut2: string): number {
   return diff;
 }
 
+/** Options of {@link sanitizeMutations} */
 interface SanitizeOptions {
   allowPositions?: boolean;
   defaultGene?: string | null;
@@ -147,6 +148,7 @@ export function sanitizeMutations(
   ];
 }
 
+/** Text of a message, or its key if there is no text */
 function getMessage(key: string, messages: Record<string, string>): string {
   if (key in messages) {
     return messages[key];
@@ -154,6 +156,7 @@ function getMessage(key: string, messages: Record<string, string>): string {
   return `<${key}>`;
 }
 
+/** Options of {@link parseAndValidateMutation} */
 interface ParseValidateOptions {
   allowPositions?: boolean;
   defaultGene?: string | null;
@@ -162,6 +165,10 @@ interface ParseValidateOptions {
   messages?: Record<string, string>;
 }
 
+/**
+ * A mutation that was typed by the user. Only `text` and `errors` are there if
+ * it could not be understood.
+ */
 interface ParsedMutation {
   gene?: string;
   canonGene?: string;
@@ -192,11 +199,12 @@ export function parseAndValidateMutation(
 ): ParsedMutation {
   const errors: string[] = [];
   let [pos, aas,, gene] = parseMutation(mut, defaultGene);
-  if (!allowPositions && aas === null) {
+  if (
+    pos === null || gene === null || (!allowPositions && aas === null)
+  ) {
     errors.push(getMessage('mut-input-error-invalid-mutation', messages));
   }
   if (pos === null || gene === null) {
-    errors.push(getMessage('mut-input-error-invalid-mutation', messages));
     return {
       text: mut,
       errors

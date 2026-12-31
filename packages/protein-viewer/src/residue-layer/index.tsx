@@ -37,7 +37,7 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
         },
         {}
       );
-      const seleSuffix = sele ? `AND ${sele}` : '';
+      const seleSuffix = sele ? `AND (${sele})` : '';
       const posSele = residues.map(({resno}) => resno).join(' OR ');
 
       const shape = new Shape('buffer-shape', {

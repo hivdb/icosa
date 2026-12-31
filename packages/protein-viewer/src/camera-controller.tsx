@@ -34,6 +34,7 @@ interface CameraControllerProps {
 const POSITION_AXES = ['x', 'y', 'z'] as const;
 const ROTATION_AXES = ['x', 'y', 'z', 'w'] as const;
 
+/** Read the number of a slider. */
 function getNumber(event: React.ChangeEvent<HTMLInputElement>): number {
   return Number.parseFloat(event.currentTarget.value);
 }

@@ -120,7 +120,7 @@ describe('ResidueLayer', () => {
     
     expect(mockComponent.object.getAtomIndices).toHaveBeenCalled();
     const call = mockComponent.object.getAtomIndices.mock.calls[0][0];
-    expect(call.sele).toContain('AND :A');
+    expect(call.sele).toContain('AND (:A)');
   });
 
   it('does not include sele suffix when not provided', () => {

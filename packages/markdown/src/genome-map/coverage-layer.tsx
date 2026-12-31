@@ -62,6 +62,7 @@ function calcPath(
   return pathData.join(' ');
 }
 
+/** Props of {@link CovAxis} */
 interface CovAxisProps {
   /** X-axis position for the coverage axis. */
   x: number;
@@ -135,6 +136,7 @@ function CovAxis({x, scaleY, tickWidth, tickFontSize}: CovAxisProps) {
   </g>;
 }
 
+/** Props of {@link CoverageLayer} */
 export interface CoverageLayerProps extends Coverages {
   /** Vertical offset of the layer. */
   offsetY: number;

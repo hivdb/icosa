@@ -13,6 +13,7 @@ import useValidation from './use-validation';
 import style from '../style.module.scss';
 
 
+/** Guess from the name of a primer at which end it is. */
 function detectHeaderType(header: string): PrimerSeq['type'] {
   if (/forward|left|fwd|5-?end/i.test(header)) {
     return 'five-end';
@@ -24,24 +25,28 @@ function detectHeaderType(header: string): PrimerSeq['type'] {
 }
 
 
+/** Props for {@link PrimerSequenceInput}. */
 export interface PrimerSequenceInputProps<Name extends string> {
   name: Name;
   value: PrimerSeq[];
   onChange: (name: Name, value: PrimerSeq[]) => void;
 }
 
+/**
+ * List of primer sequences, which the user can enter or upload as FASTA. New
+ * primers are kept apart as pending items until the user saves them.
+ */
 export default function PrimerSequenceInput<Name extends string>({
   name,
   value,
   onChange
 }: PrimerSequenceInputProps<Name>) {
   const isMounted = useMounted();
-  const [autoIncr, setAutoIncr] = React.useState(
-    value.length > 0 ? Math.max(
-      ...value.map(({idx}) => idx)
-    ) + 1 : 0
-  );
   const [pendingItems, setPendingItems] = React.useState<PrimerSeq[]>([]);
+  // the items can also come from a file of settings
+  const autoIncr = Math.max(
+    -1, ...[...value, ...pendingItems].map(({idx}) => idx)
+  ) + 1;
   const errors = useValidation(value);
 
   const handleChange = React.useCallback(
@@ -82,7 +87,6 @@ export default function PrimerSequenceInput<Name extends string>({
         'This operation will irrecoverably remove all primer ' +
         'sequences. Please confirm:'
       )) {
-        setAutoIncr(0);
         setPendingItems([]);
         onChange(name, []);
       }
@@ -98,7 +102,6 @@ export default function PrimerSequenceInput<Name extends string>({
         sequence: '',
         type: 'both-end' as const
       }];
-      setAutoIncr(autoIncr + 1);
       setPendingItems(newPendingItems);
     },
     [pendingItems, autoIncr]
@@ -111,11 +114,18 @@ export default function PrimerSequenceInput<Name extends string>({
       for (const file of files) {
         if (
           !file ||
-          !(/^text\/.+$|^application\/x-gzip$|^$/.test(file.type))
+          !(/^text\/.+$|^application\/(x-)?gzip$|^$/.test(file.type))
         ) {
           continue;
         }
-        const rawFasta = await readFile(file);
+        let rawFasta: string;
+        try {
+          rawFasta = await readFile(file);
+        }
+        catch {
+          window.alert(`${file.name} is damaged.`);
+          continue;
+        }
         for (const {header, sequence} of parseFasta(rawFasta, file.name)) {
           newItems.push({
             idx: newAutoIncr ++,
@@ -130,7 +140,6 @@ export default function PrimerSequenceInput<Name extends string>({
         return;
       }
       onChange(name, [...value, ...newItems]);
-      setAutoIncr(newAutoIncr);
     },
     [onChange, autoIncr, name, value, isMounted]
   );
@@ -142,7 +151,8 @@ export default function PrimerSequenceInput<Name extends string>({
     {value.map(
       item => (
         <ItemInput
-         key={`primer-sequence-${item.idx}`}
+         // start over if the item is replaced
+         key={JSON.stringify(item)}
          name={name}
          value={item}
          onChange={handleChange} />

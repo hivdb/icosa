@@ -2,6 +2,7 @@ import React from 'react';
 
 import style from '../style.module.scss';
 
+/** Props of {@link PartsInput} */
 export interface PartsInputProps {
   /** Name of the field, the parts add their number. */
   name: string;
@@ -17,6 +18,7 @@ export interface PartsInputProps {
   onBlur: () => void;
 }
 
+/** Focus an element and put the caret after its text */
 function moveCaretToEnd(elem: HTMLElement) {
   elem.focus();
   const selection = window.getSelection();

@@ -5,10 +5,12 @@ import Button, {type ButtonProps} from '@hivdb/ui/button';
 import FormGroup from './form-group';
 import style from './style.module.scss';
 
+/** Props of a button, including `data-*` attributes */
 type ExtraProps = Omit<ButtonProps, 'children'> & {
   [name: `data-${string}`]: string | number | boolean | undefined;
 };
 
+/** Props of {@link FormButtons} */
 export interface FormButtonsProps {
   /** Called when the user submits the form. */
   onSubmit?: ButtonProps['onClick'];

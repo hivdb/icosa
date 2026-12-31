@@ -4,6 +4,7 @@ import type {ScrollBarProps} from './types';
 
 export type {ScrollBarProps};
 
+/** Bar below the items that can be dragged */
 function ScrollBar({onScroll}: ScrollBarProps) {
   const scrollBarRef = React.useRef<HTMLDivElement>(null);
   const dragShadowRef = React.useRef<HTMLDivElement>(null);

@@ -14,6 +14,7 @@ const FORMULA_PATTERN = /^\s*[=+\-@\uff0b\uff0d\uff1d\uff20]/;
 const PLAIN_NUMBER_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?%?$/i;
 const GAPPED_SEQUENCE_PATTERN = /^-[A-Z-]*$/;
 
+/** Whether a spreadsheet program could evaluate the value */
 function isFormulaLike(value: string): boolean {
   // Leading apostrophes are skipped so that guardFormula is reversible
   value = value.replace(/^'+/, '');
@@ -63,6 +64,7 @@ function csvUnescape(value: string): string {
   return unguardFormula(value);
 }
 
+/** Split a CSV text into cells, blank lines included */
 function _csvParse(text: string): string[][] {
   const cells = text.split(CSV_ESCAPE_PATTERN);
   let quoteCount = 0;
@@ -103,6 +105,7 @@ export type CSVRecord<K extends string = string> = {
   readonly [column in K]?: CSVCell;
 };
 
+/** How to write a row that is a list of cells */
 export interface CSVOptions {
   /** Written for an empty cell */
   missing?: string;
@@ -110,6 +113,7 @@ export interface CSVOptions {
   header?: null;
 }
 
+/** How to write a row that is an object */
 export interface CSVRecordOptions<K extends string = string> {
   /** Written for an empty cell */
   missing?: string;
@@ -182,7 +186,10 @@ function csvStringify<K extends string>(
 ): string {
   const missing = options.missing ?? '';
   return getCells(row, options.header)
-    .map(cell => cell ? csvEscape(cell.toString()) : missing)
+    .map(cell => (
+      cell !== null && cell !== undefined && cell !== '' ?
+        csvEscape(cell.toString()) : missing
+    ))
     .join(',');
 }
 

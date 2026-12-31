@@ -1,21 +1,26 @@
 import React, {useContext, useState, useEffect} from 'react';
 import Loader from './loader';
 
+/** Stands for a value that is not loaded yet */
 const EMPTY = {_emptyObject: 1} as const;
 
+/** Props of the provider of {@link AsyncContext} */
 export interface AsyncProviderProps<T> {
+  /** The value, a promise of it, or a function that loads it */
   value: T | (() => Promise<T> | T) | Promise<T>;
   children?: React.ReactNode;
 }
 
+/** Props of the consumer of {@link AsyncContext} */
 export interface AsyncConsumerProps<T> {
+  /** Called with the value once it is loaded. A loader is shown until then. */
   children: (value: T) => React.ReactNode;
 }
 
 /**
  * Create a context whose value can be asynchronously loaded.
  *
- * @param defaultValue - Initial value used before loading completes.
+ * @param defaultValue - The value without a provider.
  * @returns An object containing Provider, Consumer and `use` hook helpers.
  */
 export default function AsyncContext<T>(defaultValue: T) {
@@ -34,12 +39,20 @@ export default function AsyncContext<T>(defaultValue: T) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-      (async () => {
+      // Set when `value` has changed, so that a slow load can't replace it
+      let outdated = false;
+      const load = async () => {
         setLoading(true);
         const loadedValue = await (value instanceof Function ? value() : value);
-        setData(loadedValue as T);
-        setLoading(false);
-      })();
+        if (!outdated) {
+          setData(loadedValue as T);
+          setLoading(false);
+        }
+      };
+      void load();
+      return () => {
+        outdated = true;
+      };
     }, [value]);
 
     return <Context.Provider value={{loading, value: data}}>

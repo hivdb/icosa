@@ -35,9 +35,9 @@ describe('SectionInner', () => {
         </SectionInner>
       </Context.Provider>
     );
-    const toggle = screen.getByLabelText('collapse');
+    const toggle = screen.getByLabelText('expand');
     fireEvent.click(toggle);
-    expect(screen.getByLabelText('expand')).toBeInTheDocument();
+    expect(screen.getByLabelText('collapse')).toBeInTheDocument();
   });
 
   it('toggles expansion on touch', () => {
@@ -56,9 +56,9 @@ describe('SectionInner', () => {
         </SectionInner>
       </Context.Provider>
     );
-    const toggle = screen.getByLabelText('collapse');
+    const toggle = screen.getByLabelText('expand');
     fireEvent.touchStart(toggle);
-    expect(screen.getByLabelText('expand')).toBeInTheDocument();
+    expect(screen.getByLabelText('collapse')).toBeInTheDocument();
   });
 
   it('prevents default on touch end', () => {
@@ -76,7 +76,7 @@ describe('SectionInner', () => {
         </SectionInner>
       </Context.Provider>
     );
-    const toggle = screen.getByLabelText('collapse');
+    const toggle = screen.getByLabelText('expand');
     const event = new TouchEvent('touchend', {bubbles: true, cancelable: true});
     const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
     toggle.dispatchEvent(event);
@@ -138,7 +138,7 @@ describe('SectionInner', () => {
         </SectionInner>
       </Context.Provider>
     );
-    const toggle = screen.getByLabelText('collapse');
+    const toggle = screen.getByLabelText('expand');
     fireEvent.click(toggle);
     const section = container.querySelector('section');
     expect(section?.hasAttribute('data-expanded')).toBe(true);
@@ -160,7 +160,7 @@ describe('SectionInner', () => {
         </SectionInner>
       </Context.Provider>
     );
-    const toggle = screen.getByLabelText('collapse');
+    const toggle = screen.getByLabelText('expand');
     fireEvent.click(toggle);
     const section = container.querySelector('section');
     expect(section?.style.minHeight).toBeTruthy();

@@ -37,6 +37,7 @@ import style from '../style.module.scss';
   }
 
 
+/** Props for {@link PrimerLocationInput}. */
 export interface PrimerLocationInputProps<Name extends string> {
   config: NGS2CodFreqConfig;
   name: Name;
@@ -44,6 +45,10 @@ export interface PrimerLocationInputProps<Name extends string> {
   onChange: (name: Name, value: PrimerBed[]) => void;
 }
 
+/**
+ * List of primer locations, which the user can enter or upload as BED. New
+ * primers are kept apart as pending items until the user saves them.
+ */
 export default function PrimerLocationInput<Name extends string>({
   config,
   name,
@@ -51,22 +56,21 @@ export default function PrimerLocationInput<Name extends string>({
   onChange
 }: PrimerLocationInputProps<Name>) {
   const isMounted = useMounted();
-  const [autoIncr, setAutoIncr] = React.useState(
-    value.length > 0 ? Math.max(
-      ...value.map(({idx}) => idx)
-    ) + 1 : 0
-  );
   const [pendingItems, setPendingItems] = React.useState<PrimerBed[]>([]);
+  // the items can also come from a file of settings
+  const autoIncr = Math.max(
+    -1, ...[...value, ...pendingItems].map(({idx}) => idx)
+  ) + 1;
 
   const [
     refSequenceText,
     isRefSeqPending
-  ] = useCMS(config.refSequencePath ?? '', config);
+  ] = useCMS(config.refSequencePath, config);
 
   const refSequence = React.useMemo(
     () =>
       !isRefSeqPending && typeof refSequenceText === 'string'
-        ? parseFasta(refSequenceText, 'ref')[0].sequence
+        ? parseFasta(refSequenceText, 'ref')[0]?.sequence ?? null
         : null,
     [refSequenceText, isRefSeqPending]
   );
@@ -111,7 +115,6 @@ export default function PrimerLocationInput<Name extends string>({
         'This operation will irrecoverably remove all primer ' +
         'sequences. Please confirm:'
       )) {
-        setAutoIncr(0);
         setPendingItems([]);
         onChange(name, []);
       }
@@ -130,7 +133,6 @@ export default function PrimerLocationInput<Name extends string>({
         score: 60,
         strand: '+' as const
       }];
-      setAutoIncr(autoIncr + 1);
       setPendingItems(newPendingItems);
     },
     [pendingItems, autoIncr, config.refSequenceName]
@@ -143,11 +145,18 @@ export default function PrimerLocationInput<Name extends string>({
       for (const file of files) {
         if (
           !file ||
-          !(/^text\/.+$|^application\/x-gzip$|^$/.test(file.type))
+          !(/^text\/.+$|^application\/(x-)?gzip$|^$/.test(file.type))
         ) {
           continue;
         }
-        const rawBed = await readFile(file);
+        let rawBed: string;
+        try {
+          rawBed = await readFile(file);
+        }
+        catch {
+          window.alert(`${file.name} is damaged.`);
+          continue;
+        }
         for (const row of rawBed.split(/[\r\n]+/g)) {
           const [, start, end, name,, strand] = row.split('\t');
           const startNum = Number(start);
@@ -158,10 +167,10 @@ export default function PrimerLocationInput<Name extends string>({
               region: config.refSequenceName || '<Unknown>',
               start: startNum,
               end: endNum,
-              name: name || `Primer-${autoIncr + 1}`,
+              name: name || `Primer-${newAutoIncr}`,
               score: 60,
               // drop invalid strand
-              strand: guess_strand(strand, name)
+              strand: guess_strand(strand, name ?? '')
             });
           }
         }
@@ -171,7 +180,6 @@ export default function PrimerLocationInput<Name extends string>({
         return;
       }
       onChange(name, [...value, ...newItems]);
-      setAutoIncr(newAutoIncr);
     },
     [autoIncr, onChange, name, value, config.refSequenceName, isMounted]
   );
@@ -185,7 +193,8 @@ export default function PrimerLocationInput<Name extends string>({
           {value.map(
             item => (
               <ItemInput
-               key={`primer-bed-${item.idx}`}
+               // start over if the item is replaced
+               key={JSON.stringify(item)}
                name={name}
                value={item}
                refSequence={refSequence ?? ''}

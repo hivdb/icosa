@@ -83,7 +83,7 @@ export default function ASILoader({
     ([file]: File[]) => {
       if (
         !file ||
-        !(/^text\/.+$|^application\/(xml|x-gzip)$|^$/.test(file.type))
+        !(/^text\/.+$|^application\/(xml|(x-)?gzip)$|^$/.test(file.type))
       ) {
         return;
       }
@@ -114,7 +114,7 @@ export default function ASILoader({
     <FileInput
      name="asi-custom"
      accept={
-       "application/x-gzip,text/xml,application/xml,.xml,.xml.gz"
+       "application/gzip,application/x-gzip,text/xml,application/xml,.xml,.xml.gz"
      }
      onChange={handleFileSelect} />
   </>;

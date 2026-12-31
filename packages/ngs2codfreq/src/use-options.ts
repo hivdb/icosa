@@ -1,4 +1,5 @@
 import set from 'lodash/set';
+import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
 import {useState, useCallback, useMemo} from 'react';
 import createPersistedState from '@hivdb/hooks/use-persisted-state';
@@ -7,12 +8,14 @@ import {
   defaultFastpConfig,
   defaultCutadaptConfig,
   defaultIvarConfig,
+  fillConfigs,
   type ChangeOption,
   type NGSOptions,
   type OptionName,
   type OptionValue
 } from './options-form/types';
 
+/** Every site has its own settings. */
 const PERSISTED_OPTIONS_KEY = (
   '--ngs2codfreq-persisted-settings-' +
   window.location.pathname
@@ -37,17 +40,14 @@ const usePersistedOptions = createPersistedState<NGSOptions>(
 export default function useOptions(): [NGSOptions, ChangeOption, boolean] {
   const [persistedOptions, setPersistedOptions] = usePersistedOptions({});
   const [options, setOptions] = useState<NGSOptions>({
-    fastpConfig: {...defaultFastpConfig},
-    cutadaptConfig: {...defaultCutadaptConfig},
-    ivarConfig: {...defaultIvarConfig},
     saveInBrowser: true,
-    primerType: 'off',
-    ...persistedOptions
+    ...persistedOptions,
+    ...fillConfigs(persistedOptions)
   });
 
   const onChange = useCallback(
     <Name extends OptionName>(key: Name, value: OptionValue<Name>) => {
-      const newOptions: NGSOptions = {...options};
+      const newOptions = cloneDeep(options);
       if (key === '.') {
         Object.assign(newOptions, value);
       }

@@ -4,6 +4,7 @@ import type {PaginatorItemProps} from './types';
 
 export type {PaginatorItemProps};
 
+/** An item of the paginator */
 function PaginatorItem({
   index,
   name,
@@ -58,8 +59,10 @@ function PaginatorItem({
 export default React.memo(
   PaginatorItem,
   (prev, next) => (
+    prev.index === next.index &&
     prev.name === next.name &&
     prev.href === next.href &&
+    prev.onClick === next.onClick &&
     prev.children === next.children &&
     prev.isSelected === next.isSelected &&
     prev.isHovering === next.isHovering &&

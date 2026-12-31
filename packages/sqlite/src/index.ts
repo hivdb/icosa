@@ -24,6 +24,7 @@ declare global {
   }
 }
 
+/** Send a request to a worker */
 function postRequest(worker: Worker, request: WorkerRequest): void {
   worker.postMessage(request);
 }
@@ -31,6 +32,7 @@ function postRequest(worker: Worker, request: WorkerRequest): void {
 const BASE_URI = 's3-us-west-2.amazonaws.com/cms.hivdb.org';
 
 
+/** Downloads of the databases by address. See {@link loadBinary}. */
 const _loadBinary = memoize(async function _loadBinary(dbURI: string) {
   const resp = await fetch(dbURI, {cache: 'default'});
   if (resp.status === 403 || resp.status === 404) {
@@ -76,6 +78,7 @@ const MAX_WORKERS = Math.min(
   Math.ceil((window.navigator.deviceMemory || 2) * 2)
 );
 
+/** The workers of a database */
 interface WorkerPool {
   /** The workers that have the database open and run no query */
   idle: Worker[];
@@ -187,6 +190,7 @@ async function withWorker<Result>(
 }
 
 
+/** A query, and where to find the database */
 interface ExecSQLArgs {
   sql: string;
   params?: BindParams;
@@ -249,6 +253,10 @@ async function execSQL(queryString: string): Promise<QueryExecResult[]> {
 }
 
 
+/**
+ * Options of {@link useQuery}. The first three are required unless `skip` is
+ * set.
+ */
 interface UseQueryArgs {
   sql?: string;
   params?: BindParams;
@@ -259,6 +267,7 @@ interface UseQueryArgs {
   camel?: boolean;
 }
 
+/** What {@link useQuery} returns */
 export interface QueryState<Row> {
   /** The rows. Not available while pending, skipped or after an error. */
   payload?: Row[];

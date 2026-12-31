@@ -1,6 +1,7 @@
 import React from 'react';
 import type {Match, Router} from 'found';
 
+/** Props of {@link CustomColors} */
 export interface CustomColorsProps extends React.HTMLAttributes<HTMLElement> {
   /** Mapping of CSS variable names to color values. */
   colors?: Record<string, string>;

@@ -1,5 +1,6 @@
 import React, {ReactNode} from 'react';
 
+/** The data of a reference. See {@link buildRef}. */
 export interface BuildRefProps {
   authors?: ReactNode;
   title?: ReactNode;

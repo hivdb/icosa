@@ -15,6 +15,10 @@ const Anchor = ({
   <a {...props} target={anchorTarget} />
 );
 
+/**
+ * Link to a page of the website (`to`) or to any address (`href`). With
+ * `linkStyle="help"`, it opens in a small window.
+ */
 const Link: React.FC<LinkProps> = ({
   to,
   children,

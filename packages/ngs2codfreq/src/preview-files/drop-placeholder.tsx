@@ -23,7 +23,6 @@ export default function DropPlaceholder({
   curDragFile,
   className
 }: DropPlaceholderProps) {
-  // console.log(curDragFile);
   const allowDrop = (
     curDragFile &&
     (allowFiles ? allowFiles.includes(curDragFile) : true) &&
@@ -49,6 +48,8 @@ export default function DropPlaceholder({
 
   const handleDrop = React.useCallback(
     (event: React.DragEvent<HTMLLIElement>) => {
+      // or Firefox opens the dropped text
+      event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
       event.currentTarget.dataset.dropping = 'false';
       const payload = JSON.parse(

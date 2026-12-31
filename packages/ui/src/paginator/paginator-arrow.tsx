@@ -3,6 +3,7 @@ import { getIndex } from './funcs';
 import style from './style.module.scss';
 import type {PaginatorArrowProps, UsePaginatorArrowProps} from './types';
 
+/** Link to the previous or the next item */
 function PaginatorArrow({
   direction,
   onClick
@@ -44,6 +45,7 @@ const MemoPaginatorArrow = React.memo(
   )
 );
 
+/** Hook for the two arrows, which select the item next to the current one */
 export default function usePaginatorArrow({
   currentSelected,
   childItems,

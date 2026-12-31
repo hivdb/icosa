@@ -4,6 +4,7 @@ import FieldLabel from './field-label';
 import FormGroup from './form-group';
 import ValueViewer from './value-viewer';
 
+/** Props of {@link ReadOnlyInput} */
 export interface ReadOnlyInputProps {
   /** Name of the field. */
   name: string;

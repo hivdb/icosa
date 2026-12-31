@@ -18,14 +18,19 @@ interface Row {
   refs: {name: string; year: number}[];
   counts: Record<string, number>;
   note: string;
+  study: {tags: string[]; failures: number};
 }
 
 const ROWS: Row[] = [
   {
     drug: 'DTG', fold: 1.25, refs: [{name: 'Smith', year: 2020}],
-    counts: {'': 3, total: 5}, note: ''
+    counts: {'': 3, total: 5}, note: '',
+    study: {tags: ['a', 'b'], failures: 0}
   },
-  {drug: 'BIC', fold: null, refs: [], counts: {total: 4}, note: ''}
+  {
+    drug: 'BIC', fold: null, refs: [], counts: {total: 4}, note: '',
+    study: {tags: [], failures: 0}
+  }
 ];
 
 const COLUMNS = [
@@ -42,15 +47,21 @@ const COLUMNS = [
   new ColumnDef<any, any>({
     name: 'counts', label: 'Counts', exportCell: (counts: any) => counts
   }),
-  new ColumnDef<any, any>({name: 'note', label: 'Note'})
+  new ColumnDef<any, any>({name: 'note', label: 'Note'}),
+  new ColumnDef<any, any>({
+    name: 'study.tags', label: 'Tags', exportRaw: true
+  }),
+  new ColumnDef<any, any>({
+    name: 'study.failures', label: 'Failures', exportRaw: true
+  })
 ];
 
 /** What the user gets: without the row to skip and the column without values */
 const EXPECTED = [
   ['Drug', 'Median fold', 'Refs: name', 'Refs: year', 'Counts',
-    'Counts: total'],
-  ['DTG', '1.25', 'Smith', '2020', '3', '5'],
-  ['BIC', '', '', '', '', '4']
+    'Counts: total', 'Study.tags', 'Study.failures'],
+  ['DTG', '1.25', 'Smith', '2020', '3', '5', 'a, b', '0'],
+  ['BIC', '', '', '', '', '4', '', '0']
 ];
 
 function Table() {
@@ -123,7 +134,9 @@ describe('useDownloadButton', () => {
     expect(makeDownload).toHaveBeenCalledWith(
       'datasheet.csv',
       'text/csv;charset=utf-8',
-      '\ufeff' + EXPECTED.map(row => row.join(',')).join('\n')
+      '\ufeff' + EXPECTED.map(
+        row => row.map(v => v.includes(',') ? `"${v}"` : v).join(',')
+      ).join('\n')
     );
   });
 

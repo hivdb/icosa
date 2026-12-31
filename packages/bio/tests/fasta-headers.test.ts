@@ -16,8 +16,8 @@ describe('sanitizeHeader', () => {
 describe('parseFasta', () => {
   it('names sequences without a header after the file', () => {
     expect(parseFasta('ACGT\n>\nAC', 'my.fasta')).toEqual([
-      {header: 'my.fasta unamed sample: 1', sequence: 'ACGT', size: 4},
-      {header: 'my.fasta unamed sample: 2', sequence: 'AC', size: 2}
+      {header: 'my.fasta unnamed sample: 1', sequence: 'ACGT', size: 4},
+      {header: 'my.fasta unnamed sample: 2', sequence: 'AC', size: 2}
     ]);
   });
 

@@ -172,6 +172,7 @@ function useConfig({
 }
 
 
+/** Props for {@link CanvasSequenceViewer}. */
 interface CanvasSequenceViewerProps {
   size: SeqViewerSize;
   className?: string;

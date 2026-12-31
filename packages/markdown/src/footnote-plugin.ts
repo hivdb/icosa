@@ -19,6 +19,7 @@ declare module 'mdast' {
   }
 }
 
+/** What makes an element with an identifier */
 function refElementData(
   hName: RefElementData['hName'], identifier: string
 ): RefElementData {

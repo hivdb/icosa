@@ -1,5 +1,6 @@
 import React from 'react';
 
+/** Props of {@link ProgressBar} */
 export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Percentage between 0 and 100. */
   completed: number;

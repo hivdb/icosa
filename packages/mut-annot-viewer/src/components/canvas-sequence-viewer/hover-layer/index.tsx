@@ -8,6 +8,7 @@ import type {Position} from '../../../types';
 import type ConfigGenerator from '../config-generator';
 import type {UnderscoreAnnotAtCoord} from '../config-generator';
 
+/** Props for {@link HoverLayer}. */
 interface HoverLayerProps {
   hoverPos?: number;
   hoverUSAnnot: UnderscoreAnnotAtCoord;
@@ -43,6 +44,7 @@ export default function HoverLayer({
               )
             )
             .map(({position}) => position)
+            .filter(p => p >= posStart && p <= posEnd)
         );
       }
       const positions = [];

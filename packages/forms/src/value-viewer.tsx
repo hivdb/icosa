@@ -3,6 +3,7 @@ import classNames from 'classnames';
 
 import style from './style.module.scss';
 
+/** Props of {@link ValueViewer} */
 export interface ValueViewerProps extends React.ComponentPropsWithRef<'div'> {
   /** Whether the value can't be changed. */
   readOnly?: boolean;

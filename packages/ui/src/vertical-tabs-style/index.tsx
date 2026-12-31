@@ -6,11 +6,13 @@ import style from './style.module.scss';
 
 export default style as {readonly [key: string]: string};
 
+/** Props of {@link ToggleTabs} */
 interface ToggleTabsProps {
   expansion: boolean;
   onToggle: () => void;
 }
 
+/** Button that shows or hides the list of tabs */
 function ToggleTabs({expansion, onToggle}: ToggleTabsProps) {
   return <div className={style['toggle-tabs']}>
     <button
@@ -22,6 +24,14 @@ function ToggleTabs({expansion, onToggle}: ToggleTabsProps) {
   </div>;
 }
 
+/**
+ * Hook for vertical tabs that can be hidden. They are hidden at first if the
+ * window is narrow, and again when it is resized to be so.
+ *
+ * @param hideIfNarrowerThan - Width of the window in pixels.
+ * @returns Whether the tabs are shown, the button to change that, and a
+ *   function to choose again by the width of the window.
+ */
 export function useToggleTabs(hideIfNarrowerThan = 900) {
   const defaultExpansion = window.innerWidth >= hideIfNarrowerThan;
   const [expansion, setExpansion] = React.useState(defaultExpansion);

@@ -67,6 +67,7 @@ function getTicks(
   return uniq(allPositions);
 }
 
+/** Props of {@link PositionAxis} */
 export interface PositionAxisProps {
   /** Font size for tick labels. */
   tickFontSize?: number;

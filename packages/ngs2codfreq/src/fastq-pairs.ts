@@ -10,6 +10,7 @@ const PAIRED_FASTQ_MARKER = ['1', '2'];
 const INVALID_PAIRED_FASTQ_MARKER = /[1-9]0*[12]|[^0]00+[12]|[12]\d/;
 
 
+/** Returns the length of the shorter text. */
 function getShortLen(text1: string, text2: string): number {
   const text1Len = text1.length;
   const text2Len = text2.length;
@@ -17,6 +18,11 @@ function getShortLen(text1: string, text2: string): number {
 }
 
 
+/**
+ * Find where one text has "1" and the other "2", such as in R1 and R2.
+ *
+ * @returns Offset of the marker, or -1 if the texts differ in another way.
+ */
 function findPairedMarker(text1: string, text2: string): number {
   let diffcount = 0;
   let diffpos = -1;
@@ -49,6 +55,7 @@ function findPairedMarker(text1: string, text2: string): number {
 }
 
 
+/** Yields every combination of two items. */
 function* pairingFiles<T>(filenames: T[]): Generator<[T, T]> {
   const filenamesLen = filenames.length;
   for (let i = 0; i < filenamesLen; i ++) {
@@ -229,6 +236,12 @@ export function splicePair(
 }
 
 
+/**
+ * Find out how the names of two files show that they are a pair.
+ *
+ * @yields A pattern for every delimiter which splits the names into parts that
+ *   only differ by a marker.
+ */
 function* findPatterns(f1: File, f2: File): Generator<PairPattern> {
   const fn1 = f1.name;
   const fn2 = f2.name;
@@ -300,9 +313,7 @@ function* findPatterns(f1: File, f2: File): Generator<PairPattern> {
  *   SampleExample1.fastq <-> SampleExample2.fastq
  *   SampleExample_1.fastq <-> SampleExample_2.fastq.gz
  *   SampleExample_1.FASTQ.GZ <-> SampleExample_2.fastq.gz
- */
-/**
- * Identify pairs of FASTQ files based on their file names.
+ *
  * @param files - list of uploaded files.
  * @yields FastqPair objects describing detected pairs or singletons.
  */

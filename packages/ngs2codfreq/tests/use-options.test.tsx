@@ -210,4 +210,12 @@ describe('useOptions', () => {
       expect(isDefault).toBe(true);
     });
   });
+
+  it('does not change the options passed before', () => {
+    const {result} = renderHook(() => useOptions());
+    const [before, onChange] = result.current;
+    act(() => onChange('fastpConfig.nBaseLimit', 9));
+    expect(before.fastpConfig!.nBaseLimit).toBe(5);
+    expect(result.current[0].fastpConfig!.nBaseLimit).toBe(9);
+  });
 });

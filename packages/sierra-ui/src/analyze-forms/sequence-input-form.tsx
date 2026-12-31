@@ -78,7 +78,7 @@ export default function SequenceInputForm({
 
   const handleUpload = React.useCallback((files: File[]) => {
     const file = files[0];
-    if (!file || !(/^text\/.+$|^application\/x-gzip$|^$/.test(file.type))) {
+    if (!file || !(/^text\/.+$|^application\/(x-)?gzip$|^$/.test(file.type))) {
       return;
     }
     readFile(file).then(seq => setSequence(seq));
@@ -207,7 +207,7 @@ export default function SequenceInputForm({
          onChange={handleUpload}
          name="fasta-file"
          accept={
-           'application/x-gzip,text/plain,text/x-fasta,' +
+           'application/gzip,application/x-gzip,text/plain,text/x-fasta,' +
            '.gz,.fasta,.fas,.fna'
          }
         />

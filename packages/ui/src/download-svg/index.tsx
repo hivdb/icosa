@@ -5,6 +5,7 @@ import type {ButtonProps} from '../button';
 import {makeDownload} from '@hivdb/files/download';
 import style from './style.module.scss';
 
+/** Props of {@link DownloadSVG} */
 export interface DownloadSVGProps extends Omit<
   ButtonProps, 'name' | 'target' | 'children' | 'onClick'
 > {

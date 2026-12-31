@@ -4,6 +4,10 @@ import type {Text as KonvaText} from 'konva/lib/shapes/Text';
 
 import type ConfigGenerator from '../config-generator';
 
+/**
+ * Props for {@link UnderscoreAnnotGroup}. `x` and `y` are the top left
+ * corner of the line.
+ */
 interface UnderscoreAnnotGroupProps {
   annotName: string;
   x: number;
@@ -32,7 +36,7 @@ export default function UnderscoreAnnotGroup({
 
   React.useEffect(
     () => setCurrentWidth(textRef.current?.width() ?? posItemSizePixel),
-    [posItemSizePixel]
+    [annotName, hoverTextFontSizePixel, posItemSizePixel]
   );
 
   const textOffset = React.useMemo(

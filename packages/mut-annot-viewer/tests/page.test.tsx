@@ -67,6 +67,30 @@ describe('mutation annotation viewer', () => {
     expect(legend()).toMatchSnapshot('RBD');
   });
 
+  it('goes back to the region shown before', async () => {
+    const {goBack} = await openSpike();
+    choose('S1 (1-686)', 'RBD (306-534)');
+    await waitFor(() => expect(residues()).toHaveLength(229));
+    goBack();
+    await waitFor(() => expect(residues()).toHaveLength(686));
+  });
+
+  it('selects from the start of the region with the keyboard', async () => {
+    await openSpike('?region=RBD');
+    const stage = screen.getByTestId('react-konva-stage').parentElement!;
+    const selected = () => screen
+      .getAllByTestId('react-konva-group')
+      .map(({textContent}) => textContent)
+      .filter(text => /^(\d+)\1$/.test(text!));
+    stage.focus();
+    fireEvent.keyUp(document, {key: 'Tab'});
+    await waitFor(() => expect(selected()).toEqual(['306306']));
+    fireEvent.keyDown(stage, {key: 'End'});
+    await waitFor(() => expect(selected()).toEqual(['534534']));
+    fireEvent.keyDown(stage, {key: 'Home'});
+    await waitFor(() => expect(selected()).toEqual(['306306']));
+  });
+
   it('starts with the region of the address', async () => {
     await openSpike('?region=RBD');
     expect(residues()).toHaveLength(229);
