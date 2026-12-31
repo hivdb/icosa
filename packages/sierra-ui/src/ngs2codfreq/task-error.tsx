@@ -1,5 +1,3 @@
-import React from 'react';
-
 import explainError, {findAffected} from './explain-error';
 import style from './style.module.scss';
 

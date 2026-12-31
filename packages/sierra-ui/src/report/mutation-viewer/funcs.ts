@@ -1,4 +1,3 @@
-import GMRegion from '@hivdb/markdown/genome-map/region';
 import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 import type {MergeableMutation} from '@hivdb/bio/shorten-mutation-list';
 

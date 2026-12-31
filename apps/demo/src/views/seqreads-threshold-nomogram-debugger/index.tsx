@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Nomogram from '@hivdb/sierra-ui/seqreads-threshold-nomogram';
 
 import report from './example-report.json';

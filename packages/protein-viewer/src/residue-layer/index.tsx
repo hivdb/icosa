@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import {useEffect} from 'react';
 import {useComponent, useStage} from '../ngl';
 import {Color, Selection, TextBuffer, Shape} from 'ngl';
 import type {ShapeComponent, Structure} from 'ngl';
@@ -26,7 +26,7 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
   const stage = useStage();
   const component = useComponent();
 
-  const {children, onHover, tooltipRef} = useHoverResidues(sele, residues);
+  const {children, onHover, tooltipRef} = useHoverResidues(residues);
 
   useEffect(
     () => {
@@ -75,13 +75,11 @@ export default function ResidueLayer({sele, residues}: ResidueLayerProps) {
 
   useEffect(
     () => {
-      if (onHover) {
-        stage.mouseControls.remove('hoverPick');
-        stage.signals.hovered.add(onHover);
-        return () => {
-          stage.signals.hovered.remove(onHover);
-        };
-      }
+      stage.mouseControls.remove('hoverPick');
+      stage.signals.hovered.add(onHover);
+      return () => {
+        stage.signals.hovered.remove(onHover);
+      };
     },
     [stage, onHover]
   );

@@ -1,7 +1,7 @@
 import React from 'react';
 import { getIndex } from './funcs';
 import style from './style.module.scss';
-import type {PaginatorArrowProps, UsePaginatorArrowProps, PaginatorChildItem} from './types';
+import type {PaginatorArrowProps, UsePaginatorArrowProps} from './types';
 
 function PaginatorArrow({
   direction,

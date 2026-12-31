@@ -3,6 +3,13 @@ import Link from '../link';
 
 import style from './style.module.scss';
 
+declare global {
+  interface Window {
+    /** Set by the website when it renders pages without a browser */
+    __SERVER_RENDERING?: boolean;
+  }
+}
+
 let _isPositionStickySupported: boolean | undefined;
 
 function isPositionStickySupported() {

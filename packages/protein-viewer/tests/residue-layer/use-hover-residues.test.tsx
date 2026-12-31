@@ -18,7 +18,7 @@ describe('useHoverResidues', () => {
 
   it('updates tooltip description on hover', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     act(() => {
@@ -33,7 +33,7 @@ describe('useHoverResidues', () => {
 
   it('uses qualifiedName when desc is not provided', () => {
     const residues: ResidueAnnot[] = [{resno: 1, label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     act(() => {
@@ -45,7 +45,7 @@ describe('useHoverResidues', () => {
 
   it('uses qualifiedName when desc is null', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: null as any, label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     act(() => {
@@ -57,7 +57,7 @@ describe('useHoverResidues', () => {
 
   it('hides tooltip when hovering over non-annotated residue', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     // First show tooltip
@@ -76,7 +76,7 @@ describe('useHoverResidues', () => {
 
   it('hides tooltip when proxy has bond instead of atom', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     act(() => {
@@ -93,7 +93,7 @@ describe('useHoverResidues', () => {
 
   it('hides tooltip when proxy is null', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     // First show tooltip
@@ -112,7 +112,7 @@ describe('useHoverResidues', () => {
 
   it('does nothing when tooltip ref is not set', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     
     // Should not throw
     expect(() => {
@@ -128,7 +128,7 @@ describe('useHoverResidues', () => {
       {resno: 2, desc: 'Second', label: 'B', bgColor: 'green', color: 'yellow'},
       {resno: 3, desc: 'Third', label: 'C', bgColor: 'purple', color: 'white'}
     ];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     act(() => {
@@ -140,7 +140,7 @@ describe('useHoverResidues', () => {
 
   it('returns stable onHover callback across rerenders', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result, rerender} = renderHook(() => useHoverResidues('', residues));
+    const {result, rerender} = renderHook(() => useHoverResidues(residues));
     
     const firstCallback = result.current.onHover;
     rerender();
@@ -154,7 +154,7 @@ describe('useHoverResidues', () => {
     const residues2: ResidueAnnot[] = [{resno: 1, desc: 'NewDesc', label: 'A', bgColor: 'red', color: 'blue'}];
     
     const {result, rerender} = renderHook(
-      ({residues}) => useHoverResidues('', residues),
+      ({residues}) => useHoverResidues(residues),
       {initialProps: {residues: residues1}}
     );
     
@@ -175,7 +175,7 @@ describe('useHoverResidues', () => {
 
   it('handles proxy with neither atom nor bond', () => {
     const residues: ResidueAnnot[] = [{resno: 1, desc: 'Desc1', label: 'A', bgColor: 'red', color: 'blue'}];
-    const {result} = renderHook(() => useHoverResidues('', residues));
+    const {result} = renderHook(() => useHoverResidues(residues));
     result.current.tooltipRef.current = tooltip;
     
     // First show tooltip

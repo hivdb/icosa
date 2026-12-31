@@ -1,4 +1,3 @@
-import React from 'react';
 import type {ReactNode} from 'react';
 import '@hivdb/styles/griddle-table.scss';
 import {FaRegPlusSquare} from '@react-icons/all-files/fa/FaRegPlusSquare';

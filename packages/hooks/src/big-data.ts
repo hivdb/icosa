@@ -1,4 +1,3 @@
-import {useMemo} from 'react';
 import localforage from 'localforage';
 import useSmartAsync from './use-smart-async';
 import type {PromiseFn} from './use-smart-async';

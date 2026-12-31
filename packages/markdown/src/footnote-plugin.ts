@@ -49,7 +49,7 @@ export default function footnoteReferencePlugin() {
     // to replace [^id] with a ref-link node, while avoiding links.
     visit(tree, 'text', (node, index, parent) => {
       if (!parent || index === undefined || parent.type === 'link') {
-        return;
+        return undefined;
       }
       const {value} = node;
       const out: PhrasingContent[] = [];
@@ -67,13 +67,14 @@ export default function footnoteReferencePlugin() {
         out.push(refLink as object as PhrasingContent);
         last = match.index + raw.length;
       }
-      if (out.length > 0) {
-        if (last < value.length) {
-          out.push({type: 'text', value: value.slice(last)});
-        }
-        parent.children.splice(index, 1, ...out);
-        return index + out.length;
+      if (out.length === 0) {
+        return undefined;
       }
+      if (last < value.length) {
+        out.push({type: 'text', value: value.slice(last)});
+      }
+      parent.children.splice(index, 1, ...out);
+      return index + out.length;
     });
   };
 }

@@ -40,7 +40,7 @@ function groupSections(
     } else if (level >= minLevel) {
       if (curSectionLevel === 0 || level <= curSectionLevel) {
         // new section at current level
-        pushSection(sections, curSectionParas, curSectionLevel, startIdx, sections.length);
+        pushSection(sections, curSectionParas, curSectionLevel);
         curSectionLevel = level;
         curSectionParas = [node];
       } else {
@@ -51,19 +51,17 @@ function groupSections(
       }
     } else {
       // encountered a heading above the current level; stop here
-      pushSection(sections, curSectionParas, curSectionLevel, startIdx, sections.length);
+      pushSection(sections, curSectionParas, curSectionLevel);
       return [sections, idx - 1];
     }
   }
-  pushSection(sections, curSectionParas, curSectionLevel, startIdx, sections.length);
+  pushSection(sections, curSectionParas, curSectionLevel);
   return [sections, nodes.length];
 
   function pushSection(
     out: ElementContent[],
     children: ElementContent[],
-    level: number,
-    keyStart: number,
-    keyIdx: number
+    level: number
   ) {
     if (children.length > 0) {
       out.push({

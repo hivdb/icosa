@@ -44,6 +44,7 @@ export async function showFilePicker(
       suggestedName: fileName
     });
   }
+  return undefined;
 }
 
 /**

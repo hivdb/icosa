@@ -42,7 +42,6 @@ interface SequenceReportsProps {
 function SequenceReports({
   config,
   output,
-  match,
   loaded,
   sequences,
   currentSelected,

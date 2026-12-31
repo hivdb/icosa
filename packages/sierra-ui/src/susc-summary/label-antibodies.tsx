@@ -1,4 +1,3 @@
-import React from 'react';
 import lazy from '@hivdb/ui/lazy';
 import {HoverPopup} from '@hivdb/ui/popup';
 import {ConfigContext} from '../report';

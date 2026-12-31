@@ -1,4 +1,4 @@
-import React, {ReactElement} from 'react';
+import {ReactElement} from 'react';
 import useExtendVariables from '../use-extend-variables';
 import useApolloClient from '../../../use-apollo-client';
 
@@ -29,7 +29,6 @@ interface ReportByReadsContainerProps {
 function ReportByReadsContainer({
   config,
   router,
-  match,
   lazyLoad,
   output,
   allSequenceReads,

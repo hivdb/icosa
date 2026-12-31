@@ -80,9 +80,7 @@ export function useNewWindow<P extends object>(
   }
 
   React.useEffect(() => {
-    if (!isChild) {
-      return () => childWindowRef.current?.close();
-    }
+    return isChild ? undefined : () => childWindowRef.current?.close();
   }, [isChild]);
 
   const handleClose = React.useCallback(() => {
@@ -111,6 +109,7 @@ export function useNewWindow<P extends object>(
         clearInterval(closeCheckerInterval);
       };
     }
+    return undefined;
   }, [props, isChild, name, features, handleClose]);
 
   return {

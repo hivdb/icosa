@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 
 /**
  * Configuration options for fastp trimming tool.

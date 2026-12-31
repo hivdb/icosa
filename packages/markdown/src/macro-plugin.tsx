@@ -1,4 +1,3 @@
-import React from 'react';
 import RemarkMacro from './vendor/remark-macro';
 
 const macro = RemarkMacro();

@@ -1,4 +1,4 @@
-import React, {ReactElement} from 'react';
+import {ReactElement} from 'react';
 import useApolloClient from '../../../use-apollo-client';
 import useExtendVariables from '../use-extend-variables';
 
@@ -29,7 +29,6 @@ function ReportBySequencesContainer({
   config,
   lazyLoad,
   output,
-  match,
   sequences,
   currentSelected
 }: ReportBySequencesContainerProps): ReactElement {

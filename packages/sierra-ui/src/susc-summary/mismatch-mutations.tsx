@@ -3,7 +3,7 @@ import pluralize from 'pluralize';
 import shortenMutationList from '@hivdb/bio/shorten-mutation-list';
 
 import style from './style.module.scss';
-import type {SuscSummary, Mutation, Variant} from './types';
+import type {SuscSummary, Variant} from './types';
 
 /**
  * Props for {@link MismatchMutations} component.

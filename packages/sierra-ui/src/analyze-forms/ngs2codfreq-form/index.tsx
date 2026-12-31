@@ -94,6 +94,7 @@ export default function NGS2CodFreqForm({
         });
         return false;
       }
+      return true;
     },
     [taskKey, router, redirectTo]
   );

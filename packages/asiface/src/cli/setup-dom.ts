@@ -8,7 +8,7 @@ const {window} = new JSDOM('');
  * so that the output is the same as in a browser, where xml-formatter keeps it.
  */
 class XMLSerializerWithDeclaration extends window.XMLSerializer {
-  serializeToString(node: Node): string {
+  override serializeToString(node: Node): string {
     const xml = super.serializeToString(node);
     return node.nodeType === window.Node.DOCUMENT_NODE ?
       `<?xml version="1.0" encoding="UTF-8" standalone="no"?>${xml}` :

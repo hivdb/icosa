@@ -1,4 +1,3 @@
-import React from 'react';
 import {ReportSection, ValidationReport} from '../../report';
 import DRMutationByTypes from
   '../../report/dr-interpretation/dr-mutation-by-types';

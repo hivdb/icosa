@@ -1,4 +1,4 @@
-import { ReactElement, useMemo } from 'react';
+import { ReactElement } from 'react';
 import useApolloClient from '../../../use-apollo-client';
 
 import ConfigContext from '../../../config-context';
@@ -45,11 +45,6 @@ export default function TabularReportBySequencesContainer({
   const handleExtendVariables = useExtendVariables({
     config: config as {allGenes: string[]}
   });
-
-  const curSubOptions = useMemo(
-    () => subOptions.filter((_, idx) => subOptionIndices.includes(idx)),
-    [subOptionIndices]
-  );
 
   return <SequenceAnalysisLayout
    query={getQuery()}

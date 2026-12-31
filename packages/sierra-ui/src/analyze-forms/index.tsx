@@ -7,7 +7,6 @@ import PatternsInputForm from './patterns-input-form';
 import SequenceInputForm from './sequence-input-form';
 import SequenceReadsInputForm from './sequence-reads-input-form';
 import NGS2CodFreqForm from './ngs2codfreq-form';
-import useBasePath from './use-base-path';
 import type {AnalyzeFormsProps, AnalyzeTab} from './types';
 
 export type {AnalyzeFormsProps, AnalyzeTab};

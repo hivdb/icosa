@@ -1,4 +1,3 @@
-import React from 'react';
 import type {Match, Router} from 'found';
 
 import ConfigContext from '../../config-context';

@@ -5,11 +5,10 @@ import type {ResidueAnnot} from '../types';
 /**
  * Hook providing hover tooltip behaviour for residue annotations.
  *
- * @param sele - NGL selection string (unused but kept for API compatibility)
  * @param residues - Array of residue annotations with descriptions
  * @returns Tooltip content, hover handler and ref to tooltip element
  */
-export default function useHoverResidues(sele: string | undefined, residues: ResidueAnnot[]) {
+export default function useHoverResidues(residues: ResidueAnnot[]) {
   const [desc, setDesc] = React.useState<string | undefined>();
 
   const tooltipRef = React.useRef<HTMLDivElement>(null);

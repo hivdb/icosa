@@ -1,6 +1,6 @@
 import React from 'react';
 import { getIndex } from './funcs';
-import type {UseScrollOffsetProps, PaginatorChildItem} from './types';
+import type {UseScrollOffsetProps} from './types';
 
 function calcInitScrollOffset({
   currentSelected,

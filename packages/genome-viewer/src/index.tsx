@@ -1,4 +1,3 @@
-import React from 'react';
 import {Route, RouteRenderArgs} from 'found';
 import makeClassNames from 'classnames';
 import lazy from '@hivdb/ui/lazy';
@@ -32,7 +31,7 @@ export default function GenomeViewerRoutes({
   return (
     <Route path={pathPrefix} Component={wrapper}>
       <Route
-        render={({props}: RouteRenderArgs) => {
+        render={() => {
           const promise = (async () => {
             const {presets} = await indexLoader();
             return {

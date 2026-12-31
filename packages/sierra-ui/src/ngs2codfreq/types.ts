@@ -41,7 +41,7 @@ export interface UpdateProgressArgs {
   progress: ProgressPayload;
   progressLookup: Record<string, ProgressPayload>;
   forceUpdate: () => void;
-  onTriggerRunner?: (taskKey: string) => boolean | void;
+  onTriggerRunner?: (taskKey: string) => boolean;
   onLoad?: (codfreqs: unknown[]) => void;
 }
 
@@ -66,7 +66,7 @@ export interface ProgressPayload {
 export interface NGS2CodFreqProps {
   showOptionsForm?: boolean;
   taskKey?: string;
-  onTriggerRunner?: (taskKey: string) => boolean | void;
+  onTriggerRunner?: (taskKey: string) => boolean;
   onLoad?: (codfreqs: unknown[]) => void;
   onAnalyze?: (codfreqs: unknown[]) => void;
   className?: string;

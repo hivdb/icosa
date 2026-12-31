@@ -1,5 +1,3 @@
-import React from 'react';
-
 import ReportSection from '../report-section';
 import DRMutationByTypes from './dr-mutation-by-types';
 import DRCommentByTypes from '../dr-comment-by-types';
