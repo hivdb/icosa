@@ -18,7 +18,9 @@ vi.mock('@hivdb/sierra-ui/config-context', () => ({
   // Provide a lightweight AsyncContext replacement suitable for tests
   default: {
     Provider: ({children}: any) => <>{children}</>,
-    use: () => [{messages: {}, refSequencePath: '', refSequenceName: 'Ref'}, false]
+    Consumer: ({children}: any) => (
+      <>{children({messages: {}, refSequencePath: '', refSequenceName: 'Ref'})}</>
+    )
   },
   // Avoid network; resolve provided config immediately
   useConfigLoader: (cfg: any) => async () => cfg

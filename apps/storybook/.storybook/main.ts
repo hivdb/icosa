@@ -18,7 +18,9 @@ const config: StorybookConfig = {
       'genome-viewer',
       'protein-viewer',
       'mut-annot-viewer',
+      'ngs2codfreq',
       'sierra-ui',
+      'sierra-views',
       'asiface'
     ]
   }],

@@ -69,7 +69,7 @@ Note: The per-test timeout is configured in `vitest.config.ts`, but that doesnâ€
 
 * A new component needs a story in `packages/*/stories`.
 * `yarn typecheck`, `yarn lint` (no `any`, not even from a library) and `yarn build` must pass.
-* After a change of a query in `packages/sierra-ui/src/views` run `yarn graphql-types`, which writes the type of its result into `*.graphql.types.ts`.
+* After a change of a query in `packages/sierra-views/src` run `yarn graphql-types`, which writes the type of its result into `*.graphql.types.ts`.
 * `yarn build` rewrites the `exports` in each `package.json`; commit the result.
 * A package may only import from another one through its name (`@hivdb/ui/button`), never through a relative path, and must list it in its `dependencies`.
 

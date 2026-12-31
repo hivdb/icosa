@@ -1,12 +1,12 @@
 /**
  * Write the types of what Sierra returns for the queries of
- * `packages/sierra-ui/src/views/<virus>` next to each query, in
+ * `packages/sierra-views/src/<virus>` next to each query, in
  * `*.graphql.types.ts`.
  *
  * With --check, fail if a file had to change, which means that somebody
  * changed a query and forgot to run this.
  *
- * The schemas in `packages/sierra-ui/graphql` are copies of
+ * The schemas in `packages/sierra-views/graphql` are copies of
  * `src/test/resources/expected/schema.graphqls` of the Sierra services.
  */
 import {existsSync, globSync, readFileSync, writeFileSync} from 'node:fs';
@@ -19,8 +19,8 @@ import {
 import {createServer} from 'vite';
 
 const root = path.join(import.meta.dirname, '..');
-const pkgDir = path.join(root, 'packages/sierra-ui');
-const views = path.join(pkgDir, 'src/views');
+const pkgDir = path.join(root, 'packages/sierra-views');
+const views = path.join(pkgDir, 'src');
 const VIRUSES = ['hiv', 'sars2', 'ebv', 'hbv', 'hcv'];
 const isCheck = process.argv.includes('--check');
 

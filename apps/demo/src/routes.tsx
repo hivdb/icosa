@@ -2,11 +2,11 @@ import {Route} from 'found';
 
 import Layout from '@hivdb/ui/layout';
 import Home from './views/home';
-import SARS2Routes from '@hivdb/sierra-ui/views/sars2';
-import HIVRoutes from '@hivdb/sierra-ui/views/hiv';
-import EBVRoutes from '@hivdb/sierra-ui/views/ebv';
-import HBVRoutes from '@hivdb/sierra-ui/views/hbv';
-import HCVRoutes from '@hivdb/sierra-ui/views/hcv';
+import SARS2Routes from '@hivdb/sierra-views/sars2';
+import HIVRoutes from '@hivdb/sierra-views/hiv';
+import EBVRoutes from '@hivdb/sierra-views/ebv';
+import HBVRoutes from '@hivdb/sierra-views/hbv';
+import HCVRoutes from '@hivdb/sierra-views/hcv';
 import MutAnnotViewerRoutes from '@hivdb/mut-annot-viewer';
 import GenomeViewerRoutes from '@hivdb/genome-viewer';
 import NGS2CodFreqDev from './views/ngs2codfreq-dev';

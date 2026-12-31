@@ -6,6 +6,6 @@ import path from 'node:path';
  * tsconfig.json.
  */
 export default {
-  find: /^@hivdb\/([a-z-]+)(\/.*)?$/,
+  find: /^@hivdb\/([a-z\d-]+)(\/.*)?$/,
   replacement: path.join(import.meta.dirname, 'packages/$1/src$2')
 };

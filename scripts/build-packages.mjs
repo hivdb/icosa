@@ -18,7 +18,8 @@ import {build} from 'rolldown';
 const PACKAGES = [
   'csv', 'colors', 'styles', 'cms', 'hooks', 'sqlite', 'bio', 'sheet', 'files',
   'ui', 'forms', 'simple-table', 'markdown', 'genome-viewer',
-  'protein-viewer', 'mut-annot-viewer', 'sierra-ui', 'asiface'
+  'protein-viewer', 'mut-annot-viewer', 'ngs2codfreq', 'sierra-ui',
+  'sierra-views', 'asiface'
 ];
 
 const root = path.join(import.meta.dirname, '..');
