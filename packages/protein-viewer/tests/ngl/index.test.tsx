@@ -227,7 +227,10 @@ describe('StructureComponent', () => {
     expect(screen.queryByText(/6M0J/)).toBeNull();
     expect(await screen.findByText('rcsb://6M0J on stage')).toBeInTheDocument();
     const [component] = stages[0].components;
-    expect(component.representations).toEqual([['tube', undefined]]);
+    // Added by an effect, which can run after the text is there
+    await waitFor(() => (
+      expect(component.representations).toEqual([['tube', undefined]])
+    ));
 
     rerender(
       <Stage {...SIZE}>
