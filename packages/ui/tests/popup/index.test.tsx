@@ -1,31 +1,49 @@
-import {render, screen} from '@testing-library/react';
-import {describe, it, expect, vi} from 'vitest';
-import '@testing-library/jest-dom';
-
-vi.mock('reactjs-popup', () => ({
-  __esModule: true,
-  default: vi.fn(({children, trigger}) => (
-    <div data-testid="popup">
-      {trigger}
-      {children}
-    </div>
-  ))
-}));
-
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import {HoverPopup} from '../../src/popup';
-import ReactJSPopup from 'reactjs-popup';
 
 describe('HoverPopup', () => {
-  it('renders children directly when no message', () => {
-    const {container} = render(<HoverPopup>Trigger</HoverPopup>);
-    expect(container).toHaveTextContent('Trigger');
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('renders popup when message provided', () => {
-    render(<HoverPopup message={<span>Msg</span>}>Trig</HoverPopup>);
-    expect(ReactJSPopup).toHaveBeenCalled();
-    expect(screen.getByTestId('popup')).toHaveTextContent('Trig');
-    expect(screen.getByTestId('popup')).toHaveTextContent('Msg');
+  it('renders only the children without a message', () => {
+    const {container} = render(<HoverPopup>Trigger</HoverPopup>);
+    expect(container.innerHTML).toBe('Trigger');
+  });
+
+  it('shows the message after the delay', () => {
+    const {rerender} = render(
+      <HoverPopup delay={300} className="small" message="Old">M184V</HoverPopup>
+    );
+    const trigger = screen.getByText('M184V');
+    expect(trigger.classList).toContain('small-trigger');
+    expect(trigger.dataset.noUnderline).toBeUndefined();
+    fireEvent.mouseEnter(trigger);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    act(() => void vi.advanceTimersByTime(300));
+    const popup = screen.getByRole('tooltip');
+    expect(popup.textContent).toBe('Old');
+    expect(popup.classList).toContain('small-content');
+    expect(popup.querySelector('svg')!.classList).toContain('small-arrow');
+
+    // an open popup is not out of date
+    rerender(
+      <HoverPopup noUnderline message={<a href="#x">New</a>}>M184V</HoverPopup>
+    );
+    expect(screen.getByRole('tooltip').textContent).toBe('New');
+    expect(screen.getByText('M184V').dataset.noUnderline).toBe('');
+  });
+
+  it('describes the control inside of it to the keyboard', () => {
+    render(<HoverPopup message="Primer name"><input /></HoverPopup>);
+    const input = screen.getByRole('textbox');
+    act(() => input.focus());
+    expect(input.getAttribute('aria-describedby'))
+      .toBe(screen.getByRole('tooltip').id);
+    act(() => input.blur());
+    expect(screen.queryByRole('tooltip')).toBeNull();
   });
 });
-

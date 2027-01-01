@@ -1,0 +1,39 @@
+@use "@hivdb/styles/select" as *;
+
+.preset-selection {
+  text-align: left;
+}
+
+.large {
+  max-width: 32rem;
+  margin-left: auto;
+  margin-right: auto;
+  @include large-select('large-select');
+}
+
+.small {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 1rem;
+  @include small-select('small-select');
+
+  .small-select:global(__value-container) {
+    padding: 4px 10px 4px 6px;
+  }
+
+  .small-select:global(__control),
+  .small-select:global(__placeholder),
+  .small-select:global(__single-value),
+  .small-select:global(__option) {
+    font-size: .7rem;
+    line-height: 1.15;
+  }
+
+  .small-select:global(__option) {
+    padding: 6px;
+  }
+
+  .small-select:global(__dropdown-indicator) {
+    width: 20px;
+  }
+}

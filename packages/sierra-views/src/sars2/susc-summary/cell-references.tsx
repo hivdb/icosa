@@ -1,6 +1,4 @@
 import React from 'react';
-import createGlobalState from '@hivdb/hooks/create-global-state';
-import type {GlobalStateHandle} from '@hivdb/hooks/create-global-state';
 import {FaEllipsisH} from '@react-icons/all-files/fa/FaEllipsisH';
 import Link from '@hivdb/ui/link';
 import ExtLink from '@hivdb/ui/link/external';
@@ -9,30 +7,35 @@ import {RefLink} from '@hivdb/ui/references';
 import type {Reference} from './types';
 import style from './style.module.scss';
 
-const GLOBAL_STATE_KEY = '--susc-summary-toggle-cell-references';
+/** Whether the lists of references on this page are expanded */
+let isExpanded = false;
+/** Called when that changes */
+const listeners = new Set<() => void>();
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    // The next page starts collapsed
+    if (listeners.size === 0) {
+      isExpanded = false;
+    }
+  };
+};
+
+/** Expand or collapse all lists of references */
+const toggleAll = () => {
+  isExpanded = !isExpanded;
+  listeners.forEach(listener => listener());
+};
 
 /**
- * Hook managing global expansion state for reference lists.
- * The state is shared across component instances using `create-global-state`.
+ * Hook managing the expansion of the reference lists. All of them share it.
  *
  * @returns Tuple containing the current expansion state and a toggle function.
  */
 function useToggleExpansion(): [boolean, () => void] {
-  const globalState = React.useRef<GlobalStateHandle<boolean> | null>(
-    null
-  );
-  const [expansion, setExpansion] = React.useState(false);
-  React.useEffect(() => {
-    globalState.current = createGlobalState(GLOBAL_STATE_KEY, setExpansion, false);
-    return () => {
-      globalState.current?.deregister();
-    };
-  }, []);
-  const globalToggleExpansion = React.useCallback(() => {
-    setExpansion((prev) => !prev);
-    globalState.current?.emit(!expansion);
-  }, [expansion]);
-  return [expansion, globalToggleExpansion];
+  return [React.useSyncExternalStore(subscribe, () => isExpanded), toggleAll];
 }
 
 /**

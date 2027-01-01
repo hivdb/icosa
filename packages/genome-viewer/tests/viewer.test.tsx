@@ -33,7 +33,7 @@ describe('GenomeViewerLoader', () => {
     const context = {router: {push: vi.fn()}, match: {location: {pathname: '/genome-viewer/foo/'}}};
     const {container} = render(
       <RouterContext.Provider value={context}>
-        <GenomeViewer presetLoader={presetLoader} />
+        <GenomeViewer name="foo" makePresetLoader={() => presetLoader} />
       </RouterContext.Provider>
     );
 

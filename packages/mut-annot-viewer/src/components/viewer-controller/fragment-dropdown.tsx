@@ -1,5 +1,6 @@
 import React from 'react';
-import Dropdown from '@hivdb/ui/dropdown';
+import Select from '@hivdb/ui/select';
+import type {SelectOption} from '@hivdb/ui/select';
 
 import type {FragmentOption} from '../../types';
 
@@ -36,21 +37,26 @@ export default function FragmentDropdown({
     const match = fragmentOptions.find(({seqFragment: [s, e]}) => (
       s === posStart && e === posEnd
     ));
-    return match ? match.name : fragmentOptions[0]?.name;
-  }, [fragmentOptions, seqFragment]);
+    const name = match ? match.name : fragmentOptions[0]?.name;
+    return options.find(({value}) => value === name) ?? null;
+  }, [options, fragmentOptions, seqFragment]);
 
   const handleChange = React.useCallback(
-    ({value}: {value: string}) => onChange(value),
+    (option: SelectOption | null) => option?.value && onChange(option.value),
     [onChange]
   );
 
   return (
     <div className={style['input-group']}>
       <h3>Select a region:</h3>
-      <Dropdown
+      <Select
+       name="fragment"
+       aria-label="Select a region"
+       classNamePrefix={style.select}
        value={curValue}
        options={options}
-       onChange={handleChange} />
+       onChange={handleChange}
+       isSearchable={false} />
     </div>
   );
 }

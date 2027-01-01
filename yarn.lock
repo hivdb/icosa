@@ -938,6 +938,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@hivdb/genome-viewer@workspace:packages/genome-viewer"
   dependencies:
+    "@hivdb/hooks": "workspace:^"
     "@hivdb/markdown": "workspace:^"
     "@hivdb/styles": "workspace:^"
     "@hivdb/ui": "workspace:^"
@@ -953,7 +954,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@hivdb/hooks@workspace:packages/hooks"
   dependencies:
-    fast-memoize: "npm:^2.5.2"
     localforage: "npm:^1.10.0"
     lodash: "npm:^4.18.1"
   peerDependencies:
@@ -1214,8 +1214,6 @@ __metadata:
     lodash: "npm:^4.18.1"
     react-children-utilities: "npm:2.10.0"
     react-select: "npm:5.10.2"
-    reactjs-popup: "npm:2.0.6"
-    sleep-promise: "npm:^9.1.0"
     svg-crowbar: "npm:^0.7.0"
   peerDependencies:
     found: ^1.3.0
@@ -4734,13 +4732,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-memoize@npm:^2.5.2":
-  version: 2.5.2
-  resolution: "fast-memoize@npm:2.5.2"
-  checksum: 10c0/6f658f182f6eaf25a8ecdaf49affee4cac20df4e61e7ef3f04145fb86e887e7a0bd9975740ce88a9015da99459d7386eaf1342ac15be820f72f4be1ecf934d95
-  languageName: node
-  linkType: hard
-
 "fast-string-truncated-width@npm:^3.0.2":
   version: 3.0.3
   resolution: "fast-string-truncated-width@npm:3.0.3"
@@ -7932,16 +7923,6 @@ __metadata:
   version: 19.3.1
   resolution: "react@npm:19.3.1"
   checksum: 10c0/f0ed036d1223562c09c8347858ca712733ea6e27a30db709ee9c3f3f176d3e9e767afce735d59956addf3d030102e256bba82dea635fc1bdb0e01107e98fef10
-  languageName: node
-  linkType: hard
-
-"reactjs-popup@npm:2.0.6":
-  version: 2.0.6
-  resolution: "reactjs-popup@npm:2.0.6"
-  peerDependencies:
-    react: ">=16"
-    react-dom: ">=16"
-  checksum: 10c0/3f51ff3872a3a338027717cb8c3d51e25ef314f0c5475f105314acb6ef208f13ddebde8e8a466cf1cdc2919e874dc0b76d23934d5d6a0628492eae109a76f683
   languageName: node
   linkType: hard
 

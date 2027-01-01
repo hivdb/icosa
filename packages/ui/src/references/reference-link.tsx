@@ -1,10 +1,13 @@
 import React from 'react';
 import { useRouter } from 'found';
-import Popup from 'reactjs-popup';
 import Children from 'react-children-utilities';
+
+import { usePopupTrigger } from '../popup/use-popup';
+import type { PopupTriggerProps } from '../popup';
 
 import ReferenceContext from './reference-context';
 import type { ReferenceObject } from './reference-context';
+import useAutoUpdate from './use-auto-update';
 import InlineRef from './inline-reference';
 import buildRef, { BuildRefProps } from './build-ref';
 import { focusElement } from './funcs';
@@ -32,18 +35,16 @@ function RefLinkInternal({
     addLink,
     getLinkId,
     getNumber,
-    getItemId,
-    listenOnUpdate
+    getItemId
   },
   ...ref
 }: RefLinkInternalProps) {
   const linkRef = React.useRef<HTMLAnchorElement>(null);
   const id = React.useId();
+  // For the data, which can be loaded later
+  useAutoUpdate();
   // The id changes when the links before this one are added or removed
-  const linkId = React.useSyncExternalStore(
-    listenOnUpdate,
-    () => getLinkId(name, id)
-  );
+  const linkId = getLinkId(name, id);
 
   // `ref` is a new object each time. Store the data only when it changes, so
   // that links with different data for a reference can't take turns forever
@@ -121,12 +122,20 @@ function RefLinkInternal({
     [location, router]
   );
 
+  const { getTriggerProps, renderPopup } = usePopupTrigger<null>({
+    on: 'click',
+    arrow: true,
+    theme: 'none',
+    className: `${style['ref-popup']}-content`,
+    arrowClassName: `${style['ref-popup']}-arrow`
+  });
+
   if (!loaded) {
     return null;
   }
 
-  const trigger = (
-    <sup>
+  const renderTrigger = (props?: PopupTriggerProps) => (
+    <sup {...props}>
       <a
         className={style['ref-link']}
         onClick={handleClick}
@@ -140,23 +149,16 @@ function RefLinkInternal({
   );
 
   return ensureLoaded(
-    () => (
-      <Popup
-        on="click"
-        position={["top center", "right center", "bottom center", "left center"]}
-        className={style['ref-popup']}
-        closeOnDocumentClick
-        keepTooltipInside
-        repositionOnResize
-        trigger={trigger}
-      >
+    () => <>
+      {renderTrigger(getTriggerProps(null))}
+      {renderPopup(() => <>
         <a onClick={handleAnchorClick} href={`#${anchorTarget}`}>
           {number}
         </a>.{' '}
         {buildRef(getReference(name) ?? {})}
-      </Popup>
-    ),
-    trigger
+      </>)}
+    </>,
+    renderTrigger()
   );
 }
 

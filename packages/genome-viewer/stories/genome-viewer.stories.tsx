@@ -8,7 +8,7 @@ const presets = [
   {name: 'hiv2-pol', label: 'HIV-2 pol'}
 ];
 
-const presetLoader = async () => ({
+const makePresetLoader = () => async () => ({
   presets,
   name: 'hiv1-pol',
   label: 'HIV-1 pol',
@@ -49,7 +49,7 @@ const meta = {
   decorators: [
     Story => <div className={style['genome-viewer']}><Story /></div>
   ],
-  args: {presetLoader}
+  args: {makePresetLoader, name: 'hiv1-pol'}
 } satisfies Meta<typeof GenomeViewer>;
 
 export default meta;

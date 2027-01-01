@@ -1,7 +1,6 @@
-import React from 'react';
 import {useRouter} from 'found';
 
-import BigData, {isBigData} from '@hivdb/hooks/big-data';
+import BigData from '@hivdb/hooks/big-data';
 import type {SequenceReads as ParsedSequenceReads} from '@hivdb/bio/sequence-reads';
 
 import {getLocationState} from '../location-state';
@@ -12,24 +11,6 @@ import useAddParams from './use-add-params';
 function useSeqReadsKey(): string | undefined {
   const {match: {location}} = useRouter();
   return getLocationState(location).allSequenceReads;
-}
-
-/**
- * Call a function when the page was opened without sequence reads.
- *
- * @param callback - Usually goes back to the input form
- */
-export function useWhenNoSeqReads(callback: () => void) {
-  const isMissing = !isBigData(useSeqReadsKey());
-  React.useEffect(
-    () => {
-      if (isMissing) {
-        callback();
-      }
-    },
-    // The callback is a new function at every render
-    [isMissing] // eslint-disable-line react-hooks/exhaustive-deps
-  );
 }
 
 /**

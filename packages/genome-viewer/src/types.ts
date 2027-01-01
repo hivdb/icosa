@@ -2,7 +2,6 @@
  * Type definitions for genome viewer components.
  */
 
-import type {DropdownOption} from '@hivdb/ui/dropdown';
 import type {
   Domain,
   Position,
@@ -18,39 +17,30 @@ export interface PresetSummary {
   label: React.ReactNode;
 }
 
-/**
- * Props for the PresetSelection component.
- */
-export interface PresetSelectionProps {
-  className?: string;
-  options: DropdownOption[];
-  as?:
-    | keyof React.JSX.IntrinsicElements
-    | React.ComponentType<React.PropsWithChildren<{className?: string}>>;
-}
+/** A genome map, together with the list of all maps */
+export type PresetWithIndex = Preset & {presets: PresetSummary[]};
 
-/**
- * Props for the GenomeViewer component.
- */
+/** Get the function which loads a map. */
+export type MakePresetLoader = (name: string) => () => Promise<PresetWithIndex>;
+
+/** Props for the GenomeViewer component. */
 export interface GenomeViewerProps {
-  options: DropdownOption[];
-  preset: Preset;
+  makePresetLoader: MakePresetLoader;
+  /** Name of the map. */
+  name: string;
 }
 
-/**
- * Props for the GenomeViewerLoader component.
- */
-export interface GenomeViewerLoaderProps {
-  presetLoader: () => Promise<Preset & {presets: {name: string; label: React.ReactNode}[]}>;
+/** Props for the PresetIndex component. */
+export interface PresetIndexProps {
+  indexLoader: () => Promise<{presets: PresetSummary[]}>;
 }
 
 /**
  * Props for the GenomeViewerRoutes component.
  */
-export interface GenomeViewerRoutesProps {
+export interface GenomeViewerRoutesProps extends PresetIndexProps {
   pathPrefix?: string;
-  indexLoader: () => Promise<{presets: PresetSummary[]}>;
-  makePresetLoader: (name: string) => GenomeViewerLoaderProps['presetLoader'];
+  makePresetLoader: MakePresetLoader;
   colors?: Record<string, string>;
   className?: string;
 }

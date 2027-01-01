@@ -1,32 +1,38 @@
 import React from 'react';
 import classNames from 'classnames';
-import ReactJSPopup from 'reactjs-popup';
 
-/** Where `reactjs-popup` places a popup */
-type PopupPosition = `${'top' | 'right' | 'bottom' | 'left'} center`;
-
+import {usePopupTrigger} from './use-popup';
+import type {PopupSide} from './place';
 import style from './style.module.scss';
 
+export {usePopup} from './use-popup';
+export type {PopupOptions, PopupResult, PopupTriggerProps} from './use-popup';
+export type {PopupSide} from './place';
 
-const POSITION_NEXT: Record<'top' | 'right' | 'bottom' | 'left', 'top' | 'right' | 'bottom' | 'left'> = {
-  top: 'right',
-  right: 'bottom',
-  bottom: 'left',
-  left: 'top'
-};
 /** Props of {@link HoverPopup} */
 export interface HoverPopupProps {
+  /** Remove the dotted line under the children. */
   noUnderline?: boolean;
   children: React.ReactNode;
+  /** The contents of the popup. They can have links. */
   message?: React.ReactNode;
+  /** How long the pointer must be over the children, in ms. */
   delay?: number;
-  position?: 'top' | 'right' | 'bottom' | 'left';
+  /** The preferred side of the children. Another one is used without room. */
+  position?: PopupSide;
+  /**
+   * Names of CSS classes, to which `-trigger`, `-content` and `-arrow` are
+   * added for the three parts.
+   */
   className?: string;
 }
 
 /**
- * Show a message when the mouse is over the children. Without a message, only
- * the children are rendered.
+ * Show a message when the pointer is over the children, or when the keyboard is
+ * on a link or a control in them. Without a message, only the children are
+ * rendered.
+ *
+ * Use `usePopup` for many triggers, or for another look.
  */
 export function HoverPopup({
   noUnderline = false,
@@ -36,46 +42,29 @@ export function HoverPopup({
   message,
   className
 }: HoverPopupProps) {
-  const classNameArr = className ? className.split(/\s+/) : [];
-  classNameArr.push(style['icosa-popup']);
-
-  const positions = React.useMemo<PopupPosition[]>(
-    () => {
-      let curPos = position;
-      const positions: PopupPosition[] = [];
-      for (let i = 0; i < 4; i ++) {
-        positions.push(`${curPos} center` as PopupPosition);
-        curPos = POSITION_NEXT[curPos];
-      }
-      return positions;
-    },
-    [position]
-  );
+  const names = className?.split(/\s+/).filter(Boolean) ?? [];
+  const {getTriggerProps, renderPopup} = usePopupTrigger<null>({
+    position,
+    delay,
+    interactive: true,
+    arrow: true,
+    theme: 'dark',
+    className: classNames(names.map(name => `${name}-content`)),
+    arrowClassName: classNames(names.map(name => `${name}-arrow`))
+  });
 
   if (!message) {
     return children;
   }
-  else {
-    return (
-      <ReactJSPopup
-       on="hover"
-       mouseEnterDelay={delay}
-       position={positions}
-       className={classNames(...classNameArr)}
-       closeOnDocumentClick
-       keepTooltipInside
-       repositionOnResize
-       trigger={(
-         <span
-          data-no-underline={noUnderline ? '' : undefined}
-          className={classNames(
-            ...classNameArr.map(kls => `${kls}-trigger`)
-          )}>
-           {children}
-         </span>
-       )}>
-        {message}
-      </ReactJSPopup>
-    );
-  }
+  return <>
+    <span
+     data-no-underline={noUnderline ? '' : undefined}
+     className={classNames(
+       [...names, style['icosa-popup']].map(name => `${name}-trigger`)
+     )}
+     {...getTriggerProps(null)}>
+      {children}
+    </span>
+    {renderPopup(() => message)}
+  </>;
 }

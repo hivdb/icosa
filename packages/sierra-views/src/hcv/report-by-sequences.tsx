@@ -1,8 +1,10 @@
 import React from 'react';
 
 import type {Sequence, SequenceAnalysisArgs} from '@hivdb/sierra-ui/analysis-types';
+import {isBigData} from '@hivdb/hooks/big-data';
+import {getLocationState} from '@hivdb/sierra-ui/location-state';
 import ConfigContext from '@hivdb/sierra-ui/config-context';
-import SeqLoader, {useWhenNoSequence} from '@hivdb/sierra-ui/sequence-loader';
+import SeqLoader from '@hivdb/sierra-ui/sequence-loader';
 import SequenceAnalysisLayout from '@hivdb/sierra-ui/sequence-analysis-layout';
 import {useReportPaginator} from '@hivdb/sierra-ui/report';
 import PageBreak from '@hivdb/ui/page-break';
@@ -11,7 +13,7 @@ import useApolloClient from '@hivdb/sierra-ui/use-apollo-client';
 import useExtendVariables from './use-extend-variables';
 import PrintHeader from './print-header';
 import SingleSequenceReport from './report-by-sequences/single-report';
-import {hasCriticalProblem} from '../helpers';
+import {hasCriticalProblem, useBackToForm} from '../helpers';
 import type {ReportContainerProps, ReportPageProps} from '../types';
 import query from './sequence-query.graphql';
 import type {HCVSequenceReport} from './sequence-query.graphql.types';
@@ -99,9 +101,8 @@ function AnalyzeSequences({
 
 /** The page with the reports about the sequences of the input form */
 export default function SequenceReport({match, router}: ReportPageProps) {
-  useWhenNoSequence(() => router.replace({
-    pathname: match.location.pathname.replace(/report\/?$/, '')
-  }));
+  const {sequences} = getLocationState(match.location);
+  useBackToForm(!isBigData(sequences), {match, router});
   const {output = 'default'} = match.location.query || {};
   return <ConfigContext.Consumer>
     {config => <SeqLoader lazyLoad={output !== 'printable'}>

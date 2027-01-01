@@ -1,5 +1,6 @@
 import React from 'react';
-import Dropdown from '@hivdb/ui/dropdown';
+import Select from '@hivdb/ui/select';
+import type {SelectOption} from '@hivdb/ui/select';
 import CheckboxInput from '@hivdb/ui/checkbox-input';
 
 import type {
@@ -66,7 +67,11 @@ export default function AnnotCategory({
   );
 
   const handleAdd = React.useCallback(
-    ({value}: {value: string}) => {
+    (option: SelectOption | null) => {
+      const value = option?.value;
+      if (value === undefined) {
+        return;
+      }
       const {multiSelect} = annotCategory;
       if (multiSelect) {
         if (curAnnotNames.some(name => name === value)) {
@@ -177,12 +182,15 @@ export default function AnnotCategory({
           :
         </h3> : null}
         {dropdown ?
-          <Dropdown
-           value={value}
+          <Select
+           name={`annot-select-${catName}`}
+           aria-label={`Select ${displayName}`}
+           classNamePrefix={style.select}
+           value={options.find(option => option.value === value) ?? null}
            options={options}
            placeholder={`Select ${displayName}...`}
-           className={style['dropdown-annotations']}
-           onChange={handleAdd} /> : null}
+           onChange={handleAdd}
+           isSearchable={false} /> : null}
         {checkbox && options.length > 0 ? <h3>
           <CheckboxInput
            id={`annot-checkbox-${catName}`}

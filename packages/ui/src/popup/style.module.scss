@@ -1,4 +1,75 @@
+@use "@hivdb/styles" as *;
 @use "@hivdb/styles/popup" as *;
+
+.popup {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: max-content;
+
+  // The pointer passes through it, so it never holds itself open
+  &:not([data-interactive]) {
+    pointer-events: none;
+  }
+}
+
+.light {
+  max-width: min(32rem, calc(100vw - 12px));
+  padding: .35rem .6rem;
+  border: 1px solid color(name-mercury);
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  color: color(body-text);
+  font-family: $base-font-family;
+  font-size: .9rem;
+  font-weight: normal;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+
+// Its place along the edge is set by the component
+.arrow {
+  position: absolute;
+  z-index: -1;
+  width: 16px;
+  height: 8px;
+  color: #fff;
+
+  > svg {
+    position: absolute;
+    inset: 0;
+  }
+
+  &[data-side="top"] {
+    top: 100%;
+    transform: translateX(-50%) rotate(180deg);
+  }
+
+  &[data-side="bottom"] {
+    bottom: 100%;
+    transform: translateX(-50%);
+  }
+
+  &[data-side="left"] {
+    left: calc(100% - 4px);
+    transform: translateY(-50%) rotate(90deg);
+  }
+
+  &[data-side="right"] {
+    right: calc(100% - 4px);
+    transform: translateY(-50%) rotate(-90deg);
+  }
+}
+
+// The line around the arrow leaves out its base
+.light-arrow {
+  stroke-width: 2px;
+  stroke: color(name-mercury);
+  stroke-dasharray: 30px;
+  stroke-dashoffset: -54px;
+}
 
 .icosa-popup {
   @include popup;

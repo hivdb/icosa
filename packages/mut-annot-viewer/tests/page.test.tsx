@@ -121,9 +121,8 @@ describe('mutation annotation viewer', () => {
     const epitopes = () => screen.queryAllByTitle(/^Remove /)
       .map(({title}) => title.replace('Remove ', ''));
     choose('Select mAb epitope...', 'Sotrovimab');
-    // the menu keeps showing the last choice
-    fireEvent.mouseDown(screen.getAllByText('Sotrovimab')[0], {button: 0});
-    fireEvent.click(screen.getByRole('option', {name: 'Bamlanivimab'}));
+    // the menu is ready for the next choice
+    choose('Select mAb epitope...', 'Bamlanivimab');
     expect(epitopes()).toEqual(['Bamlanivimab', 'Sotrovimab']);
     // the name has the color of the lines
     const name = screen.getAllByText('Sotrovimab')

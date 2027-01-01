@@ -3,7 +3,7 @@ import omit from 'lodash/omit';
 import {useRouter} from 'found';
 
 import Loader from '@hivdb/ui/loader';
-import BigData, {isBigData} from '@hivdb/hooks/big-data';
+import BigData from '@hivdb/hooks/big-data';
 
 import type {CurrentSelected, Sequence} from '../analysis-types';
 import {getLocationState} from '../location-state';
@@ -18,24 +18,6 @@ function getSequenceName({header}: Sequence): string {
 function useSequencesKey(): string | undefined {
   const {match: {location}} = useRouter();
   return getLocationState(location).sequences;
-}
-
-/**
- * Call a function when the page was opened without sequences.
- *
- * @param callback - Usually goes back to the input form
- */
-export function useWhenNoSequence(callback: () => void) {
-  const isMissing = !isBigData(useSequencesKey());
-  React.useEffect(
-    () => {
-      if (isMissing) {
-        callback();
-      }
-    },
-    // The callback is a new function at every render
-    [isMissing] // eslint-disable-line react-hooks/exhaustive-deps
-  );
 }
 
 /**

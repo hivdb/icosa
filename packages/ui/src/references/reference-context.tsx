@@ -1,6 +1,5 @@
 import React from 'react';
 import isEqual from 'lodash/isEqual';
-import PromiseComponent from '../promise-component';
 import type {BuildRefProps} from './build-ref';
 
 /** What is known about a reference */
@@ -64,8 +63,6 @@ export class ReferenceObject {
   // public fields
   refDataLoader?: RefDataLoader;
   loaded: boolean;
-  private _loadingPromise: Promise<void>;
-  private _resolveLoadingPromise!: () => void;
 
   constructor({ refDataLoader }: { refDataLoader?: RefDataLoader }) {
     this.#references = {};
@@ -76,12 +73,6 @@ export class ReferenceObject {
 
     // default to loaded if refDataLoader is not provided
     this.loaded = !refDataLoader;
-    this._loadingPromise = new Promise(resolve => {
-      this._resolveLoadingPromise = resolve;
-      if (this.loaded) {
-        resolve();
-      }
-    });
   }
 
   /**
@@ -144,17 +135,19 @@ export class ReferenceObject {
     `${this.getNumber(name)}_${name.toLocaleLowerCase()}`;
 
   /**
-   * Mark the reference data as loaded.
-   *
-   * Resolves any pending promises waiting on reference data.
+   * Mark the reference data as loaded. Loaders may call it again with every
+   * render, so only the first call is an update.
    */
   setLoaded = (): void => {
-    this.loaded = true;
-    this._resolveLoadingPromise();
+    if (!this.loaded) {
+      this.loaded = true;
+      this.#notify();
+    }
   };
 
   /**
-   * Ensure that reference data has been loaded before rendering.
+   * Ensure that reference data has been loaded before rendering. The component
+   * has to listen to the updates, see {@link listenOnUpdate}.
    *
    * @param callback - Function executed with the {@link ReferenceObject}
    *   once loading has finished.
@@ -165,14 +158,7 @@ export class ReferenceObject {
   ensureLoaded = (
     callback: (ctx: ReferenceObject) => React.ReactNode,
     placeholder: React.ReactNode
-  ): React.ReactNode => this.loaded ? callback(this) : (
-    // It keeps its first result, so it can't be used after loading
-    <PromiseComponent
-      promise={this._loadingPromise}
-      then={() => callback(this)}>
-      {placeholder}
-    </PromiseComponent>
-  );
+  ): React.ReactNode => this.loaded ? callback(this) : placeholder;
 
   /**
    * Store a reference object and optionally increment the reference count.

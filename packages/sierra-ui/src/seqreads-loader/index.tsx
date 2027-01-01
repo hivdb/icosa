@@ -8,9 +8,7 @@ import type {SequenceReads} from '../seqreads-analysis-layout/types';
 import type {SeqReadsParams} from '../sierra-config';
 import useCurrentSelected from '../use-current-selected';
 
-import useAllSeqReads, {useWhenNoSeqReads} from './use-all-seq-reads';
-
-export {useWhenNoSeqReads};
+import useAllSeqReads from './use-all-seq-reads';
 
 /** Get what identifies the sequence reads of a sample. */
 function getSeqReadsName({name}: SequenceReads): string {

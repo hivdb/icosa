@@ -11,7 +11,7 @@ import {NewWindowRoute} from '@hivdb/ui/new-window';
 
 import style from './style.module.scss';
 
-const PresetSelection = lazy(() => import('./preset-selection'));
+const PresetSelection = lazy(() => import('@hivdb/ui/preset-selection'));
 const MutAnnotViewer = lazy(() => import('./viewer'));
 const ViewerFooter = lazy(() => import('./components/viewer-footer'));
 
@@ -38,8 +38,11 @@ export default function mutAnnotViewerRoutes({
   return (
     <Route path={pathPrefix} Component={wrapper}>
       <Route
-        render={({props, match}: RouteRenderArgs) => props ? (
-          <PresetSelection {...props} match={match} options={presetOptions} />
+        render={({props}: RouteRenderArgs) => props ? (
+          <PresetSelection
+            placeholder="Choose a gene to view..."
+            options={presetOptions}
+          />
         ) : null}
       />
       {presets.map(({name, ...preset}, idx) => (

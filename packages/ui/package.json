@@ -48,10 +48,6 @@
       "default": "./dist/download-svg/index.js"
     },
     "./download-svg/style.module.scss": "./dist/download-svg/style.module.scss",
-    "./dropdown": {
-      "types": "./dist/dropdown/index.d.ts",
-      "default": "./dist/dropdown/index.js"
-    },
     "./dual-range-input": {
       "types": "./dist/dual-range-input/index.d.ts",
       "default": "./dist/dual-range-input/index.js"
@@ -62,11 +58,6 @@
       "default": "./dist/file-input/index.js"
     },
     "./file-input/style.module.scss": "./dist/file-input/style.module.scss",
-    "./fixed-loader": {
-      "types": "./dist/fixed-loader/index.d.ts",
-      "default": "./dist/fixed-loader/index.js"
-    },
-    "./fixed-loader/style.module.scss": "./dist/fixed-loader/style.module.scss",
     "./heading-tags": {
       "types": "./dist/heading-tags/index.d.ts",
       "default": "./dist/heading-tags/index.js"
@@ -77,10 +68,6 @@
       "default": "./dist/infobox/index.js"
     },
     "./infobox/style.module.scss": "./dist/infobox/style.module.scss",
-    "./inline-loader": {
-      "types": "./dist/inline-loader/index.d.ts",
-      "default": "./dist/inline-loader/index.js"
-    },
     "./intro": {
       "types": "./dist/intro/index.d.ts",
       "default": "./dist/intro/index.js"
@@ -123,16 +110,16 @@
     "./paginator/_variables.scss": "./dist/paginator/_variables.scss",
     "./paginator/style.module.scss": "./dist/paginator/style.module.scss",
     "./paginator/variables": "./dist/paginator/_variables.scss",
-    "./popover": {
-      "types": "./dist/popover/index.d.ts",
-      "default": "./dist/popover/index.js"
-    },
-    "./popover/style.module.scss": "./dist/popover/style.module.scss",
     "./popup": {
       "types": "./dist/popup/index.d.ts",
       "default": "./dist/popup/index.js"
     },
     "./popup/style.module.scss": "./dist/popup/style.module.scss",
+    "./preset-selection": {
+      "types": "./dist/preset-selection/index.d.ts",
+      "default": "./dist/preset-selection/index.js"
+    },
+    "./preset-selection/style.module.scss": "./dist/preset-selection/style.module.scss",
     "./radio-input": {
       "types": "./dist/radio-input/index.d.ts",
       "default": "./dist/radio-input/index.js"
@@ -182,8 +169,6 @@
     "lodash": "^4.18.1",
     "react-children-utilities": "2.10.0",
     "react-select": "5.10.2",
-    "reactjs-popup": "2.0.6",
-    "sleep-promise": "^9.1.0",
     "svg-crowbar": "^0.7.0"
   },
   "peerDependencies": {

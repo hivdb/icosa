@@ -6,8 +6,7 @@ vi.mock('@hivdb/ui/loader', () => ({default: () => <div data-testid="loader" />}
 vi.mock('../../src/config-context', () => ({default: {use: () => [{seqReadsDefaultParams: {}}, false]}}));
 vi.mock('../../src/seqreads-loader/use-all-seq-reads', () => ({
   __esModule: true,
-  default: () => [[{name: 'seq1'}], false],
-  useWhenNoSeqReads: vi.fn()
+  default: () => [[{name: 'seq1'}], false]
 }));
 vi.mock('found', () => ({useRouter: () => ({match: {location: {query: {}}}})}));
 

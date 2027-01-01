@@ -37,6 +37,7 @@ describe('ReferenceContext and useReference', () => {
     const refObj = result.current!;
 
     function Test() {
+      React.useSyncExternalStore(refObj.listenOnUpdate, refObj.getVersion);
       return <div>{refObj.ensureLoaded(() => <span>loaded</span>, <span>loading</span>)}</div>;
     }
 

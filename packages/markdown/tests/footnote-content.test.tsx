@@ -2,19 +2,11 @@ import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 
-// Router + popup shims
+// Router shims
 vi.mock('found', () => ({
   useRouter: () => ({ router: { push: vi.fn(), replace: vi.fn() }, match: { location: { hash: '' } } }),
   withRouter: (Comp: any) => Comp,
   Link: ({ to, children, ...rest }: any) => <a href={to} {...rest}>{children}</a>
-}));
-vi.mock('reactjs-popup', () => ({
-  default: ({ children, trigger }: any) => (
-    <span>
-      {trigger}
-      <span>{children}</span>
-    </span>
-  )
 }));
 
 import Markdown from '../src';
