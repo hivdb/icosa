@@ -1,15 +1,4 @@
-@use "@hivdb/styles/dropdown" as *;
-@use "@hivdb/styles/functions" as *;
-
 .mut-annot-viewer {
-  .preset-selection {
-    @extend %large-dropdown;
-    :global(.Dropdown-root) {
-      max-width: 32rem;
-      margin-left: auto;
-      margin-right: auto;
-    }
-  }
   .viewer {
     display: grid;
     grid-template-columns: 24rem 1fr 24rem;

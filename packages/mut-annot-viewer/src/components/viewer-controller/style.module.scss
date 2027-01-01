@@ -1,14 +1,21 @@
 @use 'sass:math';
 
 @use "@hivdb/styles" as *;
-@use "@hivdb/styles/dropdown" as *;
+@use "@hivdb/styles/select" as *;
 
 .viewer-controller {
   margin-right: 1rem;
 }
 
 .input-group {
-  @extend %general-dropdown;
+  @include general-select('select');
+  .select:global(__control),
+  .select:global(__placeholder),
+  .select:global(__single-value),
+  .select:global(__menu),
+  .select:global(__option) {
+    font-size: 1rem;
+  }
   margin-bottom: 1rem;
   padding: .5rem 1rem;
   $dropdown-height: 26px;
@@ -107,11 +114,6 @@
       font-weight: 400;
       font-size: 1rem;
     }
-  }
-  > :global(.Dropdown-root) {
-    display: inline-block;
-    vertical-align: middle;
-    width: 100%;
   }
   .inline-buttons {
     display: block;

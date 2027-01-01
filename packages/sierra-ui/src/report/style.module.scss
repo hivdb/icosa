@@ -1,7 +1,6 @@
 @use "./ext" as *;
 @use "@hivdb/styles/tabs" as *;
 @use "@hivdb/styles/colors" as *;
-@use "@hivdb/styles/dropdown" as *;
 @use "@hivdb/styles/mixins" as *;
 
 .link-style {
@@ -87,16 +86,6 @@ ul.subtype-details {
   .desc-list {
     max-width: 60%;
     @include desc-list(18rem, $overflow: visible);
-    .has-dropdown {
-      @extend %small-dropdown;
-      :global .Dropdown-root {
-        width: 6rem;
-      }
-      // display: inline-block;
-      margin-top: 0.2rem;
-      margin-bottom: 0.2rem;
-      
-    }
     dt.warning {
       font-weight: 600;
     }

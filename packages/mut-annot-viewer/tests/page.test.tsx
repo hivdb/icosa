@@ -131,6 +131,10 @@ describe('mutation annotation viewer', () => {
     expect(name).toBeTruthy();
     expect(controls()).toContain('remove all');
 
+    // until it is removed
+    fireEvent.click(screen.getByTitle('Remove Bamlanivimab'));
+    expect(screen.getByText('Select mAb epitope...')).toBeTruthy();
+    choose('Select mAb epitope...', 'Bamlanivimab');
     fireEvent.click(screen.getByTitle('Remove Sotrovimab'));
     expect(epitopes()).toEqual(['Bamlanivimab']);
     fireEvent.click(screen.getByText('remove all'));

@@ -49,6 +49,32 @@ describe('Select with many options', () => {
     expect(screen.queryByText('Option 0')).toBeNull();
   });
 
+  it('takes the height of the options', () => {
+    render(
+      <Select
+        name="s" options={makeOptions(5000)} menuIsOpen onChange={vi.fn()}
+        optionHeight={20}
+      />
+    );
+    const listbox = screen.getByRole('listbox');
+    fireEvent.scroll(listbox, {target: {scrollTop: 20 * 1000}});
+    expect(screen.getByText('Option 1000').parentElement)
+      .toHaveStyle({top: '20000px', height: '20px'});
+  });
+
+  it('scrolls to the focused option of a menu that is made lower', () => {
+    const clientHeight = vi.spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockReturnValue(200);
+    render(
+      <Select name="s" options={makeOptions(5000)} onChange={vi.fn()} />
+    );
+    const input = screen.getByRole('combobox');
+    fireEvent.keyDown(input, {key: 'ArrowDown'});
+    fireEvent.keyDown(input, {key: 'End'});
+    expect(screen.getByRole('listbox').scrollTop).toBe(36 * 5000 - 200);
+    clientHeight.mockRestore();
+  });
+
   it('says when nothing matches', () => {
     render(
       <Select name="s" options={makeOptions(200)} onChange={vi.fn()} />

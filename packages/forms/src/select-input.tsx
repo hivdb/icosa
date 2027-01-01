@@ -28,6 +28,10 @@ export interface SelectInputProps<
   /** Called with the option, or with `null` when the field was cleared. */
   onChange?: (option: Option | null) => void;
   placeholder?: string;
+  /** What the menu says when no option contains the typed text. */
+  noOptionsText?: string;
+  /** Height in pixels of the options of a long list, 36 by default. */
+  optionHeight?: number;
   /** Whether the user can remove the value. */
   isClearable?: boolean;
   /**
@@ -77,6 +81,8 @@ export default function SelectInput<
   value,
   onChange,
   placeholder,
+  noOptionsText = 'No options',
+  optionHeight,
   isClearable = true,
   filterOption,
   allowCreate = false,
@@ -123,8 +129,9 @@ export default function SelectInput<
           <Select
             {...{
               name, label, options, placeholder, isClearable, allowCreate,
-              onCreate, autoFocus
+              onCreate, autoFocus, optionHeight
             }}
+            noOptionsMessage={() => noOptionsText}
             {...(customFilter ? {filterOption: customFilter} : {})}
             ref={selectRef}
             inputId={id}

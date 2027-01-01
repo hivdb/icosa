@@ -2,14 +2,12 @@ import {Route, RouteRenderArgs} from 'found';
 import makeClassNames from 'classnames';
 import lazy from '@hivdb/ui/lazy';
 
-import PromiseComponent from '@hivdb/ui/promise-component';
 import CustomColors from '@hivdb/ui/custom-colors';
 import type {CustomColorsProps} from '@hivdb/ui/custom-colors';
-import type {SelectOption} from '@hivdb/ui/select';
 import type {GenomeViewerRoutesProps} from './types';
 import style from './style.module.scss';
 
-const PresetSelection = lazy(() => import('./preset-selection'));
+const PresetIndex = lazy(() => import('./preset-index'));
 const GenomeViewer = lazy(() => import('./viewer'));
 
 /**
@@ -30,38 +28,19 @@ export default function GenomeViewerRoutes({
 
   return (
     <Route path={pathPrefix} Component={wrapper}>
-      <Route
-        render={() => {
-          const promise = (async () => {
-            const {presets} = await indexLoader();
-            return {
-              options: presets.map(({name, label}): SelectOption => ({ 
-                value: name, 
-                label: String(label) 
-              })),
-              className: style['main-preset-selection']
-            };
-          })();
-
-          return (
-            <PromiseComponent
-              promise={promise}
-              component={PresetSelection}
-            />
-          );
-        }}
-      />
+      <Route render={() => <PresetIndex indexLoader={indexLoader} />} />
         <Route
           path=":name/"
           render={({props, match}: RouteRenderArgs) => {
             if (!props) {
               return null;
             }
-            const {
-              params: {name}
-            } = match;
-            const presetLoader = makePresetLoader(name);
-            return <GenomeViewer presetLoader={presetLoader} />;
+            return (
+              <GenomeViewer
+                makePresetLoader={makePresetLoader}
+                name={match.params.name}
+              />
+            );
           }}
         />
     </Route>

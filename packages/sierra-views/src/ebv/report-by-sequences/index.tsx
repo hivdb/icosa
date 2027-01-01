@@ -2,13 +2,16 @@ import type {ReactElement} from 'react';
 import useApolloClient from '@hivdb/sierra-ui/use-apollo-client';
 import useExtendVariables from '../use-extend-variables';
 
+import {isBigData} from '@hivdb/hooks/big-data';
+import {getLocationState} from '@hivdb/sierra-ui/location-state';
 import ConfigContext from '@hivdb/sierra-ui/config-context';
-import SeqLoader, {useWhenNoSequence} from '@hivdb/sierra-ui/sequence-loader';
+import SeqLoader from '@hivdb/sierra-ui/sequence-loader';
 import SeqAnalysisLayout from
   '@hivdb/sierra-ui/sequence-analysis-layout';
 import type {Sequence} from '@hivdb/sierra-ui/analysis-types';
 import type {ReportContainerProps, ReportPageProps} from '../../types';
 
+import {useBackToForm} from '../../helpers';
 import query from './query.graphql';
 import SeqReports from './reports';
 
@@ -69,12 +72,11 @@ function ReportBySequencesContainer({
  * @returns The sequence report container.
  */
 export default function ReportBySequencesContainerWrapper(props: ReportPageProps): ReactElement {
-  const {pathname, query} = props.match.location;
+  const {query} = props.match.location;
   const {output = 'default'} = query ?? {};
 
-  useWhenNoSequence(() => props.router.replace({
-    pathname: pathname.replace(/report\/*$/, '')
-  }));
+  const {sequences} = getLocationState(props.match.location);
+  useBackToForm(!isBigData(sequences), props);
 
   const lazyLoad = output !== 'printable';
 

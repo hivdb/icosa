@@ -1,7 +1,7 @@
 @use "./colors";
 
 /**
- * Base mixin for react-select styling to match react-dropdown appearance.
+ * Base mixin for react-select styling.
  * This provides the foundation for all select variants.
  * 
  * @param $class-name-prefix - The classNamePrefix used by react-select (e.g., 'my-select')
@@ -144,7 +144,6 @@
 
 /**
  * General select styling - standard size with custom arrow.
- * Equivalent to %general-dropdown from _dropdown.scss.
  * 
  * @param $class-name-prefix - The classNamePrefix used by react-select
  * 
@@ -193,7 +192,6 @@
 
 /**
  * Small select styling - compact size with custom arrow.
- * Equivalent to %small-dropdown from _dropdown.scss.
  * 
  * @param $class-name-prefix - The classNamePrefix used by react-select
  * 
@@ -238,7 +236,6 @@
 
 /**
  * Large select styling - bigger size with custom arrow.
- * Equivalent to %large-dropdown from _dropdown.scss.
  * 
  * @param $class-name-prefix - The classNamePrefix used by react-select
  * 

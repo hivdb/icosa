@@ -19,7 +19,7 @@ vi.mock('@hivdb/ui/custom-colors', () => ({
   )
 }));
 
-vi.mock('../src/preset-selection', () => ({
+vi.mock('@hivdb/ui/preset-selection', () => ({
   __esModule: true,
   default: ({options, className}: {options: any[]; className?: string}) => (
     <div data-testid="preset-selection" className={className}>

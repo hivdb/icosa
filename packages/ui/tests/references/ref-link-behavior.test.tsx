@@ -4,13 +4,12 @@ import { vi } from 'vitest';
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
-// Router + popup shims must be declared before importing SUTs (ESM hoisting)
+// Router shims must be declared before importing SUTs (ESM hoisting)
 vi.mock('found', () => ({
   useRouter: () => ({ router: { push, replace: vi.fn() }, match: { location: { hash: '' } } }),
   withRouter: (Comp: any) => Comp,
   Link: ({ to, children, ...rest }: any) => <a href={to} {...rest}>{children}</a>
 }));
-vi.mock('reactjs-popup', () => ({ __esModule: true, default: ({ children, trigger }: any) => <span>{trigger}<span>{children}</span></span> }));
 
 import References, { ReferenceContext, useReference, LoadExternalRefData } from '../../src/references';
 import RefLink from '../../src/references/reference-link';

@@ -25,6 +25,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@hivdb/hooks": "workspace:^",
     "@hivdb/markdown": "workspace:^",
     "@hivdb/styles": "workspace:^",
     "@hivdb/ui": "workspace:^",
