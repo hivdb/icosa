@@ -3,9 +3,14 @@ const {logPage} = require('../helpers');
 
 test.use({frozenClock: false});
 
-const text = locator => locator.evaluate(
-  el => el.innerText.replace(/\s+/g, ' ').trim()
-);
+/** The visible text, without what the menus only tell screen readers */
+const text = locator => locator.evaluate(el => {
+  const messages = [...el.querySelectorAll('[aria-live]')];
+  messages.forEach(({style}) => style.setProperty('display', 'none'));
+  const visible = el.innerText.replace(/\s+/g, ' ').trim();
+  messages.forEach(({style}) => style.removeProperty('display'));
+  return visible;
+});
 
 const options = page => page.getByRole('option')
   .evaluateAll(els => els.map(el => el.innerText.trim()));

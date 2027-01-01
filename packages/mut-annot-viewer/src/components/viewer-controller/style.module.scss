@@ -9,6 +9,13 @@
 
 .input-group {
   @include general-select('select');
+  .select:global(__control),
+  .select:global(__placeholder),
+  .select:global(__single-value),
+  .select:global(__menu),
+  .select:global(__option) {
+    font-size: 1rem;
+  }
   margin-bottom: 1rem;
   padding: .5rem 1rem;
   $dropdown-height: 26px;

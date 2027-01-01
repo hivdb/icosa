@@ -66,12 +66,16 @@ export default function AnnotCategory({
     [curAnnotNames, annotations, annotCategory]
   );
 
+  // With `multiSelect`, the menu shows the last choice as long as it is chosen
+  const [lastAdded, setLastAdded] = React.useState<SelectOption | null>(null);
+
   const handleAdd = React.useCallback(
     (option: SelectOption | null) => {
       const value = option?.value;
       if (value === undefined) {
         return;
       }
+      setLastAdded(option);
       const {multiSelect} = annotCategory;
       if (multiSelect) {
         if (curAnnotNames.some(name => name === value)) {
@@ -142,6 +146,9 @@ export default function AnnotCategory({
   if (!multiSelect && curAnnotNames && curAnnotNames.length) {
     value = curAnnotNames[0];
   }
+  const selected = multiSelect
+    ? curAnnotNames.find(name => name === lastAdded?.value) && lastAdded
+    : options.find(option => option.value === value);
   const curAnnots = React.useMemo(
     () => annotations.filter(
       ({name}) => curAnnotNames.includes(name)
@@ -186,7 +193,7 @@ export default function AnnotCategory({
            name={`annot-select-${catName}`}
            aria-label={`Select ${displayName}`}
            classNamePrefix={style.select}
-           value={options.find(option => option.value === value) ?? null}
+           value={selected || null}
            options={options}
            placeholder={`Select ${displayName}...`}
            onChange={handleAdd}
@@ -247,6 +254,7 @@ export default function AnnotCategory({
       handleToggle,
       multiSelect,
       options,
+      selected,
       underscoreAnnotColorLookup
     ]
   );
