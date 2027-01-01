@@ -83,6 +83,11 @@ export interface SelectProps<Option extends SelectOption = SelectOption>
   promptTextCreator?: (
     label: string
   ) => {label: string; prompt: string} | string;
+  /**
+   * Height of an option in pixels, 36 by default. It is for menus with more
+   * than 100 options, which only render those in sight.
+   */
+  optionHeight?: number;
   /** The underlying react-select, for example to move its focus */
   ref?: React.Ref<SelectHandle<Option>>;
 }

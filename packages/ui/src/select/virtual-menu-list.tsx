@@ -3,14 +3,14 @@ import {components, type MenuListProps} from 'react-select';
 
 import type {SelectOption} from './types';
 
-const ROW_HEIGHT = 36;
+/** Height of an option in pixels, unless `optionHeight` is given */
+const DEFAULT_HEIGHT = 36;
 const OVERSCAN = 5;
 
 const rowStyle: React.CSSProperties = {
   position: 'absolute',
   left: 0,
   right: 0,
-  height: ROW_HEIGHT,
   overflow: 'hidden',
   whiteSpace: 'nowrap'
 };
@@ -27,7 +27,11 @@ export default function VirtualMenuList<
 >(
   props: MenuListProps<Option, false>
 ) {
-  const {children, maxHeight, innerRef} = props;
+  const {children, maxHeight, innerRef, selectProps} = props;
+  // react-select hands over all props of the select
+  const {optionHeight = DEFAULT_HEIGHT} = (
+    selectProps as typeof selectProps & {optionHeight?: number}
+  );
   // Its type has the JSX namespace of an older React
   const MenuList = components.MenuList as React.ElementType<
     MenuListProps<Option, false>
@@ -59,24 +63,26 @@ export default function VirtualMenuList<
       if (!list || focusedIndex < 0) {
         return;
       }
-      const top = focusedIndex * ROW_HEIGHT;
+      const top = focusedIndex * optionHeight;
+      // A style can make the menu lower than `maxHeight`
+      const visibleHeight = list.clientHeight || maxHeight;
       if (top < list.scrollTop) {
         list.scrollTop = top;
       }
-      else if (top + ROW_HEIGHT > list.scrollTop + maxHeight) {
-        list.scrollTop = top + ROW_HEIGHT - maxHeight;
+      else if (top + optionHeight > list.scrollTop + visibleHeight) {
+        list.scrollTop = top + optionHeight - visibleHeight;
       }
       setScrollTop(list.scrollTop);
     },
-    [focusedIndex, maxHeight]
+    [focusedIndex, maxHeight, optionHeight]
   );
 
   if (!rows) {
     return <MenuList {...props} />;
   }
 
-  const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);
-  const end = Math.ceil((scrollTop + maxHeight) / ROW_HEIGHT) + OVERSCAN;
+  const start = Math.max(0, Math.floor(scrollTop / optionHeight) - OVERSCAN);
+  const end = Math.ceil((scrollTop + maxHeight) / optionHeight) + OVERSCAN;
 
   return (
     <MenuList
@@ -87,11 +93,15 @@ export default function VirtualMenuList<
         onScroll: evt => setScrollTop(evt.currentTarget.scrollTop)
       }}
     >
-      <div style={{position: 'relative', height: rows.length * ROW_HEIGHT}}>
+      <div style={{position: 'relative', height: rows.length * optionHeight}}>
         {rows.slice(start, end).map((row, idx) => (
           <div
             key={row.key}
-            style={{...rowStyle, top: (start + idx) * ROW_HEIGHT}}
+            style={{
+              ...rowStyle,
+              top: (start + idx) * optionHeight,
+              height: optionHeight
+            }}
           >
             {row}
           </div>

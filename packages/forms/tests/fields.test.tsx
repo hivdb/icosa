@@ -443,6 +443,16 @@ describe('SelectInput', () => {
     expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
+  it('says when nothing matches', () => {
+    render(
+      <SelectInput
+        name="physician" options={options} noOptionsText="Nobody found"
+      />
+    );
+    type('zzz');
+    expect(screen.getByText('Nobody found')).toBeInTheDocument();
+  });
+
   it('shows the label of a saved value', () => {
     render(
       <SelectInput
